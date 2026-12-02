@@ -4,9 +4,11 @@
 //! * [`sim`]     single-trade simulation (next-open fills, stop-first, 1-tick trade-through,
 //!   commissions + slippage), time-matched placebo, statistics
 //! * [`studies`] the registered hypotheses → trade lists
+//! * [`cycles`]  the "time cycles" study (Addendum C): reach, hold vs raid, placebo levels
 //!
 //! [`evaluate`] applies the registered pass criteria (research/PREREGISTRATION.md §4).
 
+pub mod cycles;
 pub mod pair;
 pub mod sim;
 pub mod studies;

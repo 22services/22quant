@@ -286,3 +286,126 @@ Rolling-start pass rates, 2019-01-02 → 2026-07-09 (`results/oos_P3_lucid.txt`)
 | LucidPro 50K | 42% | 71% | |
 
 No parameter was changed.
+
+---
+
+## Addendum C — "time cycles" (written 2026-12-02, before any cycles result was computed)
+
+**Source claim** (a newsletter, "The Matrix Unlocked"): the trading day is delivered in cycles of
+time. Each cycle leaves a high and a low, and (C1) the next cycle almost always reaches for one
+of them. What price then does there tells who is in control:
+* **(C2)** it takes the previous cycle's high and holds above → bullish;
+* **(C3)** it takes it and slips back inside → it was a raid, and the move is lower.
+
+Mirror rules apply at the low.
+
+**Cycles.** Times are New York, Globex session 18:00 → 17:00. These are the Quarterly-Theory
+partitions:
+
+| Cycle | Boundaries | Confirmation window W |
+|---|---|---|
+| 6 h | Asia 18–00, London 00–06, NY AM 06–12, NY PM 12–17 | 60 min |
+| 90 min | 16 per session (the last one is 30 min) | 15 min |
+| 60 min | 23 per session | 10 min |
+
+* Only transitions inside one session are used (no 17:00 break).
+* Ratio-adjusted NQ is the primary instrument; ES is the replication.
+* Both periods are reported, IS 2010-06 → 2018-12 and OOS 2019-01 → 2026-07. Nothing is
+  selected between them.
+
+**Definitions.**
+* **Take:** the first 1-minute bar of cycle k that trades through the previous cycle's high (or
+  low) by at least 1 tick. If both are taken in the same bar, the cycle is skipped. Only the
+  first take per cycle counts.
+* **Hold or raid:** the close of the bar W minutes after the take is compared with the level.
+  Beyond it = **hold**. Back inside = **raid**. If the cycle ends first, the event is skipped.
+
+**Tests.**
+* **C1 reach:** the share of cycles that take the previous high or low, against a *day-swap
+  null*. The null replays cycle k's path from a random other day at the same time of day, scaled
+  by the ratio of daily ATRs and started at this cycle's open. That keeps realistic ranges and
+  the time-of-day volatility, but removes any link to the previous cycle's levels.
+* **C2/C3 direction:** the signed forward move after the confirmation bar, in daily-ATR units,
+  at +W, +2W and to the cycle end. The sign follows the claim: hold → continuation, raid →
+  reversal. *Placebo levels* get the same treatment: the previous high or low shifted by
+  ±(10–50%) of the previous cycle's range. If the real levels do no better than placebo levels,
+  the "cycle level" adds nothing beyond generic level-crossing behaviour.
+* **Trades** (costs as registered, plus the bps model). Entry is the next bar's open after the
+  confirmation bar; the exit is at the cycle end, or 15:55 ET at the latest.
+  * **Raid reversal:** stop 1 tick beyond the cycle's extreme since the take; target the
+    *other* side of the previous cycle's range (the opposite liquidity).
+  * **Hold continuation:** stop 0.25 × the previous cycle's range back across the level;
+    target 2R.
+
+**Trial count.** 3 cycle lengths × 2 trade types = 6 new trials, on top of the earlier 30.
+
+### Addendum C — results (2026-12-02)
+
+Run with `q22 cycles --cost bps` (primary: ratio-adjusted data) and `--cost contract`. Raw output
+is in `results/cycles_{bps,contract}.{txt,json}`. IS has 2,178 sessions and OOS 1,940.
+
+**C1, reach: true as a statement, but nearly all of it is geometry.** The next cycle takes the
+previous high or low in 79–90% of transitions. The registered day-swap null (a random day's
+path at the same slot, ATR-scaled) does 75–88%. Every one of the 12 cells (3 lengths × 2
+instruments × 2 periods) beats that null, by +1.5 to +4.6 points.
+
+**C2 / C3, hold → continuation and raid → reversal: not supported.**
+* After a take, "held at +W" is a coin flip: 48–51% in every cell.
+* The forward move to the cycle end, signed by the claim, is within ±0.01 daily ATR everywhere.
+* None of the 24 cells reaches t ≥ 2 in the claimed direction. The only |t| ≥ 2 is ES 60-min
+  IS hold, at −3.66, which is the *wrong* way.
+* Placebo levels (shifted ±10–50% of the range) behave the same as the real levels.
+
+**Trades: all 6 registered trials fail.**
+* Gross R is within ±0.05 everywhere.
+* Net R is negative in 22 of 24 cells (bps model) and in 24 of 24 (contract model).
+* The best cell is NQ 6h raid reversal, IS bps: +0.010R, t 0.34.
+
+### D-8 (2026-12-02): exploratory checks added after seeing the registered results
+
+These checks are labelled exploratory. Both periods had already been seen, so nothing here is
+validated. Anything worth pursuing needs data after 2026-07-09.
+
+1. **A stricter reach null.** The donor path is scaled by the ratio of the *previous cycles'*
+   ranges instead of the daily ATRs, so the null inherits today's intraday volatility
+   clustering.
+   * The excess shrinks but stays positive in 12 of 12 cells: NQ +0.5 to +1.6 points, ES +1.8 to
+     +3.8 points.
+   * The real "both levels taken" share drops below the ATR null, but matches the range null,
+     so volatility clustering explains it.
+   * Verdict: a small, consistent "magnet" effect remains. It is about the size predicted by
+     stop orders clustered just beyond prior extremes (Osler 2005). It is too small to trade on
+     its own.
+2. **Per-slot breakdown with a replication rule.** Each slot is tested on drift to the cycle
+   end, in 160 slot-claims (40 slots × hold/raid × NQ/ES). A slot counts only if IS and OOS
+   both reach |t| ≥ 2 with the same sign; chance alone gives about 0.2 such slots. Three
+   replicate:
+   * NQ 06:00–07:00: holds *reverse* (−2.01 / −2.06).
+   * NQ 16:00–17:00: holds continue (+3.59 / +2.35).
+   * ES 16:00–17:00: raids *continue* (−3.21 / −2.88 on the reversal claim).
+
+   The 16:00–17:00 results are one effect: after the cash close, the take's direction persists
+   whether it "held" or not. The drift is about 0.012 ATR (3–4 NQ points) in a thin market. Most
+   prop rules require being flat for most of that hour. Not traded.
+3. **The ICT / Quarterly-Theory SMT refinement.** Each take is split by whether the other index
+   also took *its* previous-cycle level by the confirmation bar.
+   * Raid + SMT → reversal: not supported (0 of 6 cells reach t ≥ 2; NQ 60-min IS is −2.92 the
+     wrong way). This is consistent with family A.
+   * Hold *without* the peer, on NQ 6-hour cycles: +0.044 ATR (t 2.46, n 279) in IS and +0.042
+     (t 2.58, n 231) in OOS. It is positive on all three transitions in both periods.
+   * The mirror on ES does not replicate in OOS (+0.040, t 1.92 → −0.003, t −0.17).
+   * This is the only interesting lead: "NQ breaks the previous session's extreme alone and
+     holds". **It is a candidate, not a result.** It needs fresh data.
+4. **When the RTH high and low print, against Lévy's arcsine law in volatility time.**
+   * The timing is almost exactly what a driftless random walk run on the intraday volatility
+     clock predicts. For example, NQ's high falls in 09:30–10:00 in 27.0% of IS sessions, and
+     the law predicts 27.3%.
+   * One replicated asymmetry: the *low* prints at 09:30–10:00 about 5–6 points more often than
+     predicted (NQ 32.4 / 33.8% vs 27.3 / 27.7%; ES 29.5 / 30.1% vs 24.0 / 24.3%). The low prints
+     in the last 30 minutes less often (12–15% vs 18–19%).
+   * That is the signature of the 2010–2026 upward drift (lows early, highs late), not of a
+     time cycle.
+
+**Trial count.** 30 earlier trials + 6 registered cycle trials = 36. The D-8 diagnostics are not
+trading rules. If a D-8 candidate is ever traded, its Deflated Sharpe counts at least
+36 + 24 (SMT cells) trials, and it must first pass on data after 2026-07-09.

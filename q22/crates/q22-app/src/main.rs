@@ -144,6 +144,20 @@ enum Cmd {
         #[arg(long, default_value = "results/study_is.json")]
         out: PathBuf,
     },
+    /// "Time cycles" study (research/PREREGISTRATION.md, Addendum C): does the next cycle reach
+    /// for the previous cycle's high/low, and does "hold" vs "raid" predict the next move?
+    /// Reports IS and OOS side by side, as registered.
+    Cycles {
+        #[arg(long, default_value = "data/databento/NQ_c1_1m.csv")]
+        nq: PathBuf,
+        #[arg(long, default_value = "data/databento/ES_c1_1m.csv")]
+        es: PathBuf,
+        /// `bps` (primary: ratio-adjusted data, today-calibrated bps costs) or `contract` (Panama data, per-micro costs).
+        #[arg(long, default_value = "bps")]
+        cost: String,
+        #[arg(long, default_value = "results/cycles.json")]
+        out: PathBuf,
+    },
     /// Convert a Databento all-contract OHLCV-1m CSV into a continuous, back-adjusted front-month series.
     Databento {
         /// Databento CSV (GLBX.MDP3 ohlcv-1m, symbols like ESM0 and spreads like ESM0-ESU0).
@@ -190,6 +204,134 @@ async fn fetch_data(out: &std::path::Path) -> Result<()> {
         std::fs::write(&dest, &bytes)?;
         println!("{:.1} MB", bytes.len() as f64 / 1e6);
     }
+    Ok(())
+}
+
+fn load_pair(nq: &std::path::Path, es: &std::path::Path, cost: &str) -> Result<q22_research::pair::Pair> {
+    let ratio = |x: &std::path::Path| -> PathBuf {
+        // `--cost bps` on the default Panama files → use the ratio-adjusted siblings
+        let s = x.to_string_lossy();
+        if s.ends_with("_c1_1m.csv") { PathBuf::from(s.replace("_c1_1m.csv", "_c1_1m_ratio.csv")) } else { x.to_path_buf() }
+    };
+    Ok(match cost {
+        "contract" => q22_research::pair::Pair::load(nq, es)?,
+        "bps" => {
+            let mut p = q22_research::pair::Pair::load(&ratio(nq), &ratio(es))?;
+            p.cost = q22_research::sim::CostModel::Bps(q22_research::sim::BPS_TODAY);
+            p
+        }
+        x => anyhow::bail!("--cost must be contract or bps, got {x}"),
+    })
+}
+
+fn cycles(nq: &std::path::Path, es: &std::path::Path, cost: &str, out: &std::path::Path) -> Result<()> {
+    use q22_research::cycles::{self as c, Drift};
+    let t0 = std::time::Instant::now();
+    let p = load_pair(nq, es, cost)?;
+    let d = |y, m, dd| NaiveDate::from_ymd_opt(y, m, dd).unwrap();
+    let periods = [("IS 2010-18", p.usable_days(d(2010, 6, 7), d(2018, 12, 31))), ("OOS 2019-26", p.usable_days(d(2019, 1, 2), d(2026, 7, 9)))];
+    println!("aligned {} minutes, {} sessions; IS {} / OOS {} usable days; costs: {cost} ({:.1}s)", p.ts.len(), p.days.len(), periods[0].1.len(), periods[1].1.len(), t0.elapsed().as_secs_f64());
+    let dr = |x: &Drift| format!("{:>5} {:>+7.4} {:>+7.4} {:>+7.4} {:>6.2} {:>5.1}%", x.n, x.mean[0], x.mean[1], x.mean[2], x.t[2], x.hit * 100.0);
+    let mut all = vec![];
+    for spec in c::SPECS {
+        println!("\n══ {} (confirmation W = {} min) ══", spec.name, spec.w);
+        for x in [q22_research::pair::NQ, q22_research::pair::ES] {
+            for (name, days) in &periods {
+                let r = c::run(&p, x, days, spec, name, 22);
+                println!("── {} {} ──", r.instrument, r.period);
+                let rc = &r.reach;
+                println!(
+                    "  C1 reach  transitions {:>6}  took prev high or low {:>5.1}%  (null ATR {:>5.1}%, null range {:>5.1}%)  high {:>5.1}%  low {:>5.1}%  both {:>5.1}% (nulls {:>5.1}% / {:>5.1}%)",
+                    rc.transitions,
+                    rc.any * 100.0,
+                    rc.null_any * 100.0,
+                    rc.null_range_any * 100.0,
+                    rc.high * 100.0,
+                    rc.low * 100.0,
+                    rc.both * 100.0,
+                    rc.null_both * 100.0,
+                    rc.null_range_both * 100.0
+                );
+                println!("  takes {:>6}  held at +W {:>5.1}%", r.takes, r.held_share * 100.0);
+                println!("  {:<22} {:>5} {:>7} {:>7} {:>7} {:>6} {:>6}", "signed drift (ATR)", "n", "+W", "+2W", "end", "t_end", "hit");
+                println!("  {:<22} {}", "hold → continuation", dr(&r.hold));
+                println!("  {:<22} {}", "  placebo levels", dr(&r.placebo_hold));
+                println!("  {:<22} {}", "raid → reversal", dr(&r.raid));
+                println!("  {:<22} {}", "  placebo levels", dr(&r.placebo_raid));
+                for (lbl, s, g) in [("raid-reversal trades", &r.raid_trades, r.raid_trades_gross_r), ("hold-continuation", &r.hold_trades, r.hold_trades_gross_r)] {
+                    println!("  {:<22} n {:>5}  net {:>+7.3}R  t {:>5.2}  win {:>5.1}%  gross {:>+7.3}R  $/trade {:>7.2}  total ${:>9.0}", lbl, s.n, s.mean_r, s.t, s.win_rate * 100.0, g, s.usd_per_trade, s.usd_total);
+                }
+                all.push(r);
+            }
+        }
+    }
+    use q22_research::pair::{ES, NAMES, NQ};
+    // D-8 (exploratory): per-slot breakdown with a replication rule
+    println!("\n══ D-8 per cycle slot: drift to cycle end (ATR), t — a slot counts only if IS and OOS both reach |t| ≥ 2, same sign ══");
+    let mut slots = vec![];
+    for spec in c::SPECS {
+        for x in [NQ, ES] {
+            let rows: Vec<_> = periods.iter().map(|(_, days)| c::by_slot(&p, x, days, spec)).collect();
+            println!("── {} {} ──  {:<14} {:>6} {:>6} | {:>16} {:>16} | {:>16} {:>16}", NAMES[x], spec.name, "slot", "takes", "held", "hold→cont IS", "OOS", "raid→rev IS", "OOS");
+            for (a, b) in rows[0].iter().zip(&rows[1]) {
+                let rep = |u: &Drift, v: &Drift| if u.t[2].abs() >= 2.0 && v.t[2].abs() >= 2.0 && u.t[2].signum() == v.t[2].signum() { " ◀ replicates" } else { "" };
+                println!(
+                    "    {:<28} {:>6} {:>5.1}% | {:>+8.4} ({:>5.2}) {:>+8.4} ({:>5.2}) | {:>+8.4} ({:>5.2}) {:>+8.4} ({:>5.2}){}{}",
+                    a.slot,
+                    a.takes + b.takes,
+                    (a.held_share + b.held_share) * 50.0,
+                    a.hold.mean[2],
+                    a.hold.t[2],
+                    b.hold.mean[2],
+                    b.hold.t[2],
+                    a.raid.mean[2],
+                    a.raid.t[2],
+                    b.raid.mean[2],
+                    b.raid.t[2],
+                    rep(&a.hold, &b.hold),
+                    rep(&a.raid, &b.raid)
+                );
+            }
+            slots.push(json!({"instrument": NAMES[x], "spec": spec.name, "is": rows[0], "oos": rows[1]}));
+        }
+    }
+    // D-8: the SMT refinement — does the other index confirm the take?
+    println!("\n══ D-8 SMT split: drift to cycle end (ATR units, t) ══");
+    println!("  {:<6} {:<16} {:<12} {:>24} {:>24} {:>24} {:>24}", "", "cycle", "period", "hold, peer confirms", "hold, peer doesn't", "raid + SMT (peer no)", "raid, peer took too");
+    let mut smt = vec![];
+    for spec in c::SPECS {
+        for (x, y) in [(NQ, ES), (ES, NQ)] {
+            for (name, days) in &periods {
+                let s = c::smt_split(&p, x, y, days, spec);
+                let f = |d: &Drift| format!("{:>5} {:>+8.4} ({:>5.2})", d.n, d.mean[2], d.t[2]);
+                println!("  {:<6} {:<16} {:<12} {:>24} {:>24} {:>24} {:>24}", NAMES[x], spec.name, name, f(&s.hold_confirmed), f(&s.hold_unconfirmed), f(&s.raid_smt), f(&s.raid_peer_took));
+                if spec.len == 360 {
+                    let six = ["Asia", "London", "NY AM", "NY PM"];
+                    let by: Vec<String> = s.hold_unconfirmed_by_cycle.iter().map(|(k, d)| format!("{}→{} {}", six[k - 1], six[*k], f(d).trim_start())).collect();
+                    println!("         └ hold, peer doesn't, by transition: {}", by.join("  |  "));
+                }
+                smt.push(json!({"instrument": NAMES[x], "spec": spec.name, "period": name, "split": s}));
+            }
+        }
+    }
+    // D-8: when do the RTH high and low print, against the arcsine law
+    println!("\n══ D-8 when does the RTH high / low print? (share of sessions; arcsine law for a random walk) ══");
+    let mut timing = vec![];
+    for x in [NQ, ES] {
+        for (name, days) in &periods {
+            let (n, rows) = c::extreme_timing(&p, x, days, 30);
+            println!("── {} {} ({} full sessions) ──   {:>7} {:>7} {:>9} {:>9}", NAMES[x], name, n, "high", "low", "RW clock", "RW vol-t");
+            for r in &rows {
+                println!("    {:<14} {:>6.1}% {:>6.1}% {:>8.1}% {:>8.1}%", r.bucket, r.high * 100.0, r.low * 100.0, r.arcsine_clock * 100.0, r.arcsine_vol * 100.0);
+            }
+            timing.push(json!({"instrument": NAMES[x], "period": name, "sessions": n, "rows": rows}));
+        }
+    }
+    if let Some(dir) = out.parent() {
+        std::fs::create_dir_all(dir)?;
+    }
+    std::fs::write(out, serde_json::to_string_pretty(&json!({"cost": cost, "reports": all, "d8_slots": slots, "d8_smt": smt, "d8_timing": timing}))?)?;
+    println!("\nwritten {} ({:.1}s)", out.display(), t0.elapsed().as_secs_f64());
     Ok(())
 }
 
@@ -386,6 +528,7 @@ async fn main() -> Result<()> {
         }
         Cmd::Databento { input, root, out, adjust } => tokio::task::spawn_blocking(move || databento(&input, &root, &out, &adjust)).await??,
         Cmd::Study { nq, es, from, to, force_oos, only, cost, out } => tokio::task::spawn_blocking(move || study(&nq, &es, from, to, force_oos, only, &cost, &out)).await??,
+        Cmd::Cycles { nq, es, cost, out } => tokio::task::spawn_blocking(move || cycles(&nq, &es, &cost, &out)).await??,
         Cmd::Check { config } => {
             let cfg = appcfg::AppConfig::load(&config)?;
             checklist(&cfg)?;

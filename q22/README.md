@@ -69,6 +69,7 @@ signal, every block and its reason, fills, the account buffer and the equity cur
 | `q22 fetch-data --out data` | Downloads the free research datasets (index 5-min 2020-23, BTC hourly). |
 | `q22 databento --input … --root NQ --out … [--adjust panama\|ratio]` | Databento all-contract OHLCV-1m → continuous front month: volume roll without look-ahead, Panama or ratio back-adjustment, plus a roll log. |
 | `q22 study [--cost contract\|bps]` | The pre-registered NQ/ES event studies (SMT/SSMT, relative value, lead–lag, gaps), with placebo and null groups. **In-sample only** unless `--force-oos`. |
+| `q22 cycles [--cost bps\|contract]` | The "time cycles" study (Addendum C): does the next cycle (6 h, 90 min, 60 min) reach for the previous high/low, and does "hold" vs "raid" predict the next move? Day-swap nulls, placebo levels, trades, plus the exploratory SMT split and arcsine-law timing. Reports IS and OOS side by side. |
 | `q22 broker-check -c …` | Connects to the configured broker (ProjectX, Rithmic, Tradovate, Bybit) and prints the account, positions and recent bars. **Read-only.** |
 
 All commands are run as `cargo run --release -p q22-app -- <command> …`, or use
@@ -326,6 +327,7 @@ q22 databento --input "../ES DATA/glbx-mdp3-20100606-20260709.ohlcv-1m.csv" --ro
 #   (repeat both with --adjust ratio --out data/databento/{NQ,ES}_c1_1m_ratio.csv for the bps model)
 q22 study                     # registered costs, in-sample
 q22 study --cost bps          # today-calibrated costs, in-sample
+q22 cycles && q22 cycles --cost contract   # time-cycles study (Addendum C), IS + OOS
 research/run_is_matrix.sh     # engine variants, in-sample
 research/run_is_portfolios.sh # portfolio selection, in-sample
 q22 backtest -c config/research/frozen_P3_contract.toml --data MNQ=data/databento/NQ_c1_1m.csv \
@@ -333,6 +335,39 @@ q22 backtest -c config/research/frozen_P3_contract.toml --data MNQ=data/databent
 q22 passrate -c config/research/frozen_P3_contract.toml --data MNQ=data/databento/NQ_c1_1m.csv \
   --data MES=data/databento/ES_c1_1m.csv --from 2019-01-02 --to 2026-07-09
 ```
+
+### 7.6 "Price and time cycles": mostly geometry, one lead
+
+This tests a popular claim (Quarterly Theory / ICT): the day runs in cycles of time, and each
+cycle "reaches for" the previous cycle's high or low. Taking that level and **holding** beyond
+it is bullish. Taking it and **slipping back inside** is a raid, and the move reverses.
+
+The test was pre-registered before any result was computed (Addendum C in
+`research/PREREGISTRATION.md`):
+* 6-hour sessions (Asia / London / NY AM / NY PM), 90-minute quarters and 60-minute cycles.
+* NQ and ES, IS and OOS, all reported.
+* Results are in `results/cycles_{bps,contract}.txt`.
+
+| Claim | What 16 years say | Verdict |
+|---|---|---|
+| The next cycle reaches the previous high or low | Yes: **79–90%** of transitions. A random path with the same volatility, started at the same spot, does **75–88%**. With a null matched to the previous cycle's range, the excess is +0.5…+1.6 pts on NQ and +1.8…+3.8 pts on ES, in 12/12 cells. | **True, but 96–99% of it is geometry**. A small, consistent "magnet" remains, the size predicted by stop orders clustering beyond prior extremes. |
+| Hold above → continuation | "Held at +W" is a coin flip (48–51%). The drift after it is ±0.01 daily ATR, with t ≤ 1.3 in every cell, the same as placebo levels. | **Not supported** |
+| Raid → reversal | The drift is ±0.01 ATR, t ≤ 0.75, the same as placebo levels. With an SMT divergence (the other index did not take its level): still no reversal. | **Not supported** |
+| Trade it (raid reversal; hold continuation at 2R) | Gross ≈ 0R. Net negative in 46 of 48 cells (both cost models). | **All 6 trials fail** |
+
+Exploratory checks (D-8). Both periods had been seen, so none of these is validated:
+* **The time-of-day of highs and lows is the arcsine law, not a cycle.**
+  * A random walk run on the intraday volatility clock puts the RTH high in 09:30–10:00 27.3%
+    of the time. NQ does it 27.0% of the time.
+  * The one real asymmetry is that lows print at the open about 5 points more often, and late
+    in the day less often. That is the 2010–26 upward drift.
+* **One lead:** NQ takes the previous 6-hour session's high or low *without* ES confirming, and
+  holds.
+  * Continuation: +0.044 ATR (t 2.5) in IS and +0.042 (t 2.6) in OOS, about 30 events a year.
+  * It does not replicate on ES.
+  * It is a candidate for forward paper-trading, not a result.
+* **After 16:00 ET**, the direction of a take persists, held or not: t 2.3–3.8, replicated.
+  It is about 3–4 NQ points, in thin liquidity, inside most firms' flat window. Not traded.
 
 ## 8. Earlier results on free data (2020–23 index CFDs, BTC)
 
@@ -513,6 +548,18 @@ OK for bots first.
   https://sdm.lbl.gov/oapapers/ssrn-id2507040-bailey.pdf
 * McLean & Pontiff (2016), *Does Academic Research Destroy Stock Return Predictability?* —
   https://doi.org/10.1111/jofi.12365
+
+**Time cycles and liquidity levels (section 7.6)**
+* Osler (2005), *Stop-loss orders and price cascades in currency markets*, Journal of
+  International Money and Finance 24(2) — https://www.newyorkfed.org/research/staff_reports/sr150.html
+* Kavajecz & Odders-White (2004), *Technical Analysis and Liquidity Provision*, Review of
+  Financial Studies 17(4) — https://doi.org/10.1093/rfs/hhg057
+* Andersen & Bollerslev (1997), *Intraday periodicity and volatility persistence in financial
+  markets*, Journal of Empirical Finance 4(2–3) — https://doi.org/10.1016/S0927-5398(97)00004-2
+* Baltussen, Da, Lammers & Martens (2021), *Hedging demand and market intraday momentum*, JFE
+  142(1) — https://doi.org/10.1016/j.jfineco.2021.04.029
+* Lévy's arcsine law (1940), where a random walk's maximum falls in time —
+  https://en.wikipedia.org/wiki/Arcsine_laws_(Wiener_process)
 
 **Prop-firm rules (checked October 2026; verify before you buy — firms change rules often)**
 * Topstep:
