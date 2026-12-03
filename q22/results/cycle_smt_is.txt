@@ -1,0 +1,137 @@
+IS 2010-06 → 2018-12: 2178 sessions, 1080 variants (loaded in 6.9s)
+news releases detected (08:30/10:00/14:00 ET, NQ range ≥ 3× prior 30-min mean): 714 on 674 sessions
+  signals  60m Rev raw   :  29750
+  signals  60m Rev engulf:   4785
+  signals  60m Cont raw   :  18722
+  signals  60m Cont engulf:   3060
+  signals  90m Rev raw   :  20679
+  signals  90m Rev engulf:   3673
+  signals  90m Cont raw   :  12906
+  signals  90m Cont engulf:   2267
+  signals 360m Rev raw   :   5247
+  signals 360m Rev engulf:   1346
+  signals 360m Cont raw   :   3295
+  signals 360m Cont engulf:    761
+grid simulated in 10.1s
+
+variants with n ≥ 30: 898; net positive (contract): 4 (0%); t ≥ 2: 0; t ≥ 3: 0
+cross-grid SD of per-trade Sharpe 0.1624; best-of-1116-noise benchmark SR 0.5338
+
+══ confirmation ladder (IS, NQ, contract costs, STRUCT stop, 2R unless noted) ══
+── 360m Rev ──
+   divergence only                  n  5238  net  -0.665R  t -37.03  win  32.7%  gross  -0.012R  (bps net  -0.128R)
+   + engulfing                      n  1324  net  -0.346R  t  -9.72  win  32.6%  gross  -0.035R  (bps net  -0.091R)
+   + engulfing + NY                 n   875  net  -0.331R  t  -7.67  win  31.8%  gross  -0.072R  (bps net  -0.121R)
+   + engulfing + post-news          n    19  net  -0.713R  t  -3.00  win  15.8%  gross  -0.495R  (bps net  -0.536R)
+   + engulfing + quiet              n  1118  net  -0.356R  t  -9.13  win  32.5%  gross  -0.035R  (bps net  -0.093R)
+   + engulfing + NY + LIQ target    n   761  net  -0.471R  t  -8.23  win  21.8%  gross  -0.187R  (bps net  -0.239R)
+   + engulfing + post-news + LIQ    n    13  net  -0.960R  t  -3.92  win   7.7%  gross  -0.710R  (bps net  -0.784R)
+── 360m Cont ──
+   divergence only                  n  3282  net  -0.603R  t -26.32  win  31.9%  gross  -0.039R  (bps net  -0.146R)
+   + engulfing                      n   758  net  -0.340R  t  -7.04  win  35.5%  gross  +0.029R  (bps net  -0.033R)
+   + engulfing + NY                 n   522  net  -0.280R  t  -4.85  win  36.2%  gross  +0.029R  (bps net  -0.019R)
+   + engulfing + post-news          n     6  net  -0.301R  t  -0.70  win  50.0%  gross  +0.037R  (bps net  +0.038R)
+   + engulfing + quiet              n   631  net  -0.373R  t  -7.08  win  34.5%  gross  +0.008R  (bps net  -0.061R)
+   + engulfing + NY + LIQ target    n   305  net  -0.326R  t  -3.15  win  28.2%  gross  +0.002R  (bps net  -0.041R)
+   + engulfing + post-news + LIQ    n     3  net  +1.669R  t   0.76  win  66.7%  gross  +2.116R  (bps net  +2.627R)
+── 90m Rev ──
+   divergence only                  n 19210  net  -0.678R  t -71.74  win  32.4%  gross  -0.019R  (bps net  -0.139R)
+   + engulfing                      n  3466  net  -0.359R  t -16.08  win  33.2%  gross  -0.010R  (bps net  -0.075R)
+   + engulfing + NY                 n  1960  net  -0.291R  t  -9.87  win  33.5%  gross  -0.021R  (bps net  -0.070R)
+   + engulfing + post-news          n    24  net  -0.541R  t  -2.33  win  20.8%  gross  -0.333R  (bps net  -0.367R)
+   + engulfing + quiet              n  2975  net  -0.379R  t -15.66  win  33.1%  gross  -0.016R  (bps net  -0.083R)
+   + engulfing + NY + LIQ target    n  1791  net  -0.305R  t  -7.94  win  30.5%  gross  -0.021R  (bps net  -0.067R)
+   + engulfing + post-news + LIQ    n    20  net  -0.579R  t  -2.72  win  25.0%  gross  -0.360R  (bps net  -0.396R)
+── 90m Cont ──
+   divergence only                  n 12328  net  -0.648R  t -54.94  win  31.5%  gross  -0.045R  (bps net  -0.161R)
+   + engulfing                      n  2238  net  -0.462R  t -16.48  win  32.9%  gross  -0.013R  (bps net  -0.097R)
+   + engulfing + NY                 n  1265  net  -0.404R  t -10.81  win  32.8%  gross  -0.024R  (bps net  -0.093R)
+   + engulfing + post-news          n    10  net  -0.331R  t  -0.71  win  40.0%  gross  +0.057R  (bps net  -0.025R)
+   + engulfing + quiet              n  1941  net  -0.483R  t -16.07  win  32.5%  gross  -0.023R  (bps net  -0.112R)
+   + engulfing + NY + LIQ target    n   924  net  -0.426R  t  -7.39  win  28.2%  gross  -0.029R  (bps net  -0.096R)
+   + engulfing + post-news + LIQ    n     8  net  -0.640R  t  -1.51  win  37.5%  gross  -0.204R  (bps net  -0.317R)
+── 60m Rev ──
+   divergence only                  n 26108  net  -0.671R  t -82.63  win  32.7%  gross  -0.012R  (bps net  -0.131R)
+   + engulfing                      n  4458  net  -0.350R  t -17.61  win  33.8%  gross  +0.007R  (bps net  -0.058R)
+   + engulfing + NY                 n  2529  net  -0.300R  t -11.49  win  33.6%  gross  -0.015R  (bps net  -0.066R)
+   + engulfing + post-news          n    41  net  -0.526R  t  -2.77  win  22.0%  gross  -0.309R  (bps net  -0.360R)
+   + engulfing + quiet              n  3843  net  -0.365R  t -16.98  win  33.9%  gross  +0.007R  (bps net  -0.060R)
+   + engulfing + NY + LIQ target    n  2335  net  -0.296R  t  -9.49  win  33.5%  gross  -0.000R  (bps net  -0.047R)
+   + engulfing + post-news + LIQ    n    30  net  -0.470R  t  -1.82  win  23.3%  gross  -0.225R  (bps net  -0.277R)
+── 60m Cont ──
+   divergence only                  n 17213  net  -0.636R  t -63.38  win  32.2%  gross  -0.028R  (bps net  -0.144R)
+   + engulfing                      n  2979  net  -0.491R  t -20.35  win  32.4%  gross  -0.030R  (bps net  -0.117R)
+   + engulfing + NY                 n  1690  net  -0.435R  t -13.56  win  32.4%  gross  -0.040R  (bps net  -0.113R)
+   + engulfing + post-news          n    23  net  -0.444R  t  -1.61  win  34.8%  gross  -0.036R  (bps net  -0.095R)
+   + engulfing + quiet              n  2599  net  -0.496R  t -19.18  win  32.6%  gross  -0.027R  (bps net  -0.118R)
+   + engulfing + NY + LIQ target    n  1335  net  -0.440R  t -10.04  win  30.4%  gross  -0.029R  (bps net  -0.097R)
+   + engulfing + post-news + LIQ    n    19  net  -0.289R  t  -0.79  win  36.8%  gross  +0.120R  (bps net  +0.115R)
+
+══ average net R across the grid, by confirmation (IS, contract, variants with n ≥ 30) ══
+   cycle 6h                         270 variants   mean net R  -0.430   gross R  -0.026
+   cycle 90m                        300 variants   mean net R  -0.441   gross R  -0.026
+   cycle 60m                        328 variants   mean net R  -0.403   gross R  -0.004
+   REV (fade the divergence)        480 variants   mean net R  -0.423   gross R  -0.007
+   CONT (follow the leader)         418 variants   mean net R  -0.425   gross R  -0.031
+   no engulfing                     508 variants   mean net R  -0.482   gross R  -0.004
+   engulfing                        390 variants   mean net R  -0.348   gross R  -0.036
+   news: any                        360 variants   mean net R  -0.421   gross R  -0.022
+   news: post (1–20 min after)      178 variants   mean net R  -0.426   gross R  +0.010
+   news: quiet so far               360 variants   mean net R  -0.426   gross R  -0.027
+   session: all                     449 variants   mean net R  -0.435   gross R  -0.014
+   session: NY 07:00–15:30          449 variants   mean net R  -0.413   gross R  -0.022
+   stop STRUCT                      300 variants   mean net R  -0.517   gross R  -0.028
+   stop CANDLE                      300 variants   mean net R  -0.526   gross R  -0.027
+   stop ATR                         298 variants   mean net R  -0.227   gross R  +0.001
+   target 1R                        180 variants   mean net R  -0.411   gross R  -0.020
+   target 1.5R                      180 variants   mean net R  -0.421   gross R  -0.021
+   target 2R                        180 variants   mean net R  -0.423   gross R  -0.018
+   target 3R                        180 variants   mean net R  -0.434   gross R  -0.022
+   target LIQ (untaken level)       178 variants   mean net R  -0.430   gross R  -0.008
+
+══ D-9 post-news: first NQ/ES divergence at previous-cycle levels within 20 min after a release (IS) ══
+   drift signed for a FADE (+ = reversal works, − = the break continues), daily-ATR units
+   NQ 360m  n  192   +15m +0.0106 ( 1.15)   +30m -0.0002 (-0.02)   +60m -0.0134 (-0.87)   15:55 -0.0212 (-0.53)
+   NQ  90m  n  239   +15m +0.0026 ( 0.36)   +30m -0.0017 (-0.17)   +60m -0.0083 (-0.64)   15:55 -0.0590 (-1.60)
+   NQ  60m  n  259   +15m +0.0093 ( 1.45)   +30m -0.0036 (-0.50)   +60m +0.0025 ( 0.21)   15:55 +0.0224 ( 0.65)
+   ES 360m  n  192   +15m +0.0165 ( 1.62)   +30m +0.0099 ( 0.85)   +60m +0.0002 ( 0.01)   15:55 -0.0147 (-0.38)
+   ES  90m  n  239   +15m +0.0065 ( 0.82)   +30m +0.0056 ( 0.52)   +60m -0.0054 (-0.40)   15:55 -0.0581 (-1.59)
+   ES  60m  n  259   +15m +0.0134 ( 1.97)   +30m -0.0008 (-0.11)   +60m +0.0002 ( 0.02)   15:55 +0.0342 ( 1.03)
+
+══ top 30 IS variants by t (contract costs) ══
+variant (contract costs, MNQ)                  n    freq    netR      t    win    bpsR     x2R    ES_R  yrs+   DSR   $ total
+60m|Rev|raw|Post|All|Atr|1R                   69   8.6/y  +0.017   0.15  62.3%  +0.212  -0.188  -0.034   50%  0.00        35  fail: n>=100,t>=3,years>=60%,x2>0,ES>0,plateau,DSR>=.95
+60m|Rev|raw|Post|Ny|Atr|1R                    69   8.6/y  +0.017   0.15  62.3%  +0.212  -0.188  -0.034   50%  0.00        35  fail: n>=100,t>=3,years>=60%,x2>0,ES>0,plateau,DSR>=.95
+360m|Rev|raw|Post|All|Atr|1.5R                43   5.5/y  +0.003   0.01  51.2%  +0.271  -0.242  -0.240    0%  0.00        28  fail: n>=100,t>=3,years>=60%,x2>0,ES>0,plateau,DSR>=.95
+360m|Rev|raw|Post|Ny|Atr|1.5R                 43   5.5/y  +0.003   0.01  51.2%  +0.271  -0.242  -0.240    0%  0.00        28  fail: n>=100,t>=3,years>=60%,x2>0,ES>0,plateau,DSR>=.95
+60m|Rev|engulf|Post|All|Atr|1.5R              41   5.1/y  -0.019  -0.10  48.8%  +0.182  -0.231  -0.132    0%  0.00        18  fail: n>=100,both_costs>0,t>=3,years>=60%,x2>0,ES>0,plateau,DSR>=.95
+60m|Rev|engulf|Post|Ny|Atr|1.5R               41   5.1/y  -0.019  -0.10  48.8%  +0.182  -0.231  -0.132    0%  0.00        18  fail: n>=100,both_costs>0,t>=3,years>=60%,x2>0,ES>0,plateau,DSR>=.95
+360m|Rev|raw|Post|All|Struct|LIQ              41   5.3/y  -0.180  -0.30  14.6%  +0.519  -0.766  -0.826    0%  0.00        50  fail: n>=100,both_costs>0,t>=3,years>=60%,x2>0,ES>0,plateau,DSR>=.95
+360m|Rev|raw|Post|All|Candle|LIQ              41   5.3/y  -0.180  -0.30  14.6%  +0.519  -0.766  -0.826    0%  0.00        50  fail: n>=100,both_costs>0,t>=3,years>=60%,x2>0,ES>0,plateau,DSR>=.95
+360m|Rev|raw|Post|Ny|Struct|LIQ               41   5.3/y  -0.180  -0.30  14.6%  +0.519  -0.766  -0.826    0%  0.00        50  fail: n>=100,both_costs>0,t>=3,years>=60%,x2>0,ES>0,plateau,DSR>=.95
+360m|Rev|raw|Post|Ny|Candle|LIQ               41   5.3/y  -0.180  -0.30  14.6%  +0.519  -0.766  -0.826    0%  0.00        50  fail: n>=100,both_costs>0,t>=3,years>=60%,x2>0,ES>0,plateau,DSR>=.95
+60m|Rev|raw|Post|All|Atr|3R                   69   8.6/y  -0.071  -0.34  30.4%  +0.136  -0.287  +0.085   50%  0.00        -1  fail: n>=100,both_costs>0,t>=3,years>=60%,x2>0,plateau,DSR>=.95
+60m|Rev|raw|Post|Ny|Atr|3R                    69   8.6/y  -0.071  -0.34  30.4%  +0.136  -0.287  +0.085   50%  0.00        -1  fail: n>=100,both_costs>0,t>=3,years>=60%,x2>0,plateau,DSR>=.95
+60m|Rev|raw|Post|All|Atr|2R                   69   8.6/y  -0.063  -0.37  39.1%  +0.139  -0.275  -0.065  100%  0.00       -22  fail: n>=100,both_costs>0,t>=3,x2>0,ES>0,plateau,DSR>=.95
+60m|Rev|raw|Post|Ny|Atr|2R                    69   8.6/y  -0.063  -0.37  39.1%  +0.139  -0.275  -0.065  100%  0.00       -22  fail: n>=100,both_costs>0,t>=3,x2>0,ES>0,plateau,DSR>=.95
+60m|Rev|engulf|Post|All|Atr|1R                41   5.1/y  -0.059  -0.38  58.5%  +0.182  -0.264  +0.022    0%  0.00        44  fail: n>=100,both_costs>0,t>=3,years>=60%,x2>0,plateau,DSR>=.95
+60m|Rev|engulf|Post|Ny|Atr|1R                 41   5.1/y  -0.059  -0.38  58.5%  +0.182  -0.264  +0.022    0%  0.00        44  fail: n>=100,both_costs>0,t>=3,years>=60%,x2>0,plateau,DSR>=.95
+90m|Rev|raw|Post|All|Atr|LIQ                  44   5.3/y  -0.085  -0.39  38.6%  +0.137  -0.292  -0.350    0%  0.00       -18  fail: n>=100,both_costs>0,t>=3,years>=60%,x2>0,ES>0,plateau,DSR>=.95
+90m|Rev|raw|Post|Ny|Atr|LIQ                   44   5.3/y  -0.085  -0.39  38.6%  +0.137  -0.292  -0.350    0%  0.00       -18  fail: n>=100,both_costs>0,t>=3,years>=60%,x2>0,ES>0,plateau,DSR>=.95
+360m|Rev|raw|Post|All|Atr|1R                  43   5.5/y  -0.059  -0.40  60.5%  +0.199  -0.296  -0.036    0%  0.00        -9  fail: n>=100,both_costs>0,t>=3,years>=60%,x2>0,ES>0,plateau,DSR>=.95
+360m|Rev|raw|Post|Ny|Atr|1R                   43   5.5/y  -0.059  -0.40  60.5%  +0.199  -0.296  -0.036    0%  0.00        -9  fail: n>=100,both_costs>0,t>=3,years>=60%,x2>0,ES>0,plateau,DSR>=.95
+360m|Rev|raw|Post|All|Atr|2R                  43   5.5/y  -0.091  -0.41  39.5%  +0.175  -0.336  -0.177    0%  0.00        16  fail: n>=100,both_costs>0,t>=3,years>=60%,x2>0,ES>0,plateau,DSR>=.95
+360m|Rev|raw|Post|Ny|Atr|2R                   43   5.5/y  -0.091  -0.41  39.5%  +0.175  -0.336  -0.177    0%  0.00        16  fail: n>=100,both_costs>0,t>=3,years>=60%,x2>0,ES>0,plateau,DSR>=.95
+360m|Rev|raw|Post|All|Atr|3R                  43   5.5/y  -0.109  -0.42  30.2%  +0.165  -0.361  -0.328    0%  0.00        27  fail: n>=100,both_costs>0,t>=3,years>=60%,x2>0,ES>0,plateau,DSR>=.95
+360m|Rev|raw|Post|Ny|Atr|3R                   43   5.5/y  -0.109  -0.42  30.2%  +0.165  -0.361  -0.328    0%  0.00        27  fail: n>=100,both_costs>0,t>=3,years>=60%,x2>0,ES>0,plateau,DSR>=.95
+60m|Rev|raw|Post|All|Atr|1.5R                 69   8.6/y  -0.073  -0.50  46.4%  +0.125  -0.282  +0.098  100%  0.00       -63  fail: n>=100,both_costs>0,t>=3,x2>0,plateau,DSR>=.95
+60m|Rev|raw|Post|Ny|Atr|1.5R                  69   8.6/y  -0.073  -0.50  46.4%  +0.125  -0.282  +0.098  100%  0.00       -63  fail: n>=100,both_costs>0,t>=3,x2>0,plateau,DSR>=.95
+360m|Rev|raw|Post|All|Atr|LIQ                 41   5.3/y  -0.139  -0.51  29.3%  +0.102  -0.386  -0.329    0%  0.00        43  fail: n>=100,both_costs>0,t>=3,years>=60%,x2>0,ES>0,plateau,DSR>=.95
+360m|Rev|raw|Post|Ny|Atr|LIQ                  41   5.3/y  -0.139  -0.51  29.3%  +0.102  -0.386  -0.329    0%  0.00        43  fail: n>=100,both_costs>0,t>=3,years>=60%,x2>0,ES>0,plateau,DSR>=.95
+90m|Rev|raw|Post|All|Atr|2R                   46   5.6/y  -0.111  -0.54  37.0%  +0.105  -0.315  -0.318    0%  0.00       -30  fail: n>=100,both_costs>0,t>=3,years>=60%,x2>0,ES>0,plateau,DSR>=.95
+90m|Rev|raw|Post|Ny|Atr|2R                    46   5.6/y  -0.111  -0.54  37.0%  +0.105  -0.315  -0.318    0%  0.00       -30  fail: n>=100,both_costs>0,t>=3,years>=60%,x2>0,ES>0,plateau,DSR>=.95
+
+eligible (all 8 criteria): 0
+nothing selected → by the pre-registration: no edge, no OOS run.
+
+written results/cycle_smt_is.json (10.1s)

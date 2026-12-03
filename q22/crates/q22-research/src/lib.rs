@@ -8,6 +8,7 @@
 //!
 //! [`evaluate`] applies the registered pass criteria (research/PREREGISTRATION.md §4).
 
+pub mod cycle_smt;
 pub mod cycles;
 pub mod pair;
 pub mod sim;

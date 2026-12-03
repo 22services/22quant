@@ -144,6 +144,18 @@ enum Cmd {
         #[arg(long, default_value = "results/study_is.json")]
         out: PathBuf,
     },
+    /// NQ/ES divergence at time-cycle levels with stacked confirmations (Addendum D).
+    /// `--phase is` runs the 2,160-variant grid on IS and selects; `--phase oos` runs only the selected variants.
+    CycleSmt {
+        #[arg(long, default_value = "data/databento/NQ_c1_1m.csv")]
+        nq: PathBuf,
+        #[arg(long, default_value = "data/databento/ES_c1_1m.csv")]
+        es: PathBuf,
+        #[arg(long, default_value = "is")]
+        phase: String,
+        #[arg(long, default_value = "results")]
+        out: PathBuf,
+    },
     /// "Time cycles" study (research/PREREGISTRATION.md, Addendum C): does the next cycle reach
     /// for the previous cycle's high/low, and does "hold" vs "raid" predict the next move?
     /// Reports IS and OOS side by side, as registered.
@@ -222,6 +234,205 @@ fn load_pair(nq: &std::path::Path, es: &std::path::Path, cost: &str) -> Result<q
         }
         x => anyhow::bail!("--cost must be contract or bps, got {x}"),
     })
+}
+
+/// Addendum D. IS: grid, criteria, selection (≤ 3). OOS: only the selected variants, once.
+fn cycle_smt(nq: &std::path::Path, es: &std::path::Path, phase: &str, out: &std::path::Path) -> Result<()> {
+    use q22_core::stats::deflated_sharpe;
+    use q22_research::cycle_smt::{self as cs, Dir, Key, News, Sess, Stop, Target, VarStats};
+    use q22_research::pair::{ES, NQ};
+    let t0 = std::time::Instant::now();
+    let pc = load_pair(nq, es, "contract")?;
+    let pb = load_pair(nq, es, "bps")?;
+    let d = |y, m, dd| NaiveDate::from_ymd_opt(y, m, dd).unwrap();
+    let sel_path = out.join("cycle_smt_selected.json");
+    let (label, days) = match phase {
+        "is" => ("IS 2010-06 → 2018-12", pc.usable_days(d(2010, 6, 7), d(2018, 12, 31))),
+        "oos" => ("OOS 2019-01 → 2026-07", pc.usable_days(d(2019, 1, 2), d(2026, 7, 9))),
+        x => anyhow::bail!("--phase must be is or oos, got {x}"),
+    };
+    let grid = cs::grid();
+    let keys: Vec<Key> = if phase == "is" {
+        grid.clone()
+    } else {
+        let v: serde_json::Value = serde_json::from_str(&anyhow::Context::with_context(std::fs::read_to_string(&sel_path), || format!("{} missing: run --phase is first", sel_path.display()))?)?;
+        let ids: Vec<String> = v["selected"].as_array().map(|a| a.iter().filter_map(|x| x["id"].as_str().map(String::from)).collect()).unwrap_or_default();
+        if ids.is_empty() {
+            println!("IS selected nothing — by the pre-registration there is no OOS run.");
+            return Ok(());
+        }
+        grid.iter().filter(|k| ids.contains(&k.id())).copied().collect()
+    };
+    println!("{label}: {} sessions, {} variants (loaded in {:.1}s)", days.len(), keys.len(), t0.elapsed().as_secs_f64());
+    let rel_c = cs::release_map(&pc, &days);
+    let rel_b = cs::release_map(&pb, &days);
+    println!("news releases detected (08:30/10:00/14:00 ET, NQ range ≥ 3× prior 30-min mean): {} on {} sessions", rel_c.values().map(|v| v.len()).sum::<usize>(), rel_c.len());
+    let s_nq_c = cs::all_signals(&pc, NQ, ES, &days);
+    let s_nq_b = cs::all_signals(&pb, NQ, ES, &days);
+    let s_es_c = cs::all_signals(&pc, ES, NQ, &days);
+    for (k, v) in &s_nq_c {
+        println!("  signals {:>3}m {:?} {:<6}: {:>6}", k.0, k.1, if k.2 { "engulf" } else { "raw" }, v.len());
+    }
+    let c = cs::run_grid(&pc, NQ, &s_nq_c, &rel_c, &keys);
+    let b = cs::run_grid(&pb, NQ, &s_nq_b, &rel_b, &keys);
+    let e = cs::run_grid(&pc, ES, &s_es_c, &rel_c, &keys);
+    println!("grid simulated in {:.1}s", t0.elapsed().as_secs_f64());
+    let n_trials = grid.len() + 36; // 1,080 registered variants (Addendum D; D-9 corrects the count) + 36 earlier
+    let srs: Vec<f64> = c.iter().filter(|s| s.n >= 30).map(|s| s.sr).collect();
+    let msr = srs.iter().sum::<f64>() / srs.len().max(1) as f64;
+    let var_sr = srs.iter().map(|x| (x - msr).powi(2)).sum::<f64>() / (srs.len().max(2) - 1) as f64;
+    let dsr = |s: &VarStats| if s.n >= 2 { deflated_sharpe(s.sr, s.n, n_trials, var_sr, s.skew, s.kurt) } else { (0.0, 0.0) };
+    // plateau: median net R of the 15 stop × target siblings
+    let mut cells: std::collections::BTreeMap<String, Vec<f64>> = Default::default();
+    for (k, s) in keys.iter().zip(&c) {
+        cells.entry(k.cell()).or_default().push(if s.n > 0 { s.mean_r } else { f64::NAN });
+    }
+    let median = |v: &[f64]| {
+        let mut w: Vec<f64> = v.iter().copied().filter(|x| x.is_finite()).collect();
+        w.sort_by(|a, b| a.partial_cmp(b).unwrap());
+        if w.is_empty() { f64::NAN } else { w[w.len() / 2] }
+    };
+    let crit = |i: usize| -> Vec<(&'static str, bool)> {
+        let (sc, sb, se) = (&c[i], &b[i], &e[i]);
+        vec![
+            ("n>=100", sc.n >= 100),
+            ("both_costs>0", sc.mean_r > 0.0 && sb.mean_r > 0.0),
+            ("t>=3", sc.t >= 3.0),
+            ("years>=60%", sc.years_pos >= 0.6),
+            ("x2>0", sc.mean_r_x2 > 0.0),
+            ("ES>0", se.n >= 30 && se.mean_r > 0.0),
+            ("plateau", median(&cells[&keys[i].cell()]) > 0.0),
+            ("DSR>=.95", dsr(sc).0 >= 0.95),
+        ]
+    };
+    let row = |i: usize| {
+        let (sc, sb, se) = (&c[i], &b[i], &e[i]);
+        let fails: Vec<&str> = crit(i).into_iter().filter(|x| !x.1).map(|x| x.0).collect();
+        format!(
+            "{:<42} {:>5} {:>5.1}/y {:>+7.3} {:>6.2} {:>5.1}% {:>+7.3} {:>+7.3} {:>+7.3} {:>4.0}% {:>5.2} {:>9.0}  {}",
+            keys[i].id(),
+            sc.n,
+            sc.per_year,
+            sc.mean_r,
+            sc.t,
+            sc.win * 100.0,
+            sb.mean_r,
+            sc.mean_r_x2,
+            se.mean_r,
+            sc.years_pos * 100.0,
+            dsr(sc).0,
+            sc.usd,
+            if fails.is_empty() { "ELIGIBLE".to_string() } else { format!("fail: {}", fails.join(",")) }
+        )
+    };
+    let head = format!("{:<42} {:>5} {:>7} {:>7} {:>6} {:>6} {:>7} {:>7} {:>7} {:>5} {:>5} {:>9}", "variant (contract costs, MNQ)", "n", "freq", "netR", "t", "win", "bpsR", "x2R", "ES_R", "yrs+", "DSR", "$ total");
+    let mut report = serde_json::Map::new();
+    if phase == "is" {
+        let pos = c.iter().filter(|s| s.n >= 30 && s.mean_r > 0.0).count();
+        let with_n = c.iter().filter(|s| s.n >= 30).count();
+        println!("\nvariants with n ≥ 30: {with_n}; net positive (contract): {pos} ({:.0}%); t ≥ 2: {}; t ≥ 3: {}", 100.0 * pos as f64 / with_n.max(1) as f64, c.iter().filter(|s| s.n >= 30 && s.t >= 2.0).count(), c.iter().filter(|s| s.n >= 30 && s.t >= 3.0).count());
+        println!("cross-grid SD of per-trade Sharpe {:.4}; best-of-{n_trials}-noise benchmark SR {:.4}", var_sr.sqrt(), q22_core::stats::expected_max_sharpe(n_trials, var_sr));
+        // confirmation ladder (descriptive)
+        println!("\n══ confirmation ladder (IS, NQ, contract costs, STRUCT stop, 2R unless noted) ══");
+        let find = |cy: u16, dir: Dir, en: bool, nw: News, ss: Sess, tg: Target| grid.iter().position(|k| k.cycle == cy && k.dir == dir && k.engulf == en && k.news == nw && k.sess == ss && k.stop == Stop::Struct && k.target == tg).unwrap();
+        for cy in [360u16, 90, 60] {
+            for dir in [Dir::Rev, Dir::Cont] {
+                println!("── {cy}m {dir:?} ──");
+                for (lbl, en, nw, ss, tg) in [
+                    ("divergence only", false, News::Any, Sess::All, Target::R(2.0)),
+                    ("+ engulfing", true, News::Any, Sess::All, Target::R(2.0)),
+                    ("+ engulfing + NY", true, News::Any, Sess::Ny, Target::R(2.0)),
+                    ("+ engulfing + post-news", true, News::Post, Sess::All, Target::R(2.0)),
+                    ("+ engulfing + quiet", true, News::Quiet, Sess::All, Target::R(2.0)),
+                    ("+ engulfing + NY + LIQ target", true, News::Any, Sess::Ny, Target::Liq),
+                    ("+ engulfing + post-news + LIQ", true, News::Post, Sess::All, Target::Liq),
+                ] {
+                    let i = find(cy, dir, en, nw, ss, tg);
+                    println!("   {:<32} n {:>5}  net {:>+7.3}R  t {:>6.2}  win {:>5.1}%  gross {:>+7.3}R  (bps net {:>+7.3}R)", lbl, c[i].n, c[i].mean_r, c[i].t, c[i].win * 100.0, c[i].gross_r, b[i].mean_r);
+                }
+            }
+        }
+        // marginal effect of each confirmation, averaged over everything else (n ≥ 30)
+        println!("\n══ average net R across the grid, by confirmation (IS, contract, variants with n ≥ 30) ══");
+        let avg = |f: &dyn Fn(&Key) -> bool| {
+            let v = keys.iter().zip(&c).filter(|(k, s)| s.n >= 30 && f(k)).map(|(_, s)| (s.mean_r, s.gross_r)).collect::<Vec<_>>();
+            let n = v.len().max(1) as f64;
+            (v.len(), v.iter().map(|z| z.0).sum::<f64>() / n, v.iter().map(|z| z.1).sum::<f64>() / n)
+        };
+        type Pred = Box<dyn Fn(&Key) -> bool>;
+        let groups: Vec<(&str, Pred)> = vec![
+            ("cycle 6h", Box::new(|k: &Key| k.cycle == 360)),
+            ("cycle 90m", Box::new(|k: &Key| k.cycle == 90)),
+            ("cycle 60m", Box::new(|k: &Key| k.cycle == 60)),
+            ("REV (fade the divergence)", Box::new(|k: &Key| k.dir == Dir::Rev)),
+            ("CONT (follow the leader)", Box::new(|k: &Key| k.dir == Dir::Cont)),
+            ("no engulfing", Box::new(|k: &Key| !k.engulf)),
+            ("engulfing", Box::new(|k: &Key| k.engulf)),
+            ("news: any", Box::new(|k: &Key| k.news == News::Any)),
+            ("news: post (1–20 min after)", Box::new(|k: &Key| k.news == News::Post)),
+            ("news: quiet so far", Box::new(|k: &Key| k.news == News::Quiet)),
+            ("session: all", Box::new(|k: &Key| k.sess == Sess::All)),
+            ("session: NY 07:00–15:30", Box::new(|k: &Key| k.sess == Sess::Ny)),
+            ("stop STRUCT", Box::new(|k: &Key| k.stop == Stop::Struct)),
+            ("stop CANDLE", Box::new(|k: &Key| k.stop == Stop::Candle)),
+            ("stop ATR", Box::new(|k: &Key| k.stop == Stop::Atr)),
+            ("target 1R", Box::new(|k: &Key| k.target == Target::R(1.0))),
+            ("target 1.5R", Box::new(|k: &Key| k.target == Target::R(1.5))),
+            ("target 2R", Box::new(|k: &Key| k.target == Target::R(2.0))),
+            ("target 3R", Box::new(|k: &Key| k.target == Target::R(3.0))),
+            ("target LIQ (untaken level)", Box::new(|k: &Key| k.target == Target::Liq)),
+        ];
+        for (lbl, f) in &groups {
+            let (n, m, g) = avg(f.as_ref());
+            println!("   {lbl:<30} {n:>5} variants   mean net R {m:>+7.3}   gross R {g:>+7.3}");
+        }
+        // D-9 (exploratory): first divergence in the 20 minutes after a detected release
+        println!("\n══ D-9 post-news: first NQ/ES divergence at previous-cycle levels within 20 min after a release (IS) ══");
+        println!("   drift signed for a FADE (+ = reversal works, − = the break continues), daily-ATR units");
+        let mut pn = vec![];
+        for (x, y, lbl) in [(NQ, ES, "NQ"), (ES, NQ, "ES")] {
+            for spec in q22_research::cycles::SPECS {
+                let r = cs::post_news_drift(&pc, x, y, &days, &rel_c, spec);
+                println!("   {lbl} {:>3}m  n {:>4}   +15m {:>+7.4} ({:>5.2})   +30m {:>+7.4} ({:>5.2})   +60m {:>+7.4} ({:>5.2})   15:55 {:>+7.4} ({:>5.2})", r.cycle, r.n, r.mean[0], r.t[0], r.mean[1], r.t[1], r.mean[2], r.t[2], r.mean[3], r.t[3]);
+                pn.push(json!({"instrument": lbl, "drift": r}));
+            }
+        }
+        report.insert("d9_post_news".into(), json!(pn));
+        let mut order: Vec<usize> = (0..keys.len()).filter(|&i| c[i].n >= 30).collect();
+        order.sort_by(|a, b2| c[*b2].t.partial_cmp(&c[*a].t).unwrap());
+        println!("\n══ top 30 IS variants by t (contract costs) ══\n{head}");
+        for &i in order.iter().take(30) {
+            println!("{}", row(i));
+        }
+        let eligible: Vec<usize> = order.iter().copied().filter(|&i| crit(i).iter().all(|x| x.1)).collect();
+        println!("\neligible (all 8 criteria): {}", eligible.len());
+        let selected: Vec<usize> = eligible.iter().copied().take(3).collect();
+        for &i in &selected {
+            println!("SELECTED → {}", row(i));
+        }
+        if selected.is_empty() {
+            println!("nothing selected → by the pre-registration: no edge, no OOS run.");
+        }
+        let sel_json: Vec<serde_json::Value> = selected.iter().map(|&i| json!({"id": keys[i].id(), "key": keys[i], "is_contract": c[i], "is_bps": b[i], "is_es": e[i], "dsr": dsr(&c[i]).0})).collect();
+        std::fs::create_dir_all(out)?;
+        std::fs::write(&sel_path, serde_json::to_string_pretty(&json!({"selected": sel_json, "eligible": eligible.len(), "n_trials": n_trials, "var_sr": var_sr}))?)?;
+        report.insert("variants".into(), json!(keys.iter().enumerate().map(|(i, k)| json!({"id": k.id(), "contract": c[i], "bps": b[i], "es": e[i], "dsr": dsr(&c[i]).0})).collect::<Vec<_>>()));
+    } else {
+        println!("\n══ OOS, selected variants only (pass: net R > 0 both costs, t ≥ 2.4, ES > 0) ══\n{head}");
+        for i in 0..keys.len() {
+            let pass = c[i].mean_r > 0.0 && b[i].mean_r > 0.0 && c[i].t >= 2.4 && e[i].mean_r > 0.0;
+            println!("{}  → OOS {}", row(i), if pass { "PASS" } else { "FAIL" });
+            for (y, (n, r)) in &c[i].years {
+                print!("  {y}: {n} tr {r:+.1}R");
+            }
+            println!();
+        }
+        report.insert("oos".into(), json!(keys.iter().enumerate().map(|(i, k)| json!({"id": k.id(), "contract": c[i], "bps": b[i], "es": e[i]})).collect::<Vec<_>>()));
+    }
+    let path = out.join(format!("cycle_smt_{phase}.json"));
+    std::fs::write(&path, serde_json::to_string_pretty(&serde_json::Value::Object(report))?)?;
+    println!("\nwritten {} ({:.1}s)", path.display(), t0.elapsed().as_secs_f64());
+    Ok(())
 }
 
 fn cycles(nq: &std::path::Path, es: &std::path::Path, cost: &str, out: &std::path::Path) -> Result<()> {
@@ -529,6 +740,7 @@ async fn main() -> Result<()> {
         Cmd::Databento { input, root, out, adjust } => tokio::task::spawn_blocking(move || databento(&input, &root, &out, &adjust)).await??,
         Cmd::Study { nq, es, from, to, force_oos, only, cost, out } => tokio::task::spawn_blocking(move || study(&nq, &es, from, to, force_oos, only, &cost, &out)).await??,
         Cmd::Cycles { nq, es, cost, out } => tokio::task::spawn_blocking(move || cycles(&nq, &es, &cost, &out)).await??,
+        Cmd::CycleSmt { nq, es, phase, out } => tokio::task::spawn_blocking(move || cycle_smt(&nq, &es, &phase, &out)).await??,
         Cmd::Check { config } => {
             let cfg = appcfg::AppConfig::load(&config)?;
             checklist(&cfg)?;

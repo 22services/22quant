@@ -70,6 +70,7 @@ signal, every block and its reason, fills, the account buffer and the equity cur
 | `q22 databento --input … --root NQ --out … [--adjust panama\|ratio]` | Databento all-contract OHLCV-1m → continuous front month: volume roll without look-ahead, Panama or ratio back-adjustment, plus a roll log. |
 | `q22 study [--cost contract\|bps]` | The pre-registered NQ/ES event studies (SMT/SSMT, relative value, lead–lag, gaps), with placebo and null groups. **In-sample only** unless `--force-oos`. |
 | `q22 cycles [--cost bps\|contract]` | The "time cycles" study (Addendum C): does the next cycle (6 h, 90 min, 60 min) reach for the previous high/low, and does "hold" vs "raid" predict the next move? Day-swap nulls, placebo levels, trades, plus the exploratory SMT split and arcsine-law timing. Reports IS and OOS side by side. |
+| `q22 cycle-smt --phase is\|oos` | NQ/ES divergence at cycle levels with stacked confirmations (engulfing, news, session, 3 stops × 5 targets; Addendum D). `is` runs the 1,080-variant grid and selects; `oos` runs only what IS selected. |
 | `q22 broker-check -c …` | Connects to the configured broker (ProjectX, Rithmic, Tradovate, Bybit) and prints the account, positions and recent bars. **Read-only.** |
 
 All commands are run as `cargo run --release -p q22-app -- <command> …`, or use
@@ -368,6 +369,31 @@ Exploratory checks (D-8). Both periods had been seen, so none of these is valida
   * It is a candidate for forward paper-trading, not a result.
 * **After 16:00 ET**, the direction of a take persists, held or not: t 2.3–3.8, replicated.
   It is about 3–4 NQ points, in thin liquidity, inside most firms' flat window. Not traded.
+
+### 7.7 NQ/ES divergence at cycle levels + stacked confirmations: no edge
+
+This was a pre-registered grid (Addendum D) of **1,080 variants**. Each one combines:
+* divergence at the previous 6 h / 90 min / 60 min cycle's high or low, faded or followed;
+* with or without a 5-minute engulfing confirmation;
+* any time, 1–20 minutes after a detected news release, or quiet so far;
+* all sessions, or NY only;
+* one of 3 stop types (structure, candle, 0.10 ATR);
+* one of 5 targets (1R, 1.5R, 2R, 3R, nearest untaken liquidity).
+
+Selection used IS only, needed t ≥ 3, ES replication, a plateau and a Deflated Sharpe ≥ 0.95.
+Results are in `results/cycle_smt_is.txt` (`q22 cycle-smt --phase is`).
+
+| | Result |
+|---|---|
+| Eligible variants | **0**, so nothing was run out of sample |
+| Net positive, contract costs (n ≥ 30) | 4 / 898; best t = 0.15 |
+| Net positive, today's bps costs (n ≥ 100) | 34 / 720; best t = 1.77, and its ES mirror loses −0.34R |
+| Gross R before costs, all variants | **−0.21 … +0.08** |
+
+The confirmations change the cost per trade, not the direction:
+* Engulfing lifts net R from −0.48 to −0.35 on average, but gross R goes from −0.004 to −0.036.
+* After news, a fade gains about 0.01 ATR for 15 minutes (1–5 NQ points), then the gain
+  vanishes.
 
 ## 8. Earlier results on free data (2020–23 index CFDs, BTC)
 

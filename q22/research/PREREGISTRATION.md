@@ -494,3 +494,36 @@ grid. The only untouched data starts after 2026-07-09.
 
 A *confirmation ladder* (base → +engulfing → +news → +liquidity target, at STRUCT stop and 2R) is
 reported descriptively for IS.
+
+### Addendum D — results (2026-12-03)
+
+**D-9: a counting error, not a design change.** The grid above is 3 × 2 × 2 × 3 × 2 × 3 × 5 =
+**1,080** variants, not 2,160 (an arithmetic slip when writing). The code ran exactly the
+registered grid. The Deflated Sharpe uses 1,080 + 36 = 1,116 trials.
+
+Run with `q22 cycle-smt --phase is`; raw output in `results/cycle_smt_is.{txt,json}`. The run
+took 35 s on 2,178 IS sessions.
+
+**Selection: 0 eligible variants, so there is no OOS run.**
+* Under contract costs, 4 of 898 variants (with n ≥ 30) are net positive. None reaches t ≥ 2; the
+  best is +0.017R at t 0.15.
+* Under the bps model, 34 of 720 variants with n ≥ 100 are positive. The best is
+  `90m|Cont|raw|Quiet|Ny|Atr|3R` at +0.048R, t 1.77, with its ES mirror at −0.34R. That is below
+  the best-of-720 expected from noise alone.
+* **Gross R (before any cost) lies between −0.21 and +0.08 across all 720 variants.** The
+  confirmations do not create a directional edge; they only change how much cost each trade
+  carries:
+  * Engulfing: average gross −0.036R vs −0.004R without it. Its better net R comes from fewer
+    trades with wider stops.
+  * ATR stop: gross +0.001R. The same cost effect.
+  * Liquidity target: gross −0.008R, against −0.018 to −0.022R for the fixed 1–3R targets.
+  * Post-news: gross +0.010R, on very small samples.
+
+**D-9 (exploratory): post-news divergences.** The grid tested news poorly. The first divergence
+of a cycle usually happens *before* 08:30, so post-news filters left only 6–69 trades. A direct
+check looked at the first NQ/ES divergence at previous-cycle levels within 20 minutes after each
+detected release (192–259 events per cycle length, IS).
+* A fade gains +0.003 to +0.017 ATR at +15 minutes in all 6 rows (t 0.36–1.97).
+* That is gone by +30 to +60 minutes.
+* It amounts to a knee-jerk reversal worth about 1–5 NQ points: smaller than costs and slippage
+  right after a release.

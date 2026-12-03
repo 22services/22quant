@@ -31,10 +31,10 @@ pub struct CycleSpec {
 pub const SPECS: [CycleSpec; 3] = [CycleSpec { name: "6h sessions", len: 360, w: 60 }, CycleSpec { name: "90-min quarters", len: 90, w: 15 }, CycleSpec { name: "60-min", len: 60, w: 10 }];
 
 /// Session end (17:00 ET) in session minutes.
-const SM_END: u16 = 1380;
+pub(crate) const SM_END: u16 = 1380;
 
 /// `[start, end)` bar indices of each cycle in day `d`, with its index; empty cycles skipped.
-fn cycles(p: &Pair, d: usize, len: u16) -> Vec<(usize, usize, usize)> {
+pub(crate) fn cycles(p: &Pair, d: usize, len: u16) -> Vec<(usize, usize, usize)> {
     let day = &p.days[d];
     let mut out = vec![];
     let mut k = 0usize;
@@ -61,7 +61,7 @@ fn cycles(p: &Pair, d: usize, len: u16) -> Vec<(usize, usize, usize)> {
     out
 }
 
-fn hl(p: &Pair, x: usize, a: usize, b: usize) -> (f64, f64) {
+pub(crate) fn hl(p: &Pair, x: usize, a: usize, b: usize) -> (f64, f64) {
     p.px[x][a..b].iter().fold((f64::MIN, f64::MAX), |(h, l), r| (h.max(r.h), l.min(r.l)))
 }
 
