@@ -409,3 +409,88 @@ validated. Anything worth pursuing needs data after 2026-07-09.
 **Trial count.** 30 earlier trials + 6 registered cycle trials = 36. The D-8 diagnostics are not
 trading rules. If a D-8 candidate is ever traded, its Deflated Sharpe counts at least
 36 + 24 (SMT cells) trials, and it must first pass on data after 2026-07-09.
+
+## Addendum D — NQ/ES divergence at time-cycle levels, with stacked confirmations (written 2026-12-03, before any result was computed)
+
+**The request.** Use NQ/ES divergence at time-cycle levels only, and add confirmations until an
+edge appears:
+* an engulfing candle after the divergence;
+* news (a release in the last ~15 minutes, or a quiet day);
+* targets at liquidity that has not been taken ("clean" highs and lows);
+* several stop types and reward:risk ratios.
+
+Adding filters until something works is the textbook way to manufacture a false edge. So the whole
+grid is fixed here, every variant is counted as a trial, selection uses IS only, and at most three
+variants see OOS once.
+
+**Event — cycle divergence.**
+* Cycles are those of Addendum C: 6 h, 90 min and 60 min.
+* Within cycle k, the event is the first 1-minute bar at which exactly one index has traded beyond
+  its own cycle k−1 high (or low) by at least 1 tick, cumulatively since the cycle opened, and the
+  other has not.
+* One signal per cycle at most: the first event that becomes a signal.
+* The traded instrument is NQ. Replication swaps the roles and trades ES.
+
+**Direction (2).**
+* **REV** (classic SMT): fade the side where the divergence happened, i.e. short at highs and long
+  at lows, whichever index led.
+* **CONT**: only when the traded index is the leader, trade in the direction of its break.
+
+**Confirmations.**
+* **Engulfing (2): off / on.**
+  * Off: the signal is the event bar.
+  * On: the signal is the first 5-minute candle, clock-aligned and completed within 30 minutes of
+    the event and inside the cycle, that engulfs the previous candle's body in the trade
+    direction. Its close must not be beyond its open in the wrong direction, and the other index
+    must still not have taken its level at the candle's close.
+* **News (3): any / post / quiet.** News is detected causally from the data, because no calendar
+  is available. A scheduled minute (08:30, 10:00 or 14:00 ET) is a release when its 1-minute NQ
+  range is at least 3× the mean 1-minute range of the 30 minutes before it.
+  * Post: the signal is 1–20 minutes after a release.
+  * Quiet: no release so far in the session at the signal time.
+* **Session (2): all / NY.** NY means signals from 07:00 to 15:30 ET.
+
+**Execution.**
+* Entry is the next 1-minute open after the signal.
+* The exit is the stop, the target or 15:55 ET, whichever comes first.
+* There are no overlapping trades within a variant: a signal is skipped while the previous trade
+  is open.
+
+**Stops (3).** Every stop is widened to at least 0.03 × daily ATR.
+* **STRUCT**: 1 tick beyond the traded index's extreme between the event bar and the signal bar.
+* **CANDLE**: 1 tick beyond the confirmation candle (the 5-minute engulfing candle, or the event
+  bar when engulfing is off).
+* **ATR**: 0.10 × daily ATR.
+
+**Targets (5).**
+* 1R, 1.5R, 2R and 3R.
+* **LIQ**: the nearest *untaken* level in the trade direction at least 1R away. Candidate levels
+  are the highs and lows of today's completed cycles at the same cycle length, plus the previous
+  session's high and low. A level counts as untaken if nothing has traded through it since it
+  formed. If there is no such level, there is no trade.
+
+**Grid.** 3 × 2 × 2 × 3 × 2 × 3 × 5 = **2,160 variants**. The trial count for the Deflated Sharpe
+is 2,160 + 36 earlier = 2,196.
+
+**Selection (IS 2010-06 → 2018-12 only).** A variant is *eligible* only if all of these hold:
+1. n ≥ 100 trades;
+2. net mean R > 0 under **both** cost models, with t ≥ 3.0 under the contract model (the
+   multiple-testing hurdle of Harvey, Liu & Zhu, 2016);
+3. at least 60% of years with ≥ 10 trades are positive;
+4. net R > 0 with costs ×2;
+5. ES replication (same variant, roles swapped) has net R > 0;
+6. plateau: the median net R of its 15 stop × target siblings is > 0;
+7. Deflated Sharpe (per-trade Sharpe, 2,196 trials, using the variance of Sharpe ratios across
+   the grid) is ≥ 0.95.
+
+If nothing is eligible, the answer is "no edge" and nothing is run out of sample. Otherwise, the
+(at most) 3 eligible variants with the highest IS t go to OOS once.
+
+**OOS pass (2019-01 → 2026-07):** net R > 0 under both cost models; t ≥ 2.4 under the contract
+model (Bonferroni over 3); ES replication > 0.
+
+**Caveat.** Addendum C already looked at OOS cycle statistics in aggregate, though not at this
+grid. The only untouched data starts after 2026-07-09.
+
+A *confirmation ladder* (base → +engulfing → +news → +liquidity target, at STRUCT stop and 2R) is
+reported descriptively for IS.
