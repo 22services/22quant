@@ -426,6 +426,15 @@ A full run takes about 25 s, almost all of it loading 16 years of data. The back
 **No edge survived.** This is the honest version of "1,989 tested, 1,936 dead, 10 passed". With
 3,276 tries, luck alone produces a t of about 2.8, which is exactly where the best strategies sit.
 
+**Round 2** (Addendum F, +24 ideas, 3,456 strategies, 4,572 trials): 1,200 profitable → 54 within
+drawdown → **0** through the gates.
+* The strongest candidate of the project was "≥ 0.5 ATR from the prior close at 11:00 → follow
+  (trend day)", at IS t 3.77. It was given **one** pre-registered OOS test (Addendum G, `q22
+  confirm`). NQ 2019–26 gave +0.26 R/trade, t 2.17, +126R. It still **fails**: the bar was 2.58,
+  ES is flat and the drawdown is 33R.
+* It is a real but modest momentum effect, already covered by the P3 noise breakout, not a new
+  edge.
+
 ## 8. Earlier results on free data (2020–23 index CFDs, BTC)
 
 The data is public and free (see [`data/README.md`](data/README.md)). Costs are always

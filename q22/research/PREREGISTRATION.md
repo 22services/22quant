@@ -674,3 +674,22 @@ Even a pass would be *one confirmed candidate*, not a deployable bot. It would a
 * prop sizing that keeps its drawdown under the account's limit.
 
 A fail closes this idea. It is not tuned further.
+
+### Addendum G — result (2026-12-07), run once with `q22 confirm --ids 3143,3173`
+
+Raw output: `results/confirm_G.{txt,json}`. **Both fail. The idea is closed.**
+
+* **G1** stayed profitable out of sample, but not strongly enough:
+  * NQ OOS (bps): +0.262 R/trade, t 2.17, n 482, +126R total, 6 of 8 years positive. Half of the
+    total comes from 2024–2026.
+  * The bar was t ≥ 2.58. The same rule on ES is flat (+0.034R, t 0.28; −0.007R under contract
+    costs).
+  * Max drawdown is 32.6R. At $250/R that is far beyond a $2,000 prop limit. A size that fits
+    would be about $60/R.
+* **G2** (prop-sized): NQ OOS +0.097R, t 1.27; ES +0.046R. FAIL.
+
+**Interpretation.** The trend-day effect on NQ decays out of sample (from +0.50R to +0.26R) but
+does not vanish, and it does not transfer to ES. That fits a real but modest intraday-momentum
+effect, the one our P3 noise breakout already harvests. It does not fit a new, independent edge.
+It stays dead by the rule written before the test. If it is ever revisited, it must be on data
+after 2026-07-09 (paper trading).

@@ -40,6 +40,17 @@ pub enum Rule {
     Cycle(u16),
     Smt(bool), // true = prior-day levels, false = 30-minute opening range
     Burst(f64),
+    // round 2 (Addendum F)
+    TurnOfMonth,
+    OvernightRet(f64),
+    PrevLastHour,
+    Nr7,
+    InsideDay,
+    PrevDayMove,
+    OpenReversal,
+    SmallOr,
+    PrevCloseDev(u16),
+    LateMomentum,
 }
 
 #[derive(Clone, Copy, Debug)]
@@ -61,6 +72,16 @@ impl Idea {
             Rule::Cycle(_) => "cycle",
             Rule::Smt(_) => "smt",
             Rule::Burst(_) => "burst",
+            Rule::TurnOfMonth => "calendar",
+            Rule::OvernightRet(_) => "overnight_ret",
+            Rule::PrevLastHour => "prev_last_hour",
+            Rule::Nr7 => "nr7",
+            Rule::InsideDay => "inside_day",
+            Rule::PrevDayMove => "prev_day_move",
+            Rule::OpenReversal => "open_reversal",
+            Rule::SmallOr => "small_or",
+            Rule::PrevCloseDev(_) => "prev_close_dev",
+            Rule::LateMomentum => "late_momentum",
         }
     }
     pub fn name(&self) -> String {
@@ -75,6 +96,16 @@ impl Idea {
             Rule::Cycle(l) => format!("Cycle {l}m break"),
             Rule::Smt(pd) => format!("NQ/ES divergence {}", if pd { "prior-day" } else { "OR30" }),
             Rule::Burst(k) => format!("15m burst ≥{k:.2} ATR"),
+            Rule::TurnOfMonth => "Turn of month (long)".into(),
+            Rule::OvernightRet(k) => format!("Overnight move ≥{k:.2} ATR"),
+            Rule::PrevLastHour => "Prior day last hour".into(),
+            Rule::Nr7 => "NR7 → OR30 break".into(),
+            Rule::InsideDay => "Inside day → prior H/L break".into(),
+            Rule::PrevDayMove => "Prior day move ≥1 ATR".into(),
+            Rule::OpenReversal => "Opening move @10:00".into(),
+            Rule::SmallOr => "Small OR30 (<0.25 ATR) break".into(),
+            Rule::PrevCloseDev(sm) => format!("≥0.5 ATR from prior close @{}", clock(sm)),
+            Rule::LateMomentum => "Late momentum @15:25".into(),
         };
         format!("{r} {}", if self.follow { "follow" } else { "fade" })
     }
@@ -113,6 +144,16 @@ pub fn scout() -> Vec<Idea> {
     for k in [0.25, 0.40] {
         rules.push(Rule::Burst(k));
     }
+    // round 2 (Addendum F)
+    rules.push(Rule::TurnOfMonth);
+    for k in [0.25, 0.50] {
+        rules.push(Rule::OvernightRet(k));
+    }
+    rules.extend([Rule::PrevLastHour, Rule::Nr7, Rule::InsideDay, Rule::PrevDayMove, Rule::OpenReversal, Rule::SmallOr]);
+    for t in [1020, 1140] {
+        rules.push(Rule::PrevCloseDev(t));
+    }
+    rules.push(Rule::LateMomentum);
     rules.into_iter().flat_map(|rule| [true, false].map(|follow| Idea { rule, follow })).collect()
 }
 
@@ -374,6 +415,79 @@ fn signal(p: &Pair, x: usize, d: usize, rule: Rule) -> Option<(usize, f64)> {
             }
             None
         }
+        Rule::TurnOfMonth => {
+            let m = day.date.month();
+            let last = p.days.get(d + 1).map_or(false, |n| n.date.month() != m); // the trading calendar is known in advance
+            let nth = (0..=d).rev().take_while(|&j| p.days[j].date.month() == m).count();
+            (last || nth <= 3).then_some((rs, 1.0))
+        }
+        Rule::OvernightRet(k) => {
+            let m = open - px[day.start].o;
+            (m.abs() >= k * atr && m != 0.0).then_some((rs, m.signum()))
+        }
+        Rule::PrevLastHour => {
+            let a1 = p.at_minute(d - 1, 1260)?;
+            let (_, b1) = range(p, d - 1, 1260, 1320);
+            if b1 <= a1 + 30 {
+                return None;
+            }
+            let m = p.px[x][b1 - 1].c - p.px[x][a1].o;
+            (m != 0.0).then_some((rs, m.signum()))
+        }
+        Rule::Nr7 | Rule::SmallOr => {
+            if let Rule::Nr7 = rule {
+                if d < 7 {
+                    return None;
+                }
+                let r = |j: usize| p.days[j].high[x] - p.days[j].low[x];
+                if !((d - 7)..(d - 1)).all(|j| r(d - 1) < r(j)) {
+                    return None;
+                }
+            }
+            let (oa, ob) = range(p, d, SM_RTH_OPEN, SM_RTH_OPEN + 30);
+            if ob <= oa {
+                return None;
+            }
+            let (h, l) = hl(p, x, oa, ob);
+            if matches!(rule, Rule::SmallOr) && h - l >= 0.25 * atr {
+                return None;
+            }
+            (ob..b).find_map(|i| if px[i].c > h { Some((i, 1.0)) } else if px[i].c < l { Some((i, -1.0)) } else { None })
+        }
+        Rule::InsideDay => {
+            if d < 2 {
+                return None;
+            }
+            let (a1, b1) = (&p.days[d - 1], &p.days[d - 2]);
+            if !(a1.high[x] < b1.high[x] && a1.low[x] > b1.low[x]) {
+                return None;
+            }
+            first_break(a, a1.high[x], a1.low[x])
+        }
+        Rule::PrevDayMove => {
+            if d < 2 {
+                return None;
+            }
+            let m = p.days[d - 1].close[x] - p.days[d - 2].close[x];
+            (m.abs() >= atr).then_some((rs, m.signum()))
+        }
+        Rule::OpenReversal | Rule::LateMomentum => {
+            let t = if matches!(rule, Rule::OpenReversal) { 960 } else { 1285 };
+            let i = p.at_minute(d, t)?;
+            if p.sm[i] != t {
+                return None;
+            }
+            let m = px[i].c - open;
+            (m != 0.0).then_some((i, m.signum()))
+        }
+        Rule::PrevCloseDev(t) => {
+            let i = p.at_minute(d, t)?;
+            if p.sm[i] != t {
+                return None;
+            }
+            let m = px[i].c - p.days[d - 1].close[x];
+            (m.abs() >= 0.5 * atr).then_some((i, m.signum()))
+        }
         Rule::Burst(k) => {
             for i in (a + 15)..b {
                 if p.sm[i] < 960 {
@@ -566,7 +680,7 @@ pub fn run(p: &Pair, cost: &str, seed: u64, rep: &dyn Reporter) -> Value {
     rep.phase("scout", 0.0);
     let ideas = scout();
     let fams: std::collections::BTreeSet<&str> = ideas.iter().map(|i| i.family()).collect();
-    rep.log("scout", format!("{} entry ideas from {} documented intraday effects (ORB, gaps, prior-day & overnight levels, noise band, TWAP, late momentum, time cycles, NQ/ES divergence, bursts), each traded with or against the move.", ideas.len(), fams.len()), format!("{} idées d'entrée issues de {} effets intraday documentés (ORB, gaps, niveaux de la veille et de la nuit, bande de bruit, TWAP, momentum de fin de journée, cycles temporels, divergence NQ/ES, accélérations), chacune dans le sens du mouvement ou à contre-sens.", ideas.len(), fams.len()));
+    rep.log("scout", format!("{} entry ideas from {} documented intraday effects (round 1: ORB, gaps, prior-day & overnight levels, noise band, TWAP, momentum, time cycles, NQ/ES divergence, bursts; round 2: turn of month, overnight move, prior last hour, NR7, inside day, prior-day move, opening reversal, small OR, distance to prior close, last-half-hour momentum), each traded with or against the move.", ideas.len(), fams.len()), format!("{} idées d'entrée issues de {} effets intraday documentés (tour 1 : ORB, gaps, niveaux de la veille et de la nuit, bande de bruit, TWAP, momentum, cycles temporels, divergence NQ/ES, accélérations ; tour 2 : tournant du mois, mouvement de nuit, dernière heure de la veille, NR7, inside day, mouvement de la veille, retournement d'ouverture, petit OR, écart à la clôture de la veille, momentum de dernière demi-heure), chacune dans le sens du mouvement ou à contre-sens.", ideas.len(), fams.len()));
 
     // 2. Builder
     rep.phase("builder", 0.05);
@@ -842,10 +956,10 @@ mod tests {
     #[test]
     fn grid_is_registered_size() {
         let ideas = scout();
-        assert_eq!(ideas.len(), 40);
-        assert_eq!(build(&ideas).len(), 2160);
+        assert_eq!(ideas.len(), 64);
+        assert_eq!(build(&ideas).len(), 3456);
         let fams: std::collections::BTreeSet<&str> = ideas.iter().map(|i| i.family()).collect();
-        assert_eq!(fams.len(), 10);
+        assert_eq!(fams.len(), 20);
     }
 
     #[test]
@@ -854,4 +968,24 @@ mod tests {
         assert_eq!(s.maxdd_r, 3.0);
         assert_eq!(s.total_r, 1.0);
     }
+}
+
+/// Addendum G: evaluate given spec ids once on OOS (NQ, and the same rule on ES), plus IS for
+/// reference. Returns one JSON object per id.
+pub fn confirm(p: &Pair, ids: &[usize]) -> Vec<Value> {
+    let d = |y, m, dd| NaiveDate::from_ymd_opt(y, m, dd).unwrap();
+    let is_days = p.usable_days(d(2010, 6, 7), d(2018, 12, 31));
+    let oos_days = p.usable_days(d(2019, 1, 2), d(2026, 7, 9));
+    let ideas = scout();
+    let specs = build(&ideas);
+    let envs = [Env::new(p, NQ, &ideas, &is_days), Env::new(p, NQ, &ideas, &oos_days), Env::new(p, ES, &ideas, &oos_days)];
+    ids.iter()
+        .filter(|&&i| i < specs.len())
+        .map(|&i| {
+            let r: Vec<Vec<(usize, f64)>> = envs.iter().map(|e| e.run(&specs[i], 1.0)).collect();
+            let st: Vec<Stats> = r.iter().map(|rows| stats(&rows.iter().map(|x| x.1).collect::<Vec<_>>())).collect();
+            let (_, years) = years_positive(p, &r[1]);
+            json!({"id": i, "name": spec_name(&ideas, &specs[i]), "is": st[0], "oos": st[1], "oos_es": st[2], "oos_years": years})
+        })
+        .collect()
 }

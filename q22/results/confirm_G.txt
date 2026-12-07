@@ -1,0 +1,25 @@
+── costs: bps ──
+[3143] ≥0.5 ATR from prior close @11:00 follow · ES agrees · stop 0.10 ATR · time exit
+   IS      n 516   +0.496 R  t  3.77  win 29.8%  maxDD  27.8R  total  +255.9R
+   OOS NQ  n 482   +0.262 R  t  2.17  win 28.2%  maxDD  32.6R  total  +126.1R
+   OOS ES  n 439   +0.034 R  t  0.28  win 23.2%  maxDD  37.0R  total   +14.8R
+   OOS by year: 2019 +11.2R · 2020 +13.9R · 2021 +6.6R · 2022 -0.3R · 2023 -6.4R · 2024 +37.8R · 2025 +28.4R · 2026 +34.9R
+[3173] ≥0.5 ATR from prior close @11:00 follow · high vol · stop 0.25 ATR · time exit
+   IS      n 259   +0.218 R  t  2.35  win 47.5%  maxDD  11.6R  total   +56.3R
+   OOS NQ  n 268   +0.097 R  t  1.27  win 49.3%  maxDD  12.9R  total   +25.9R
+   OOS ES  n 253   +0.046 R  t  0.56  win 45.1%  maxDD  23.7R  total   +11.6R
+   OOS by year: 2019 -2.3R · 2020 +7.6R · 2021 +2.3R · 2022 +3.3R · 2023 +5.1R · 2024 +3.5R · 2025 -4.3R · 2026 +10.6R
+── costs: contract ──
+[3143] ≥0.5 ATR from prior close @11:00 follow · ES agrees · stop 0.10 ATR · time exit
+   IS      n 516   +0.259 R  t  2.07  win 28.3%  maxDD  38.1R  total  +133.8R
+   OOS NQ  n 483   +0.235 R  t  1.97  win 28.2%  maxDD  33.3R  total  +113.6R
+   OOS ES  n 440   -0.007 R  t -0.06  win 23.2%  maxDD  41.8R  total    -2.9R
+   OOS by year: 2019 +10.1R · 2020 +11.9R · 2021 +5.1R · 2022 -1.4R · 2023 -7.8R · 2024 +36.9R · 2025 +28.1R · 2026 +30.7R
+[3173] ≥0.5 ATR from prior close @11:00 follow · high vol · stop 0.25 ATR · time exit
+   IS      n 285   +0.144 R  t  1.69  win 46.3%  maxDD  16.2R  total   +41.0R
+   OOS NQ  n 282   +0.055 R  t  0.76  win 47.5%  maxDD  13.4R  total   +15.5R
+   OOS ES  n 264   +0.037 R  t  0.46  win 43.9%  maxDD  25.2R  total    +9.8R
+   OOS by year: 2019 -4.1R · 2020 +7.8R · 2021 +2.1R · 2022 +0.3R · 2023 +1.6R · 2024 +3.4R · 2025 -5.3R · 2026 +9.7R
+spec 3143: FAIL (Addendum G)
+spec 3173: FAIL (Addendum G)
+written results/confirm_G.json

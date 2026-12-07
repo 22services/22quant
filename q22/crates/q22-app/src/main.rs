@@ -156,6 +156,20 @@ enum Cmd {
         #[arg(long, default_value = "127.0.0.1:8822")]
         bind: String,
     },
+    /// Addendum G: one-shot OOS confirmation of pre-registered factory spec ids (both cost models).
+    Confirm {
+        #[arg(long, default_value = "data/databento/NQ_c1_1m.csv")]
+        nq: PathBuf,
+        #[arg(long, default_value = "data/databento/ES_c1_1m.csv")]
+        es: PathBuf,
+        /// comma-separated spec ids, e.g. 3143,3173
+        #[arg(long)]
+        ids: String,
+        #[arg(long, default_value_t = 2.58)]
+        t_pass: f64,
+        #[arg(long, default_value = "results/confirm_G.json")]
+        out: PathBuf,
+    },
     /// Strategy factory (Addendum E): 2,160 strategies through 8 agents, headless. Writes results/factory_<run>.json.
     Factory {
         #[arg(long, default_value = "data/databento/NQ_c1_1m.csv")]
@@ -267,6 +281,36 @@ impl q22_research::factory::Reporter for PrintReporter {
     fn log(&self, agent: &str, en: String, _fr: String) {
         println!("[{agent:>12}] {en}");
     }
+}
+
+fn confirm_cli(nq: &std::path::Path, es: &std::path::Path, ids: &str, t_pass: f64, out: &std::path::Path) -> Result<()> {
+    let ids: Vec<usize> = ids.split(',').map(|x| x.trim().parse()).collect::<Result<_, _>>()?;
+    let mut all = serde_json::Map::new();
+    let mut verdict: std::collections::BTreeMap<usize, bool> = ids.iter().map(|i| (*i, true)).collect();
+    for cost in ["bps", "contract"] {
+        let p = load_pair(nq, es, cost)?;
+        let res = q22_research::factory::confirm(&p, &ids);
+        println!("── costs: {cost} ──");
+        for r in &res {
+            let f = |k: &str| format!("n {:>4}  {:>+7.3} R  t {:>5.2}  win {:>4.1}%  maxDD {:>5.1}R  total {:>+7.1}R", r[k]["n"], r[k]["mean_r"].as_f64().unwrap_or(0.0), r[k]["t"].as_f64().unwrap_or(0.0), 100.0 * r[k]["win"].as_f64().unwrap_or(0.0), r[k]["maxdd_r"].as_f64().unwrap_or(0.0), r[k]["total_r"].as_f64().unwrap_or(0.0));
+            println!("[{}] {}\n   IS      {}\n   OOS NQ  {}\n   OOS ES  {}", r["id"], r["name"].as_str().unwrap_or(""), f("is"), f("oos"), f("oos_es"));
+            let years: Vec<String> = r["oos_years"].as_array().map(|a| a.iter().map(|y| format!("{} {:+.1}R", y["year"], y["r"].as_f64().unwrap_or(0.0))).collect()).unwrap_or_default();
+            println!("   OOS by year: {}", years.join(" · "));
+            let id = r["id"].as_u64().unwrap_or(0) as usize;
+            let ok = r["oos"]["mean_r"].as_f64().unwrap_or(0.0) > 0.0 && r["oos_es"]["mean_r"].as_f64().unwrap_or(0.0) > 0.0 && (cost != "bps" || r["oos"]["t"].as_f64().unwrap_or(0.0) >= t_pass);
+            if let Some(v) = verdict.get_mut(&id) {
+                *v &= ok;
+            }
+        }
+        all.insert(cost.into(), json!(res));
+    }
+    for (id, ok) in &verdict {
+        println!("spec {id}: {}", if *ok { "PASS (Addendum G)" } else { "FAIL (Addendum G)" });
+    }
+    all.insert("verdict".into(), json!(verdict));
+    std::fs::write(out, serde_json::to_string_pretty(&serde_json::Value::Object(all))?)?;
+    println!("written {}", out.display());
+    Ok(())
 }
 
 fn factory_cli(nq: &std::path::Path, es: &std::path::Path, cost: &str, seed: u64, out: &std::path::Path) -> Result<()> {
@@ -789,6 +833,7 @@ async fn main() -> Result<()> {
             let lab = Arc::new(lab::Lab { token: token(), nq, es, results, state: std::sync::Mutex::new(json!({"status": "idle", "phase": null, "progress": 0.0, "log": [], "error": null, "result": null})) });
             lab::serve(lab, &bind).await?;
         }
+        Cmd::Confirm { nq, es, ids, t_pass, out } => tokio::task::spawn_blocking(move || confirm_cli(&nq, &es, &ids, t_pass, &out)).await??,
         Cmd::Factory { nq, es, cost, seed, out } => tokio::task::spawn_blocking(move || factory_cli(&nq, &es, &cost, seed, &out)).await??,
         Cmd::CycleSmt { nq, es, phase, out } => tokio::task::spawn_blocking(move || cycle_smt(&nq, &es, &phase, &out)).await??,
         Cmd::Check { config } => {

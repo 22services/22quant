@@ -149,8 +149,8 @@
   };
   const AGENT_TEXT = {
     en: {
-      scout: ['Scout', 'Proposes ~40 entry ideas from documented intraday effects', 'Proposes ~40 entry ideas from documented intraday effects (ORB, gaps, prior-day / overnight levels, momentum, mean reversion, time cycles, NQ/ES divergence)'],
-      builder: ['Builder', 'Crosses each idea with 6 filters × 3 stops × 3 targets', 'Crosses each idea with 6 filters × 3 stops × 3 targets → ~2,160 strategies'],
+      scout: ['Scout', 'Proposes ~64 entry ideas from documented intraday effects', 'Proposes ~64 entry ideas from documented intraday effects (ORB, gaps, prior-day / overnight levels, momentum, mean reversion, time cycles, NQ/ES divergence, turn of month, NR7, inside days, last-half-hour momentum…)'],
+      builder: ['Builder', 'Crosses each idea with 6 filters × 3 stops × 3 targets', 'Crosses each idea with 6 filters × 3 stops × 3 targets → ~3,456 strategies'],
       backtester: ['Backtester', 'Runs everything on 2010–2018 NQ, costs included', 'Runs every strategy on 2010–2018 (IS) 1-minute NQ with costs'],
       risk: ['Risk manager', 'Kills anything a prop firm would kill', 'Kills anything a prop firm would kill'],
       statistician: ['Statistician', 'Kills luck: t ≥ 3, Deflated Sharpe over all trials', 'Kills luck: t ≥ 3, Deflated Sharpe over all trials'],
@@ -159,8 +159,8 @@
       portfolio: ['Portfolio manager', 'Combines OOS survivors; LucidFlex 50K pass rate', 'Combines OOS survivors; LucidFlex 50K pass rate'],
     },
     fr: {
-      scout: ['Éclaireur', 'Propose ~40 idées d’entrée tirées d’effets intrajournaliers documentés', 'Propose ~40 idées d’entrée tirées d’effets intrajournaliers documentés (ORB, gaps, niveaux de la veille et de la nuit, momentum, retour à la moyenne, cycles horaires, divergence NQ/ES)'],
-      builder: ['Constructeur', 'Croise chaque idée avec 6 filtres × 3 stops × 3 objectifs', 'Croise chaque idée avec 6 filtres × 3 stops × 3 objectifs → ~2 160 stratégies'],
+      scout: ['Éclaireur', 'Propose ~64 idées d’entrée tirées d’effets intrajournaliers documentés', 'Propose ~64 idées d’entrée tirées d’effets intrajournaliers documentés (ORB, gaps, niveaux de la veille et de la nuit, momentum, retour à la moyenne, cycles horaires, divergence NQ/ES, tournant du mois, NR7, inside days, momentum de dernière demi-heure…)'],
+      builder: ['Constructeur', 'Croise chaque idée avec 6 filtres × 3 stops × 3 objectifs', 'Croise chaque idée avec 6 filtres × 3 stops × 3 objectifs → ~3 456 stratégies'],
       backtester: ['Backtesteur', 'Teste tout sur le NQ 2010–2018, coûts inclus', 'Teste chaque stratégie sur le NQ en 1 minute de 2010 à 2018 (en échantillon), coûts inclus'],
       risk: ['Gestionnaire de risque', 'Élimine tout ce qu’une prop firm éliminerait', 'Élimine tout ce qu’une prop firm éliminerait'],
       statistician: ['Statisticien', 'Élimine la chance : t ≥ 3, Sharpe dégonflé sur tous les essais', 'Élimine la chance : t ≥ 3, Sharpe dégonflé calculé sur tous les essais'],
