@@ -693,3 +693,52 @@ does not vanish, and it does not transfer to ES. That fits a real but modest int
 effect, the one our P3 noise breakout already harvests. It does not fit a new, independent edge.
 It stays dead by the rule written before the test. If it is ever revisited, it must be on data
 after 2026-07-09 (paper trading).
+
+## Addendum H — round 3 (economic calendar) and a multi-strategy portfolio (written 2026-12-07, before any round-3 result was computed)
+
+**Calendar data. These are the only dates used, and all were public in advance.**
+* **FOMC:** 135 *scheduled* decision days, 2010–2026. They were scraped from the Federal
+  Reserve's own pages (fomchistorical20xx.htm and fomccalendars.htm) into
+  `data/calendar/fomc.csv`. Unscheduled meetings, conference calls and notation votes are
+  excluded.
+* **NFP (Employment Situation):** the BLS rule, i.e. the third Friday after the reference week
+  (the Sunday–Saturday week containing the 12th), moved to the previous session if that Friday
+  is not a trading session.
+  * It is validated (reporting only) against the NQ 08:30 bar.
+  * The rule misses the shutdown delays of 2013 and 2025. They are not patched, because patching
+    them would use the price reaction.
+* **CPI and other releases:** not available. bls.gov and FRED are blocked from this environment.
+
+**New ideas** (14), each follow or fade:
+
+| Idea | Signal | Exit | Source |
+|---|---|---|---|
+| FOMC pre-announcement drift | FOMC day, 09:30 bar, long (follow) / short (fade) | **13:55** | Lucca & Moench 2015 |
+| FOMC post-statement | FOMC day 14:30: sign of the 13:59 → 14:30 move | 15:55 | Post-announcement drift |
+| Day after FOMC | Next session's 09:30 bar: sign of the FOMC-day 14:00 → 16:00 move | 15:55 | |
+| NFP-day ORB30 | NFP day, first close outside the 30-min opening range | 15:55 | |
+| NFP open | NFP day, 09:30 bar: sign of (09:30 open − 08:29 close) | 15:55 | |
+| Eve of NFP | Session before NFP, 09:30 bar, long / short | 15:55 | Pre-announcement positioning |
+| Event-day trend | FOMC or NFP day, ≥ 0.5 ATR from the prior close at 11:00 | 15:55 | Addendum G |
+
+**Two new filters** apply to every idea: *event day* (FOMC or NFP today) and *no event* (neither).
+That makes 8 filters.
+
+**Size.** 78 ideas × 8 filters × 3 stops × 3 targets = 5,616 strategies. New trials:
+5,616 − 3,456 = 2,160. Deflated Sharpe trial count: 4,572 + 2,160 = **6,732**. The single-strategy
+gates and the judge are unchanged.
+
+**Multi-strategy portfolio (the "Portfolio manager v2"). Selection uses IS only.**
+1. **Component candidates:** IS n ≥ 100, mean R > 0 (bps), t ≥ 2.5, ES replication > 0,
+   plateau > 0, ≥ 70% positive years. There are no drawdown or per-strategy DSR gates here: the
+   portfolio is judged as a whole.
+2. **Greedy diversification:** go through candidates by descending IS t. Add one if its family is
+   not yet used and its IS daily R correlation with every selected component is ≤ 0.30. Stop at 8.
+3. **Weights:** inverse IS daily R volatility, normalised so that the IS portfolio max drawdown is
+   $1,500 (the LucidFlex trailing limit is $2,000). These weights are frozen.
+4. **OOS, once:** daily P&L in dollars per year, annual Sharpe, t of the daily mean, max
+   drawdown, number of losing years, and a LucidFlex 50K rolling-start pass rate.
+5. **Pass:** OOS mean daily P&L > 0 with t ≥ 2.0, and OOS max drawdown ≤ $2,000.
+6. **Reported regardless of pass or fail:** losing years. "No losing year" is a goal, not a gate.
+   With an annual Sharpe S, P(losing year) ≈ Φ(−S), so zero losing years over 7.5 years with
+   about 90% confidence needs S ≈ 2.2.
