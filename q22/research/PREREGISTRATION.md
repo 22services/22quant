@@ -742,3 +742,30 @@ gates and the judge are unchanged.
 6. **Reported regardless of pass or fail:** losing years. "No losing year" is a goal, not a gate.
    With an annual Sharpe S, P(losing year) ≈ Φ(−S), so zero losing years over 7.5 years with
    about 90% confidence needs S ≈ 2.2.
+
+### Addendum H — result (2026-12-07), `results/factory_20261207_224557.json`
+
+**Calendar check (reporting).** 128 FOMC sessions inside the data and 193 rule-based NFP
+sessions. 88% of NFP sessions show an 08:30 spike, against 28% of other Fridays. The misses are
+mostly holiday-shifted releases and the 2025 shutdown.
+
+**Single strategies.** 5,616 tested → 3,861 with ≥ 150 trades → 1,511 profitable → 77 within
+drawdown → **0** through the gates (6,732 trials; benchmark per-trade SR 0.367). The calendar
+ideas are too rare to judge: 31–52 IS trades each. The best is the *fade* of the FOMC-morning
+drift (n 31, t 3.67), the opposite sign of Lucca & Moench, which is consistent with that drift
+fading after its publication.
+
+**Portfolio v2.** 15 candidates → 5 components (trend-day 11:00, event-day gap fade, no-event
+ORB-30 fade, late momentum, overnight-move fade).
+
+| | IS 2010–18 (selection) | OOS 2019–26 (once, frozen weights) |
+|---|---|---|
+| Total | +$29,661 | +$1,001 |
+| Annual Sharpe | 2.27 | 0.09 (t 0.25) |
+| Max drawdown | $1,500 (by construction) | $3,383 |
+| Losing years | **0 of 9** | **3 of 8** (2019, 2024, 2025) |
+| LucidFlex pass rate | — | 15% of resolved attempts |
+
+**FAIL.** Only the trend-day component kept its sign out of sample (+0.26R, t 2.17); the others
+went to about zero or below. This shows numerically what a selected in-sample portfolio is worth:
+choosing 5 of 5,616 by in-sample t produces a no-losing-year backtest that does not persist.

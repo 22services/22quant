@@ -315,7 +315,10 @@ fn confirm_cli(nq: &std::path::Path, es: &std::path::Path, ids: &str, t_pass: f6
 
 fn factory_cli(nq: &std::path::Path, es: &std::path::Path, cost: &str, seed: u64, out: &std::path::Path) -> Result<()> {
     let p = load_pair(nq, es, cost)?;
+    let cal = q22_research::factory::calendar_check(&p);
+    println!("calendar: {} FOMC days, {} NFP days; 08:30 spike on {:.0}% of NFP days vs {:.0}% of other Fridays; NFP days without spike: {}", cal["fomc_days"], cal["nfp_days"], 100.0 * cal["nfp_spike_share"].as_f64().unwrap_or(0.0), 100.0 * cal["other_friday_spike_share"].as_f64().unwrap_or(0.0), cal["nfp_without_spike"]);
     let mut res = q22_research::factory::run(&p, cost, seed, &PrintReporter);
+    res["calendar_check"] = cal;
     let run_id = chrono::Utc::now().format("%Y%m%d_%H%M%S").to_string();
     res["run_id"] = json!(run_id);
     std::fs::create_dir_all(out)?;

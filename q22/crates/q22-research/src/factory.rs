@@ -51,6 +51,74 @@ pub enum Rule {
     SmallOr,
     PrevCloseDev(u16),
     LateMomentum,
+    // round 3 (Addendum H): economic calendar
+    FomcPre,
+    FomcPost,
+    FomcNext,
+    NfpOrb,
+    NfpOpen,
+    NfpEve,
+    EventTrend,
+}
+
+impl Rule {
+    /// Session minute of the time exit when it is not 15:55.
+    fn exit_sm(&self) -> Option<u16> {
+        matches!(self, Rule::FomcPre).then_some(1195) // 13:55 ET, before the 14:00 statement
+    }
+}
+
+// ───────────────────────────── economic calendar (Addendum H) ─────────────────────────────
+
+static CAL_PATH: std::sync::OnceLock<std::path::PathBuf> = std::sync::OnceLock::new();
+
+/// Where the official FOMC decision dates live (default `data/calendar/fomc.csv`).
+pub fn set_calendar_path(p: std::path::PathBuf) {
+    let _ = CAL_PATH.set(p);
+}
+
+/// Per-session event flags. FOMC: official scheduled decision days. NFP: the BLS rule (third
+/// Friday after the week containing the 12th; previous session if that Friday is not one).
+#[derive(Clone, Debug, Default)]
+pub struct Events {
+    pub fomc: Vec<bool>,
+    pub nfp: Vec<bool>,
+    pub fomc_days: usize,
+}
+
+pub fn events(p: &Pair) -> Events {
+    let n = p.days.len();
+    let path = CAL_PATH.get().cloned().unwrap_or_else(|| "data/calendar/fomc.csv".into());
+    let fomc_dates: std::collections::BTreeSet<NaiveDate> = std::fs::read_to_string(&path)
+        .map(|t| t.lines().skip(1).filter_map(|l| l.split(',').next().and_then(|d| NaiveDate::parse_from_str(d, "%Y-%m-%d").ok())).collect())
+        .unwrap_or_default();
+    let by_date: BTreeMap<NaiveDate, usize> = p.days.iter().enumerate().map(|(i, d)| (d.date, i)).collect();
+    let mut fomc = vec![false; n];
+    for dt in &fomc_dates {
+        if let Some(&i) = by_date.get(dt) {
+            fomc[i] = true;
+        }
+    }
+    let mut nfp = vec![false; n];
+    if let (Some(first), Some(last)) = (p.days.first(), p.days.last()) {
+        let (mut y, mut m) = (first.date.year(), first.date.month());
+        loop {
+            let d12 = NaiveDate::from_ymd_opt(y, m, 12).unwrap();
+            let sat = d12 + chrono::Duration::days(6 - d12.weekday().num_days_from_sunday() as i64);
+            let rel = sat + chrono::Duration::days(20);
+            if rel > last.date {
+                break;
+            }
+            // the session on that date, or the latest one before it (holiday)
+            if let Some((_, &i)) = by_date.range(..=rel).next_back() {
+                if (rel - p.days[i].date).num_days() <= 3 {
+                    nfp[i] = true;
+                }
+            }
+            (y, m) = if m == 12 { (y + 1, 1) } else { (y, m + 1) };
+        }
+    }
+    Events { fomc_days: fomc.iter().filter(|x| **x).count(), fomc, nfp }
 }
 
 #[derive(Clone, Copy, Debug)]
@@ -82,6 +150,13 @@ impl Idea {
             Rule::SmallOr => "small_or",
             Rule::PrevCloseDev(_) => "prev_close_dev",
             Rule::LateMomentum => "late_momentum",
+            Rule::FomcPre => "fomc_pre",
+            Rule::FomcPost => "fomc_post",
+            Rule::FomcNext => "fomc_next",
+            Rule::NfpOrb => "nfp_orb",
+            Rule::NfpOpen => "nfp_open",
+            Rule::NfpEve => "nfp_eve",
+            Rule::EventTrend => "event_trend",
         }
     }
     pub fn name(&self) -> String {
@@ -106,6 +181,13 @@ impl Idea {
             Rule::SmallOr => "Small OR30 (<0.25 ATR) break".into(),
             Rule::PrevCloseDev(sm) => format!("≥0.5 ATR from prior close @{}", clock(sm)),
             Rule::LateMomentum => "Late momentum @15:25".into(),
+            Rule::FomcPre => "FOMC day long 09:30→13:55".into(),
+            Rule::FomcPost => "FOMC 14:00→14:30 move".into(),
+            Rule::FomcNext => "Day after FOMC (FOMC afternoon move)".into(),
+            Rule::NfpOrb => "NFP day OR30 break".into(),
+            Rule::NfpOpen => "NFP 08:30→09:30 move".into(),
+            Rule::NfpEve => "Eve of NFP long".into(),
+            Rule::EventTrend => "Event day ≥0.5 ATR from prior close @11:00".into(),
         };
         format!("{r} {}", if self.follow { "follow" } else { "fade" })
     }
@@ -154,6 +236,8 @@ pub fn scout() -> Vec<Idea> {
         rules.push(Rule::PrevCloseDev(t));
     }
     rules.push(Rule::LateMomentum);
+    // round 3 (Addendum H)
+    rules.extend([Rule::FomcPre, Rule::FomcPost, Rule::FomcNext, Rule::NfpOrb, Rule::NfpOpen, Rule::NfpEve, Rule::EventTrend]);
     rules.into_iter().flat_map(|rule| [true, false].map(|follow| Idea { rule, follow })).collect()
 }
 
@@ -168,8 +252,10 @@ pub enum Filter {
     LowVol,
     HighVol,
     WithTrend,
+    EventDay,
+    NoEvent,
 }
-pub const FILTERS: [Filter; 6] = [Filter::None, Filter::PeerAgree, Filter::PeerDisagree, Filter::LowVol, Filter::HighVol, Filter::WithTrend];
+pub const FILTERS: [Filter; 8] = [Filter::None, Filter::PeerAgree, Filter::PeerDisagree, Filter::LowVol, Filter::HighVol, Filter::WithTrend, Filter::EventDay, Filter::NoEvent];
 pub const STOPS: [f64; 3] = [0.10, 0.25, 0.50];
 pub const TARGETS: [Option<f64>; 3] = [Some(1.0), Some(2.0), None];
 
@@ -204,6 +290,8 @@ fn filter_name(f: Filter) -> &'static str {
         Filter::LowVol => "low vol",
         Filter::HighVol => "high vol",
         Filter::WithTrend => "with 20d trend",
+        Filter::EventDay => "FOMC/NFP day",
+        Filter::NoEvent => "no FOMC/NFP",
     }
 }
 
@@ -264,7 +352,7 @@ fn range(p: &Pair, d: usize, from: u16, to: u16) -> (usize, usize) {
 }
 
 /// The raw break direction (+1 up / −1 down) and the signal bar of `rule` on day `d` for `x`.
-fn signal(p: &Pair, x: usize, d: usize, rule: Rule) -> Option<(usize, f64)> {
+fn signal(p: &Pair, x: usize, d: usize, rule: Rule, ev: &Events) -> Option<(usize, f64)> {
     let day = &p.days[d];
     let rs = day.rth_start?;
     let atr = day.atr[x];
@@ -488,6 +576,64 @@ fn signal(p: &Pair, x: usize, d: usize, rule: Rule) -> Option<(usize, f64)> {
             let m = px[i].c - p.days[d - 1].close[x];
             (m.abs() >= 0.5 * atr).then_some((i, m.signum()))
         }
+        Rule::FomcPre => ev.fomc[d].then_some((rs, 1.0)),
+        Rule::FomcPost => {
+            if !ev.fomc[d] {
+                return None;
+            }
+            let (i0, i1) = (p.at_minute(d, 1199)?, p.at_minute(d, 1230)?);
+            if p.sm[i1] != 1230 {
+                return None;
+            }
+            let m = px[i1].c - px[i0].c;
+            (m != 0.0).then_some((i1, m.signum()))
+        }
+        Rule::FomcNext => {
+            if !ev.fomc[d - 1] {
+                return None;
+            }
+            let i0 = p.at_minute(d - 1, 1200)?;
+            let (_, b1) = range(p, d - 1, 1200, 1320);
+            if b1 <= i0 + 10 {
+                return None;
+            }
+            let m = p.px[x][b1 - 1].c - p.px[x][i0].o;
+            (m != 0.0).then_some((rs, m.signum()))
+        }
+        Rule::NfpOrb => {
+            if !ev.nfp[d] {
+                return None;
+            }
+            let (oa, ob) = range(p, d, SM_RTH_OPEN, SM_RTH_OPEN + 30);
+            if ob <= oa {
+                return None;
+            }
+            let (h, l) = hl(p, x, oa, ob);
+            (ob..b).find_map(|i| if px[i].c > h { Some((i, 1.0)) } else if px[i].c < l { Some((i, -1.0)) } else { None })
+        }
+        Rule::NfpOpen => {
+            if !ev.nfp[d] {
+                return None;
+            }
+            let (pa, pb) = range(p, d, 860, 870); // 08:20–08:29
+            if pb <= pa {
+                return None;
+            }
+            let m = open - px[pb - 1].c;
+            (m != 0.0).then_some((rs, m.signum()))
+        }
+        Rule::NfpEve => (d + 1 < ev.nfp.len() && ev.nfp[d + 1]).then_some((rs, 1.0)),
+        Rule::EventTrend => {
+            if !(ev.fomc[d] || ev.nfp[d]) {
+                return None;
+            }
+            let i = p.at_minute(d, 1020)?;
+            if p.sm[i] != 1020 {
+                return None;
+            }
+            let m = px[i].c - p.days[d - 1].close[x];
+            (m.abs() >= 0.5 * atr).then_some((i, m.signum()))
+        }
         Rule::Burst(k) => {
             for i in (a + 15)..b {
                 if p.sm[i] < 960 {
@@ -506,7 +652,7 @@ fn signal(p: &Pair, x: usize, d: usize, rule: Rule) -> Option<(usize, f64)> {
 /// `signals[idea][day] = Some((signal_idx, side))`, side already oriented (follow / fade).
 type Sigs = Vec<Vec<Option<(usize, f64)>>>;
 
-fn all_signals(p: &Pair, x: usize, ideas: &[Idea], days: &[usize]) -> Sigs {
+fn all_signals(p: &Pair, x: usize, ideas: &[Idea], days: &[usize], ev: &Events) -> Sigs {
     let rules: Vec<Rule> = {
         let mut r: Vec<Rule> = vec![];
         for i in ideas {
@@ -518,7 +664,7 @@ fn all_signals(p: &Pair, x: usize, ideas: &[Idea], days: &[usize]) -> Sigs {
     };
     let mut raw: Vec<Vec<Option<(usize, f64)>>> = vec![vec![]; rules.len()];
     std::thread::scope(|sc| {
-        let hs: Vec<_> = rules.iter().map(|&rule| sc.spawn(move || days.iter().map(|&d| signal(p, x, d, rule)).collect::<Vec<_>>())).collect();
+        let hs: Vec<_> = rules.iter().map(|&rule| sc.spawn(move || days.iter().map(|&d| signal(p, x, d, rule, ev)).collect::<Vec<_>>())).collect();
         for (k, h) in hs.into_iter().enumerate() {
             raw[k] = h.join().expect("signal thread");
         }
@@ -572,11 +718,14 @@ struct Env<'a> {
     days: &'a [usize],
     sigs: Sigs,
     ctx: Vec<DayCtx>,
+    ev: Events,
+    exits: Vec<Option<u16>>,
 }
 
 impl<'a> Env<'a> {
     fn new(p: &'a Pair, x: usize, ideas: &[Idea], days: &'a [usize]) -> Self {
-        Env { p, x, days, sigs: all_signals(p, x, ideas, days), ctx: contexts(p, x) }
+        let ev = events(p);
+        Env { p, x, days, sigs: all_signals(p, x, ideas, days, &ev), ctx: contexts(p, x), exits: ideas.iter().map(|i| i.rule.exit_sm()).collect(), ev }
     }
 
     /// (day, R) per trade.
@@ -601,13 +750,19 @@ impl<'a> Env<'a> {
                 Filter::LowVol => c.vol_known && c.low_vol,
                 Filter::HighVol => c.vol_known && !c.low_vol,
                 Filter::WithTrend => c.trend == side,
+                Filter::EventDay => self.ev.fomc[d] || self.ev.nfp[d],
+                Filter::NoEvent => !(self.ev.fomc[d] || self.ev.nfp[d]),
             };
             if !keep || sig + 1 > flat {
                 continue;
             }
             let o = p.px[x][sig + 1].o;
             let risk = s.stop * day.atr[x];
-            let t = Trade { day: d, asset: x, side, entry_idx: sig + 1, stop: o - side * risk, target: s.target.map(|m| o + side * m * risk), exit_idx: flat };
+            let exit_idx = self.exits[s.idea].and_then(|sm| p.at_minute(d, sm)).map_or(flat, |i| i.min(flat));
+            if sig + 1 > exit_idx {
+                continue;
+            }
+            let t = Trade { day: d, asset: x, side, entry_idx: sig + 1, stop: o - side * risk, target: s.target.map(|m| o + side * m * risk), exit_idx };
             if let Some(r) = simulate(p, &t, cost_mult) {
                 out.push((d, r.r));
             }
@@ -686,7 +841,7 @@ pub fn run(p: &Pair, cost: &str, seed: u64, rep: &dyn Reporter) -> Value {
     rep.phase("builder", 0.05);
     let specs = build(&ideas);
     let n_trials = specs.len() + PRIOR_TRIALS;
-    rep.log("builder", format!("{} strategies = {} ideas × 6 filters × 3 stops × 3 targets. Deflated Sharpe will count {} trials (this run + {} earlier).", specs.len(), ideas.len(), n_trials, PRIOR_TRIALS), format!("{} stratégies = {} idées × 6 filtres × 3 stops × 3 objectifs. Le Sharpe dégonflé comptera {} essais (ce run + {} antérieurs).", specs.len(), ideas.len(), n_trials, PRIOR_TRIALS));
+    rep.log("builder", format!("{} strategies = {} ideas × 8 filters × 3 stops × 3 targets. Deflated Sharpe will count {} trials (this run + {} earlier).", specs.len(), ideas.len(), n_trials, PRIOR_TRIALS), format!("{} stratégies = {} idées × 8 filtres × 3 stops × 3 objectifs. Le Sharpe dégonflé comptera {} essais (ce run + {} antérieurs).", specs.len(), ideas.len(), n_trials, PRIOR_TRIALS));
 
     // 3. Backtester (IS only)
     rep.phase("backtester", 0.08);
@@ -903,6 +1058,10 @@ pub fn run(p: &Pair, cost: &str, seed: u64, rep: &dyn Reporter) -> Value {
     };
     agents.push(json!({"id": "portfolio", "in": passers.len(), "out": passers.len()}));
 
+    // 8b. Portfolio manager v2 (Addendum H): several strategies at once, selected on IS only
+    rep.phase("portfolio", 0.95);
+    let portfolio_v2 = portfolio_v2(p, &ideas, &specs, &runs, &is_days, &oos_days, seed, rep);
+
     // leaderboard: top 300 by IS t
     let stage = |g: &BTreeMap<&str, bool>| -> &'static str {
         let failed = GATES.iter().find(|k| g.get(*k) == Some(&false));
@@ -945,7 +1104,7 @@ pub fn run(p: &Pair, cost: &str, seed: u64, rep: &dyn Reporter) -> Value {
         "oos": {"from": oos_from.to_string(), "to": oos_to.to_string(), "days": oos_days.len()},
         "n_strategies": total, "n_trials": n_trials, "dsr_benchmark_sr": bench,
         "agents": agents, "funnel": funnel, "strategies": strategies, "finalists": fin_json,
-        "portfolio": portfolio, "verdict": verdict, "elapsed_s": t0.elapsed().as_secs_f64()
+        "portfolio": portfolio, "portfolio_v2": portfolio_v2, "verdict": verdict, "elapsed_s": t0.elapsed().as_secs_f64()
     })
 }
 
@@ -956,10 +1115,10 @@ mod tests {
     #[test]
     fn grid_is_registered_size() {
         let ideas = scout();
-        assert_eq!(ideas.len(), 64);
-        assert_eq!(build(&ideas).len(), 3456);
+        assert_eq!(ideas.len(), 78);
+        assert_eq!(build(&ideas).len(), 5616);
         let fams: std::collections::BTreeSet<&str> = ideas.iter().map(|i| i.family()).collect();
-        assert_eq!(fams.len(), 20);
+        assert_eq!(fams.len(), 27);
     }
 
     #[test]
@@ -988,4 +1147,194 @@ pub fn confirm(p: &Pair, ids: &[usize]) -> Vec<Value> {
             json!({"id": i, "name": spec_name(&ideas, &specs[i]), "is": st[0], "oos": st[1], "oos_es": st[2], "oos_years": years})
         })
         .collect()
+}
+
+/// Daily R series on `days` (0 on days without a trade).
+fn daily(rows: &[(usize, f64)], days: &[usize]) -> Vec<f64> {
+    let mut m: BTreeMap<usize, f64> = BTreeMap::new();
+    for (d, r) in rows {
+        *m.entry(*d).or_default() += r;
+    }
+    days.iter().map(|d| m.get(d).copied().unwrap_or(0.0)).collect()
+}
+
+fn corr(a: &[f64], b: &[f64]) -> f64 {
+    let n = a.len() as f64;
+    let (ma, mb) = (a.iter().sum::<f64>() / n, b.iter().sum::<f64>() / n);
+    let (mut c, mut va, mut vb) = (0.0, 0.0, 0.0);
+    for (x, y) in a.iter().zip(b) {
+        c += (x - ma) * (y - mb);
+        va += (x - ma).powi(2);
+        vb += (y - mb).powi(2);
+    }
+    if va > 0.0 && vb > 0.0 { c / (va * vb).sqrt() } else { 0.0 }
+}
+
+/// Dollar-P&L statistics of a daily series.
+fn dollar_stats(p: &Pair, days: &[usize], usd: &[f64]) -> Value {
+    let n = usd.len().max(1) as f64;
+    let m = usd.iter().sum::<f64>() / n;
+    let sd = (usd.iter().map(|x| (x - m).powi(2)).sum::<f64>() / (n - 1.0).max(1.0)).sqrt();
+    let (mut eq, mut peak, mut dd) = (0.0f64, 0.0f64, 0.0f64);
+    let mut curve = vec![];
+    let mut years: BTreeMap<i32, f64> = BTreeMap::new();
+    for (d, x) in days.iter().zip(usd) {
+        eq += x;
+        peak = peak.max(eq);
+        dd = dd.max(peak - eq);
+        *years.entry(p.days[*d].date.year()).or_default() += x;
+        curve.push(json!({"time": p.days[*d].date.to_string(), "value": eq}));
+    }
+    let losing = years.values().filter(|v| **v < 0.0).count();
+    json!({
+        "days": usd.len(), "total_usd": eq, "mean_day_usd": m, "t": if sd > 0.0 { m / (sd / n.sqrt()) } else { 0.0 },
+        "sharpe_annual": if sd > 0.0 { m / sd * 252f64.sqrt() } else { 0.0 }, "maxdd_usd": dd,
+        "years": years.iter().map(|(y, v)| json!({"year": y, "usd": v})).collect::<Vec<_>>(), "losing_years": losing, "equity": curve
+    })
+}
+
+/// LucidFlex 50K rolling starts every 5 sessions: +$3,000 target, $2,000 EOD trailing that stops
+/// at start + $100.
+fn lucid(usd: &[f64], seed: u64) -> Value {
+    let (mut att, mut pass, mut fail, mut days_to_pass) = (0usize, 0usize, 0usize, vec![]);
+    for s in ((seed % 5) as usize..usd.len()).step_by(5) {
+        att += 1;
+        let (mut bal, mut peak) = (0.0f64, 0.0f64);
+        for (k, x) in usd[s..].iter().enumerate() {
+            bal += x;
+            if bal >= 3000.0 {
+                pass += 1;
+                days_to_pass.push(k + 1);
+                break;
+            }
+            peak = peak.max(bal);
+            if bal <= (peak - 2000.0).min(100.0) {
+                fail += 1;
+                break;
+            }
+        }
+    }
+    days_to_pass.sort_unstable();
+    json!({"firm": "LucidFlex 50K", "attempts": att, "passed": pass, "failed": fail, "unfinished": att - pass - fail,
+           "pass_rate_resolved": pass as f64 / (pass + fail).max(1) as f64, "median_days_to_pass": days_to_pass.get(days_to_pass.len() / 2)})
+}
+
+#[allow(clippy::too_many_arguments)]
+fn portfolio_v2(p: &Pair, ideas: &[Idea], specs: &[Spec], runs: &[(Stats, Vec<(usize, f64)>)], is_days: &[usize], oos_days: &[usize], seed: u64, rep: &dyn Reporter) -> Value {
+    // 1. candidates (IS only)
+    let pre: Vec<usize> = (0..specs.len()).filter(|&i| runs[i].0.n >= 100 && runs[i].0.mean_r > 0.0 && runs[i].0.t >= 2.5).collect();
+    let env_es = Env::new(p, ES, ideas, is_days);
+    let sib = |i: usize| -> f64 {
+        let s = &specs[i];
+        let mut v: Vec<f64> = specs.iter().filter(|o| o.idea == s.idea && o.filter == s.filter).map(|o| runs[o.id].0.mean_r).collect();
+        v.sort_by(|a, b| a.partial_cmp(b).unwrap());
+        v[v.len() / 2]
+    };
+    let mut cands: Vec<usize> = pre
+        .into_iter()
+        .filter(|&i| {
+            let es = stats(&env_es.run(&specs[i], 1.0).iter().map(|x| x.1).collect::<Vec<_>>());
+            es.mean_r > 0.0 && sib(i) > 0.0 && years_positive(p, &runs[i].1).0 >= 0.7
+        })
+        .collect();
+    cands.sort_by(|a, b| runs[*b].0.t.partial_cmp(&runs[*a].0.t).unwrap());
+    // 2. greedy diversification
+    let mut chosen: Vec<usize> = vec![];
+    let mut series: Vec<Vec<f64>> = vec![];
+    let mut fams = std::collections::BTreeSet::new();
+    for &i in &cands {
+        if chosen.len() == 8 {
+            break;
+        }
+        let f = ideas[specs[i].idea].family();
+        if fams.contains(f) {
+            continue;
+        }
+        let s = daily(&runs[i].1, is_days);
+        if series.iter().all(|o| corr(o, &s) <= 0.30) {
+            fams.insert(f);
+            chosen.push(i);
+            series.push(s);
+        }
+    }
+    rep.log("portfolio", format!("Portfolio v2: {} candidates pass the component gates (IS t ≥ 2.5, ES > 0, neighbours > 0, ≥ 70% winning years); {} diversified components chosen (one per family, correlation ≤ 0.30).", cands.len(), chosen.len()), format!("Portefeuille v2 : {} candidates passent les filtres de composante (t IS ≥ 2,5, ES > 0, voisins > 0, ≥ 70 % d'années gagnantes) ; {} composantes diversifiées retenues (une par famille, corrélation ≤ 0,30).", cands.len(), chosen.len()));
+    if chosen.is_empty() {
+        return Value::Null;
+    }
+    // 3. weights: inverse IS daily vol, scaled to a $1,500 IS max drawdown
+    let vol = |v: &[f64]| {
+        let m = v.iter().sum::<f64>() / v.len() as f64;
+        (v.iter().map(|x| (x - m).powi(2)).sum::<f64>() / v.len() as f64).sqrt().max(1e-9)
+    };
+    let w: Vec<f64> = series.iter().map(|s| 1.0 / vol(s)).collect();
+    let combine = |ser: &[Vec<f64>]| -> Vec<f64> { (0..ser[0].len()).map(|k| ser.iter().zip(&w).map(|(s, wi)| s[k] * wi).sum()).collect() };
+    let is_port = combine(&series);
+    let mut eq = 0.0f64;
+    let mut peak = 0.0f64;
+    let mut dd = 0.0f64;
+    for x in &is_port {
+        eq += x;
+        peak = peak.max(eq);
+        dd = dd.max(peak - eq);
+    }
+    let k = if dd > 0.0 { 1500.0 / dd } else { 1.0 };
+    let is_usd: Vec<f64> = is_port.iter().map(|x| x * k).collect();
+    // 4. OOS once, frozen weights
+    let env_oos = Env::new(p, NQ, ideas, oos_days);
+    let oos_series: Vec<Vec<f64>> = chosen.iter().map(|&i| daily(&env_oos.run(&specs[i], 1.0), oos_days)).collect();
+    let oos_usd: Vec<f64> = combine(&oos_series).iter().map(|x| x * k).collect();
+    let is_s = dollar_stats(p, is_days, &is_usd);
+    let oos_s = dollar_stats(p, oos_days, &oos_usd);
+    let pass = oos_s["mean_day_usd"].as_f64().unwrap_or(0.0) > 0.0 && oos_s["t"].as_f64().unwrap_or(0.0) >= 2.0 && oos_s["maxdd_usd"].as_f64().unwrap_or(1e9) <= 2000.0;
+    let comps: Vec<Value> = chosen
+        .iter()
+        .enumerate()
+        .map(|(j, &i)| {
+            let o: Vec<f64> = env_oos.run(&specs[i], 1.0).iter().map(|x| x.1).collect();
+            json!({"id": i, "name": spec_name(ideas, &specs[i]), "family": ideas[specs[i].idea].family(), "usd_per_r": w[j] * k, "is": runs[i].0, "oos": stats(&o)})
+        })
+        .collect();
+    let mut corrs = vec![];
+    for a in 0..series.len() {
+        for b in (a + 1)..series.len() {
+            corrs.push(corr(&oos_series[a], &oos_series[b]));
+        }
+    }
+    let avg_corr_oos = if corrs.is_empty() { 0.0 } else { corrs.iter().sum::<f64>() / corrs.len() as f64 };
+    rep.log("portfolio", format!("Portfolio v2 OOS 2019–26 (weights frozen on IS): {:+.0} $ total, Sharpe {:.2}/yr, t {:.2}, max DD {:.0} $, losing years {} of {} → {}.", oos_s["total_usd"].as_f64().unwrap_or(0.0), oos_s["sharpe_annual"].as_f64().unwrap_or(0.0), oos_s["t"].as_f64().unwrap_or(0.0), oos_s["maxdd_usd"].as_f64().unwrap_or(0.0), oos_s["losing_years"], oos_s["years"].as_array().map_or(0, |a| a.len()), if pass { "PASS" } else { "FAIL" }), format!("Portefeuille v2 hors échantillon 2019–26 (poids figés sur l'IS) : {:+.0} $ au total, Sharpe {:.2}/an, t {:.2}, DD max {:.0} $, années perdantes {} sur {} → {}.", oos_s["total_usd"].as_f64().unwrap_or(0.0), oos_s["sharpe_annual"].as_f64().unwrap_or(0.0), oos_s["t"].as_f64().unwrap_or(0.0), oos_s["maxdd_usd"].as_f64().unwrap_or(0.0), oos_s["losing_years"], oos_s["years"].as_array().map_or(0, |a| a.len()), if pass { "VALIDÉ" } else { "ÉCHEC" }));
+    json!({"candidates": cands.len(), "components": comps, "scale_usd_per_unit": k, "is": is_s, "oos": oos_s, "oos_avg_corr": avg_corr_oos, "prop_oos": lucid(&oos_usd, seed), "pass": pass})
+}
+
+/// Reporting only (Addendum H): how often the rule-based NFP days show an 08:30 NQ spike
+/// (1-minute range ≥ 3× the prior 30-minute mean), against other Fridays.
+pub fn calendar_check(p: &Pair) -> Value {
+    let ev = events(p);
+    let spike = |d: usize| -> Option<bool> {
+        let i = p.at_minute(d, 870)?;
+        if p.sm[i] != 870 {
+            return None;
+        }
+        let (a, b) = range(p, d, 840, 870);
+        if b < a + 20 {
+            return None;
+        }
+        let m = p.px[0][a..b].iter().map(|x| x.h - x.l).sum::<f64>() / (b - a) as f64;
+        Some(p.px[0][i].h - p.px[0][i].l >= 3.0 * m)
+    };
+    let (mut nfp_n, mut nfp_s, mut fri_n, mut fri_s) = (0, 0, 0, 0);
+    let mut misses = vec![];
+    for d in 0..p.days.len() {
+        let Some(s) = spike(d) else { continue };
+        if ev.nfp[d] {
+            nfp_n += 1;
+            nfp_s += s as usize;
+            if !s {
+                misses.push(p.days[d].date.to_string());
+            }
+        } else if p.days[d].date.weekday() == chrono::Weekday::Fri {
+            fri_n += 1;
+            fri_s += s as usize;
+        }
+    }
+    json!({"fomc_days": ev.fomc_days, "nfp_days": ev.nfp.iter().filter(|x| **x).count(), "nfp_spike_share": nfp_s as f64 / nfp_n.max(1) as f64, "other_friday_spike_share": fri_s as f64 / fri_n.max(1) as f64, "nfp_without_spike": misses})
 }

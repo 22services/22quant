@@ -435,6 +435,16 @@ drawdown → **0** through the gates.
 * It is a real but modest momentum effect, already covered by the P3 noise breakout, not a new
   edge.
 
+**Round 3** (Addendum H): economic calendar with 135 official FOMC days and the BLS NFP rule,
++14 ideas, 2 new filters, 5,616 strategies and 6,732 trials. **0** single survivors. The
+multi-strategy "Portfolio v2" was selected on IS:
+* IS: Sharpe 2.27, **0 losing years**.
+* OOS 2019–26: Sharpe 0.09, **3 losing years**, max drawdown $3,383, so it **fails**.
+* Only the trend-day component held up.
+* This is the clearest demonstration in this repo of why the selection period cannot be the test
+  period.
+
+
 ## 8. Earlier results on free data (2020–23 index CFDs, BTC)
 
 The data is public and free (see [`data/README.md`](data/README.md)). Costs are always
