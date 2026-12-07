@@ -769,3 +769,50 @@ ORB-30 fade, late momentum, overnight-move fade).
 **FAIL.** Only the trend-day component kept its sign out of sample (+0.26R, t 2.17); the others
 went to about zero or below. This shows numerically what a selected in-sample portfolio is worth:
 choosing 5 of 5,616 by in-sample t produces a no-losing-year backtest that does not persist.
+
+## Addendum I — multi-market trend following + drawdown control (written 2026-12-08, before any data was downloaded)
+
+**Why.** Addendum H showed that "no losing years" needs a portfolio Sharpe near 2. Diversifying
+across *markets*, not across more rules on NQ/ES, is the documented route: Moskowitz, Ooi &
+Pedersen 2012; Hurst, Ooi & Pedersen 2017.
+
+**Data.** Yahoo Finance daily *adjusted* closes of 23 liquid ETFs, used as proxies for the
+matching CME/ICE (micro) futures. Yahoo's continuous futures (`GC=F` …) are *not* used: they are
+not back-adjusted, so their roll gaps would fake trend returns.
+
+| Class | Tickers |
+|---|---|
+| Equity | SPY QQQ IWM EFA EEM EWJ VNQ |
+| Rates | TLT IEF TIP |
+| Commodities | GLD SLV USO UNG DBA DBB CORN |
+| Currencies | FXE FXY FXB FXA FXC UUP |
+
+* IS: 2008-01-02 → 2016-12-30. OOS: 2017-01-03 → latest.
+* The parameters below are textbook values, fixed here. Nothing is selected on IS, so IS and OOS
+  are both reported as checks.
+
+**Strategy T (primary).**
+* Each Friday close, signal_i = the mean of sign(return over 21, 63 and 252 trading days), which
+  lies in [−1, +1].
+* Weight w_i = signal_i × (σ_asset / σ̂_i), with σ̂_i the 60-day EWMA volatility (annualised) and
+  σ_asset = 10% / √N_active.
+* Weights apply from the *next* day's return (no look-ahead).
+* Costs: 5 bps of traded notional.
+
+**T12 (secondary, reported).** The same with the 252-day signal only.
+
+**Money management (overlays on T, all pre-set; "avoid drawdown" means cap it at a cost in
+return, never "prevent" it).**
+* **VT, volatility targeting:** scale the whole book by min(2, 10% / realised 60-day portfolio
+  volatility of the unscaled book). Source: Moreira & Muir 2017; Harvey et al. 2018.
+* **DD, Grossman–Zhou drawdown control:** exposure × max(0, 1 − DD_t / 20%), where DD_t is the
+  drawdown from the high-water mark at the previous close. A 20% cap. Source: Grossman & Zhou
+  1993.
+* **VT+DD:** both together.
+
+**Reported for every version, IS and OOS:** CAGR, volatility, Sharpe, max drawdown, Calmar,
+losing calendar years, correlation with NQ daily returns, and the per-class contribution. Also a
+prop translation: the size at which the OOS max drawdown would equal $2,000 on a 50K account, and
+the profit at that size.
+
+**Pass (OOS):** Sharpe ≥ 0.5 and max drawdown ≤ 25%. Losing years are reported, not gated.
