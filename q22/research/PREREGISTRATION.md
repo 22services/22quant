@@ -641,3 +641,36 @@ addendum, with its trials added on top.
 **Size.** 24 ideas × 6 filters × 3 stops × 3 targets = 1,296 new strategies. The run evaluates all
 64 ideas (3,456 strategies). The Deflated Sharpe trial count is 1,116 (A–D) + 2,160 (E) +
 1,296 (F) = **4,572**. Gates, judge and portfolio are unchanged.
+
+### Addendum F — result (2026-12-07)
+
+Round 2 result (bps, `results/factory_20261207_173543.json`):
+* 3,456 tested → 3,051 with ≥ 150 trades → 1,200 profitable after costs → 54 within 8R drawdown
+  → **0** past t ≥ 3 and the Deflated Sharpe (benchmark per-trade SR 0.236 for 4,572 trials).
+* **Verdict under the registered gates: no edge.**
+
+The strongest candidate of the whole project is **"≥ 0.5 ATR from the prior close at 11:00 →
+follow, hold to 15:55"** (a trend day).
+* IS: t = 3.77, positive in 9 of 9 years, many positive siblings.
+* It was killed by the drawdown gate (27.8R) and the Deflated Sharpe (0.02).
+* Some *fade* siblings are also positive (best t 1.88), so part of the effect is "afternoons
+  trend after a big morning", not only direction.
+
+## Addendum G — one confirmatory OOS test of the trend-day candidate (written 2026-12-07, before its OOS was computed)
+
+**This deviates from Addendum E**, which opens OOS only for strategies that survive every gate.
+The candidate's 2019–2026 performance has never been computed. Exactly two variants are tested,
+once:
+* **G1** (best IS t): spec 3143, "≥0.5 ATR from prior close @11:00 follow · ES agrees · stop 0.10
+  ATR · time exit".
+* **G2** (prop-sized: the smallest IS drawdown among t ≥ 2 siblings with time exit): spec 3173,
+  "… · high vol · stop 0.25 ATR · time exit".
+
+**Pass** (Bonferroni over 2, one-sided 1%): OOS mean R > 0 with t ≥ 2.58, under both cost models,
+and the same rule on ES > 0.
+
+Even a pass would be *one confirmed candidate*, not a deployable bot. It would also need:
+* paper trading on data after 2026-07-09;
+* prop sizing that keeps its drawdown under the account's limit.
+
+A fail closes this idea. It is not tuned further.
