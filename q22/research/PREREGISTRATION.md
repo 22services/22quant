@@ -527,3 +527,68 @@ detected release (192–259 events per cycle length, IS).
 * That is gone by +30 to +60 minutes.
 * It amounts to a knee-jerk reversal worth about 1–5 NQ points: smaller than costs and slippage
   right after a release.
+
+## Addendum E — Strategy Lab: 2,160 strategies through 8 agents (written 2026-12-07, before any result was computed)
+
+**Inspiration.** A reel ("8 AI agents hunt for ideas, build the backtests and try to kill them")
+with a dashboard reading 1,989 tested, 1,936 dead and 10 passed. Here the 8 agents are
+deterministic Rust components (`q22-research::factory`, run by `q22 lab`). The gates are fixed
+below and cannot be tuned from the UI. The UI chooses only the cost model and a seed; the seed
+affects nothing but the prop simulation's start dates.
+
+**Data.**
+* NQ 1-minute, continuous front month. The `bps` model (primary) uses ratio-adjusted prices;
+  the `contract` model uses Panama.
+* ES is used for the peer filter and the replication.
+* IS: 2010-06-07 → 2018-12-31. OOS: 2019-01-02 → 2026-07-09.
+
+**Scout: 40 entry ideas.** At most one trade per strategy per day. A signal is set on a 1-minute
+close; entry is the next open; the latest exit is 15:55 ET. In every idea, *follow* means trading
+in the direction of the move and *fade* means against it.
+
+| Idea | Signal |
+|---|---|
+| ORB 5 / 15 / 30 / 60 min × follow / fade (8) | First close outside the opening range, until 15:00 |
+| Prior-day high/low × follow / fade (2) | First RTH trade through the prior day's high or low, until 15:00 |
+| Overnight high/low × follow / fade (2) | Same, for the Globex overnight high or low |
+| Gap ≥ 0.15 / 0.30 ATR × follow / fade (4) | Signal on the 09:30 bar |
+| Noise band k = 0.5 / 1.0 × follow / fade (4) | RTH open ± k·ATR·√(elapsed/390), checked at :00 and :30 from 10:00 to 15:00 |
+| TWAP deviation k = 0.20 / 0.35 ATR × follow / fade (4) | Close vs the time-weighted mean since 09:30, from 10:00 to 15:00 |
+| Late momentum at 14:00 / 15:00 × follow / fade (4) | The sign of the move since 09:30 at that time |
+| Cycle break 60 / 90 min × follow / fade (4) | First take of the previous cycle's high or low, 09:30–15:00 |
+| NQ/ES divergence at prior-day or OR-30 levels × follow-leader / fade (4) | One index takes the level and the other has not |
+| 15-minute burst ≥ 0.25 / 0.40 ATR × follow / fade (4) | From 10:00 to 15:00 |
+
+**Builder.** Each idea is crossed with:
+* 6 filters: none, peer agrees, peer disagrees (the other index's move since 09:30 has the same
+  or opposite sign), low vol, high vol (ATR/price vs the median of the prior 250 sessions), and
+  with the 20-day trend;
+* 3 stops: 0.10, 0.25 or 0.50 × daily ATR;
+* 3 targets: 1R, 2R, or none (time exit).
+
+That gives 40 × 6 × 3 × 3 = **2,160 strategies**. The trial count for the Deflated Sharpe is
+2,160 + 1,116 earlier = **3,276**.
+
+**Gates (IS), applied in this order.** The funnel reports every gate.
+
+| Agent | Gate | Rule |
+|---|---|---|
+| Backtester | trades | n ≥ 150 |
+| Risk | positive | net mean R > 0 |
+| Risk | drawdown | max drawdown of cumulative R ≤ 8R ($2,000 at $250 per R) |
+| Statistician | t3 | t ≥ 3 |
+| Statistician | dsr | Deflated Sharpe ≥ 0.95 (per-trade SR; variance of SR across the grid; 3,276 trials) |
+| Devil's advocate | costs2 | mean R with costs ×2 > 0 |
+| Devil's advocate | es | the same rule traded on ES, NQ as peer: mean R > 0 |
+| Devil's advocate | plateau | median mean R of the 9 stop × target siblings > 0 |
+| Devil's advocate | years | ≥ 60% of years with ≥ 10 trades are positive |
+
+**Judge.** Up to 5 survivors by IS t, at most one per idea family, open OOS once. A finalist
+passes if mean R > 0 and t ≥ 2.33 (one-sided 1%, Bonferroni over 5).
+
+**Portfolio.** OOS passers are combined at 1R each.
+* LucidFlex 50K simulation: $250 per R, +$3,000 target, $2,000 end-of-day trailing drawdown.
+* Starts are rolled every 5 sessions over OOS.
+
+**Honesty caveat.** Several families (noise band, cycles, NQ/ES divergence) were already examined
+on OOS in Addenda A–D. OOS is therefore *not* untouched for them. Data after 2026-07-09 is.
