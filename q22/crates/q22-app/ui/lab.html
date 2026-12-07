@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>q22 · Strategy Lab</title>
+<link rel="stylesheet" href="/lab.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%232a78d6'/%3E%3Cpath d='M6 3h4M7 3v4l-3 6h8l-3-6V3' stroke='white' stroke-width='1.4' fill='none' stroke-linejoin='round'/%3E%3C/svg%3E">
+<script>
+  // Apply the saved theme before first paint (same key as the supervision page).
+  try { var t = localStorage.getItem('q22.theme'); if (t === 'dark' || t === 'light') document.documentElement.setAttribute('data-theme', t); } catch (_) {}
+</script>
+</head>
+<body>
+<header class="top">
+  <div class="brand">q22 · <span data-i18n="brand_lab">Strategy Lab</span></div>
+  <span id="status" class="pill" role="status" aria-live="polite"><span class="dot"></span><span data-i18n="status_connecting">connecting…</span></span>
+  <span class="spacer"></span>
+  <div class="lang" role="group" data-i18n-aria="lang_label" aria-label="Language">
+    <button type="button" class="lang-btn" data-lang="en" lang="en" aria-pressed="false">EN</button>
+    <button type="button" class="lang-btn" data-lang="fr" lang="fr" aria-pressed="false">FR</button>
+  </div>
+  <button type="button" class="btn icon-btn" id="btn-theme" data-i18n-aria="theme_toggle" data-i18n-title="theme_toggle" aria-label="Toggle light / dark theme">
+    <svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true"><circle cx="10" cy="10" r="7" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M10 3a7 7 0 0 1 0 14z" fill="currentColor"/></svg>
+  </button>
+  <a class="btn" href="/" id="link-supervision" data-i18n="nav_supervision">← Supervision</a>
+</header>
+
+<main>
+  <div class="banner critical" id="auth-banner" role="alert" hidden></div>
+  <div class="banner warning" id="data-banner" role="alert" hidden>
+    <strong data-i18n="data_missing">Market data not found — the lab cannot run yet.</strong>
+    <code id="data-hint"></code>
+  </div>
+  <div class="banner critical" id="error-banner" role="alert" hidden>
+    <strong data-i18n="error_banner">The run failed:</strong> <span id="error-text"></span>
+  </div>
+  <div class="banner neutral" id="net-banner" role="status" hidden><span data-i18n="net_err">Cannot reach the lab server — retrying…</span></div>
+
+  <!-- b) controls -->
+  <section class="card controls" aria-labelledby="controls-title">
+    <h2 id="controls-title" data-i18n="controls_title">Run the lab</h2>
+    <div class="controls-row">
+      <label class="field">
+        <span data-i18n="cost_label">Cost model</span>
+        <select id="cost">
+          <option value="bps" data-i18n="cost_bps">Today's costs</option>
+          <option value="contract" data-i18n="cost_contract">Per-contract micro costs</option>
+        </select>
+      </label>
+      <label class="field seed">
+        <span data-i18n="seed_label">Seed</span>
+        <input type="number" id="seed" value="22" min="0" step="1" inputmode="numeric">
+      </label>
+      <button type="button" class="btn primary big" id="btn-run" data-i18n="run_btn">Run 2,000+ strategies</button>
+      <span class="spacer"></span>
+      <label class="field">
+        <span data-i18n="load_label">Load previous run</span>
+        <select id="runs"><option value="" data-i18n="load_current">— current run —</option></select>
+      </label>
+    </div>
+    <p class="hint muted" id="controls-msg" aria-live="polite"></p>
+  </section>
+
+  <!-- c) agent team -->
+  <section class="card" aria-labelledby="team-title">
+    <h2><span id="team-title" data-i18n="team_title">Agent team</span> <span class="muted" data-i18n="team_sub">8 deterministic Rust components — no LLM, no API key</span></h2>
+    <ol class="agents" id="agents"></ol>
+    <div class="progress-row">
+      <span class="muted" data-i18n="progress">Progress</span>
+      <div class="meter" id="progress" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span></span></div>
+      <span class="mono" id="progress-pct">0%</span>
+    </div>
+  </section>
+
+  <!-- d) counters + verdict -->
+  <section class="counters" aria-label="Summary">
+    <div class="counter"><div class="label" data-i18n="c_tested">Strategies tested</div><div class="value" id="c-tested">—</div><div class="sub" id="c-tested-sub"></div></div>
+    <div class="counter"><div class="label" data-i18n="c_killed">Killed</div><div class="value" id="c-killed">—</div><div class="sub" data-i18n="c_killed_sub">failed at least one gate</div></div>
+    <div class="counter"><div class="label" data-i18n="c_passed">Passed</div><div class="value" id="c-passed">—</div><div class="sub" data-i18n="c_passed_sub">survived every gate, out-of-sample included</div></div>
+  </section>
+  <div class="verdict" id="verdict" aria-live="polite">
+    <div class="verdict-title" id="verdict-title"></div>
+    <div class="verdict-text" id="verdict-text"></div>
+    <div class="verdict-meta muted" id="verdict-meta"></div>
+  </div>
+
+  <div class="two">
+    <!-- e) funnel -->
+    <section class="card" aria-labelledby="funnel-title">
+      <h2><span id="funnel-title" data-i18n="funnel_title">Kill funnel</span> <span class="muted" data-i18n="funnel_sub">strategies still alive after each gate</span></h2>
+      <div id="funnel" class="funnel"></div>
+    </section>
+    <!-- f) log -->
+    <section class="card" aria-labelledby="log-title">
+      <h2><span id="log-title" data-i18n="log_title">Live agent log</span></h2>
+      <div class="log" id="log" role="log" aria-live="off" tabindex="0"></div>
+    </section>
+  </div>
+
+  <!-- g) leaderboard -->
+  <section class="card" aria-labelledby="board-title">
+    <h2><span id="board-title" data-i18n="board_title">Leaderboard</span> <span class="muted" data-i18n="board_sub">top 300 by in-sample t-stat</span></h2>
+    <div class="filters">
+      <input type="search" id="board-filter" data-i18n-ph="filter_ph" data-i18n-aria="filter_ph" placeholder="Filter by name…" aria-label="Filter by name…">
+      <span class="muted" id="board-count"></span>
+    </div>
+    <div class="tablewrap board-scroll">
+      <table id="board">
+        <thead><tr id="board-head"></tr></thead>
+        <tbody id="board-body"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- h) finalists -->
+  <section aria-labelledby="fin-title" class="section">
+    <h2 class="section-title"><span id="fin-title" data-i18n="finalists_title">Finalists</span> <span class="muted" data-i18n="finalists_sub">in-sample vs the sealed out-of-sample period, opened once</span></h2>
+    <div id="finalists" class="finalists"></div>
+  </section>
+
+  <!-- i) portfolio -->
+  <section aria-labelledby="pf-title" class="section" id="portfolio-section" hidden>
+    <h2 class="section-title"><span id="pf-title" data-i18n="portfolio_title">Portfolio</span> <span class="muted" data-i18n="portfolio_sub">out-of-sample survivors combined</span></h2>
+    <div id="portfolio" class="card"></div>
+  </section>
+</main>
+
+<!-- j) footer -->
+<footer>
+  <p data-i18n="footer">Backtests are not a promise of future results. Research software — not financial advice.</p>
+  <p class="muted"><span data-i18n="charts_by">Charts by</span> <a href="https://www.tradingview.com/" target="_blank" rel="noopener">TradingView Lightweight Charts™</a></p>
+</footer>
+<script src="/vendor/lightweight-charts.js"></script>
+<script src="/lab.js"></script>
+</body>
+</html>

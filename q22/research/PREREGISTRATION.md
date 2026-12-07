@@ -592,3 +592,26 @@ passes if mean R > 0 and t ≥ 2.33 (one-sided 1%, Bonferroni over 5).
 
 **Honesty caveat.** Several families (noise band, cycles, NQ/ES divergence) were already examined
 on OOS in Addenda A–D. OOS is therefore *not* untouched for them. Data after 2026-07-09 is.
+
+### Addendum E — results and D-10 (2026-12-07)
+
+**D-10: fixes from an independent code review, made after the first run.**
+* The reviewer found **no look-ahead** in any of the 10 rules, the filters or the day context.
+* Fixes applied:
+  * Level breaks must be *fresh*: the previous bar was still inside the level (prior-day,
+    overnight, cycle).
+  * A bar that breaks both sides is skipped (cycle, SMT).
+  * A flat peer or a flat 20-day trend counts as neither up nor down.
+  * The volatility filters need a full 250-session history.
+  * The LucidFlex simulation now reports unfinished evaluations separately.
+* Both the first run (`results/factory_20261207_171816.json`) and the corrected run are kept.
+  Neither has a survivor, so the fixes could not have been chosen to rescue a result.
+* Documented, not changed:
+  * Gaps and prior-day levels are measured on the Globex session, not RTH.
+  * The time exit is the close of the 15:55 bar.
+  * The vol filter under `--cost contract` uses Panama prices (the primary `bps` run uses ratio
+    data).
+
+**Result (bps, corrected).** 2,160 tested → 2,079 with ≥ 150 trades → 793 profitable after
+costs → 18 within 8R drawdown → **0** with t ≥ 3 (the best is 2.83, ORB-30 fade). The Deflated
+Sharpe benchmark is 0.19 per trade. The sealed OOS was not opened.

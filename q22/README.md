@@ -71,6 +71,7 @@ signal, every block and its reason, fills, the account buffer and the equity cur
 | `q22 study [--cost contract\|bps]` | The pre-registered NQ/ES event studies (SMT/SSMT, relative value, lead–lag, gaps), with placebo and null groups. **In-sample only** unless `--force-oos`. |
 | `q22 cycles [--cost bps\|contract]` | The "time cycles" study (Addendum C): does the next cycle (6 h, 90 min, 60 min) reach for the previous high/low, and does "hold" vs "raid" predict the next move? Day-swap nulls, placebo levels, trades, plus the exploratory SMT split and arcsine-law timing. Reports IS and OOS side by side. |
 | `q22 cycle-smt --phase is\|oos` | NQ/ES divergence at cycle levels with stacked confirmations (engulfing, news, session, 3 stops × 5 targets; Addendum D). `is` runs the 1,080-variant grid and selects; `oos` runs only what IS selected. |
+| `q22 lab [--bind 127.0.0.1:8822]` | **Strategy Lab web app** (Chrome, EN/FR): 2,160 strategies through 8 agents, kill funnel, leaderboard, finalists, prop simulation. `q22 factory` runs it headless. |
 | `q22 broker-check -c …` | Connects to the configured broker (ProjectX, Rithmic, Tradovate, Bybit) and prints the account, positions and recent bars. **Read-only.** |
 
 All commands are run as `cargo run --release -p q22-app -- <command> …`, or use
@@ -394,6 +395,36 @@ The confirmations change the cost per trade, not the direction:
 * Engulfing lifts net R from −0.48 to −0.35 on average, but gross R goes from −0.004 to −0.036.
 * After news, a fade gains about 0.01 ATR for 15 minutes (1–5 NQ points), then the gain
   vanishes.
+
+### 7.8 Strategy Lab — 2,160 strategies, 8 agents (`q22 lab`)
+
+```bash
+q22 lab            # → open http://127.0.0.1:8822/lab?token=… in Chrome (EN / FR switch in the header)
+q22 factory        # the same run, headless; writes results/factory_<run>.json
+```
+
+Eight deterministic Rust agents try to kill each strategy:
+* **Scout:** 40 entry ideas from 10 intraday families.
+* **Builder:** × 6 filters × 3 stops × 3 targets = 2,160 strategies.
+* **Backtester:** runs them on 1-minute NQ, 2010–18.
+* **Risk manager:** profitable after costs, max drawdown ≤ 8R.
+* **Statistician:** t ≥ 3 and a Deflated Sharpe over 3,276 trials.
+* **Devil's advocate:** costs ×2, the same rule on ES, neighbouring parameters, year by year.
+* **Judge:** opens the sealed 2019–26 data once.
+* **Portfolio manager:** combines survivors and runs a LucidFlex 50K simulation.
+
+A full run takes about 25 s, almost all of it loading 16 years of data. The backtests take about
+1 s for 2 million trades. The rules are in Addendum E.
+
+| Agent | Strategies left |
+|---|---|
+| Backtester (≥ 150 trades) | 2,079 |
+| Risk manager | 793 profitable → 18 within 8R drawdown |
+| Statistician | **0** (best t = 2.83; ORB-30 and gap fades lead) |
+| Judge / Portfolio | 0. OOS was never opened |
+
+**No edge survived.** This is the honest version of "1,989 tested, 1,936 dead, 10 passed". With
+3,276 tries, luck alone produces a t of about 2.8, which is exactly where the best strategies sit.
 
 ## 8. Earlier results on free data (2020–23 index CFDs, BTC)
 

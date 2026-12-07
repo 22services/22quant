@@ -10,6 +10,7 @@ mod appcfg;
 mod backtest;
 mod dashboard;
 mod datafiles;
+mod lab;
 mod runner;
 
 use std::path::PathBuf;
@@ -144,6 +145,30 @@ enum Cmd {
         #[arg(long, default_value = "results/study_is.json")]
         out: PathBuf,
     },
+    /// Strategy Lab web app: run the 2,160-strategy factory from Chrome, EN/FR (Addendum E).
+    Lab {
+        #[arg(long, default_value = "data/databento/NQ_c1_1m.csv")]
+        nq: PathBuf,
+        #[arg(long, default_value = "data/databento/ES_c1_1m.csv")]
+        es: PathBuf,
+        #[arg(long, default_value = "results")]
+        results: PathBuf,
+        #[arg(long, default_value = "127.0.0.1:8822")]
+        bind: String,
+    },
+    /// Strategy factory (Addendum E): 2,160 strategies through 8 agents, headless. Writes results/factory_<run>.json.
+    Factory {
+        #[arg(long, default_value = "data/databento/NQ_c1_1m.csv")]
+        nq: PathBuf,
+        #[arg(long, default_value = "data/databento/ES_c1_1m.csv")]
+        es: PathBuf,
+        #[arg(long, default_value = "bps")]
+        cost: String,
+        #[arg(long, default_value_t = 22)]
+        seed: u64,
+        #[arg(long, default_value = "results")]
+        out: PathBuf,
+    },
     /// NQ/ES divergence at time-cycle levels with stacked confirmations (Addendum D).
     /// `--phase is` runs the 2,160-variant grid on IS and selects; `--phase oos` runs only the selected variants.
     CycleSmt {
@@ -234,6 +259,26 @@ fn load_pair(nq: &std::path::Path, es: &std::path::Path, cost: &str) -> Result<q
         }
         x => anyhow::bail!("--cost must be contract or bps, got {x}"),
     })
+}
+
+struct PrintReporter;
+impl q22_research::factory::Reporter for PrintReporter {
+    fn phase(&self, _agent: &str, _progress: f64) {}
+    fn log(&self, agent: &str, en: String, _fr: String) {
+        println!("[{agent:>12}] {en}");
+    }
+}
+
+fn factory_cli(nq: &std::path::Path, es: &std::path::Path, cost: &str, seed: u64, out: &std::path::Path) -> Result<()> {
+    let p = load_pair(nq, es, cost)?;
+    let mut res = q22_research::factory::run(&p, cost, seed, &PrintReporter);
+    let run_id = chrono::Utc::now().format("%Y%m%d_%H%M%S").to_string();
+    res["run_id"] = json!(run_id);
+    std::fs::create_dir_all(out)?;
+    let path = out.join(format!("factory_{run_id}.json"));
+    std::fs::write(&path, serde_json::to_string(&res)?)?;
+    println!("written {}", path.display());
+    Ok(())
 }
 
 /// Addendum D. IS: grid, criteria, selection (≤ 3). OOS: only the selected variants, once.
@@ -740,6 +785,11 @@ async fn main() -> Result<()> {
         Cmd::Databento { input, root, out, adjust } => tokio::task::spawn_blocking(move || databento(&input, &root, &out, &adjust)).await??,
         Cmd::Study { nq, es, from, to, force_oos, only, cost, out } => tokio::task::spawn_blocking(move || study(&nq, &es, from, to, force_oos, only, &cost, &out)).await??,
         Cmd::Cycles { nq, es, cost, out } => tokio::task::spawn_blocking(move || cycles(&nq, &es, &cost, &out)).await??,
+        Cmd::Lab { nq, es, results, bind } => {
+            let lab = Arc::new(lab::Lab { token: token(), nq, es, results, state: std::sync::Mutex::new(json!({"status": "idle", "phase": null, "progress": 0.0, "log": [], "error": null, "result": null})) });
+            lab::serve(lab, &bind).await?;
+        }
+        Cmd::Factory { nq, es, cost, seed, out } => tokio::task::spawn_blocking(move || factory_cli(&nq, &es, &cost, seed, &out)).await??,
         Cmd::CycleSmt { nq, es, phase, out } => tokio::task::spawn_blocking(move || cycle_smt(&nq, &es, &phase, &out)).await??,
         Cmd::Check { config } => {
             let cfg = appcfg::AppConfig::load(&config)?;

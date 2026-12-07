@@ -179,6 +179,8 @@ pub fn spec_name(ideas: &[Idea], s: &Spec) -> String {
 #[derive(Clone, Debug, Default)]
 struct DayCtx {
     ok: bool,
+    /// a full 250-session history exists for the vol median (D-10)
+    vol_known: bool,
     low_vol: bool,
     trend: f64,
 }
@@ -200,9 +202,10 @@ fn contexts(p: &Pair, x: usize) -> Vec<DayCtx> {
             let lo = d.saturating_sub(250).max(1);
             let mut hist: Vec<f64> = ratio[lo..d].iter().copied().filter(|v| v.is_finite()).collect();
             hist.sort_by(|a, b| a.partial_cmp(b).unwrap());
+            let vol_known = hist.len() >= 250;
             let med = if hist.is_empty() { ratio[d] } else { hist[hist.len() / 2] };
-            let trend = (p.days[d - 1].close[x] - p.days[d - 21].close[x]).signum();
-            DayCtx { ok, low_vol: ratio[d] <= med, trend }
+            let dt = p.days[d - 1].close[x] - p.days[d - 21].close[x];
+            DayCtx { ok, vol_known, low_vol: ratio[d] <= med, trend: if dt == 0.0 { 0.0 } else { dt.signum() } }
         })
         .collect()
 }
@@ -232,7 +235,10 @@ fn signal(p: &Pair, x: usize, d: usize, rule: Rule) -> Option<(usize, f64)> {
     }
     let first_break = |from: usize, hi: f64, lo: f64| -> Option<(usize, f64)> {
         for i in from..b {
-            let (u, dn) = (px[i].h >= hi + TICK, px[i].l <= lo - TICK);
+            // a *fresh* break: the previous bar was still inside the level (D-10)
+            let prev_in_hi = i == 0 || px[i - 1].h < hi + TICK;
+            let prev_in_lo = i == 0 || px[i - 1].l > lo - TICK;
+            let (u, dn) = (px[i].h >= hi + TICK && prev_in_hi, px[i].l <= lo - TICK && prev_in_lo);
             if u && dn {
                 return None;
             }
@@ -325,8 +331,11 @@ fn signal(p: &Pair, x: usize, d: usize, rule: Rule) -> Option<(usize, f64)> {
                     cache = Some((k, h, l));
                 }
                 let (_, h, l) = cache.unwrap();
-                let (u, dn) = (px[i].h >= h + TICK, px[i].l <= l - TICK);
-                if u != dn {
+                let (u, dn) = (px[i].h >= h + TICK && px[i - 1].h < h + TICK, px[i].l <= l - TICK && px[i - 1].l > l - TICK);
+                if u && dn {
+                    return None;
+                }
+                if u || dn {
                     return Some((i, if u { 1.0 } else { -1.0 }));
                 }
             }
@@ -350,6 +359,9 @@ fn signal(p: &Pair, x: usize, d: usize, rule: Rule) -> Option<(usize, f64)> {
                 took[0][1] |= px[i].l <= lx.1 - TICK;
                 took[1][0] |= p.px[y][i].h >= ly.0 + TICK;
                 took[1][1] |= p.px[y][i].l <= ly.1 - TICK;
+                if took[0][0] != took[1][0] && took[0][1] != took[1][1] {
+                    return None;
+                }
                 if took[0][0] != took[1][0] {
                     return Some((i, 1.0));
                 }
@@ -469,11 +481,11 @@ impl<'a> Env<'a> {
             let keep = match s.filter {
                 Filter::None => true,
                 Filter::PeerAgree | Filter::PeerDisagree => {
-                    let pm = (p.px[y][sig].c - p.px[y][rs].o).signum();
-                    (pm == side) == (s.filter == Filter::PeerAgree) && pm != 0.0
+                    let dm = p.px[y][sig].c - p.px[y][rs].o;
+                    dm != 0.0 && ((dm.signum() == side) == (s.filter == Filter::PeerAgree))
                 }
-                Filter::LowVol => c.low_vol,
-                Filter::HighVol => !c.low_vol,
+                Filter::LowVol => c.vol_known && c.low_vol,
+                Filter::HighVol => c.vol_known && !c.low_vol,
                 Filter::WithTrend => c.trend == side,
             };
             if !keep || sig + 1 > flat {
@@ -587,7 +599,7 @@ pub fn run(p: &Pair, cost: &str, seed: u64, rep: &dyn Reporter) -> Value {
         &done,
     );
     let total_trades: usize = runs.iter().map(|r| r.0.n).sum();
-    rep.log("backtester", format!("{} strategies backtested, {} simulated trades in {:.0} s (Rust, {} threads).", total, total_trades, t0.elapsed().as_secs_f64(), std::thread::available_parallelism().map(|n| n.get()).unwrap_or(1)), format!("{} stratégies backtestées, {} trades simulés en {:.0} s (Rust, {} threads).", total, total_trades, t0.elapsed().as_secs_f64(), std::thread::available_parallelism().map(|n| n.get()).unwrap_or(1)));
+    rep.log("backtester", format!("{} strategies backtested, {} simulated trades in {:.1} s (Rust, {} threads).", total, total_trades, t0.elapsed().as_secs_f64(), std::thread::available_parallelism().map(|n| n.get()).unwrap_or(1)), format!("{} stratégies backtestées, {} trades simulés en {:.1} s (Rust, {} threads).", total, total_trades, t0.elapsed().as_secs_f64(), std::thread::available_parallelism().map(|n| n.get()).unwrap_or(1)));
 
     // gate bookkeeping
     let mut gates: Vec<BTreeMap<&str, bool>> = vec![BTreeMap::new(); total];
@@ -770,9 +782,10 @@ pub fn run(p: &Pair, cost: &str, seed: u64, rep: &dyn Reporter) -> Value {
                 }
             }
         }
+        let open = att - pass - fail;
         let pr = pass as f64 / att.max(1) as f64;
         rep.log("portfolio", format!("{} strateg{} combined at $250 per R. OOS: {:+.1} R total, max drawdown {:.1} R. LucidFlex 50K: {:.0}% of {} evaluations passed, {:.0}% failed.", passers.len(), if passers.len() == 1 { "y" } else { "ies" }, st.total_r, st.maxdd_r, pr * 100.0, att, 100.0 * fail as f64 / att.max(1) as f64), format!("{} stratégie(s) combinée(s) à 250 $ par R. OOS : {:+.1} R au total, drawdown max {:.1} R. LucidFlex 50K : {:.0} % de {} évaluations réussies, {:.0} % échouées.", passers.len(), st.total_r, st.maxdd_r, pr * 100.0, att, 100.0 * fail as f64 / att.max(1) as f64));
-        json!({"members": passers, "oos": st, "usd_per_r": usd, "equity": eq, "prop": {"firm": "LucidFlex 50K", "attempts": att, "pass_rate": pr, "fail_rate": fail as f64 / att.max(1) as f64}})
+        json!({"members": passers, "oos": st, "usd_per_r": usd, "equity": eq, "prop": {"firm": "LucidFlex 50K", "attempts": att, "pass_rate": pr, "fail_rate": fail as f64 / att.max(1) as f64, "unfinished": open, "pass_rate_resolved": pass as f64 / (pass + fail).max(1) as f64}})
     };
     agents.push(json!({"id": "portfolio", "in": passers.len(), "out": passers.len()}));
 
@@ -811,7 +824,7 @@ pub fn run(p: &Pair, cost: &str, seed: u64, rep: &dyn Reporter) -> Value {
         .collect();
     rep.phase("portfolio", 1.0);
     let verdict = if passers.is_empty() { "no_edge" } else { "edge_found" };
-    rep.log("portfolio", format!("Done in {:.0} s. {} tested, {} killed, {} passed.", t0.elapsed().as_secs_f64(), total, total - passers.len(), passers.len()), format!("Terminé en {:.0} s. {} testées, {} éliminées, {} validées.", t0.elapsed().as_secs_f64(), total, total - passers.len(), passers.len()));
+    rep.log("portfolio", format!("Done in {:.1} s. {} tested, {} killed, {} passed.", t0.elapsed().as_secs_f64(), total, total - passers.len(), passers.len()), format!("Terminé en {:.1} s. {} testées, {} éliminées, {} validées.", t0.elapsed().as_secs_f64(), total, total - passers.len(), passers.len()));
     json!({
         "cost": cost, "seed": seed,
         "is": {"from": is_from.to_string(), "to": is_to.to_string(), "days": is_days.len()},
