@@ -71,6 +71,7 @@ signal, every block and its reason, fills, the account buffer and the equity cur
 | `q22 study [--cost contract\|bps]` | The pre-registered NQ/ES event studies (SMT/SSMT, relative value, lead–lag, gaps), with placebo and null groups. **In-sample only** unless `--force-oos`. |
 | `q22 cycles [--cost bps\|contract]` | The "time cycles" study (Addendum C): does the next cycle (6 h, 90 min, 60 min) reach for the previous high/low, and does "hold" vs "raid" predict the next move? Day-swap nulls, placebo levels, trades, plus the exploratory SMT split and arcsine-law timing. Reports IS and OOS side by side. |
 | `q22 cycle-smt --phase is\|oos` | NQ/ES divergence at cycle levels with stacked confirmations (engulfing, news, session, 3 stops × 5 targets; Addendum D). `is` runs the 1,080-variant grid and selects; `oos` runs only what IS selected. |
+| `q22 fetch-markets` · `q22 trend` | Multi-market trend following (23 ETFs) with vol-target and drawdown-control overlays (Addendum I). |
 | `q22 lab [--bind 127.0.0.1:8822]` | **Strategy Lab web app** (Chrome, EN/FR): 2,160 strategies through 8 agents, kill funnel, leaderboard, finalists, prop simulation. `q22 factory` runs it headless. |
 | `q22 broker-check -c …` | Connects to the configured broker (ProjectX, Rithmic, Tradovate, Bybit) and prints the account, positions and recent bars. **Read-only.** |
 
@@ -444,6 +445,25 @@ multi-strategy "Portfolio v2" was selected on IS:
 * This is the clearest demonstration in this repo of why the selection period cannot be the test
   period.
 
+
+### 7.9 Multi-market trend following + drawdown control (Addendum I)
+
+```bash
+q22 fetch-markets   # 23 ETFs from Yahoo (equity, rates, commodities, FX), 2007→today
+q22 trend           # T, T12, vol-target, Grossman–Zhou drawdown control → results/trend.txt
+```
+
+| Version | OOS 2017–26 Sharpe | Max DD | Losing years |
+|---|---|---|---|
+| Trend blend (primary) | 0.02 | 32.7% | 6 of 10 |
+| 12-month trend | 0.38 | 39.0% | 3 of 10 |
+| + vol target + drawdown control | −0.09 | **12.8%** | 5 of 10 |
+
+* All five versions **fail** the registered bar (Sharpe ≥ 0.5, DD ≤ 25%).
+* Drawdown control works as designed: it caps the loss, but it also caps the gain.
+* Descriptive, not validated: 12-month trend is almost uncorrelated with the P3 intraday
+  portfolio (+0.05). Combined, the Sharpe goes from 0.48 to 0.59, and P3's losing years 2019 and
+  2025 turn positive. Only paper trading from now on can confirm it.
 
 ## 8. Earlier results on free data (2020–23 index CFDs, BTC)
 

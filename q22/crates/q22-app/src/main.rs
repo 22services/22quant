@@ -145,6 +145,20 @@ enum Cmd {
         #[arg(long, default_value = "results/study_is.json")]
         out: PathBuf,
     },
+    /// Download daily adjusted closes of the Addendum I ETF universe from Yahoo Finance.
+    FetchMarkets {
+        #[arg(long, default_value = "data/markets")]
+        out: PathBuf,
+    },
+    /// Multi-market trend following + drawdown-control overlays (Addendum I).
+    Trend {
+        #[arg(long, default_value = "data/markets")]
+        data: PathBuf,
+        #[arg(long, default_value = "data/databento/NQ_c1_1m.csv")]
+        nq: PathBuf,
+        #[arg(long, default_value = "results/trend.json")]
+        out: PathBuf,
+    },
     /// Strategy Lab web app: run the 2,160-strategy factory from Chrome, EN/FR (Addendum E).
     Lab {
         #[arg(long, default_value = "data/databento/NQ_c1_1m.csv")]
@@ -273,6 +287,43 @@ fn load_pair(nq: &std::path::Path, es: &std::path::Path, cost: &str) -> Result<q
         }
         x => anyhow::bail!("--cost must be contract or bps, got {x}"),
     })
+}
+
+async fn fetch_markets(out: &std::path::Path) -> Result<()> {
+    std::fs::create_dir_all(out)?;
+    let http = reqwest::Client::builder().user_agent("Mozilla/5.0").build()?;
+    let now = chrono::Utc::now().timestamp();
+    for t in q22_research::trend::UNIVERSE.iter().map(|u| u.0) {
+        let url = format!("https://query2.finance.yahoo.com/v8/finance/chart/{t}?period1=1167609600&period2={now}&interval=1d&events=div,splits");
+        let v: serde_json::Value = http.get(&url).send().await?.error_for_status()?.json().await?;
+        let r = &v["chart"]["result"][0];
+        let ts = r["timestamp"].as_array().cloned().unwrap_or_default();
+        let adj = r["indicators"]["adjclose"][0]["adjclose"].as_array().cloned().unwrap_or_default();
+        let mut csv = String::from("date,adjclose\n");
+        let mut n = 0;
+        for (a, b) in ts.iter().zip(adj.iter()) {
+            if let (Some(t), Some(px)) = (a.as_i64(), b.as_f64()) {
+                // Yahoo stamps daily bars at the exchange open; the New York date is what matters
+                let d = chrono::DateTime::from_timestamp(t, 0).unwrap().with_timezone(&chrono_tz::America::New_York).date_naive();
+                csv.push_str(&format!("{d},{px}\n"));
+                n += 1;
+            }
+        }
+        std::fs::write(out.join(format!("{t}.csv")), csv)?;
+        println!("✓ {t:<5} {n} days");
+    }
+    Ok(())
+}
+
+fn trend_cli(data: &std::path::Path, nq: &std::path::Path, out: &std::path::Path) -> Result<()> {
+    let res = q22_research::trend::run(data, Some(nq))?;
+    q22_research::trend::print(&res);
+    if let Some(dir) = out.parent() {
+        std::fs::create_dir_all(dir)?;
+    }
+    std::fs::write(out, serde_json::to_string(&res)?)?;
+    println!("written {}", out.display());
+    Ok(())
 }
 
 struct PrintReporter;
@@ -832,6 +883,8 @@ async fn main() -> Result<()> {
         Cmd::Databento { input, root, out, adjust } => tokio::task::spawn_blocking(move || databento(&input, &root, &out, &adjust)).await??,
         Cmd::Study { nq, es, from, to, force_oos, only, cost, out } => tokio::task::spawn_blocking(move || study(&nq, &es, from, to, force_oos, only, &cost, &out)).await??,
         Cmd::Cycles { nq, es, cost, out } => tokio::task::spawn_blocking(move || cycles(&nq, &es, &cost, &out)).await??,
+        Cmd::FetchMarkets { out } => fetch_markets(&out).await?,
+        Cmd::Trend { data, nq, out } => tokio::task::spawn_blocking(move || trend_cli(&data, &nq, &out)).await??,
         Cmd::Lab { nq, es, results, bind } => {
             let lab = Arc::new(lab::Lab { token: token(), nq, es, results, state: std::sync::Mutex::new(json!({"status": "idle", "phase": null, "progress": 0.0, "log": [], "error": null, "result": null})) });
             lab::serve(lab, &bind).await?;

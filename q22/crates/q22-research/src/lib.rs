@@ -14,6 +14,7 @@ pub mod factory;
 pub mod pair;
 pub mod sim;
 pub mod studies;
+pub mod trend;
 
 use std::collections::BTreeMap;
 

@@ -816,3 +816,33 @@ prop translation: the size at which the OOS max drawdown would equal $2,000 on a
 the profit at that size.
 
 **Pass (OOS):** Sharpe ≥ 0.5 and max drawdown ≤ 25%. Losing years are reported, not gated.
+
+### Addendum I — result (2026-12-08), `q22 fetch-markets && q22 trend` → `results/trend.{txt,json}`
+
+Data: 23 ETFs, 2007-01-03 → 2026-12-07 (CORN from 2010). No split artefacts; the only daily
+moves beyond ±25% are real (USO in March and April 2020, SLV on 2026-01-30).
+
+| Version | IS 2008–16 CAGR / Sharpe / maxDD / losing yrs | OOS 2017–26 CAGR / Sharpe / maxDD / losing yrs | Verdict |
+|---|---|---|---|
+| T (primary) | 2.7% / 0.25 / 23.4% / 3 of 9 | −0.9% / 0.02 / 32.7% / 6 of 10 | FAIL |
+| T12 | 2.1% / 0.21 / 32.8% / 4 of 9 | 5.6% / 0.38 / 39.0% / 3 of 10 | FAIL |
+| T+VT | 3.8% / 0.38 / 17.9% / 2 of 9 | 0.3% / 0.08 / 26.0% / 5 of 10 | FAIL |
+| T+DD | −0.3% / 0.01 / 16.7% / 5 of 9 | −0.3% / −0.24 / 4.3% / 8 of 10 | FAIL |
+| T+VT+DD | 2.0% / 0.27 / 13.4% / 2 of 9 | −0.4% / −0.09 / 12.8% / 5 of 10 | FAIL |
+
+* Realised volatility of T is 16%, above the 10% target, because the assets are positively
+  correlated. VT corrects it to 11%.
+* The drawdown overlays did cap drawdowns (32.7% → 4.3–12.8% OOS) but removed the return with
+  them.
+* This sample is a known weak era for trend following (2011–2019). The method's long-run
+  evidence (Hurst, Ooi & Pedersen 2017) is not contradicted, but it is not confirmed here either.
+
+**Descriptive only (post hoc: T12 is the best of 5 OOS versions):** T12 vs the frozen P3
+intraday portfolio, OOS weekly.
+* Correlation +0.05.
+* With trend sized to P3's dollar volatility ($12.3K notional), the combined annual Sharpe is
+  0.59, against 0.48 for P3 alone.
+* P3's losing years 2019 (−$1,104) and 2025 (−$799) become +$1,222 and +$1,032; 2026 to date is
+  −$334.
+* This illustrates the √N diversification math. It is **not** a validated result. Only data
+  after 2026-12-08 can confirm it (paper trading).
