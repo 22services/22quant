@@ -615,3 +615,29 @@ on OOS in Addenda A–D. OOS is therefore *not* untouched for them. Data after 2
 **Result (bps, corrected).** 2,160 tested → 2,079 with ≥ 150 trades → 793 profitable after
 costs → 18 within 8R drawdown → **0** with t ≥ 3 (the best is 2.83, ORB-30 fade). The Deflated
 Sharpe benchmark is 0.19 per trade. The sealed OOS was not opened.
+
+## Addendum F — Strategy Lab round 2: 24 new ideas (written 2026-12-07, before any round-2 result was computed)
+
+**The request** was "add more strategy ideas until we find an edge". Each round adds trials, so
+the bar rises: every round-2 strategy counts in the Deflated Sharpe, and the gates of Addendum E
+stay exactly the same. Round 2 is **one** pre-registered round. A round 3 would need its own
+addendum, with its trials added on top.
+
+**New ideas**, each traded follow or fade (24 ideas; signals at or after 09:30; no look-ahead):
+
+| Family | Idea | Signal | Documented in |
+|---|---|---|---|
+| calendar | Turn of month | Last trading day and first 3 trading days of the month; signal at the 09:30 bar, long (follow) or short (fade) | Lakonishok & Smidt 1988; McConnell & Xu 2008 |
+| overnight_ret | Overnight move ≥ 0.25 / 0.50 ATR | Sign of (09:30 open − 18:00 open), at 09:30 | Overnight vs intraday returns (Lou, Polk & Skouras 2019) |
+| prev_last_hour | Prior day's 15:00 → 16:00 move | Sign, at 09:30 | Intraday momentum spill-over (Gao et al. 2018) |
+| nr7 | Day after an NR7 (prior Globex range is the narrowest of 7) | First close outside the 30-min opening range, until 15:00 | Crabel 1990 |
+| inside_day | Day after an inside day | Fresh break of the prior day's high or low, until 15:00 | Crabel 1990 |
+| prev_day_move | Prior day close-to-close ≥ 1.0 ATR | Sign, at 09:30 | Short-term reversal / continuation |
+| open_reversal | The 09:30 → 10:00 move | Sign, at 10:00 | Opening-period reversal |
+| small_or | 30-min opening range < 0.25 ATR | First close outside it, until 15:00 | Volatility contraction → expansion |
+| prev_close_dev | At 11:00 / 13:00, price ≥ 0.5 ATR from the prior close | Sign, at that time | Mean reversion toward the prior close |
+| late_momentum | The move since 09:30, at 15:25 | Sign, held to 15:55 | Last-half-hour momentum (Gao et al. 2018; Baltussen et al. 2021) |
+
+**Size.** 24 ideas × 6 filters × 3 stops × 3 targets = 1,296 new strategies. The run evaluates all
+64 ideas (3,456 strategies). The Deflated Sharpe trial count is 1,116 (A–D) + 2,160 (E) +
+1,296 (F) = **4,572**. Gates, judge and portfolio are unchanged.
