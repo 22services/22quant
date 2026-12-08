@@ -888,3 +888,18 @@ intraday portfolio, OOS weekly.
 
 **Caveat.** The 11:00 trend-day idea has already been tested on OOS (Addendum G: t 2.17, fail).
 If a variant of it reaches the judge, its OOS is *not* a clean test.
+
+### Addendum J — result (2026-12-08), `results/factory_20261208_015237.json`
+
+**Still 0 survivors, now for the right reasons.**
+* **Effective trials.** The 624 idea × filter cells behave like **56** independent bets. With the
+  1,116 earlier trials that gives 1,172 effective trials, against 6,732 nominal. The luck
+  benchmark falls from an impossible t of 6–16 to a daily Sharpe of 0.0887, **1.41 annualised**.
+* **The best signal** (11:00 trend day, ES agrees) has an IS annualised Sharpe of **1.28**: just
+  below what the luckiest of 1,172 noise strategies would show. DSR is 0.30 (it was 0.00 in
+  per-trade units).
+* **Sizing.** At today's NQ ATR (694 points), one MNQ risks $139 at a 0.10 ATR stop. A $1,500
+  drawdown budget allows only $54 per R for that strategy (27.8R of drawdown). It cannot be
+  traded small enough on a 50K prop account. 13 of the 1,511 profitable strategies are sizable;
+  none of those has t ≥ 3.
+* The corrected method is now the default in `q22 factory` and `q22 lab`.

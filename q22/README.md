@@ -446,6 +446,17 @@ multi-strategy "Portfolio v2" was selected on IS:
   period.
 
 
+**Why zero? (5 whys, Addendum J)**
+* The first two runs judged each rule at a fixed $250 per R, and corrected for luck in per-trade
+  units across 6,732 trials counted as independent. Both made the bar unreachable.
+* Corrected: drawdown became a sizing check (can one MNQ fit a $1,500 drawdown?), and the luck
+  correction moved to daily units with **effective** trials. The 5,616 variants behave like 56
+  independent bets.
+* The verdict is unchanged, now for real reasons:
+  * the best signal (11:00 trend day) has an annualised Sharpe of 1.28, under the 1.41 that luck
+    produces across 1,172 effective tries;
+  * at today's NQ volatility one MNQ is too large for its drawdown on a 50K account.
+
 ### 7.9 Multi-market trend following + drawdown control (Addendum I)
 
 ```bash

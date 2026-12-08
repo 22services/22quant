@@ -891,24 +891,56 @@ pub fn run(p: &Pair, cost: &str, seed: u64, rep: &dyn Reporter) -> Value {
         }
     }
     funnel.push(json!({"gate": "positive", "passed": count(&gates)}));
-    for (i, (s, _)) in runs.iter().enumerate() {
+    // Addendum J: drawdown is a sizing question. Size = $1,500 / IS max DD (R); tradable if that
+    // covers the risk of one MNQ contract at the strategy's stop at today's NQ ATR.
+    let atr_now = p.days.iter().rev().find(|d| d.atr[NQ].is_finite()).map(|d| d.atr[NQ]).unwrap_or(f64::NAN);
+    let usd_per_r: Vec<f64> = runs.iter().map(|r| if r.0.maxdd_r > 0.0 { 1500.0 / r.0.maxdd_r } else { 1500.0 }).collect();
+    let one_mnq: Vec<f64> = specs.iter().map(|s| s.stop * atr_now * 2.0).collect();
+    for i in 0..total {
         if alive(&gates[i]) {
-            gates[i].insert("drawdown", s.maxdd_r <= 8.0);
+            gates[i].insert("drawdown", usd_per_r[i] >= one_mnq[i]);
         }
     }
     let n_risk = count(&gates);
     funnel.push(json!({"gate": "drawdown", "passed": n_risk}));
     agents.push(json!({"id": "risk", "in": n_bt, "out": n_risk}));
     let pos = runs.iter().filter(|r| r.0.n >= 150 && r.0.mean_r > 0.0).count();
-    rep.log("risk", format!("{} of {} strategies with enough trades lose money after costs. {} are profitable but {} of those break an 8R ($2,000) drawdown. {} left.", n_bt - pos, n_bt, pos, pos - n_risk, n_risk), format!("{} des {} stratégies avec assez de trades perdent de l'argent après coûts. {} sont rentables mais {} d'entre elles dépassent un drawdown de 8R (2 000 $). Il en reste {}.", n_bt - pos, n_bt, pos, pos - n_risk, n_risk));
+    rep.log("risk", format!("{} of {} strategies with enough trades lose money after costs. Of the {} profitable ones, {} can be sized so their in-sample drawdown stays within $1,500 while risking at least one MNQ contract (today's NQ ATR {:.0} pts).", n_bt - pos, n_bt, pos, n_risk, atr_now), format!("{} des {} stratégies avec assez de trades perdent de l'argent après coûts. Sur les {} rentables, {} peuvent être dimensionnées pour garder leur drawdown in-sample sous 1 500 $ en risquant au moins un contrat MNQ (ATR NQ actuel {:.0} pts).", n_bt - pos, n_bt, pos, n_risk, atr_now));
 
     // 5. Statistician
     rep.phase("statistician", 0.70);
-    let srs: Vec<f64> = runs.iter().filter(|r| r.0.n >= 30).map(|r| r.0.sr).collect();
+    // Addendum J: Deflated Sharpe in daily units, with the effective number of independent trials.
+    let dser: Vec<Stats> = runs.iter().map(|r| stats(&daily(&r.1, &is_days))).collect();
+    let srs: Vec<f64> = (0..total).filter(|&i| runs[i].0.n >= 30).map(|i| dser[i].sr).collect();
     let msr = srs.iter().sum::<f64>() / srs.len().max(1) as f64;
     let var_sr = srs.iter().map(|x| (x - msr).powi(2)).sum::<f64>() / (srs.len().max(2) - 1) as f64;
-    let bench = q22_core::stats::expected_max_sharpe(n_trials, var_sr);
-    let dsr: Vec<f64> = runs.iter().map(|r| if r.0.n >= 2 { q22_core::stats::deflated_sharpe(r.0.sr, r.0.n, n_trials, var_sr, r.0.skew, r.0.kurt).0 } else { 0.0 }).collect();
+    let n_eff = {
+        let mut cells: BTreeMap<(usize, usize), Vec<f64>> = BTreeMap::new();
+        for (i, sp) in specs.iter().enumerate() {
+            if runs[i].0.n == 0 {
+                continue;
+            }
+            let fi = FILTERS.iter().position(|f| *f == sp.filter).unwrap();
+            let e = cells.entry((sp.idea, fi)).or_insert_with(|| vec![0.0; is_days.len()]);
+            for (k, v) in daily(&runs[i].1, &is_days).into_iter().enumerate() {
+                e[k] += v;
+            }
+        }
+        let ser: Vec<Vec<f64>> = cells.into_values().collect();
+        let n = ser.len();
+        let mut sum_c2 = 0.0;
+        for a in 0..n {
+            for b in 0..n {
+                let c = if a == b { 1.0 } else { corr(&ser[a], &ser[b]) };
+                sum_c2 += c * c;
+            }
+        }
+        if sum_c2 > 0.0 { ((n * n) as f64 / sum_c2).round() as usize } else { n }
+    };
+    let n_trials_eff = n_eff + PRIOR_TRIALS;
+    let bench = q22_core::stats::expected_max_sharpe(n_trials_eff, var_sr);
+    let dsr: Vec<f64> = (0..total).map(|i| if runs[i].0.n >= 2 { q22_core::stats::deflated_sharpe(dser[i].sr, is_days.len(), n_trials_eff, var_sr, dser[i].skew, dser[i].kurt).0 } else { 0.0 }).collect();
+    rep.log("statistician", format!("Luck correction in daily units: {} nominal trials behave like {} independent ones (correlation of the 624 idea×filter cells), + {} earlier = {}. Best-of-noise daily Sharpe: {:.4} (≈ {:.2} annualised).", total, n_eff, PRIOR_TRIALS, n_trials_eff, q22_core::stats::expected_max_sharpe(n_trials_eff, var_sr), q22_core::stats::expected_max_sharpe(n_trials_eff, var_sr) * 252f64.sqrt()), format!("Correction de chance en unités journalières : {} essais nominaux équivalent à {} essais indépendants (corrélation des 624 cellules idée×filtre), + {} antérieurs = {}. Meilleur Sharpe journalier du hasard : {:.4} (≈ {:.2} annualisé).", total, n_eff, PRIOR_TRIALS, n_trials_eff, q22_core::stats::expected_max_sharpe(n_trials_eff, var_sr), q22_core::stats::expected_max_sharpe(n_trials_eff, var_sr) * 252f64.sqrt()));
     for (i, (s, _)) in runs.iter().enumerate() {
         if alive(&gates[i]) {
             gates[i].insert("t3", s.t >= 3.0);
@@ -924,7 +956,7 @@ pub fn run(p: &Pair, cost: &str, seed: u64, rep: &dyn Reporter) -> Value {
     funnel.push(json!({"gate": "dsr", "passed": n_stat}));
     agents.push(json!({"id": "statistician", "in": n_risk, "out": n_stat}));
     let best_t = runs.iter().filter(|r| r.0.n >= 150).map(|r| r.0.t).fold(f64::MIN, f64::max);
-    rep.log("statistician", format!("With {} trials, pure luck alone produces a best per-trade Sharpe around {:.3}. Best t-stat in the grid: {:.2}. {} strategies clear t ≥ 3 and the Deflated Sharpe.", n_trials, bench, best_t, n_stat), format!("Avec {} essais, la chance seule produit un meilleur Sharpe par trade autour de {:.3}. Meilleur t-stat de la grille : {:.2}. {} stratégies passent t ≥ 3 et le Sharpe dégonflé.", n_trials, bench, best_t, n_stat));
+    rep.log("statistician", format!("With {} effective trials, pure luck alone produces a best daily Sharpe around {:.4}. Best t-stat in the grid: {:.2}. {} strategies clear t ≥ 3 and the Deflated Sharpe.", n_trials_eff, bench, best_t, n_stat), format!("Avec {} essais effectifs, la chance seule produit un meilleur Sharpe journalier autour de {:.4}. Meilleur t-stat de la grille : {:.2}. {} stratégies passent t ≥ 3 et le Sharpe dégonflé.", n_trials_eff, bench, best_t, n_stat));
 
     // 6. Devil's advocate
     rep.phase("devil", 0.74);
@@ -1102,7 +1134,7 @@ pub fn run(p: &Pair, cost: &str, seed: u64, rep: &dyn Reporter) -> Value {
         "cost": cost, "seed": seed,
         "is": {"from": is_from.to_string(), "to": is_to.to_string(), "days": is_days.len()},
         "oos": {"from": oos_from.to_string(), "to": oos_to.to_string(), "days": oos_days.len()},
-        "n_strategies": total, "n_trials": n_trials, "dsr_benchmark_sr": bench,
+        "n_strategies": total, "n_trials": n_trials, "n_trials_effective": n_trials_eff, "dsr_benchmark_sr": bench, "dsr_units": "daily", "atr_now_nq": atr_now,
         "agents": agents, "funnel": funnel, "strategies": strategies, "finalists": fin_json,
         "portfolio": portfolio, "portfolio_v2": portfolio_v2, "verdict": verdict, "elapsed_s": t0.elapsed().as_secs_f64()
     })
