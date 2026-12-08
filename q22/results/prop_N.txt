@@ -1,0 +1,37 @@
+calendar: 959 TOM sessions, 184 pre-holiday sessions in 2007-01-03–2026-12-07
+leg ($100 budget)          |  IS SR   IS t  IS $/yr | OOS SR  OOS t OOS $/yr | mean/sess
+N1 turn of month       NQ |   0.33   0.95      272 |   0.13   0.36       75 |      6.54
+N1 turn of month       ES |   0.18   0.52      153 |  -0.03  -0.07      -26 |      1.91
+N2 pre-holiday         NQ |   0.57   1.65      141 |   0.78   2.12      126 |     30.42
+N2 pre-holiday         ES |   0.25   0.74       77 |   0.52   1.41      129 |     16.75
+N1+N2 events           NQ |   0.42   1.23      362 |   0.22   0.60      128 |      8.28
+N1+N2 events           ES |   0.22   0.65      196 |   0.09   0.24       88 |      3.60
+N3 overnight, other days NQ |   0.07   0.21      122 |   0.28   0.76      478 |      1.41
+N3 overnight, other days ES |  -0.58  -1.67     -976 |   0.11   0.30      204 |     -2.74
+(ref) overnight, all days NQ |   0.26   0.74      470 |   0.35   0.95      690 |      2.48
+(ref) overnight, all days ES |  -0.51  -1.49     -961 |   0.01   0.01       11 |     -2.52
+(ref) full session, all days NQ |   0.46   1.33      846 |   0.42   1.13      459 |      4.55
+(ref) full session, all days ES |   0.05   0.14       95 |   0.01   0.02       12 |      0.29
+
+IS grid (LucidFlex 50K), top 10:
+ P3  B_ev  B_on |    EV $   pass  payout   paid $ |  IS SR
+  0   400     0 |    +222    21%      9%      349 |   0.22
+  0   300     0 |    +105    22%      8%      232 |   0.27
+  0   200   100 |     +57    26%     18%      184 |   0.01
+  1   400     0 |     +29    19%      8%      156 |   0.13
+  0   200     0 |     +14    23%      7%      141 |   0.34
+  0   300   100 |     +13    22%     13%      140 |   0.04
+  0   100   100 |      -6    26%     14%      121 |  -0.14
+  0   400   100 |      -7    21%     14%      120 |   0.04
+  0   400   300 |     -15    17%      9%      112 |  -0.01
+  1   300     0 |     -20    22%      7%      107 |   0.14
+
+chosen on IS: P3 0 · B_event $400 · B_overnight $0
+book $ Sharpe: IS 0.22 · OOS 0.29 (t 0.79, $2049/yr, max DD $-10128)
+IS               attempts 375  EV/eval    +222 $ (sd  1295)  pass  21%  ≥1 payout   9%  paid    349 $  ends {"eval_fail":281,"eval_open":15,"funded_fail":79,"funded_open":0,"max_payouts":0}
+OOS 2019–2026    attempts 325  EV/eval     -45 $ (sd   348)  pass  20%  ≥1 payout   6%  paid     82 $  ends {"eval_fail":260,"eval_open":0,"funded_fail":65,"funded_open":0,"max_payouts":0}
+OOS 2019–2022    attempts 200  EV/eval     -14 $ (sd   418)  pass  18%  ≥1 payout   7%  paid    113 $  ends {"eval_fail":163,"eval_open":0,"funded_fail":37,"funded_open":0,"max_payouts":0}
+OOS 2023–2026    attempts 125  EV/eval    -112 $ (sd    98)  pass  22%  ≥1 payout   2%  paid     15 $  ends {"eval_fail":98,"eval_open":0,"funded_fail":27,"funded_open":0,"max_payouts":0}
+goal (EV > 0 in both OOS halves): NOT MET
+OOS EV over all 39 grid points: min -127  median -3  max 148
+written results/prop_N.json

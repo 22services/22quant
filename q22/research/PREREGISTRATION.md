@@ -986,3 +986,341 @@ losing years 2015 (−3.1%) and 2016 (−5.7%).
 5. *Root cause:* **breadth of independent data.** The next gains come from new data types, such as
    futures carry, volatility risk premium or equity factors, not from more rules on the same
    prices.
+
+## Addendum L — iteration 2: the prop-firm objective and VIX data (written 2026-12-08, before any L result was computed)
+
+**Owner's goal (2026-12-08):** several strategies that, traded together, are *profitable on a prop
+firm*. **5 whys on K\* against that goal:**
+1. *Why is K\* not the answer?* Its Sharpe 1.07 comes mostly from ETF legs (K2, K3, T12).
+2. *Why does that matter?* LucidFlex requires being flat by 16:45 ET. Multi-day holdings are
+   impossible, so only P3 and K1 can be traded there.
+3. *Why not just trade P3 + K1?* Nobody has measured what they earn *under the firm's rules*.
+   Sharpe is the wrong yardstick: a prop account pays like an option (loss capped at the fee,
+   payouts capped per cycle).
+4. *Why has it never been measured?* The simulator so far (`factory::lucid`) only models the
+   evaluation: no consistency rule, no funded phase, no payouts, no fees, no intraday drawdown.
+5. *Root cause:* **the objective was wrong.** Measure expected dollars per evaluation bought, under
+   the real rules, and add independent information (VIX) to the prop-compatible sources.
+
+**Rules modelled (LucidFlex 50K; third-party summaries of Lucid's help centre, Nov 2026,
+proptradingvibes.com and phidiaspropfirm.com):**
+* **Evaluation:**
+  * fee $127;
+  * target +$3,000;
+  * EOD-trailing max loss $2,000, locking at +$100 once an EOD balance ≥ +$2,100;
+  * consistency 40%: best day ≤ 40% of profit when passing;
+  * DLL off.
+* **Funded:**
+  * same max loss and lock;
+  * no consistency rule;
+  * payout cycle = 5 days of at least $150 each, with net cycle profit > 0;
+  * request min(50% of profit, $2,000), only if ≥ $500;
+  * split 90%;
+  * after the first payout the floor locks at +$100;
+  * at most 5 payouts, then stop (live-account upside ignored, which is conservative).
+* **Breach is checked intraday.** The overnight leg uses its worst bar low (MAE). P3 uses
+  min(0, its day P&L), because only its daily P&L is stored (an approximation, flagged).
+* **Costs, per side:** $0.75 commission plus 1 tick slippage (MNQ $0.50, MES $1.25).
+* **Flat by 16:45 ET:** every leg below is.
+
+**Sources (micro contracts):**
+
+| Id | Rule | Documented in |
+|---|---|---|
+| L0 | P3 intraday, existing daily $ P&L (risk $250/trade) | this project, Addendum B/H |
+| L1 | K1 overnight long, 18:01 → 09:29 ET, 1 MNQ (L1e: 1 MES) | Cliff, Cooper & Gulen 2008 |
+| L2 | L1 sized by VIX: contracts = round(n · min(2, (V̄/VIXₜ₋₁)²)), V̄ = IS median VIX | Moreira & Muir 2017 (volatility-managed portfolios) |
+| L3 | L1 only when VIX < VIX3M at the prior close (term structure in contango) | Johnson 2017 (JFQA); hypothesis for equity drift, flagged |
+| L4 | L1 only after a negative prior RTH session (09:30 → 16:00) | Boyarchenko, Larsen & Whelan 2023 (RFS, "The Overnight Drift") |
+
+* **Data:** ^VIX, ^VIX3M, ^VIX9D and ^VVIX daily from Yahoo, fetched once and committed.
+* **Pass per variant:** OOS Sharpe ≥ 0.5, t ≥ 2.0, *and* L2/L3/L4 must beat L1's Sharpe in IS
+  *and* in OOS.
+* **Prop book:**
+  * the micro counts per leg come from a fixed grid (P3 ∈ {0,1}, MNQ ∈ {0..4}, MES ∈ {0..4}),
+    with passing variants replacing L1;
+  * the grid point is chosen by **max EV per evaluation on IS 2010–2018**;
+  * it is then **reported on OOS 2019–2026**, starting a new evaluation every 5 trading days.
+* **Goal (gated):** OOS EV per evaluation > 0 after fees, in both halves of the OOS
+  (2019–22, 2023–26).
+
+### Addendum L — result (2026-12-08), `q22 prop` → `results/prop_L.{txt,json}`
+
+**Overnight variants (1 micro, $ P&L, Panama prices, $0.75/side + 1 tick):**
+
+| Variant | IS SR | OOS SR | OOS t | ES OOS SR | Verdict |
+|---|---|---|---|---|---|
+| L1 always | 0.25 | 0.63 | 1.74 | 0.37 | FAIL (t < 2 in dollars; it passed in % terms in K) |
+| L2 VIX-managed | 0.08 | 0.45 | 1.26 | 0.08 | FAIL (OOS max DD $6.4k vs $9.6k) |
+| L3 VIX < VIX3M | −0.09 | 0.45 | 1.25 | 0.20 | FAIL |
+| L4 after down RTH | 0.17 | 0.68 | 1.89 | 0.26 | FAIL (IS below L1) |
+
+P3 in dollars: IS (its selection period) −0.13, OOS 0.51.
+
+**Prop book (L1 used):** chosen on IS = 2 MNQ + 4 MES, no P3.
+* EV per evaluation: IS **−$13**, OOS 2019–26 **−$62**, 2019–22 −$96, 2023–26 −$62.
+* Pass rate 14%; ≥ 1 payout in 4%.
+* Across all 49 grid points, OOS EV: median −$50, max +$133.
+* **Goal: NOT MET.**
+
+**D-L1 (diagnostic, after the result):** a 750-session account life does not change the sign (IS −$46,
+OOS −$47).
+
+**D-L2 (diagnostic): `q22 prop --synthetic`.** EV map for i.i.d. Gaussian daily P&L under the same
+rules.
+* At Sharpe 1.0 and $200–300 daily σ, EV is about +$380 per evaluation (250 sessions).
+* At Sharpe 0.5 it is about +$180.
+* The payout structure is option-like, so a real Sharpe-0.6 book should be *positive*. It is not.
+
+**5 whys:**
+1. *Why EV < 0 when theory says about +$200 at this Sharpe?* Real books fail the evaluation 86% of
+   the time against about 63% for Gaussian P&L of the same Sharpe and size.
+2. *Why more failures?* Losses cluster (2020, 2022), and the overnight hold's worst open loss is
+   far larger than its close-to-close loss, so the $2,000 trailing limit is hit intraday.
+3. *Why are the clusters so large in dollars?* Positions were fixed in contracts. Dollar risk per
+   contract moved ×4–5 over the sample as NQ rose from ~2,000 to ~25,000 and VIX regimes changed, so
+   the same 2 MNQ is ~$250/day σ in 2017 and ~$900 in 2022.
+4. *Why fixed contracts?* The registered grid sized in contracts and chose them on IS, when
+   contracts were cheap. IS-optimal size is the wrong scale for OOS.
+5. *Root cause:* **dollar risk was not normalised**, and the book had one premium (US equity
+   overnight drift, NQ ≈ ES). Fix: size every leg to a constant dollar risk budget from trailing
+   volatility, and add prop-tradable legs from other asset classes.
+
+## Addendum M — iteration 3: dollar-risk sizing + session-hold trend legs on Lucid futures (written 2026-12-08, before any M result was computed)
+
+**Data:** Yahoo daily bars for the continuous front futures.
+* **Verified for ES=F on 2026-06-04:** open = Globex 18:00 open (7,539.75 = Databento raw), close
+  = settlement (~16:00 ET for ES, earlier for metals and energy).
+* So open → close of a bar is **one session, one contract, flat before 16:45 ET**: a legal
+  LucidFlex trade with no roll gap.
+* Bars are dropped when O = H = L = C, when OHLC is missing, or when |C/O − 1| > 15%.
+
+**Products (Lucid's official list, help article 11508978, Aug 2026). Micro where one exists:**
+
+| Product | Yahoo source | $ per point | Tick ($) | Commission per side ($) |
+|---|---|---|---|---|
+| MES | ES=F | 5 | 1.25 | 0.50 |
+| MNQ | NQ=F | 2 | 0.50 | 0.50 |
+| M2K | RTY=F | 5 | 0.50 | 0.50 |
+| MYM | YM=F | 0.5 | 0.50 | 0.50 |
+| MGC | GC=F | 10 | 1 | 0.80 |
+| SIL | SI=F | 1,000 | 5 | 1.60 |
+| MCL | CL=F | 100 | 1 | 0.50 |
+| QG | NG=F | 2,500 | 12.5 | 1.30 |
+| HG | HG=F | 25,000 | 12.5 | 2.30 |
+| PL | PL=F | 50 | 5 | 2.30 |
+| 6E | 6E=F | 125,000 | 6.25 | 2.40 |
+| 6J | 6J=F | 12.5M | 6.25 | 2.40 |
+| 6A | 6A=F | 100,000 | 5 | 2.40 |
+| 6B | 6B=F | 62,500 | 6.25 | 2.40 |
+| 6C | 6C=F | 100,000 | 5 | 2.40 |
+| 6S | 6S=F | 125,000 | 6.25 | 2.40 |
+| ZC | ZC=F | 50 | 12.5 | 2.80 |
+| ZS | ZS=F | 50 | 12.5 | 2.80 |
+| ZW | ZW=F | 50 | 12.5 | 2.80 |
+| LE | LE=F | 400 | 10 | 2.80 |
+| HE | HE=F | 400 | 10 | 2.80 |
+
+* **Slippage:** 1 tick per side.
+* **Commissions:** Lucid's official figures. The overnight legs now also use $0.50 per side.
+* **Treasuries are not on Lucid's list and are excluded.**
+
+**Legs:**
+* **M1 — overnight NQ and ES (K1 rule)**, sized each session to a dollar budget B:
+  * contracts = round(B / σ̂), where σ̂ is the trailing 20-session standard deviation of the
+    1-contract P&L, known before entry;
+  * capped at 10.
+* **M2 — trend, session hold** (Moskowitz, Ooi & Pedersen 2012; Hurst, Ooi & Pedersen 2017):
+  * each product held long or short from the 18:00 open to settlement;
+  * direction = sign of its 252-session roll-free return (Σ log C/O, so no roll gaps), known at
+    the previous session;
+  * contracts = round(B_t / σ̂) per product, same σ̂ rule, so a product whose one contract is
+    riskier than 2·B_t simply is not traded;
+  * MAE from that session's low (long) or high (short).
+* **P3:** available with k ∈ {0, 1}.
+
+**Per-leg report:** IS (2001 or the first bar → 2018) and OOS (2019 → 2026-07) Sharpe of the 1-unit
+dollar series, for information only.
+
+**Book:**
+* grid B_overnight ∈ {0, 100, 200, 300} $, B_trend ∈ {0, 25, 50, 75, 100} $ per product,
+  P3 ∈ {0, 1};
+* **chosen by max EV per LucidFlex 50K evaluation on IS 2010-06 → 2018**, with the same
+  simulator, 250-session life and a start every 5 sessions;
+* **reported once on OOS**, then for 2019–22 and 2023–26.
+
+**Goal (gated):** OOS EV > 0 in both halves. Same 5-whys loop if not met.
+
+### Addendum M — result (2026-12-08), `q22 fetch-futures && q22 prop-m` → `results/prop_M.{txt,json}`
+
+**D-M1 (data check before use):** Yahoo ES=F against Databento, 2010–2026.
+* The open equals the Globex 18:00 open on 90–92% of sessions from 2013 on (about 50% in
+  2010–12, where the roll dates differ).
+* The open→close return correlates **0.976–0.996 every year** with the true 18:00 → 16:00
+  session return.
+
+**Result:**
+* Chosen on IS: P3 + trend at $25 per product, no overnight leg.
+* EV per evaluation: IS **+$54**, OOS 2019–26 **−$6**, 2019–22 **+$60**, 2023–26 **−$108**.
+* Book $ Sharpe: IS −0.19, OOS 0.50.
+* OOS EV over the 39 grid points: median −$63, max +$35.
+* **Goal: NOT MET.**
+
+**Diagnostic (after the result), gross vs cost of the session-hold trend, 2010–2026:**
+
+| Product | Gross SR | Cost drag (SR) |
+|---|---|---|
+| MNQ | +0.44 | 0.09 |
+| MES | +0.29 | 0.30 |
+| MYM | +0.24 | 0.23 |
+| MGC | +0.06 | 0.21 |
+| SIL | −0.29 | 0.29 |
+| MCL | −0.13 | 0.30 |
+| QG | +0.28 | 1.45 |
+| 6E | −0.15 | 0.37 |
+| 6J | +0.31 | 0.43 |
+| ZC | +0.12 | 1.19 |
+| LE | +0.43 | 0.82 |
+
+* Early Yahoo data with stale bars gave tiny σ̂ and hit the 10-contract cap. That made several
+  legs' IS numbers (PL, 6B, ZC) much worse than costs alone explain. It does not change the
+  conclusion, since the gross Sharpe is already below the cost drag.
+
+**5 whys:**
+1. *Why NOT MET?* The trend legs lose money, so the book Sharpe stays ≤ 0.5.
+2. *Why do they lose?* Gross session-hold trend earns 0.06–0.44 Sharpe, but the forced daily round
+   trip costs 0.09–1.45.
+3. *Why a round trip every day?* LucidFlex requires being flat by 16:45 ET, so a "held" position is
+   re-bought each session (commission + 2 ticks).
+4. *Why is that cost so large relative to the edge?* Slow premia (trend, risk parity) earn about
+   0.01–0.03 σ per day, spread evenly over months. Fixed per-contract costs are 0.006–0.09 σ per
+   session at prop-sized positions.
+5. *Root cause:* **under a daily-flat rule, a source survives only if its edge per session is
+   large compared with one round-trip cost.** The edge must be concentrated in time (specific
+   sessions or hours), not spread over months. Next: event-concentrated sessions.
+
+## Addendum N — iteration 4: event-concentrated equity sessions (written 2026-12-08, before any N result was computed)
+
+**Data:**
+* NQ/ES 1-min Databento (Panama prices, exact $), MNQ/MES at $0.50/side + 1 tick.
+* NYSE trading days = dates of SPY.csv.
+
+**Legs (all long, all flat before 16:45 ET):**
+
+| Id | Sessions | Hold | Documented in |
+|---|---|---|---|
+| N1 | Turn of month: last NYSE day of the month and the first 3 NYSE days | full session, 18:01 → 15:59 ET | Lakonishok & Smidt 1988; McConnell & Xu 2008 |
+| N2 | Pre-holiday: the NYSE day before a weekday NYSE holiday | full session, 18:01 → 15:59 | Ariel 1990; Lakonishok & Smidt 1988 |
+| N3 | Overnight drift on every *other* session (no overlap with N1/N2) | 18:01 → 09:29 | Cliff, Cooper & Gulen 2008 |
+| P3 | as before | RTH | |
+
+*Overlap note:* N1 is related to the factory's intraday `TurnOfMonth` rule (RTH only, failed). Here
+the hold includes the overnight part, where the drift is documented. This is counted as a new
+trial.
+
+**Sizing:** contracts = round(B / σ̂), where σ̂ is the trailing 20-session σ of that instrument's
+1-contract P&L for the same hold window, computed on *all* sessions (so sparse legs have a current
+estimate). Cap 10. NQ and ES each get budget B.
+
+**Grid:** B_event (N1 + N2) ∈ {0, 100, 200, 300, 400}, B_on (N3) ∈ {0, 100, 200, 300},
+P3 ∈ {0, 1}.
+* Chosen by **max LucidFlex 50K EV on IS 2010-06 → 2018** (same simulator, 250-session life,
+  start every 5 sessions).
+* Reported once on OOS 2019–26 and in both halves.
+
+**Goal (gated):** OOS EV > 0 in both halves. Per-leg Sharpe IS/OOS reported for information.
+Micro contracts did not exist before May 2019, so the IS uses micro economics hypothetically
+(flagged).
+
+### Addendum N — result (2026-12-08), `q22 prop-n` → `results/prop_N.{txt,json}`
+
+**D-N1 (bug, fixed before reading the result as final).** The combined book listed only the
+sessions where a leg traded. For sparse legs, a "250-session" account therefore lived about 4
+years, and the Sharpe was annualised on traded sessions. `prop::sessions` now takes the full
+session calendar, with flat sessions as 0.
+* Re-running M with the fix gives the same numbers: its legs trade daily and P3's file has
+  every date.
+* The first N printout (+$461 IS, 38 attempts) is void.
+
+**Legs at a $100 budget (NQ / ES), Sharpe:**
+
+| Leg | IS SR (NQ / ES) | OOS SR (NQ / ES) | OOS t (NQ) |
+|---|---|---|---|
+| N1 turn of month | 0.33 / 0.18 | 0.13 / −0.03 | |
+| N2 pre-holiday | 0.57 / 0.25 | **0.78** / 0.52 | 2.12 |
+| N3 overnight, other days | 0.07 / −0.58 | 0.28 / 0.11 | |
+| (ref) full session, every day | 0.46 / 0.05 | 0.42 / 0.01 | |
+
+**Book:**
+* Chosen on IS: events only, B = $400.
+* EV per evaluation: IS +$222, OOS 2019–26 **−$45**, 2019–22 −$14, 2023–26 −$112.
+* Book OOS Sharpe 0.29.
+* Grid OOS EV: median −$3, max +$148.
+* **Goal: NOT MET.**
+
+**Data attempt (log):** Dukascopy's free FX/gold minute datafeed (datafeed.dukascopy.com) is
+refused at this session's egress. Yahoo intraday history is 730 days only. No long intraday
+history is reachable for non-equity Lucid products.
+
+**5 whys:**
+1. *Why NOT MET?* The book's OOS Sharpe was 0.29. Turn of month, which is 48 of the ~57 event
+   sessions a year, decayed after 2018. That is consistent with post-publication decay of
+   anomalies (McLean & Pontiff 2016, −58% on average). Only pre-holiday held up.
+2. *Why is EV worse than its Sharpe implies?* Full-session holds carry their intraday MAE, and TOM
+   sessions come 4 in a row, so losses cluster and breach the trailing $2,000.
+3. *Why can't other markets diversify it?* No long intraday history for other Lucid products is
+   reachable, and their daily-data legs lose to the round-trip cost (M).
+4. *Why does a single premium at Sharpe 0.3–0.6 lose money when Gaussian theory says it should
+   earn?* Every leg takes the same dollar risk whether the account has $1,900 or $100 of room
+   left. Tail sessions near the floor end accounts that a smaller position would have kept.
+5. *Root cause:* **sizing ignores the account's barriers** (plus the data limit in 3, which cannot
+   be fixed here). Fix: barrier-aware sizing.
+
+## Addendum O — iteration 5: barrier-aware sizing (written 2026-12-08, before any O result was computed)
+
+**Book (fixed by IS Sharpe only; flagged because the legs' OOS is already known from N):**
+* long 1-contract-unit MNQ full session (18:01 → 15:59 ET) every session;
+* weight 2 on N1/N2 event sessions, 1 otherwise;
+* ES excluded (IS SR 0.05).
+* Because the legs' OOS is known, **the test is paired**: the same book with and without the
+  policy.
+
+**Policy (Grossman & Zhou 1993 drawdown control; Black & Perold 1992 CPPI):**
+* at each session start, cushion = balance − current floor (evaluation and funded);
+* budget Bₜ = min(B_max, κ · cushion);
+* contracts = round(w · Bₜ / σ̂), where σ̂ is the trailing 20-session σ of the 1-contract
+  full-session P&L; cap 10.
+
+**Grid, chosen on IS by LucidFlex 50K EV:** κ ∈ {0.05, 0.10, 0.15, 0.20, ∞ (= flat B_max)},
+B_max ∈ {100, 200, 300, 400}.
+* The κ = ∞ row is the no-policy baseline.
+* Same simulator: 250-session life, start every 5 sessions, full session calendar.
+
+**Gates:**
+1. The IS-chosen policy beats the IS-chosen flat baseline in OOS EV.
+2. OOS EV > 0 in both halves.
+
+### Addendum O — result (2026-12-08), `q22 prop-o` → `results/prop_O.{txt,json}`
+
+| | IS EV | OOS EV | 2019–22 | 2023–26 |
+|---|---|---|---|---|
+| Policy chosen on IS (κ 0.20, B_max $400) | +$10 | **−$4** | −$12 | −$29 |
+| Flat chosen on IS (B $200) | +$81 | −$19 | −$19 | −$21 |
+
+* **Gate 1 (policy beats flat OOS): PASS**, narrowly.
+* **Gate 2: NOT MET.**
+* Every one of the 20 grid points lies between −$127 and +$81 IS and −$127 and +$34 OOS.
+* The book behaves like the zero-edge Gaussian trader of D-L2 (about $0 ± $100).
+
+**5 whys:**
+1. *Why ≈ $0?* The book's Sharpe is about 0.4. At that level real tails cancel the option value
+   of the payout structure.
+2. *Why only 0.4?* It holds one premium, Nasdaq long in session. Iterations L–O sliced and resized
+   that same premium.
+3. *Why not add independent intraday sources?* The only intraday history here is NQ/ES.
+4. *Why not fetch more?* Dukascopy's feed is refused, and Yahoo keeps 730 days. The free
+   HistData.com minute archive (FX majors, XAU, XAG, WTI, 2000 →) is the remaining public source.
+5. *Root cause (unchanged since K, now quantified):* **breadth of independent intraday data.**
+   D-L2 says per-account Sharpe ≈ 1.0 (EV ≈ +$380) needs about 4–6 uncorrelated sources of
+   Sharpe ≈ 0.4–0.5. Next: download HistData FX/metals and test the documented FX time-of-day
+   effect (Ranaldo 2009; Breedon & Ranaldo 2013), which is independent of equity premia.

@@ -13,6 +13,7 @@ pub mod cycles;
 pub mod edges;
 pub mod factory;
 pub mod pair;
+pub mod prop;
 pub mod sim;
 pub mod studies;
 pub mod trend;

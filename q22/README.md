@@ -498,6 +498,31 @@ Combined at equal risk with P3 and 12-month trend, scaled to 10% volatility:
 * The next gains need new data types (futures carry, volatility premium, equity factors), not more
   rules on the same prices.
 
+
+### 7.11 Prop-firm objective (Addenda L–O): measured EV per LucidFlex 50K evaluation
+
+`q22 prop`, `q22 prop-m`, `q22 prop-n`, `q22 prop-o` (and `q22 prop --synthetic`) simulate the
+whole LucidFlex 50K lifecycle on real sessions, out of sample 2019–2026:
+* evaluation: $127 fee, +$3,000 target, $2,000 EOD-trailing max loss checked intraday through
+  MAE, 40% consistency;
+* funded: payouts of 5 × $150 days, 50% capped at $2,000, 90% split, floor locked at +$100.
+
+| Iteration | Book (prop-legal, flat by 16:45 ET) | OOS EV / evaluation | Root cause found (5 whys) |
+|---|---|---|---|
+| L | overnight NQ/ES in fixed contracts (+ VIX variants) | −$62 | dollar risk not normalised |
+| M | + session-hold trend on 21 Lucid futures, $-risk sizing | −$6 | daily round-trip cost > slow-premium edge |
+| N | event sessions (turn of month, pre-holiday) + overnight | −$45 | one premium (US equity), TOM decayed |
+| O | Nasdaq session + barrier-aware sizing (CPPI / Grossman–Zhou) | −$4 (beats flat −$19) | book Sharpe ≈ 0.4: needs independent intraday sources |
+
+* **Synthetic map (`--synthetic`):** a book needs about Sharpe 1.0 at $200–300 daily σ for
+  ≈ +$380 per evaluation.
+* **Real prop-legal books here reach Sharpe ≈ 0.4.** They earn about $0 ± $100, the same as a
+  zero-edge trader.
+* **The one leg that held OOS:** pre-holiday NQ sessions (Sharpe 0.57 IS → 0.78 OOS). It is too
+  rare to carry an account.
+* **Next step needs data this session cannot fetch:** long intraday history for non-equity Lucid
+  products (FX, gold, crude).
+
 ## 8. Earlier results on free data (2020–23 index CFDs, BTC)
 
 The data is public and free (see [`data/README.md`](data/README.md)). Costs are always

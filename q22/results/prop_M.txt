@@ -1,0 +1,47 @@
+leg ($100 budget) |     IS SR   IS t  IS $/yr |  OOS SR  OOS t OOS $/yr | first
+overnight MNQ    |      0.21   0.62      390 |    0.42   0.84     1119 | 2010-07-05
+overnight MES    |     -0.55  -1.60    -1021 |   -0.07  -0.19     -157 | 2010-07-05
+trend MES        |     -0.31  -1.29     -585 |    0.30   0.59      803 | 2001-10-19
+trend MNQ        |     -0.26  -1.05     -466 |    1.49   1.65     4178 | 2001-10-24
+trend M2K        |     -2.75  -1.74    -5582 |    0.06   0.17      145 | 2018-08-07
+trend MYM        |     -0.07  -0.27     -127 |   -0.20  -0.48     -469 | 2003-05-09
+trend MGC        |     -1.07  -3.69    -2226 |   -0.57  -1.24    -1488 | 2002-09-27
+trend SIL        |     -1.42  -3.12    -4137 |    1.10   0.97     3653 | 2002-12-12
+trend MCL        |     -0.31  -1.22     -623 |   -0.15  -0.38     -349 | 2001-10-02
+trend QG         |     -2.20  -5.42    -6157 |   -2.74  -4.70    -7250 | 2001-10-11
+trend HG         |     -2.41  -3.07    -6322 |     NaN    NaN      NaN | 2001-10-12
+trend PL         |     -4.78  -2.00   -27591 |     NaN    NaN      NaN | 2001-05-03
+trend 6E         |       NaN    NaN      NaN |     NaN    NaN      NaN | 2010-06-07
+trend 6J         |       NaN    NaN      NaN |     NaN    NaN      NaN | 2026-06-05
+trend 6A         |       NaN    NaN      NaN |   -3.75  -1.33   -17274 | 2002-10-07
+trend 6B         |     -9.95  -2.94   -37291 |     NaN    NaN      NaN | 2012-12-12
+trend 6C         |     -2.77  -2.02    -9710 |   -1.39  -1.83    -4588 | 2002-02-18
+trend 6S         |       NaN    NaN      NaN |     NaN    NaN      NaN | 2019-04-18
+trend ZC         |     -3.39  -5.88    -9398 |   -1.95  -2.25    -7230 | 2002-05-15
+trend ZS         |     -2.00  -1.93    -5795 |     NaN    NaN      NaN | 2001-11-26
+trend ZW         |     -2.98  -3.21    -7621 |     NaN    NaN      NaN | 2001-10-30
+trend LE         |     -3.17  -3.10   -12126 |     NaN    NaN      NaN | 2005-07-05
+trend HE         |      0.30   0.30     1335 |    3.01   1.24    17401 | 2003-07-25
+
+IS grid (LucidFlex 50K), top 10:
+ P3  B_on  B_tr |    EV $   pass  payout   paid $ |  IS SR   σ$/day
+  1     0    25 |     +54    18%      9%      181 |  -0.19      239
+  0   300    50 |     -10    17%      7%      117 |  -0.15      713
+  0   100     0 |     -11    20%     14%      116 |  -0.17      230
+  0   200    50 |     -37    15%      6%       90 |  -0.23      562
+  0   100    25 |     -39    15%      7%       88 |  -0.20      276
+  0   300     0 |     -43    17%      7%       84 |  -0.10      607
+  1   200    50 |     -51    13%      6%       76 |  -0.26      594
+  0   300    25 |     -52    15%      5%       75 |  -0.12      641
+  1   200    25 |     -53    13%      5%       74 |  -0.24      526
+  1   200    75 |     -55    10%      4%       72 |  -0.67      667
+
+chosen on IS: P3 1 · B_overnight $0 · B_trend $25 per product
+book $ Sharpe: IS -0.19 · OOS 0.50 (t 1.39, $1412/yr, max DD $-2426)
+IS               attempts 391  EV/eval     +54 $ (sd   606)  pass  18%  ≥1 payout   9%  paid    181 $  ends {"eval_fail":305,"eval_open":14,"funded_fail":49,"funded_open":23,"max_payouts":0}
+OOS 2019–2026    attempts 339  EV/eval      -6 $ (sd   365)  pass  27%  ≥1 payout  14%  paid    121 $  ends {"eval_fail":74,"eval_open":172,"funded_fail":61,"funded_open":32,"max_payouts":0}
+OOS 2019–2022    attempts 207  EV/eval     +60 $ (sd   445)  pass  32%  ≥1 payout  21%  paid    187 $  ends {"eval_fail":27,"eval_open":114,"funded_fail":40,"funded_open":26,"max_payouts":0}
+OOS 2023–2026    attempts 133  EV/eval    -108 $ (sd   127)  pass  22%  ≥1 payout   2%  paid     19 $  ends {"eval_fail":49,"eval_open":55,"funded_fail":21,"funded_open":8,"max_payouts":0}
+goal (EV > 0 in both OOS halves): NOT MET
+OOS EV over all 39 grid points: min -127  median -63  max 35
+written results/prop_M.json
