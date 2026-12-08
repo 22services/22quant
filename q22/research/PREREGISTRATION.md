@@ -930,3 +930,59 @@ Iteration 1 therefore tests *other sources of return*, each with textbook parame
 * **Loop rule:** after each iteration, a 5-whys on the shortfall decides the next pre-registered
   iteration. Stop when the goal is met or no documented source remains to test with available
   data.
+
+### Addendum K — result (2026-12-08), `q22 edges` → `results/edges_K.{txt,json}`
+
+**Single sources, OOS.**
+
+| Source | OOS Sharpe | t | Max DD | Verdict |
+|---|---|---|---|---|
+| K1 overnight NQ | 0.79 | 2.19 | 28.7% | **PASS** |
+| K1 overnight ES (replication) | 0.62 | 1.72 | | positive |
+| K2 risk parity | 0.81 | 2.54 | 24.5% | **PASS** |
+| K3 GTAA | 0.78 | 2.45 | 11.5% | **PASS** |
+| K4 turn of month | 0.39 | 1.23 | | FAIL |
+
+These are the first OOS passes after P3.
+
+**Bug found and fixed in the combination (log).** Days before a source's own history were filled
+with 0 instead of "no data". P3 (which starts in 2019) therefore got a near-zero volatility and a
+huge weight in early 2019, which showed as a −1.7% 2019 even though four of five components rose
+that year. They are now NaN.
+
+**K\* (P3 + T12 + K1 + K2 + K3, equal risk, 10% vol target), 2019-01 → 2026-07:**
+* Sharpe **1.27** (t 3.52), CAGR 19.2%, realised volatility 14.6%, max drawdown 12.8%, **0 losing
+  years of 8**.
+
+**Robustness, 2019–2026.** Sharpe stays between 1.01 and 1.33 whichever component is removed. With
+no selection at all (all six sources, K4 included) it is 1.33. OOS selection does not explain the
+result.
+
+**Before 2019 the same recipe is weaker** (2011–2018, P3 in-sample there): Sharpe 0.66, with
+losing years 2015 (−3.1%) and 2016 (−5.7%).
+
+**Whole period 2011–2026, K\* recipe:**
+* Sharpe **1.07**, t 4.26, CAGR 13.6%, max drawdown 12.8%, **1 losing year of 16** (2016, −1.3%).
+* By year: 2011 +4.0 · 2012 +14.0 · 2013 +13.6 · 2014 +12.6 · 2015 +2.4 · 2016 −1.3 · 2017 +25.8 ·
+  2018 +2.1 · 2019 +34.8 · 2020 +39.0 · 2021 +6.0 · 2022 +15.8 · 2023 +16.6 · 2024 +19.1 ·
+  2025 +17.6 · 2026 (to Jul) +2.9.
+
+**Caveats:**
+* T12 was a post-hoc choice.
+* P3 is in-sample before 2019.
+* The ETF legs (K2, K3, T12) are multi-day holdings with leverage up to 2×. They are not allowed on
+  intraday prop accounts and need a personal brokerage or futures account.
+* Only P3 and K1 (18:01 → 09:29, inside one Globex session) fit prop rules.
+
+**5 whys on the remaining shortfall (it informs the next iteration):**
+1. *Why a losing year and a Sharpe near 1, not higher?* Weak 2015–2016 and 2018.
+2. *Why weak then?* Stocks, bonds and commodities fell or stalled together, and the trend legs
+   whipsawed.
+3. *Why does that hurt the whole book?* K1, K2 and K3 all carry traditional long-asset premia
+   (correlations 0.31–0.72), so the book has about 3 independent sources, not 5: market premia,
+   trend and intraday.
+4. *Why not more independent sources?* The data available here gives no futures curves (carry),
+   no options or volatility term structure, and no single-stock data (equity factors).
+5. *Root cause:* **breadth of independent data.** The next gains come from new data types, such as
+   futures carry, volatility risk premium or equity factors, not from more rules on the same
+   prices.

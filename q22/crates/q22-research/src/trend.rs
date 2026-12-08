@@ -51,7 +51,7 @@ fn oos_start() -> NaiveDate {
     NaiveDate::from_ymd_opt(2017, 1, 3).unwrap()
 }
 
-fn load(path: &Path) -> Result<BTreeMap<NaiveDate, f64>> {
+pub(crate) fn load(path: &Path) -> Result<BTreeMap<NaiveDate, f64>> {
     let t = std::fs::read_to_string(path).with_context(|| format!("reading {} (run `q22 fetch-markets` first)", path.display()))?;
     Ok(t.lines()
         .skip(1)
@@ -65,8 +65,8 @@ fn load(path: &Path) -> Result<BTreeMap<NaiveDate, f64>> {
 }
 
 /// Per-asset daily series aligned on the union calendar.
-struct Panel {
-    dates: Vec<NaiveDate>,
+pub(crate) struct Panel {
+    pub(crate) dates: Vec<NaiveDate>,
     /// ret[i][t]: return from the asset's previous observation to t (NaN if no price at t)
     ret: Vec<Vec<f64>>,
     /// lookback returns available at t (NaN when not enough history)
@@ -75,7 +75,7 @@ struct Panel {
     vol: Vec<Vec<f64>>,
 }
 
-fn panel(series: &[BTreeMap<NaiveDate, f64>]) -> Panel {
+pub(crate) fn panel(series: &[BTreeMap<NaiveDate, f64>]) -> Panel {
     let dates: Vec<NaiveDate> = series.iter().flat_map(|s| s.keys().copied()).collect::<BTreeSet<_>>().into_iter().collect();
     let n = dates.len();
     let alpha = 1.0 / (1.0 + LAMBDA_COM);
@@ -119,7 +119,7 @@ fn panel(series: &[BTreeMap<NaiveDate, f64>]) -> Panel {
 
 /// Daily book returns (net of costs) and per-class gross contributions, for signal `mode`
 /// (0 = blend 21/63/252, 1 = 252 only).
-fn book(pn: &Panel, mode: usize) -> (Vec<f64>, BTreeMap<&'static str, Vec<f64>>) {
+pub(crate) fn book(pn: &Panel, mode: usize) -> (Vec<f64>, BTreeMap<&'static str, Vec<f64>>) {
     let (n, a) = (pn.dates.len(), pn.ret.len());
     let mut w = vec![0.0f64; a];
     let mut out = vec![0.0f64; n];
@@ -164,7 +164,7 @@ fn book(pn: &Panel, mode: usize) -> (Vec<f64>, BTreeMap<&'static str, Vec<f64>>)
 }
 
 /// Apply the overlays to a daily book. Returns the daily return series actually earned.
-fn overlay(raw: &[f64], vt: bool, dd: bool) -> Vec<f64> {
+pub(crate) fn overlay(raw: &[f64], vt: bool, dd: bool) -> Vec<f64> {
     let mut out = vec![0.0; raw.len()];
     let (mut eq, mut hwm) = (1.0f64, 1.0f64);
     let (mut k, mut m) = (1.0f64, 1.0f64);
@@ -187,7 +187,7 @@ fn overlay(raw: &[f64], vt: bool, dd: bool) -> Vec<f64> {
     out
 }
 
-fn metrics(dates: &[NaiveDate], r: &[f64], from: NaiveDate, to: Option<NaiveDate>, nq: &BTreeMap<NaiveDate, f64>) -> Value {
+pub(crate) fn metrics(dates: &[NaiveDate], r: &[f64], from: NaiveDate, to: Option<NaiveDate>, nq: &BTreeMap<NaiveDate, f64>) -> Value {
     let idx: Vec<usize> = (0..dates.len()).filter(|&t| dates[t] >= from && to.map_or(true, |e| dates[t] < e)).collect();
     if idx.len() < 30 {
         return Value::Null;
@@ -314,4 +314,9 @@ pub fn print(v: &Value) {
         println!("          prop sizing: ${:.0} notional keeps the OOS max DD at $2,000 → OOS profit ${:.0} (${:.0}/yr)", p["notional_usd"].as_f64().unwrap_or(0.0), p["oos_profit_usd"].as_f64().unwrap_or(0.0), p["per_year_usd"].as_f64().unwrap_or(0.0));
     }
     println!("class contribution (T, sum of daily returns): {}", v["class_contribution_T"].as_array().unwrap().iter().map(|c| format!("{} IS {:+.1}% OOS {:+.1}%", c["class"].as_str().unwrap_or(""), 100.0 * c["is"].as_f64().unwrap_or(0.0), 100.0 * c["oos"].as_f64().unwrap_or(0.0))).collect::<Vec<_>>().join(" · "));
+}
+
+/// `metrics` without the NQ correlation, for other modules' series.
+pub fn metrics_pub(dates: &[NaiveDate], r: &[f64], from: NaiveDate, to: Option<NaiveDate>) -> Value {
+    metrics(dates, r, from, to, &BTreeMap::new())
 }

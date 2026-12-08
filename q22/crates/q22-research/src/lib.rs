@@ -10,6 +10,7 @@
 
 pub mod cycle_smt;
 pub mod cycles;
+pub mod edges;
 pub mod factory;
 pub mod pair;
 pub mod sim;

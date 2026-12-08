@@ -150,6 +150,19 @@ enum Cmd {
         #[arg(long, default_value = "data/markets")]
         out: PathBuf,
     },
+    /// Independent return sources and their equal-risk combination (Addendum K and later).
+    Edges {
+        #[arg(long, default_value = "data/markets")]
+        data: PathBuf,
+        #[arg(long, default_value = "data/databento/NQ_c1_1m.csv")]
+        nq: PathBuf,
+        #[arg(long, default_value = "data/databento/ES_c1_1m.csv")]
+        es: PathBuf,
+        #[arg(long, default_value = "reports/oos_P3_contract.json")]
+        p3: PathBuf,
+        #[arg(long, default_value = "results/edges_K.json")]
+        out: PathBuf,
+    },
     /// Multi-market trend following + drawdown-control overlays (Addendum I).
     Trend {
         #[arg(long, default_value = "data/markets")]
@@ -312,6 +325,86 @@ async fn fetch_markets(out: &std::path::Path) -> Result<()> {
         std::fs::write(out.join(format!("{t}.csv")), csv)?;
         println!("✓ {t:<5} {n} days");
     }
+    Ok(())
+}
+
+fn edges_cli(data: &std::path::Path, nq: &std::path::Path, es: &std::path::Path, p3: &std::path::Path, out: &std::path::Path) -> Result<()> {
+    use q22_research::edges as e;
+    let d = |y, m, dd| NaiveDate::from_ymd_opt(y, m, dd).unwrap();
+    let pb = load_pair(nq, es, "bps")?;
+    let k1 = e::overnight(&pb, q22_research::pair::NQ, q22_research::sim::BPS_TODAY[0]);
+    let k1es = e::overnight(&pb, q22_research::pair::ES, q22_research::sim::BPS_TODAY[1]);
+    let (k2, k3, k4, t12) = (e::risk_parity(data)?, e::gtaa(data)?, e::turn_of_month(data)?, e::trend12(data)?);
+    let fut = ((d(2010, 6, 7), d(2018, 12, 31)), (d(2019, 1, 2), d(2026, 7, 9)));
+    let etf = ((d(2008, 1, 2), d(2016, 12, 30)), (d(2017, 1, 3), d(2026, 12, 7)));
+    let reps = vec![
+        e::report("K1 overnight NQ", &k1, fut.0, fut.1),
+        e::report("K1 overnight ES", &k1es, fut.0, fut.1),
+        e::report("K2 risk parity", &k2, etf.0, etf.1),
+        e::report("K3 GTAA", &k3, etf.0, etf.1),
+        e::report("K4 turn of month QQQ", &k4, etf.0, etf.1),
+        e::report("T12 trend (Addendum I)", &t12, etf.0, etf.1),
+    ];
+    let f = |v: &serde_json::Value, k: &str| v[k].as_f64().unwrap_or(f64::NAN);
+    println!("{:<24} | {:>6} {:>6} {:>6} | {:>6} {:>6} {:>6} {:>6} {:>7}", "source", "IS SR", "IS t", "IS DD", "OOS SR", "OOS t", "OOS DD", "CAGR", "losing");
+    for r in &reps {
+        let (i, o) = (&r["is"], &r["oos"]);
+        println!("{:<24} | {:>6.2} {:>6.2} {:>5.1}% | {:>6.2} {:>6.2} {:>5.1}% {:>5.1}% {:>3}/{:<3}", r["name"].as_str().unwrap_or(""), f(i, "sharpe"), f(i, "t"), 100.0 * f(i, "maxdd"), f(o, "sharpe"), f(o, "t"), 100.0 * f(o, "maxdd"), 100.0 * f(o, "cagr"), o["losing_years"], o["n_years"]);
+    }
+    let pass = |k: usize| f(&reps[k]["oos"], "sharpe") >= 0.5 && f(&reps[k]["oos"], "t") >= 2.0 && (k != 0 || f(&reps[1]["oos"], "sharpe") > 0.0);
+    // P3 daily P&L ($) as a return series on a $50K account
+    let p3v: serde_json::Value = serde_json::from_str(&std::fs::read_to_string(p3)?)?;
+    let rd = |v: &serde_json::Value| -> e::Series { v["daily_pnl"].as_array().map(|a| a.iter().filter_map(|x| Some((NaiveDate::parse_from_str(x[0].as_str()?, "%Y-%m-%d").ok()?, x[1].as_f64()? / 50_000.0))).collect()).unwrap_or_default() };
+    let mut p3s: e::Series = rd(&p3v);
+    // P3 on 2010–2018 (its own selection period — in-sample for P3), used only for the pre-2019 check
+    let p3_is: e::Series = std::fs::read_to_string("reports/is_p3_contract.json").ok().and_then(|t| serde_json::from_str::<serde_json::Value>(&t).ok()).map(|v| rd(&v)).unwrap_or_default();
+    let has_p3_is = !p3_is.is_empty();
+    for (k, v) in &p3_is {
+        p3s.entry(*k).or_insert(*v);
+    }
+    let mut comps: Vec<(&str, &e::Series)> = vec![("P3 intraday", &p3s), ("T12 trend", &t12)];
+    for (k, (name, s)) in [(0usize, ("K1 overnight NQ", &k1)), (2, ("K2 risk parity", &k2)), (3, ("K3 GTAA", &k3)), (4, ("K4 turn of month", &k4))] {
+        println!("{name}: {}", if pass(k) { "PASS → joins K*" } else { "FAIL" });
+        if pass(k) {
+            comps.push((name, s));
+        }
+    }
+    let (from, to) = (d(2019, 1, 2), d(2026, 7, 9));
+    let (dates, r, corr) = e::combine(&comps, from, to);
+    let m = q22_research::trend::metrics_pub(&dates, &r, from, Some(to.succ_opt().unwrap()));
+    println!("\nK* = {} (equal risk, 10% vol), {} → {}:", comps.iter().map(|c| c.0).collect::<Vec<_>>().join(" + "), from, to);
+    println!("   Sharpe {:.2}  t {:.2}  CAGR {:.1}%  vol {:.1}%  max DD {:.1}%  losing years {}/{}", f(&m, "sharpe"), f(&m, "t"), 100.0 * f(&m, "cagr"), 100.0 * f(&m, "vol"), 100.0 * f(&m, "maxdd"), m["losing_years"], m["n_years"]);
+    println!("   years: {}", m["years"].as_array().unwrap().iter().map(|y| format!("{} {:+.1}%", y["year"], 100.0 * y["ret"].as_f64().unwrap_or(0.0))).collect::<Vec<_>>().join(" · "));
+    println!("   correlations: {}", corr);
+    // robustness (Addendum K log): the K* selection used OOS pass/fail, so test variants that do not
+    let all: Vec<(&str, &e::Series)> = vec![("P3 intraday", &p3s), ("T12 trend", &t12), ("K1 overnight NQ", &k1), ("K2 risk parity", &k2), ("K3 GTAA", &k3), ("K4 turn of month", &k4)];
+    let mut robust = vec![];
+    let mut variants: Vec<(String, Vec<(&str, &e::Series)>)> = vec![("all six, no selection".into(), all.clone()), ("without T12 (post hoc)".into(), all.iter().filter(|c| c.0 != "T12 trend").cloned().collect()), ("without P3".into(), all.iter().filter(|c| c.0 != "P3 intraday").cloned().collect())];
+    for c in &comps {
+        variants.push((format!("K* without {}", c.0), comps.iter().filter(|x| x.0 != c.0).cloned().collect()));
+    }
+    println!("\nrobustness, {} → {}:", from, to);
+    for (name, v) in &variants {
+        let (dd, rr, _) = e::combine(v, from, to);
+        let mm = q22_research::trend::metrics_pub(&dd, &rr, from, Some(to.succ_opt().unwrap()));
+        println!("   {:<32} Sharpe {:>5.2}  CAGR {:>5.1}%  max DD {:>5.1}%  losing years {}/{}", name, f(&mm, "sharpe"), 100.0 * f(&mm, "cagr"), 100.0 * f(&mm, "maxdd"), mm["losing_years"], mm["n_years"]);
+        robust.push(json!({"variant": name, "sharpe": mm["sharpe"], "cagr": mm["cagr"], "maxdd": mm["maxdd"], "losing_years": mm["losing_years"]}));
+    }
+    // the same combination on the pre-2019 window (no P3 there): does it hold before the selection window?
+    let pre: Vec<(&str, &e::Series)> = all.iter().filter(|c| has_p3_is || c.0 != "P3 intraday").cloned().collect();
+    let (pf, pt) = (d(2011, 1, 3), d(2018, 12, 31));
+    let (dd, rr, _) = e::combine(&pre, pf, pt);
+    let mm = q22_research::trend::metrics_pub(&dd, &rr, pf, Some(pt.succ_opt().unwrap()));
+    println!("   {:<32} Sharpe {:>5.2}  CAGR {:>5.1}%  max DD {:>5.1}%  losing years {}/{}  (2011–2018{})", "same recipe before 2019", f(&mm, "sharpe"), 100.0 * f(&mm, "cagr"), 100.0 * f(&mm, "maxdd"), mm["losing_years"], mm["n_years"], if has_p3_is { ", P3 in-sample" } else { ", no P3" });
+    println!("      years: {}", mm["years"].as_array().unwrap().iter().map(|y| format!("{} {:+.1}%", y["year"], 100.0 * y["ret"].as_f64().unwrap_or(0.0))).collect::<Vec<_>>().join(" · "));
+    robust.push(json!({"variant": "same recipe 2011-2018 (no P3)", "sharpe": mm["sharpe"], "cagr": mm["cagr"], "maxdd": mm["maxdd"], "losing_years": mm["losing_years"], "years": mm["years"]}));
+    let (ff, ft) = (d(2011, 1, 3), d(2026, 7, 9));
+    let (dd, rr, _) = e::combine(&comps, ff, ft);
+    let full = q22_research::trend::metrics_pub(&dd, &rr, ff, Some(ft.succ_opt().unwrap()));
+    println!("   {:<32} Sharpe {:>5.2}  t {:>5.2}  CAGR {:>5.1}%  max DD {:>5.1}%  losing years {}/{}  (2011–2026, K* recipe)", "whole period", f(&full, "sharpe"), f(&full, "t"), 100.0 * f(&full, "cagr"), 100.0 * f(&full, "maxdd"), full["losing_years"], full["n_years"]);
+    robust.push(json!({"variant": "K* recipe 2011-2026", "sharpe": full["sharpe"], "t": full["t"], "cagr": full["cagr"], "maxdd": full["maxdd"], "losing_years": full["losing_years"], "n_years": full["n_years"], "years": full["years"], "equity": full["equity"]}));
+    std::fs::write(out, serde_json::to_string(&json!({"sources": reps, "combo": {"components": comps.iter().map(|c| c.0).collect::<Vec<_>>(), "metrics": m, "corr": corr}, "robustness": robust}))?)?;
+    println!("written {}", out.display());
     Ok(())
 }
 
@@ -883,6 +976,7 @@ async fn main() -> Result<()> {
         Cmd::Databento { input, root, out, adjust } => tokio::task::spawn_blocking(move || databento(&input, &root, &out, &adjust)).await??,
         Cmd::Study { nq, es, from, to, force_oos, only, cost, out } => tokio::task::spawn_blocking(move || study(&nq, &es, from, to, force_oos, only, &cost, &out)).await??,
         Cmd::Cycles { nq, es, cost, out } => tokio::task::spawn_blocking(move || cycles(&nq, &es, &cost, &out)).await??,
+        Cmd::Edges { data, nq, es, p3, out } => tokio::task::spawn_blocking(move || edges_cli(&data, &nq, &es, &p3, &out)).await??,
         Cmd::FetchMarkets { out } => fetch_markets(&out).await?,
         Cmd::Trend { data, nq, out } => tokio::task::spawn_blocking(move || trend_cli(&data, &nq, &out)).await??,
         Cmd::Lab { nq, es, results, bind } => {

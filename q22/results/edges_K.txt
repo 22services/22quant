@@ -1,0 +1,30 @@
+source                   |  IS SR   IS t  IS DD | OOS SR  OOS t OOS DD   CAGR  losing
+K1 overnight NQ          |   1.18   3.48  10.4% |   0.79   2.19  28.7%   9.8% 2/8
+K1 overnight ES          |   0.67   1.96  13.4% |   0.62   1.72  25.9%   6.3% 2/8
+K2 risk parity           |   0.84   2.53  19.7% |   0.81   2.54  24.5%   7.8% 3/10
+K3 GTAA                  |   0.56   1.67  17.3% |   0.78   2.45  11.5%   5.5% 3/10
+K4 turn of month QQQ     |   0.30   0.91  23.3% |   0.39   1.23  12.8%   3.1% 3/10
+T12 trend (Addendum I)   |   0.21   0.62  32.8% |   0.38   1.19  39.0%   5.6% 3/10
+K1 overnight NQ: PASS → joins K*
+K2 risk parity: PASS → joins K*
+K3 GTAA: PASS → joins K*
+K4 turn of month: FAIL
+
+K* = P3 intraday + T12 trend + K1 overnight NQ + K2 risk parity + K3 GTAA (equal risk, 10% vol), 2019-01-02 → 2026-07-09:
+   Sharpe 1.27  t 3.52  CAGR 19.2%  vol 14.6%  max DD 12.8%  losing years 0/8
+   years: 2019 +34.8% · 2020 +39.0% · 2021 +6.0% · 2022 +15.8% · 2023 +16.6% · 2024 +19.1% · 2025 +17.6% · 2026 +2.9%
+   correlations: {"corr":[[1.0,-0.008560867868266544,-0.0024358897734371716,-0.02102302248413645,-0.029377621432289926],[-0.008560867868266544,1.0,0.01585327384154358,0.190979944076299,0.45979326255558683],[-0.0024358897734371716,0.01585327384154358,1.0,0.39936633908538854,0.3084692989427495],[-0.02102302248413645,0.190979944076299,0.39936633908538854,1.0,0.7169344509662592],[-0.029377621432289926,0.45979326255558683,0.3084692989427495,0.7169344509662592,1.0]],"names":["P3 intraday","T12 trend","K1 overnight NQ","K2 risk parity","K3 GTAA"]}
+
+robustness, 2019-01-02 → 2026-07-09:
+   all six, no selection            Sharpe  1.33  CAGR  18.3%  max DD  10.7%  losing years 0/8
+   without T12 (post hoc)           Sharpe  1.26  CAGR  16.1%  max DD  17.5%  losing years 0/8
+   without P3                       Sharpe  1.14  CAGR  15.5%  max DD  17.9%  losing years 0/8
+   K* without P3 intraday           Sharpe  1.01  CAGR  16.0%  max DD  21.9%  losing years 0/8
+   K* without T12 trend             Sharpe  1.27  CAGR  17.1%  max DD  18.4%  losing years 0/8
+   K* without K1 overnight NQ       Sharpe  1.15  CAGR  20.7%  max DD   9.0%  losing years 0/8
+   K* without K2 risk parity        Sharpe  1.24  CAGR  20.0%  max DD   9.5%  losing years 0/8
+   K* without K3 GTAA               Sharpe  1.28  CAGR  16.9%  max DD  11.0%  losing years 1/8
+   same recipe before 2019          Sharpe  0.66  CAGR   6.7%  max DD  14.7%  losing years 2/8  (2011–2018, P3 in-sample)
+      years: 2011 +1.9% · 2012 +16.7% · 2013 +16.8% · 2014 +5.4% · 2015 -3.1% · 2016 -5.7% · 2017 +25.5% · 2018 +1.3%
+   whole period                     Sharpe  1.07  t  4.26  CAGR  13.6%  max DD  12.8%  losing years 1/16  (2011–2026, K* recipe)
+written results/edges_K.json

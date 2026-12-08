@@ -71,6 +71,7 @@ signal, every block and its reason, fills, the account buffer and the equity cur
 | `q22 study [--cost contract\|bps]` | The pre-registered NQ/ES event studies (SMT/SSMT, relative value, lead–lag, gaps), with placebo and null groups. **In-sample only** unless `--force-oos`. |
 | `q22 cycles [--cost bps\|contract]` | The "time cycles" study (Addendum C): does the next cycle (6 h, 90 min, 60 min) reach for the previous high/low, and does "hold" vs "raid" predict the next move? Day-swap nulls, placebo levels, trades, plus the exploratory SMT split and arcsine-law timing. Reports IS and OOS side by side. |
 | `q22 cycle-smt --phase is\|oos` | NQ/ES divergence at cycle levels with stacked confirmations (engulfing, news, session, 3 stops × 5 targets; Addendum D). `is` runs the 1,080-variant grid and selects; `oos` runs only what IS selected. |
+| `q22 edges` | Independent sources (overnight NQ, risk parity, GTAA, turn of month) and their equal-risk combination with P3 and trend, with robustness checks (Addendum K). |
 | `q22 fetch-markets` · `q22 trend` | Multi-market trend following (23 ETFs) with vol-target and drawdown-control overlays (Addendum I). |
 | `q22 lab [--bind 127.0.0.1:8822]` | **Strategy Lab web app** (Chrome, EN/FR): 2,160 strategies through 8 agents, kill funnel, leaderboard, finalists, prop simulation. `q22 factory` runs it headless. |
 | `q22 broker-check -c …` | Connects to the configured broker (ProjectX, Rithmic, Tradovate, Bybit) and prints the account, positions and recent bars. **Read-only.** |
@@ -475,6 +476,27 @@ q22 trend           # T, T12, vol-target, Grossman–Zhou drawdown control → r
 * Descriptive, not validated: 12-month trend is almost uncorrelated with the P3 intraday
   portfolio (+0.05). Combined, the Sharpe goes from 0.48 to 0.59, and P3's losing years 2019 and
   2025 turn positive. Only paper trading from now on can confirm it.
+
+### 7.10 Independent sources and their combination (Addendum K, `q22 edges`)
+
+Three new sources pass out of sample on their own (2017/2019 → 2026):
+* overnight NQ, 18:01 → 09:29 ET: Sharpe 0.79;
+* risk parity across 7 ETFs: 0.81;
+* GTAA (Faber): 0.78.
+
+Combined at equal risk with P3 and 12-month trend, scaled to 10% volatility:
+
+| Window | Sharpe | CAGR | Max DD | Losing years |
+|---|---|---|---|---|
+| 2019–2026 (OOS for the sources) | **1.27** | 19.2% | 12.8% | **0 of 8** |
+| 2011–2018 (P3 in-sample) | 0.66 | 6.7% | 14.7% | 2 of 8 |
+| **2011–2026 (whole period)** | **1.07** | 13.6% | 12.8% | **1 of 16** (2016, −1.3%) |
+
+* The Sharpe stays between 1.01 and 1.33 whichever component is removed, including with no
+  selection at all.
+* Only P3 and overnight NQ fit intraday prop rules. The ETF legs need a personal account.
+* The next gains need new data types (futures carry, volatility premium, equity factors), not more
+  rules on the same prices.
 
 ## 8. Earlier results on free data (2020–23 index CFDs, BTC)
 
