@@ -846,3 +846,45 @@ intraday portfolio, OOS weekly.
   −$334.
 * This illustrates the √N diversification math. It is **not** a validated result. Only data
   after 2026-12-08 can confirm it (paper trading).
+
+## Addendum J — 5-whys diagnosis of "0 of 5,616 passed" and a corrected method (written 2026-12-08, before the corrected run)
+
+**Facts from round 3** (`results/factory_20261207_224557.json`):
+* Of 1,511 profitable strategies, the 8R drawdown gate removed 1,434 *before* their t-stat was
+  looked at.
+* Of the 76 strategies with t ≥ 2, 73 failed that gate; their median drawdown is 18.9R.
+* 4 strategies reached t ≥ 3, all 11:00 trend-day variants with a per-trade SR of 0.15–0.21.
+* The Deflated Sharpe benchmark was a per-trade SR of 0.367. A strategy with 300 trades would need
+  t = 6.4 to beat it, and one with 2,000 trades t = 16.4.
+
+**The 5 whys.**
+1. *Why did nothing pass?* Every strategy died at the drawdown gate or at t ≥ 3 / DSR.
+2. *Why the drawdown gate?* It measures drawdown in R at a fixed 1R per trade over 8.5 years. Any
+   strategy with a small edge and many trades builds 15–40R of drawdown, so the gate tests
+   *sizing* (how many dollars per R), not edge. A prop account can size down.
+3. *Why the DSR?* It was computed on **per-trade** Sharpe ratios, which are not comparable across
+   strategies with 30 to 2,000 trades (Bailey & López de Prado require one frequency). It also
+   counted 6,732 trials as independent, while the 9 stop × target siblings of one entry and
+   filter share the same trades. Both inflate the benchmark.
+4. *Why were the gates built that way?* Prop sizing ($250/R) was folded into selection, and the
+   DSR was implemented in trade units for speed. A t ≥ 3 hurdle and the DSR also both penalise
+   the same multiple testing.
+5. *Root cause.* The pipeline judged each rule as a whole prop account at a fixed size, with a
+   luck correction in the wrong units. Underneath that, a market fact remains: gross R before
+   costs lies between −0.21 and +0.08 across the grid. Most rules carry no edge, and no method
+   change alters that.
+
+**Corrections (applied to the same grid, same data, same split).**
+* **D-gate → sizing gate.** Size per strategy is usd_per_R = $1,500 / IS max drawdown in R. It
+  passes if that is at least the risk of **one MNQ contract** at its stop
+  (stop × today's NQ daily ATR × $2). Otherwise it cannot be traded small enough.
+* **DSR in daily units.** Each strategy's daily R series on IS days (0 on days without a trade)
+  gives its daily SR, skew and kurtosis. var(SR) is taken across strategies with ≥ 30 trades.
+* **Effective trials.** Average the daily series of each idea × filter cell (624 cells). Then
+  N_eff = (Σλ)² / Σλ² of their correlation matrix, which equals N² / Σᵢⱼ cᵢⱼ². Add the 1,116
+  earlier trials, counted as independent (conservative).
+* All other gates (trades, positive, t ≥ 3, costs ×2, ES, plateau, years) and the judge
+  (OOS t ≥ 2.33) are unchanged.
+
+**Caveat.** The 11:00 trend-day idea has already been tested on OOS (Addendum G: t 2.17, fail).
+If a variant of it reaches the judge, its OOS is *not* a clean test.
