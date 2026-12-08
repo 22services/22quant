@@ -903,3 +903,30 @@ If a variant of it reaches the judge, its OOS is *not* a clean test.
   traded small enough on a 50K prop account. 13 of the 1,511 profitable strategies are sizable;
   none of those has t ≥ 3.
 * The corrected method is now the default in `q22 factory` and `q22 lab`.
+
+## Addendum K — iteration 1 after the RCA: independent, documented return sources (written 2026-12-08, before any K result was computed)
+
+**Root cause addressed (Addendum J, why 5):** NQ price-only intraday rules carry ≈ 0 gross edge.
+Iteration 1 therefore tests *other sources of return*, each with textbook parameters fixed here:
+
+| Id | Source | Rule | Data · IS / OOS | Documented in |
+|---|---|---|---|---|
+| K1 | **Overnight-session drift** | Long NQ from the first bar at or after 18:01 ET to the close of the 09:29 ET bar, every session; bps costs, both sides. *Prop-compatible:* it opens and closes inside one Globex session. | NQ 1-min · 2010-18 / 2019-26 | Cliff, Cooper & Gulen 2008; Kelly & Clark 2011; Lou, Polk & Skouras 2019 |
+| K1-ES | The same on ES (replication) | | ES 1-min | |
+| K2 | **Risk parity** | Monthly inverse-60-day-volatility weights on SPY, EFA, EEM, TLT, IEF, TIP, GLD; whole book scaled to 10% volatility (leverage ≤ 2) | ETFs · 2008-16 / 2017-26 | Qian 2005; Asness, Frazzini & Pedersen 2012 |
+| K3 | **GTAA (Faber)** | Monthly, equal weight on SPY, EFA, IEF, VNQ, GLD, each held only if its price is above its 10-month (210-day) average; otherwise cash at 0% | ETFs · 2008-16 / 2017-26 | Faber 2007 |
+| K4 | **Turn of month** | Long QQQ from the close of the last trading day before the turn to the close of the 3rd trading day of the month | ETFs · 2008-16 / 2017-26 | Lakonishok & Smidt 1988; McConnell & Xu 2008 |
+
+* **Costs:** 5 bps of traded notional for the ETF strategies; `BPS_TODAY` for K1.
+* **Pass per source (OOS):** Sharpe ≥ 0.5, t ≥ 2.0, and for K1 ES > 0 too.
+* **Combination K\* (fixed now, no fitting):**
+  * all K sources that pass, plus the P3 intraday portfolio (already validated) and T12 trend
+    (*post hoc* from Addendum I, flagged);
+  * each scaled to equal risk by its own trailing 60-day volatility (causal), summed, and scaled
+    to 10% volatility;
+  * evaluated on 2019-01-02 → 2026-07-09, which is out of sample for every component except the
+    T12 choice.
+* **Goal (reported, not gated):** combined annual Sharpe ≥ 1.0 and no losing year.
+* **Loop rule:** after each iteration, a 5-whys on the shortfall decides the next pre-registered
+  iteration. Stop when the goal is met or no documented source remains to test with available
+  data.
