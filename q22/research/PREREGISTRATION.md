@@ -1593,3 +1593,70 @@ The IS EV differs from Q's +$46 (−$7 here) because R picks the integer count c
 5. *Root cause (confirmed with both index datasets):* **NQ and ES together contain one premium.**
    The missing ingredient is independent sources (other asset classes' intraday data), not sizing,
    scaling or account-management rules.
+
+## Addendum S — NQ/ES lead-lag "catch-up" (SMT-style divergence), minute by minute (written 2026-12-15, before any S result was computed)
+
+**Owner's hypothesis:** NQ and ES move in tandem. When one is late (the owner: "NQ is often the one
+that is late"), the other's move predicts that the late one will follow.
+* Addendum D tested divergence only at time-cycle levels with confirmations. This tests the
+  general catch-up on every RTH minute.
+
+**Prior evidence (stated before the test):** lead-lag between index futures is documented at
+horizons of seconds and below, and is arbitraged quickly (Kawaller, Koch & Koch 1987; Hasbrouck
+2003 on E-mini price discovery). At 1-minute bars, a residual effect is possible but likely
+smaller than costs. This is a hypothesis to measure, not an assumption.
+
+**Part 1 — who leads (RTH 09:30–16:00, consecutive minutes only, by year):**
+* corr(r_ES[t], r_NQ[t+k]) and corr(r_NQ[t], r_ES[t+k]) for k = 0, 1, 2, 3 minutes;
+* own autocorrelation at lag 1.
+* If NQ lags, corr(r_ES[t], r_NQ[t+1]) > corr(r_NQ[t], r_ES[t+1]).
+
+**Part 2 — tradable catch-up rule:**
+* Divergence z = R_ES(L)/σ_ES − R_NQ(L)/σ_NQ, where R(L) is the point change over the last L
+  minutes and σ the trailing 60-minute σ of 1-minute changes.
+* **Trade NQ (the late one):** z > +Z (ES ran ahead up) → long NQ at the next bar's open, held H
+  minutes; z < −Z → short.
+* **Mirror (ES late):** trade ES on −z.
+* Grid: L ∈ {1, 3, 5, 15}, Z ∈ {1.5, 2, 3}, H ∈ {1, 5, 15}, so 36 rules per instrument.
+* Entries 09:35–15:45 only, no overlapping trades.
+* **Costs per round trip:** MNQ 1.0 point ($0.50/side commission + 1 tick/side); MES 0.7 point.
+
+**Selection:** best rule per instrument by IS (2010-06 → 2018) net t-stat. Reported once on OOS
+(2019 → 2026-07). Gross and net mean per trade in points, so the size of the effect vs costs is
+visible.
+
+**Gate:** OOS net mean > 0 with t ≥ 2, *and* the IS-chosen rule for the other instrument is also
+net positive OOS (replication).
+
+### Addendum S — result (2026-12-15), `q22 leadlag` → `results/leadlag_S.{txt,json}`
+
+**Part 1 — who leads (RTH, about 98,000 minutes a year):**
+* Same-minute correlation of NQ and ES is 0.76–0.95.
+* One minute later, both directions are ±0.00–0.04 in every year: ES→NQ from −0.033 to +0.030,
+  NQ→ES from −0.037 to +0.026. Neither index leads the other at 1-minute resolution.
+* "NQ is late" is not visible in these data.
+
+**Part 2 — catch-up rule:**
+* **NQ late (MNQ):**
+  * IS gross per trade is −1.76 to +0.03 points; NQ does *not* catch up on average.
+  * Net of the 1-point cost, every one of the 36 rules loses (t −2.2 to −80).
+  * The IS-best rule (L 15, Z 3, H 15): OOS 114 trades, gross +1.06 pt, **net +0.06 pt, t 0.02**.
+* **ES late (MES):**
+  * IS gross is −0.14 to +0.12 points against a 0.7-point cost.
+  * IS-best rule OOS: net −0.93 pt, t −1.45.
+* **Gate: FAIL.**
+
+**5 whys:**
+1. *Why does the catch-up lose?* The move it bets on (gross 0 ± 0.2 points) is smaller than one
+   round trip (0.7–1 point).
+2. *Why is there no catch-up after a divergence?* The late index has usually already caught up
+   inside the same minute (same-minute correlation 0.9). What remains a minute later is noise.
+3. *Why so fast?* NQ and ES are tied by arbitrage. Index-arbitrage and market-making algorithms
+   realign them within milliseconds (price discovery in E-minis: Hasbrouck 2003). A lead exists at
+   sub-second scale, not at the scale a 1-minute bar, or a human, can trade.
+4. *Why do charts seem to show "NQ late"?* Chart divergences are mostly visible at swing highs and
+   lows (SMT). That level-based version was Addendum D (no edge). Memorable cases where the late
+   one followed are remembered; the many where it didn't are not.
+5. *Root cause:* **the NQ–ES tandem is enforced faster than we can trade it.** The divergence
+   carries no information left for us, and this confirms R: NQ and ES give one premium and no
+   independent signal at 1-minute or slower horizons.

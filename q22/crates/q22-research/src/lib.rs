@@ -12,6 +12,7 @@ pub mod cycle_smt;
 pub mod cycles;
 pub mod edges;
 pub mod factory;
+pub mod leadlag;
 pub mod pair;
 pub mod prop;
 pub mod sim;

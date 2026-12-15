@@ -236,6 +236,15 @@ enum Cmd {
         #[arg(long, default_value = "results/prop_R.json")]
         out: PathBuf,
     },
+    /// Addendum S: NQ/ES lead-lag catch-up (SMT-style divergence) on 1-minute bars.
+    Leadlag {
+        #[arg(long, default_value = "data/databento/NQ_c1_1m.csv")]
+        nq: PathBuf,
+        #[arg(long, default_value = "data/databento/ES_c1_1m.csv")]
+        es: PathBuf,
+        #[arg(long, default_value = "results/leadlag_S.json")]
+        out: PathBuf,
+    },
     /// Prop-firm objective: LucidFlex EV per evaluation of prop-compatible books (Addendum L).
     Prop {
         #[arg(long, default_value = "data/markets")]
@@ -949,6 +958,51 @@ fn prop_r(data: &std::path::Path, nq: &std::path::Path, es: &std::path::Path, ou
     Ok(())
 }
 
+fn leadlag_cli(nq: &std::path::Path, es: &std::path::Path, out: &std::path::Path) -> Result<()> {
+    use q22_research::leadlag as ll;
+    use q22_research::pair::{ES, NQ};
+    let d = |y, m, dd| NaiveDate::from_ymd_opt(y, m, dd).unwrap();
+    let f = |v: &serde_json::Value, k: &str| v[k].as_f64().unwrap_or(f64::NAN);
+    let p = load_pair(nq, es, "contract")?;
+    println!("Part 1 — correlation of 1-minute moves (RTH). ES→NQ k = corr(ES now, NQ k minutes later); NQ→ES the reverse.");
+    println!("{:>5} {:>8} | {:>6} | {:>7} {:>7} {:>7} | {:>7} {:>7} {:>7} | {:>7} {:>7}", "year", "minutes", "same", "ES→NQ1", "ES→NQ2", "ES→NQ3", "NQ→ES1", "NQ→ES2", "NQ→ES3", "NQ auto", "ES auto");
+    let lead = ll::who_leads(&p);
+    for r in &lead {
+        println!("{:>5} {:>8} | {:>6.3} | {:>+7.3} {:>+7.3} {:>+7.3} | {:>+7.3} {:>+7.3} {:>+7.3} | {:>+7.3} {:>+7.3}", r["year"], r["n"], f(r, "es_to_nq_0"), f(r, "es_to_nq_1"), f(r, "es_to_nq_2"), f(r, "es_to_nq_3"), f(r, "nq_to_es_1"), f(r, "nq_to_es_2"), f(r, "nq_to_es_3"), f(r, "nq_auto_1"), f(r, "es_auto_1"));
+    }
+    let (is0, is1, oos0, oos1) = (d(2010, 6, 7), d(2018, 12, 31), d(2019, 1, 2), d(2026, 7, 9));
+    let mut res = vec![];
+    let mut best = vec![];
+    for (late, name, cost) in [(NQ, "NQ late (trade MNQ)", 1.0), (ES, "ES late (trade MES)", 0.7)] {
+        println!("\nPart 2 — {name}, cost {cost} pt per round trip. IS 2010–2018, all 36 rules:");
+        println!("{:>3} {:>4} {:>3} | {:>7} {:>9} {:>8} {:>6}", "L", "Z", "H", "trades", "gross pt", "net pt", "t");
+        let mut rows = vec![];
+        for l in [1usize, 3, 5, 15] {
+            for z in [1.5, 2.0, 3.0] {
+                for h in [1usize, 5, 15] {
+                    let r = ll::Rule { late, l, z, h };
+                    let t = ll::trades(&p, &r, cost);
+                    let s = ll::stats(&t, is0, is1);
+                    println!("{:>3} {:>4} {:>3} | {:>7} {:>+9.3} {:>+8.3} {:>6.2}", l, z, h, s["n"], f(&s, "gross_pts"), f(&s, "net_pts"), f(&s, "t"));
+                    rows.push((r, s, t));
+                }
+            }
+        }
+        let b = rows.iter().max_by(|a, b| f(&a.1, "t").partial_cmp(&f(&b.1, "t")).unwrap_or(std::cmp::Ordering::Equal)).unwrap();
+        let o = ll::stats(&b.2, oos0, oos1);
+        println!("IS-best rule L {} Z {} H {} → OOS: trades {}  gross {:+.3} pt  net {:+.3} pt  t {:.2}  win {:.0}%", b.0.l, b.0.z, b.0.h, o["n"], f(&o, "gross_pts"), f(&o, "net_pts"), f(&o, "t"), 100.0 * f(&o, "win"));
+        let gross_any = rows.iter().map(|x| f(&ll::stats(&x.2, oos0, oos1), "gross_pts")).fold(f64::NEG_INFINITY, f64::max);
+        println!("largest OOS GROSS edge among all 36 rules (before costs): {:+.3} pt per trade (cost is {cost} pt)", gross_any);
+        best.push(o.clone());
+        res.push(json!({"late": name, "is_rules": rows.iter().map(|x| json!({"l": x.0.l, "z": x.0.z, "h": x.0.h, "is": x.1})).collect::<Vec<_>>(), "best": {"l": b.0.l, "z": b.0.z, "h": b.0.h, "oos": o}, "max_oos_gross": gross_any}));
+    }
+    let gate = f(&best[0], "net_pts") > 0.0 && f(&best[0], "t") >= 2.0 && f(&best[1], "net_pts") > 0.0;
+    println!("\ngate (NQ-late rule net > 0, t ≥ 2 OOS, ES-late replication > 0): {}", if gate { "PASS" } else { "FAIL" });
+    std::fs::write(out, serde_json::to_string(&json!({"who_leads": lead, "rules": res, "gate": gate}))?)?;
+    println!("written {}", out.display());
+    Ok(())
+}
+
 fn prop_synthetic(horizon: usize) -> Result<()> {
     let r = q22_research::prop::LUCID_FLEX_50K;
     let sigmas = [100.0, 150.0, 200.0, 300.0, 400.0, 600.0, 800.0];
@@ -1635,6 +1689,7 @@ async fn main() -> Result<()> {
         Cmd::PropScale { data, nq, es, out } => tokio::task::spawn_blocking(move || prop_scale(&data, &nq, &es, &out)).await??,
         Cmd::PropQ { data, nq, es, out } => tokio::task::spawn_blocking(move || prop_q(&data, &nq, &es, &out)).await??,
         Cmd::PropR { data, nq, es, out } => tokio::task::spawn_blocking(move || prop_r(&data, &nq, &es, &out)).await??,
+        Cmd::Leadlag { nq, es, out } => tokio::task::spawn_blocking(move || leadlag_cli(&nq, &es, &out)).await??,
         Cmd::FetchMarkets { out } => fetch_markets(&out).await?,
         Cmd::Trend { data, nq, out } => tokio::task::spawn_blocking(move || trend_cli(&data, &nq, &out)).await??,
         Cmd::Lab { nq, es, results, bind } => {
