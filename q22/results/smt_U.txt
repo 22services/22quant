@@ -1,0 +1,37 @@
+Events (first SMT per level/side/day in 08:30–11:00 ET, 5m candles), 4144 sessions:
+   PD prev-day RTH    780 events (0.94/week): ES takes & NQ holds   359, NQ takes & ES holds   421; reclaim 42%
+   ON overnight      3491 events (4.21/week): ES takes & NQ holds  1346, NQ takes & ES holds  2145; reclaim 49%
+   AS Asia            805 events (0.97/week): ES takes & NQ holds   276, NQ takes & ES holds   529; reclaim 49%
+   LO London         1650 events (1.99/week): ES takes & NQ holds   581, NQ takes & ES holds  1069; reclaim 49%
+
+Primary (London H/L, either index sweeps, trade the holder, REV, 60 min, $ per micro contract):
+   REV (ICT reading)                            IS n 881 gross $ +1.99 net $ -1.01 t -1.16 | OOS n 702 gross $ +0.09 net $ -2.85 t -0.67 win  45%
+   FOLLOW (the holder catches up)               IS n 881 gross $ -1.99 net $ -4.99 t -5.74 | OOS n 702 gross $ -0.09 net $ -3.03 t -0.72 win  50%
+   primary: FAIL
+
+Gross $ per micro contract by level, holder traded, REV sign, no reclaim (either sweeper):
+   PD prev-day RTH exit 30m                     IS n 408 gross $ +0.75 net $ -2.01 t -2.30 | OOS n 369 gross $ -2.83 net $ -5.70 t -1.24 win  43%
+   PD prev-day RTH exit 60m                     IS n 405 gross $ +0.76 net $ -2.00 t -1.63 | OOS n 367 gross $ -2.53 net $ -5.40 t -0.80 win  46%
+   PD prev-day RTH exit 120m                    IS n 402 gross $ +0.74 net $ -2.02 t -1.20 | OOS n 360 gross $ -2.49 net $ -5.36 t -0.59 win  47%
+   PD prev-day RTH exit 15:59                   IS n 400 gross $ +2.63 net $ -0.12 t -0.05 | OOS n 360 gross $ -0.43 net $ -3.30 t -0.24 win  45%
+   ON overnight exit 30m                        IS n 1848 gross $ +0.26 net $ -2.68 t -5.87 | OOS n 1438 gross $ +2.85 net $ -0.05 t -0.02 win  48%
+   ON overnight exit 60m                        IS n 1729 gross $ +1.76 net $ -1.19 t -1.81 | OOS n 1358 gross $ +2.85 net $ -0.05 t -0.02 win  49%
+   ON overnight exit 120m                       IS n 1613 gross $ +1.15 net $ -1.79 t -1.88 | OOS n 1269 gross $ +4.29 net $ +1.38 t  0.31 win  49%
+   ON overnight exit 15:59                      IS n 1601 gross $ +1.02 net $ -1.91 t -1.13 | OOS n 1252 gross $ +1.51 net $ -1.40 t -0.19 win  47%
+   AS Asia exit 30m                             IS n 430 gross $ +0.20 net $ -2.84 t -2.87 | OOS n 374 gross $ +0.50 net $ -2.43 t -0.64 win  46%
+   AS Asia exit 60m                             IS n 429 gross $ +1.65 net $ -1.39 t -1.07 | OOS n 374 gross $ -1.50 net $ -4.44 t -0.79 win  47%
+   AS Asia exit 120m                            IS n 428 gross $ +0.23 net $ -2.80 t -1.74 | OOS n 373 gross $ -1.75 net $ -4.68 t -0.60 win  49%
+   AS Asia exit 15:59                           IS n 427 gross $ +0.78 net $ -2.26 t -0.73 | OOS n 373 gross $ -3.24 net $ -6.17 t -0.50 win  49%
+   LO London exit 30m                           IS n 903 gross $ +0.77 net $ -2.23 t -3.44 | OOS n 716 gross $ +4.91 net $ +1.98 t  0.63 win  47%
+   LO London exit 60m                           IS n 881 gross $ +1.99 net $ -1.01 t -1.16 | OOS n 702 gross $ +0.09 net $ -2.85 t -0.67 win  45%
+   LO London exit 120m                          IS n 865 gross $ +3.01 net $ +0.01 t  0.01 | OOS n 692 gross $ -3.04 net $ -5.98 t -1.01 win  48%
+   LO London exit 15:59                         IS n 861 gross $ +3.29 net $ +0.29 t  0.14 | OOS n 690 gross $-13.17 net $-16.11 t -1.69 win  49%
+
+Grid: 384 variants, 55 net-positive IS, best IS t (n ≥ 100) 1.57, eligible 0
+   top 5 by IS t (transparency):
+   AS Asia NQ sweeps, sweeper, 120m, rec true, FOLLOW IS n 133 gross $ +8.09 net $ +6.09 t  1.57 | OOS n 122 gross $+20.23 net $+18.23 t  0.97 win  53%
+   ON overnight ES sweeps, holder, 15:59, rec false, REV IS n 725 gross $ +5.83 net $ +3.83 t  1.45 | OOS n 600 gross $ +3.44 net $ +1.44 t  0.11 win  46%
+   PD prev-day RTH NQ sweeps, sweeper, 120m, rec false, FOLLOW IS n 207 gross $ +6.29 net $ +4.29 t  1.44 | OOS n 214 gross $ -3.08 net $ -5.08 t -0.34 win  47%
+   ON overnight ES sweeps, holder, 120m, rec false, REV IS n 725 gross $ +4.31 net $ +2.31 t  1.39 | OOS n 600 gross $ -0.63 net $ -2.63 t -0.31 win  48%
+   AS Asia NQ sweeps, sweeper, 15:59, rec true, FOLLOW IS n 133 gross $+11.27 net $ +9.27 t  1.35 | OOS n 122 gross $+51.51 net $+49.51 t  1.62 win  53%
+written results/smt_U.json

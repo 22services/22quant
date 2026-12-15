@@ -1660,3 +1660,232 @@ net positive OOS (replication).
 5. *Root cause:* **the NQ–ES tandem is enforced faster than we can trade it.** The divergence
    carries no information left for us, and this confirms R: NQ and ES give one premium and no
    independent signal at 1-minute or slower horizons.
+
+## Addendum T — SMT divergence at swing points on 5m → daily bars; "does the late index follow?" (written 2026-12-15, before any T result was computed)
+
+**Why.** The owner: "try with other time units, on 15 min we can see a lower low on ES and not on
+NQ".
+* S tested *lead-lag of returns* on 1-minute bars. That is a different object from a structural
+  divergence, where one index breaks a swing low and the other does not.
+* Over 15 minutes to a day, NQ (tech-heavy) and ES (broad) can travel different distances: their
+  correlation is about 0.9, not 1.
+* **Already tested, counted as prior trials:**
+  * D: divergence at time-cycle levels, events on 1-minute bars; gross −0.21R to +0.08R.
+  * Factory `Smt`: prior-day and 30-minute opening-range levels.
+* **Not yet tested:** swing-point SMT on 5m, 15m, 30m, 1h, 4h and daily bars, and whether the
+  holder later breaks its own level ("the late one follows").
+
+**Bars.** Built from the aligned 1-minute NQ/ES data, clock-aligned inside the Globex session:
+* 5, 15, 30, 60 and 240 minutes (240 = 18:00, 22:00, 02:00, 06:00, 10:00, 14:00 ET);
+* daily = the whole session.
+
+**References (prior bars only), for each instrument x:**
+* **N4 / N12:** the lowest low (highest high) of the previous 4 / 12 bars.
+* **SW (swing):** the most recent fractal swing low (high) of the *sweeper*.
+  * A swing is lower than 2 bars on each side, confirmed before bar t, at most 64 bars back.
+  * It must still be intact (not traded through) until t.
+  * The holder's reference is its own extreme over the swing bar ± 1, also intact until t.
+
+**Events at bar t (lows; highs mirrored):**
+* **SMT divergence:** the sweeper's low < its reference − 1 tick, *and* the holder's low ≥ its
+  reference (for SW, held since the swing).
+* **Both swept** (context): both break.
+* **Reclaim** (confirmation variant): the sweeper also closes back above its reference.
+* Sweeper = ES with holder = NQ (the owner's case), and the mirror (NQ sweeps, ES holds).
+
+**Part A — facts:**
+* Events per week by timeframe and year, for each sweeper.
+* The share of sweeps that are divergences rather than both-swept.
+* Which index is the holder more often.
+* 5 examples on 15m from 2026-06-16 → 07-09, where Databento prices are the raw U26 contracts and
+  match a chart.
+
+**Part B — does the holder follow?**
+* P(holder breaks its own reference within H = 1, 2, 4, 8 bars, same session | divergence).
+* Compared with control bars where neither index broke its reference, matched on the holder's
+  distance to its reference in ATR units (buckets 0–0.25, 0.25–0.5, 0.5–1, 1–2, > 2). ATR is the
+  mean range of the previous 14 bars.
+
+**Execution:**
+* Entry at the first 1-minute open after bar t.
+* Exit at the close of bar t + H, or at 16:44 ET, whichever is first. Same session only (daily:
+  next session's open → 16:44, H = 1).
+* Non-overlapping within a variant.
+* **Directions:**
+  * **REV** (ICT reading): long after a low divergence, short after a high one.
+  * **FOLLOW** (owner's reading): bet that the holder catches up, short after a low divergence.
+* **Costs per round trip:** MNQ 1.0 point, MES 0.7 point.
+
+**Part C — the two primary tests, fixed here (reported whatever the grid shows):**
+* Common definition: 15m, SW reference, ES sweeps and NQ holds, trade NQ (the holder),
+  H = 4 bars (1 hour), lows and highs pooled, no reclaim.
+* **H1 FOLLOW:** short NQ after an ES lower low that NQ did not make (long after the high mirror).
+* **H2 REV:** the opposite.
+* **Pass:** net > 0 in IS *and* OOS net > 0 with t ≥ 2.
+
+**Part D — exploratory grid:**
+* Intraday: 5 TF × 3 refs × 2 sweepers × 2 traded (holder or sweeper) × 4 H × 2 directions ×
+  2 confirmations = 480.
+* Daily: 3 × 2 × 2 × 1 × 2 × 2 = 48.
+* **528 variants.** Sides are pooled with the sign convention above.
+* **Eligible (IS 2010-06 → 2018):**
+  * n ≥ 100;
+  * net t ≥ 3.0 (Harvey, Liu & Zhu 2016);
+  * the mirror variant (sweeper roles swapped) net > 0 IS.
+* At most 3 eligible variants (highest IS t) go to OOS once.
+* **OOS pass:** net > 0, t ≥ 2.4, mirror OOS net > 0.
+* Any pass goes to the LucidFlex simulator.
+
+### Addendum T — result (2026-12-15), `q22 smt` → `results/smt_T.{txt,json}`
+
+**D-T0 (counting error, not a design change).** The grid as defined is 5 × 3 × 2 × 2 × 4 × 2 × 2 =
+960 intraday variants + 48 daily = **1,008**, not 528 (the same arithmetic slip as D-9). The code ran
+exactly the defined grid.
+
+**Part A — the owner is right that divergences exist, and they are frequent.**
+
+| Timeframe, swing reference | ES breaks, NQ holds | NQ breaks, ES holds | Both break |
+|---|---|---|---|
+| 15m | **18.2 per week** | 21.7 per week | 34–35 per week |
+| 1h | 4.8 per week | 5.5 per week | |
+| 4h | 1.4 per week | 1.5 per week | |
+
+* About 35–40% of swing breaks are divergences on every timeframe.
+* **NQ is not more often the late one:** ES holds slightly *more* often than NQ, on every
+  timeframe. NQ has the higher beta, so it breaks levels first more often.
+* 5 chart-checkable examples (15m, U26 raw prices) are in `results/smt_T.txt`.
+
+**Part B — does the late index follow?**
+* *As a touch, yes.* After "ES breaks, NQ holds" on 15m swing, NQ breaks its own low within 1 hour
+  in **50.5%** of cases, against 40.2% expected from matched control bars. On 1h the figures are
+  48.8% vs 36.3%.
+* **D-T1 (diagnostic added after seeing B):** the holder's range over the next 4 bars is 25–50%
+  above matched controls. Examples: 15m SW, ES breaks: 2.63 vs 2.01 ATR IS, 2.53 vs 2.11 OOS. 1h:
+  3.13 vs 2.06.
+* The extra "follow" is the market **moving more in both directions** after a divergence. It is
+  not directional catch-up. On 4h it reverses: there the holder breaks its level *less* often than
+  controls and the range is slightly smaller.
+
+**Part C — primary tests** (15m swing, ES breaks and NQ holds, trade NQ for 1 hour, cost 1 pt):
+
+| Test | IS gross | IS net (t) | OOS gross | OOS net (t) | Verdict |
+|---|---|---|---|---|---|
+| H1 FOLLOW (short NQ after an ES lower low) | −0.13 | −1.13 (−9.35) | −1.14 | **−2.14 (−3.90)** | FAIL |
+| H2 REV (long NQ) | +0.13 | −0.87 (−7.23) | +1.14 | **+0.14 (0.26)** | FAIL |
+
+* NQ drifts slightly *up* after an ES lower low that NQ did not make. That is the ICT reversal
+  direction, but it is worth +0.04 ATR (1.1 pt OOS), about the cost of a round trip.
+
+**Part D — 1,008 variants:**
+* 52 net-positive in IS; best IS net t 2.38; **eligible (t ≥ 3 + mirror > 0): 0**, so nothing
+  goes to OOS.
+* **Closest to an effect (not significant, flagged):** 4h, ES breaks a swing and NQ holds, trade NQ
+  in the reversal direction.
+  * Gross is positive in both periods: IS +1.75 to +2.86 pts (t 2.0–2.1), OOS +5.1 to +8.2 pts
+    (t 1.5).
+  * About 1.4 events a week.
+  * Its mirror (NQ breaks, ES holds, trade ES) is ≈ 0 in both periods.
+  * Over 1,008 trials this is within what luck produces.
+
+**5 whys:**
+1. *Why no tradable edge?* After a 15m SMT, the holder's average 1-hour move is about +0.04 ATR in
+   the reversal direction, below one round-trip cost. Betting that it "follows" loses $4.3 per MNQ
+   per trade OOS.
+2. *Why doesn't "NQ follows" pay, although NQ breaks its low more often (50% vs 40%)?* Breaking the
+   low is usually a quick sweep inside a bigger two-way move (+25–50% range), often followed by a
+   bounce (example 2 in the output: +219 points). A touch is not a trend.
+3. *Why does the divergence carry no direction?* At 40 per week on 15m, it is mostly the ordinary
+   residual between two indices correlated about 0.9 (NQ's extra tech beta). A pattern that
+   frequent cannot carry much information each time.
+4. *Why does 4h look different?* Rarer, larger divergences (the broad market breaks, tech does not)
+   may reflect real relative strength. But it does not clear the multiple-testing bar, and its
+   mirror shows nothing.
+5. *Root cause:* **SMT divergence is real and frequent, and it predicts *more movement*, not *which
+   way*.** A directional futures trade cannot monetise "it will move more, either way" after costs.
+   That is consistent with R and S: NQ and ES share one premium, and their divergence is mostly
+   noise around it.
+
+## Addendum U — ICT-style SMT at session liquidity in the NY AM killzone (written 2026-12-15, before any U result was computed)
+
+**Why.** Practitioners use SMT at *liquidity levels* in *killzones*, not at every swing. Levels
+already tested: D (time cycles); factory (prior-day RTH and 30-minute opening range, intraday
+rules). Not tested: Asia, London and overnight highs and lows inside the NY AM killzone.
+
+**Levels (per session, both instruments, fixed before the window):**
+* **PD:** previous RTH high/low (09:30–16:00).
+* **ON:** overnight 18:00 → 08:30.
+* **AS:** Asia 20:00 → 00:00.
+* **LO:** London 02:00 → 05:00.
+
+**Window:** NY AM killzone 08:30 → 11:00 ET, on 5-minute bars.
+
+**Event (per level, per side, per day):**
+* The first 5m bar in which exactly one index trades beyond its level by ≥ 1 tick (the sweeper).
+* The other (the holder) must not have taken its own level at any time since the level formed,
+  including that bar.
+* No event if both take it in the same bar, or if either took it before 08:30.
+* Reclaim = the sweeper's 5m close is back inside its level.
+
+**Execution:**
+* Entry at the first 1-minute open after the event bar.
+* Exit after 30, 60 or 120 minutes, or at 15:59 ("rest of day").
+* Non-overlapping within a variant.
+* Directions REV / FOLLOW as in T. Costs MNQ 1.0 pt, MES 0.7 pt.
+
+**Grid:** 4 levels × 3 sweepers (ES, NQ, either) × 2 traded (holder, sweeper) × 4 exits × 2
+directions × 2 confirmations = **384**.
+
+**Primary test:** LO, either sweeper, trade the holder, REV, 60-minute exit, no reclaim.
+* **Pass:** IS net > 0 and OOS net > 0 with t ≥ 2.
+
+**Grid selection:**
+* IS n ≥ 100, net t ≥ 3.
+* Mirror: for ES/NQ sweepers, the swapped sweeper is net > 0 IS; for "either", the ES-only *and*
+  NQ-only versions are net > 0 IS.
+* Top 3 go to OOS once: net > 0, t ≥ 2.4, mirror OOS net > 0.
+
+### Addendum U — result (2026-12-15), `q22 smt-u` → `results/smt_U.{txt,json}`
+
+**Events (first SMT per level, side and day, in the 08:30–11:00 ET killzone, 5m candles, 4,144
+sessions):**
+
+| Level | Events | Per week | NQ takes, ES holds | ES takes, NQ holds |
+|---|---|---|---|---|
+| PD (previous-day RTH) | 780 | 0.94 | 421 | 359 |
+| ON (overnight) | 3,491 | 4.21 | 2,145 | 1,346 |
+| AS (Asia) | 805 | 0.97 | 529 | 276 |
+| LO (London) | 1,650 | 1.99 | 1,069 | 581 |
+
+* **NQ is the one that takes liquidity first far more often, and ES is the one that "lags",** the
+  opposite of the owner's prior. Same direction as in T.
+* The sweeper closes back inside its level (reclaim) on 42–49% of events.
+
+**Primary** (London, either sweeper, trade the holder, 60 min, $ per micro contract):
+
+| Direction | IS gross | IS net (t) | OOS gross | OOS net (t) |
+|---|---|---|---|---|
+| REV | +$1.99 | −$1.01 (−1.16) | +$0.09 | **−$2.85 (−0.67)** |
+| FOLLOW | | −$4.99 | | −$3.03 |
+
+**FAIL.**
+
+**Grid, 384 variants:**
+* 55 net-positive IS; best IS t (n ≥ 100) 1.57; **eligible: 0**.
+* Gross per trade (holder, REV) ranges from −$13 to +$5 per micro contract across levels and exits,
+  against $2–3.50 of cost, with no consistent sign between IS and OOS.
+
+**5 whys:**
+1. *Why no edge at session liquidity either?* After the first killzone SMT at Asia, London,
+   overnight or previous-day levels, the holder's move averages a few dollars per micro contract.
+   The sign is not stable between 2010–18 and 2019–26.
+2. *Why unstable?* Taking session liquidity during 08:30–11:00 is an everyday event (8 a day
+   across levels), and the index that takes it first is mostly the higher-beta NQ (61–66%).
+3. *Why does that carry no direction?* As in T, a divergence marks extra movement around a level,
+   not which side wins. The level, the killzone and the reclaim filter select *when* to look,
+   but do not add an informed side.
+4. *Why do practitioners see it work?* Charts show the divergences that reversed. On average across
+   7,000 killzone events, those that did not reverse cancel them out.
+5. *Root cause (now confirmed at 1-minute lags, 5m → daily swings, cycle levels, opening-range
+   levels, prior-day levels and ICT session liquidity):* **NQ/ES divergence contains no
+   directional information that survives costs.** Same root cause as R/S/T: NQ and ES are one
+   premium with noise between them.

@@ -1,0 +1,143 @@
+PART A — how often does one index break its level while the other holds? (2010-06 → 2026-07, 4144 sessions)
+TF     ref  case                   |   SMT/week  both/week |    SMT share
+5m     N4   ES breaks, NQ holds    |     117.70     468.84 |          20%
+5m     N4   NQ breaks, ES holds    |     188.27     468.84 |          29%
+5m     N12  ES breaks, NQ holds    |      83.82     251.93 |          25%
+5m     N12  NQ breaks, ES holds    |     119.92     251.93 |          32%
+5m     SW   ES breaks, NQ holds    |      52.29      93.95 |          36%
+5m     SW   NQ breaks, ES holds    |      70.12      98.98 |          41%
+15m    N4   ES breaks, NQ holds    |      41.38     172.88 |          19%
+15m    N4   NQ breaks, ES holds    |      54.29     172.88 |          24%
+15m    N12  ES breaks, NQ holds    |      29.83      93.94 |          24%
+15m    N12  NQ breaks, ES holds    |      36.66      93.94 |          28%
+15m    SW   ES breaks, NQ holds    |      18.16      34.29 |          35%
+
+   Examples to check on a chart (15m candles, ESU2026 / NQU2026, times New York; the 'swing' is the 15m candle at that time):
+   • candle 2026-07-08 10:30: ES low 7494.75 < ES swing low 7501.75 (candle 2026-07-08 09:30)  |  NQ low 29209.25 ≥ NQ low 29154.00  →  next hour NQ fell -138.25 pts (next open → +1h); NQ DID break its own low within 1h
+   • candle 2026-07-08 11:15: ES low 7470.00 < ES swing low 7479.50 (candle 2026-07-08 07:15)  |  NQ low 29034.50 ≥ NQ low 28973.00  →  next hour NQ rose +219.00 pts (next open → +1h); NQ did not break its own low within 1h
+   • candle 2026-07-08 16:30: ES low 7508.00 < ES swing low 7514.50 (candle 2026-07-08 13:45)  |  NQ low 29353.25 ≥ NQ low 29324.25  →  no trade (signal after 16:44 ET, prop flat time); NQ did not break its own low within 1h
+   • candle 2026-07-09 04:30: ES low 7545.75 < ES swing low 7548.00 (candle 2026-07-09 02:45)  |  NQ low 29660.00 ≥ NQ low 29597.75  →  next hour NQ fell -55.50 pts (next open → +1h); NQ did not break its own low within 1h
+   • candle 2026-07-09 05:30: ES low 7533.25 < ES swing low 7536.00 (candle 2026-07-09 01:30)  |  NQ low 29613.75 ≥ NQ low 29474.75  →  next hour NQ rose +18.25 pts (next open → +1h); NQ did not break its own low within 1h
+
+15m    SW   NQ breaks, ES holds    |      21.65      35.14 |          38%
+30m    N4   ES breaks, NQ holds    |      21.34      91.12 |          19%
+30m    N4   NQ breaks, ES holds    |      25.72      91.12 |          22%
+30m    N12  ES breaks, NQ holds    |      15.68      49.42 |          24%
+30m    N12  NQ breaks, ES holds    |      18.16      49.42 |          27%
+30m    SW   ES breaks, NQ holds    |       9.46      18.00 |          34%
+30m    SW   NQ breaks, ES holds    |      10.75      18.26 |          37%
+1h     N4   ES breaks, NQ holds    |      10.99      47.68 |          19%
+1h     N4   NQ breaks, ES holds    |      12.58      47.68 |          21%
+1h     N12  ES breaks, NQ holds    |       8.07      26.41 |          23%
+1h     N12  NQ breaks, ES holds    |       9.32      26.41 |          26%
+1h     SW   ES breaks, NQ holds    |       4.82       9.33 |          34%
+1h     SW   NQ breaks, ES holds    |       5.53       9.33 |          37%
+4h     N4   ES breaks, NQ holds    |       2.98      12.86 |          19%
+4h     N4   NQ breaks, ES holds    |       3.37      12.86 |          21%
+4h     N12  ES breaks, NQ holds    |       2.31       6.86 |          25%
+4h     N12  NQ breaks, ES holds    |       2.61       6.86 |          28%
+4h     SW   ES breaks, NQ holds    |       1.42       2.36 |          38%
+4h     SW   NQ breaks, ES holds    |       1.51       2.41 |          39%
+daily  N4   ES breaks, NQ holds    |       0.59       2.42 |          19%
+daily  N4   NQ breaks, ES holds    |       0.63       2.42 |          21%
+daily  N12  ES breaks, NQ holds    |       0.52       1.47 |          26%
+daily  N12  NQ breaks, ES holds    |       0.53       1.47 |          26%
+daily  SW   ES breaks, NQ holds    |       0.23       0.31 |          42%
+daily  SW   NQ breaks, ES holds    |       0.24       0.31 |          43%
+
+PART B — after 'X breaks, Y holds', does Y break its own level within H bars? actual vs expected from matched control bars (all years)
+TF     ref  case               |             H=1             H=2             H=4             H=8
+5m     N4   ES breaks          |  34.1% vs 28.2%  46.3% vs 39.8%  58.5% vs 51.9%  68.8% vs 62.6% | range next 4 bars (ATR) IS 2.40 vs 2.13, OOS 2.21 vs 2.05
+5m     N4   NQ breaks          |  31.9% vs 26.0%  44.5% vs 37.5%  56.8% vs 49.8%  67.4% vs 61.0% | range next 4 bars (ATR) IS 2.14 vs 1.96, OOS 2.16 vs 1.97
+5m     N12  ES breaks          |  29.6% vs 24.4%  41.1% vs 35.0%  53.2% vs 46.6%  64.0% vs 57.7% | range next 4 bars (ATR) IS 2.50 vs 2.20, OOS 2.28 vs 2.11
+5m     N12  NQ breaks          |  28.5% vs 22.9%  40.4% vs 33.4%  52.7% vs 45.2%  63.8% vs 56.7% | range next 4 bars (ATR) IS 2.25 vs 2.02, OOS 2.24 vs 2.04
+5m     SW   ES breaks          |  28.4% vs 22.2%  39.5% vs 32.4%  51.5% vs 43.7%  62.1% vs 54.8% | range next 4 bars (ATR) IS 2.49 vs 2.16, OOS 2.30 vs 2.11
+5m     SW   NQ breaks          |  26.9% vs 20.5%  38.2% vs 30.5%  50.3% vs 42.0%  61.8% vs 53.5% | range next 4 bars (ATR) IS 2.27 vs 2.00, OOS 2.29 vs 2.01
+15m    N4   ES breaks          |  34.0% vs 25.4%  46.1% vs 36.3%  57.6% vs 48.2%  67.8% vs 59.8% | range next 4 bars (ATR) IS 2.46 vs 1.97, OOS 2.39 vs 2.08
+15m    N4   NQ breaks          |  33.1% vs 25.2%  45.5% vs 36.2%  57.8% vs 48.4%  68.4% vs 60.1% | range next 4 bars (ATR) IS 2.29 vs 1.89, OOS 2.31 vs 1.94
+15m    N12  ES breaks          |  29.6% vs 22.2%  41.1% vs 32.0%  52.6% vs 42.9%  62.9% vs 54.3% | range next 4 bars (ATR) IS 2.64 vs 2.12, OOS 2.53 vs 2.21
+15m    N12  NQ breaks          |  29.2% vs 21.7%  41.1% vs 31.6%  53.4% vs 42.7%  63.9% vs 54.2% | range next 4 bars (ATR) IS 2.49 vs 2.01, OOS 2.48 vs 2.06
+15m    SW   ES breaks          |  27.7% vs 19.7%  38.7% vs 29.2%  50.5% vs 40.2%  61.3% vs 51.9% | range next 4 bars (ATR) IS 2.63 vs 2.01, OOS 2.53 vs 2.11
+15m    SW   NQ breaks          |  28.2% vs 19.0%  39.7% vs 28.4%  52.1% vs 39.5%  62.6% vs 51.3% | range next 4 bars (ATR) IS 2.55 vs 1.95, OOS 2.54 vs 2.00
+30m    N4   ES breaks          |  33.2% vs 23.0%  44.9% vs 33.4%  56.4% vs 45.1%  65.9% vs 56.4% | range next 4 bars (ATR) IS 2.58 vs 1.97, OOS 2.57 vs 2.00
+30m    N4   NQ breaks          |  34.0% vs 23.1%  46.7% vs 33.6%  58.3% vs 45.4%  67.9% vs 56.9% | range next 4 bars (ATR) IS 2.45 vs 1.91, OOS 2.49 vs 2.07
+30m    N12  ES breaks          |  28.9% vs 20.0%  40.4% vs 29.2%  51.6% vs 40.1%  61.1% vs 51.4% | range next 4 bars (ATR) IS 2.71 vs 2.14, OOS 2.68 vs 2.12
+30m    N12  NQ breaks          |  29.4% vs 19.8%  41.2% vs 29.0%  52.5% vs 39.9%  63.2% vs 51.2% | range next 4 bars (ATR) IS 2.64 vs 2.04, OOS 2.60 vs 2.16
+30m    SW   ES breaks          |  27.6% vs 17.9%  39.1% vs 26.6%  50.6% vs 37.3%  59.9% vs 49.0% | range next 4 bars (ATR) IS 2.81 vs 2.05, OOS 2.74 vs 2.07
+30m    SW   NQ breaks          |  28.7% vs 17.8%  40.7% vs 26.5%  51.7% vs 37.3%  62.0% vs 48.9% | range next 4 bars (ATR) IS 2.70 vs 2.00, OOS 2.72 vs 2.14
+1h     N4   ES breaks          |  32.9% vs 20.4%  44.2% vs 31.1%  54.8% vs 44.1%  63.2% vs 57.1% | range next 4 bars (ATR) IS 2.73 vs 1.99, OOS 2.73 vs 1.96
+1h     N4   NQ breaks          |  34.0% vs 20.4%  45.4% vs 31.0%  56.8% vs 43.6%  65.4% vs 56.2% | range next 4 bars (ATR) IS 2.63 vs 1.93, OOS 2.69 vs 1.95
+1h     N12  ES breaks          |  29.1% vs 17.5%  39.6% vs 26.7%  49.6% vs 37.9%  57.6% vs 50.3% | range next 4 bars (ATR) IS 3.08 vs 2.17, OOS 2.94 vs 2.11
+1h     N12  NQ breaks          |  29.4% vs 17.2%  39.3% vs 26.2%  51.0% vs 37.0%  59.3% vs 48.8% | range next 4 bars (ATR) IS 2.90 vs 2.07, OOS 2.87 vs 2.09
+1h     SW   ES breaks          |  28.5% vs 16.0%  39.2% vs 24.9%  48.8% vs 36.3%  57.7% vs 49.4% | range next 4 bars (ATR) IS 3.13 vs 2.06, OOS 2.92 vs 2.02
+1h     SW   NQ breaks          |  29.5% vs 15.7%  39.8% vs 24.3%  49.7% vs 35.3%  59.1% vs 48.1% | range next 4 bars (ATR) IS 2.92 vs 2.00, OOS 2.98 vs 2.01
+4h     N4   ES breaks          |  28.2% vs 24.6%  35.9% vs 37.7%  42.3% vs 48.5%  42.6% vs 49.3% | range next 4 bars (ATR) IS 2.12 vs 2.27, OOS 2.06 vs 2.23
+4h     N4   NQ breaks          |  29.8% vs 23.6%  37.8% vs 36.1%  42.4% vs 46.8%  42.7% vs 47.7% | range next 4 bars (ATR) IS 1.88 vs 2.18, OOS 1.93 vs 2.20
+4h     N12  ES breaks          |  23.2% vs 21.1%  30.6% vs 32.8%  36.8% vs 43.3%  37.3% vs 44.2% | range next 4 bars (ATR) IS 2.18 vs 2.26, OOS 2.07 vs 2.23
+4h     N12  NQ breaks          |  25.8% vs 21.2%  34.7% vs 32.9%  39.8% vs 43.5%  40.2% vs 44.5% | range next 4 bars (ATR) IS 1.92 vs 2.16, OOS 1.97 vs 2.19
+4h     SW   ES breaks          |  22.1% vs 19.5%  29.0% vs 29.8%  34.0% vs 38.1%  34.4% vs 38.7% | range next 4 bars (ATR) IS 2.22 vs 2.25, OOS 2.01 vs 2.18
+4h     SW   NQ breaks          |  26.5% vs 22.1%  33.8% vs 32.5%  37.7% vs 40.7%  38.0% vs 41.4% | range next 4 bars (ATR) IS 1.96 vs 2.17, OOS 1.96 vs 2.18
+daily  N4   ES breaks          |  33.4% vs 33.5%  46.4% vs 45.5%  60.2% vs 56.7%  70.3% vs 67.8% | range next 4 bars (ATR) IS 2.28 vs 2.15, OOS 2.22 vs 2.05
+daily  N4   NQ breaks          |  38.6% vs 34.5%  51.8% vs 47.8%  63.5% vs 59.2%  72.1% vs 69.5% | range next 4 bars (ATR) IS 2.14 vs 2.06, OOS 2.27 vs 2.02
+daily  N12  ES breaks          |  31.3% vs 32.3%  43.6% vs 44.8%  56.8% vs 56.8%  68.9% vs 68.4% | range next 4 bars (ATR) IS 2.17 vs 2.17, OOS 2.19 vs 2.07
+daily  N12  NQ breaks          |  36.7% vs 32.8%  50.5% vs 46.0%  61.0% vs 57.7%  68.8% vs 68.5% | range next 4 bars (ATR) IS 2.13 vs 2.14, OOS 2.31 vs 2.01
+daily  SW   ES breaks          |  25.1% vs 21.9%  41.2% vs 32.3%  53.5% vs 45.6%  65.2% vs 58.3% | range next 4 bars (ATR) IS 2.39 vs 2.16, OOS 2.43 vs 2.02
+daily  SW   NQ breaks          |  31.1% vs 24.8%  47.4% vs 36.6%  59.7% vs 50.6%  69.9% vs 64.0% | range next 4 bars (ATR) IS 2.22 vs 2.09, OOS 2.19 vs 1.98
+
+PART C — primary tests (15m, swing, ES breaks & NQ holds, trade NQ, hold 1 hour, cost 1.0 pt):
+   H1 FOLLOW (NQ catches up)    IS n 6664 gross  -0.13 net  -1.13 pt t -9.35 | OOS n 6359 gross  -1.14 net  -2.14 pt t -3.90 win  47% → FAIL
+   H2 REV (SMT reversal)        IS n 6664 gross  +0.13 net  -0.87 pt t -7.23 | OOS n 6359 gross  +1.14 net  +0.14 pt t  0.26 win  48% → FAIL
+
+Gross move of the HOLDER after the divergence, REV sign (+ = reversal, − = the holder follows), in ATR of the bar and points; swing ref, no confirmation:
+TF     case        H |   IS ATR   IS pts      t |  OOS ATR  OOS pts      t |   cost
+5m     ES breaks   1 |   -0.009    +0.00  -1.38 |   -0.003    -0.10  -0.47 |    1.0
+5m     ES breaks   2 |   -0.006    +0.04  -0.66 |   -0.005    -0.10  -0.63 |    1.0
+5m     ES breaks   4 |   -0.019    +0.01  -1.32 |   -0.009    -0.17  -0.73 |    1.0
+5m     ES breaks   8 |   -0.010    +0.12  -0.50 |   -0.009    -0.04  -0.51 |    1.0
+5m     NQ breaks   1 |   -0.009    -0.00  -1.99 |   +0.002    -0.00   0.33 |    0.7
+5m     NQ breaks   2 |   -0.007    -0.00  -1.05 |   -0.003    -0.02  -0.45 |    0.7
+5m     NQ breaks   4 |   -0.007    -0.01  -0.79 |   -0.006    -0.04  -0.60 |    0.7
+5m     NQ breaks   8 |   -0.019    -0.02  -1.30 |   -0.001    +0.00  -0.08 |    0.7
+15m    ES breaks   1 |   +0.004    +0.04   0.32 |   -0.009    -0.20  -0.89 |    1.0
+15m    ES breaks   2 |   +0.003    +0.01   0.19 |   +0.008    +0.46   0.53 |    1.0
+15m    ES breaks   4 |   +0.038    +0.13   1.43 |   +0.039    +1.14   1.68 |    1.0
+15m    ES breaks   8 |   +0.149    +0.46   3.69 |   +0.046    +1.10   1.27 |    1.0
+15m    NQ breaks   1 |   +0.004    -0.02   0.42 |   -0.016    -0.12  -1.58 |    0.7
+15m    NQ breaks   2 |   -0.016    -0.07  -1.20 |   -0.012    -0.09  -0.84 |    0.7
+15m    NQ breaks   4 |   -0.017    -0.06  -0.91 |   -0.012    -0.12  -0.53 |    0.7
+15m    NQ breaks   8 |   -0.050    -0.13  -1.65 |   -0.048    -0.32  -1.39 |    0.7
+30m    ES breaks   1 |   +0.022    +0.05   1.31 |   +0.014    +0.23   0.91 |    1.0
+30m    ES breaks   2 |   +0.045    +0.02   1.84 |   -0.013    -0.25  -0.56 |    1.0
+30m    ES breaks   4 |   +0.113    +0.47   3.17 |   -0.020    +0.53  -0.55 |    1.0
+30m    ES breaks   8 |   +0.185    +0.83   3.18 |   -0.022    +1.46  -0.39 |    1.0
+30m    NQ breaks   1 |   -0.035    -0.08  -2.49 |   +0.003    -0.04   0.18 |    0.7
+30m    NQ breaks   2 |   -0.052    -0.09  -2.58 |   -0.019    -0.23  -0.78 |    0.7
+30m    NQ breaks   4 |   -0.066    -0.19  -2.17 |   +0.012    -0.06   0.35 |    0.7
+30m    NQ breaks   8 |   -0.033    -0.15  -0.76 |   -0.004    -0.16  -0.07 |    0.7
+1h     ES breaks   1 |   +0.037    +0.03   1.45 |   +0.008    +0.98   0.28 |    1.0
+1h     ES breaks   2 |   +0.050    +0.02   1.35 |   +0.003    +1.67   0.08 |    1.0
+1h     ES breaks   4 |   +0.058    +0.11   1.02 |   -0.001    +2.92  -0.01 |    1.0
+1h     ES breaks   8 |   +0.085    +0.53   1.07 |   +0.028    +3.28   0.34 |    1.0
+1h     NQ breaks   1 |   -0.012    -0.04  -0.56 |   -0.058    -0.45  -2.14 |    0.7
+1h     NQ breaks   2 |   -0.036    -0.15  -1.16 |   -0.055    -0.41  -1.43 |    0.7
+1h     NQ breaks   4 |   +0.012    +0.01   0.28 |   -0.059    -0.42  -1.06 |    0.7
+1h     NQ breaks   8 |   -0.088    -0.23  -1.37 |   -0.087    -0.73  -1.14 |    0.7
+4h     ES breaks   1 |   +0.086    +1.75   2.00 |   +0.071    +5.06   1.47 |    1.0
+4h     ES breaks   2 |   +0.129    +2.86   2.14 |   +0.096    +8.23   1.54 |    1.0
+4h     ES breaks   4 |   +0.096    +2.36   1.33 |   +0.028    +3.69   0.39 |    1.0
+4h     ES breaks   8 |   +0.074    +2.20   0.97 |   +0.022    +3.86   0.29 |    1.0
+4h     NQ breaks   1 |   +0.023    +0.11   0.56 |   -0.008    +0.06  -0.18 |    0.7
+4h     NQ breaks   2 |   +0.008    -0.01   0.15 |   -0.001    +0.24  -0.01 |    0.7
+4h     NQ breaks   4 |   -0.011    -0.19  -0.18 |   -0.002    +0.17  -0.04 |    0.7
+4h     NQ breaks   8 |   +0.003    -0.09   0.06 |   +0.010    +0.46   0.15 |    0.7
+daily  ES breaks   1 |   -0.125    -8.69  -1.77 |   +0.031   +18.54   0.37 |    1.0
+daily  NQ breaks   1 |   +0.008    -0.64   0.14 |   +0.006    +0.69   0.08 |    0.7
+
+PART D — 1008 variants: 52 net-positive in IS; best IS t 2.38; largest IS gross +0.239 ATR; eligible (t ≥ 3 + mirror > 0): 0
+   top 5 by IS net t (n ≥ 100), shown for transparency:
+     4h SW ES breaks, trade NQ, H 2, reclaim true, REV | IS n 313 net +2.53 t 1.64 | OOS net +7.10 t 0.72
+     4h SW ES breaks, trade NQ, H 2, reclaim false, REV | IS n 520 net +1.86 t 1.49 | OOS net +7.23 t 0.99
+     4h SW ES breaks, trade NQ, H 1, reclaim true, REV | IS n 323 net +1.47 t 1.48 | OOS net +2.14 t 0.28
+     daily SW ES breaks, trade NQ, H 1, reclaim false, FOLLOW | IS n 108 net +7.69 t 1.48 | OOS net -19.54 t -0.88
+     4h SW ES breaks, trade NQ, H 4, reclaim true, REV | IS n 309 net +2.46 t 1.37 | OOS net +6.27 t 0.54
+written results/smt_T.json

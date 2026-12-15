@@ -245,6 +245,24 @@ enum Cmd {
         #[arg(long, default_value = "results/leadlag_S.json")]
         out: PathBuf,
     },
+    /// Addendum T: SMT divergence at swing points on 5m → daily bars; does the late index follow?
+    Smt {
+        #[arg(long, default_value = "data/databento/NQ_c1_1m.csv")]
+        nq: PathBuf,
+        #[arg(long, default_value = "data/databento/ES_c1_1m.csv")]
+        es: PathBuf,
+        #[arg(long, default_value = "results/smt_T.json")]
+        out: PathBuf,
+    },
+    /// Addendum U: ICT-style SMT at session liquidity in the NY AM killzone.
+    SmtU {
+        #[arg(long, default_value = "data/databento/NQ_c1_1m.csv")]
+        nq: PathBuf,
+        #[arg(long, default_value = "data/databento/ES_c1_1m.csv")]
+        es: PathBuf,
+        #[arg(long, default_value = "results/smt_U.json")]
+        out: PathBuf,
+    },
     /// Prop-firm objective: LucidFlex EV per evaluation of prop-compatible books (Addendum L).
     Prop {
         #[arg(long, default_value = "data/markets")]
@@ -1003,6 +1021,298 @@ fn leadlag_cli(nq: &std::path::Path, es: &std::path::Path, out: &std::path::Path
     Ok(())
 }
 
+fn smt_cli(nq: &std::path::Path, es: &std::path::Path, out: &std::path::Path) -> Result<()> {
+    use q22_research::smt as sm;
+    let d = |y, m, dd| NaiveDate::from_ymd_opt(y, m, dd).unwrap();
+    let f = |v: &serde_json::Value, k: &str| v[k].as_f64().unwrap_or(f64::NAN);
+    let (is0, is1, oos0, oos1) = (d(2010, 6, 7), d(2018, 12, 31), d(2019, 1, 2), d(2026, 7, 9));
+    let p = load_pair(nq, es, "contract")?;
+    let flat = sm::flat_index(&p);
+    let names = ["NQ", "ES"];
+    let tfs: [(u16, &str); 6] = [(5, "5m"), (15, "15m"), (30, "30m"), (60, "1h"), (240, "4h"), (0, "daily")];
+    let refs = [sm::Ref::N(4), sm::Ref::N(12), sm::Ref::Swing];
+    let ny = |i: usize| p.ts[i].with_timezone(&chrono_tz::America::New_York).format("%Y-%m-%d %H:%M").to_string();
+    let weeks = p.days.len() as f64 / 5.0;
+    let mut part_a = vec![];
+    let mut part_b = vec![];
+    let mut rows: Vec<serde_json::Value> = vec![];
+    println!("PART A — how often does one index break its level while the other holds? (2010-06 → 2026-07, {} sessions)", p.days.len());
+    println!("{:<6} {:<4} {:<22} | {:>10} {:>10} | {:>12}", "TF", "ref", "case", "SMT/week", "both/week", "SMT share");
+    for (tf, tfn) in tfs {
+        let b = sm::bars(&p, tf);
+        let a = sm::atr(&b);
+        let daily = tf == 0;
+        for r in refs {
+            for sw in [1usize, 0] {
+                let mut div = vec![];
+                let (mut nboth, mut ndiv) = (0usize, 0usize);
+                // control: per side, bucket → [hits per H] / count, IS and OOS separately
+                let hs: Vec<usize> = if daily { vec![1, 2, 4, 8] } else { vec![1, 2, 4, 8] };
+                let bucket = |x: f64| if x < 0.25 { 0 } else if x < 0.5 { 1 } else if x < 1.0 { 2 } else if x < 2.0 { 3 } else { 4 };
+                let mut ctl = vec![[[[0usize; 2]; 5]; 4]; 2]; // [period][h][bucket][hits, n]
+                let mut dvb = vec![[[[0usize; 2]; 5]; 4]; 2];
+                // D-T1: holder's range over the next 4 bars (same session) in ATR, [period][bucket] = (sum, n)
+                let mut rg_c = vec![[(0.0f64, 0usize); 5]; 2];
+                let mut rg_d = vec![[(0.0f64, 0usize); 5]; 2];
+                let fwd_range = |e: &sm::Event| -> Option<f64> {
+                    let (mut hi, mut lo) = (f64::NEG_INFINITY, f64::INFINITY);
+                    for u in e.t + 1..=(e.t + 4).min(b.len() - 1) {
+                        if !daily && b[u].day != b[e.t].day { break; }
+                        hi = hi.max(b[u].h[e.holder]);
+                        lo = lo.min(b[u].l[e.holder]);
+                    }
+                    (hi > lo).then(|| (hi - lo) / a[e.t][e.holder])
+                };
+                for side in [-1i8, 1] {
+                    for (k, e) in sm::scan(&b, &a, r, sw, side) {
+                        let per = if p.days[b[e.t].day as usize].date <= is1 { 0 } else { 1 };
+                        match k {
+                            sm::Kind::Divergence => {
+                                ndiv += 1;
+                                if let Some(x) = fwd_range(&e) { let c = &mut rg_d[per][bucket(e.dist_atr)]; c.0 += x; c.1 += 1; }
+                                for (hi, h) in hs.iter().enumerate() {
+                                    let c = &mut dvb[per][hi][bucket(e.dist_atr)];
+                                    c[0] += sm::follows(&b, &e, *h, daily) as usize;
+                                    c[1] += 1;
+                                }
+                                div.push(e);
+                            }
+                            sm::Kind::BothSwept => nboth += 1,
+                            sm::Kind::Neither => {
+                                if let Some(x) = fwd_range(&e) { let c = &mut rg_c[per][bucket(e.dist_atr)]; c.0 += x; c.1 += 1; }
+                                for (hi, h) in hs.iter().enumerate() {
+                                    let c = &mut ctl[per][hi][bucket(e.dist_atr)];
+                                    c[0] += sm::follows(&b, &e, *h, daily) as usize;
+                                    c[1] += 1;
+                                }
+                            }
+                        }
+                    }
+                }
+                div.sort_by_key(|e| e.t);
+                let case = format!("{} breaks, {} holds", names[sw], names[1 - sw]);
+                println!("{:<6} {:<4} {:<22} | {:>10.2} {:>10.2} | {:>11.0}%", tfn, r.name(), case, ndiv as f64 / weeks, nboth as f64 / weeks, 100.0 * ndiv as f64 / (ndiv + nboth).max(1) as f64);
+                part_a.push(json!({"tf": tfn, "ref": r.name(), "sweeper": names[sw], "smt_per_week": ndiv as f64 / weeks, "both_per_week": nboth as f64 / weeks, "n_smt": ndiv, "n_both": nboth}));
+                // PART B numbers: actual vs bucket-matched expected, per period and H
+                let mut pb = json!({"tf": tfn, "ref": r.name(), "sweeper": names[sw]});
+                for (per, pname) in [(0usize, "is"), (1, "oos")] {
+                    let mut v = vec![];
+                    for hi in 0..4 {
+                        let (mut hit, mut n, mut exp) = (0usize, 0usize, 0.0f64);
+                        for bk in 0..5 {
+                            let (dh, dn) = (dvb[per][hi][bk][0], dvb[per][hi][bk][1]);
+                            let (ch, cn) = (ctl[per][hi][bk][0], ctl[per][hi][bk][1]);
+                            hit += dh;
+                            n += dn;
+                            if cn > 0 {
+                                exp += dn as f64 * ch as f64 / cn as f64;
+                            }
+                        }
+                        v.push(json!({"h": hs[hi], "n": n, "actual": hit as f64 / n.max(1) as f64, "expected": exp / n.max(1) as f64}));
+                    }
+                    pb[pname] = json!(v);
+                    let (mut ra, mut re, mut rn) = (0.0, 0.0, 0usize);
+                    for bk in 0..5 {
+                        let (ds, dn) = rg_d[per][bk];
+                        let (cs, cn) = rg_c[per][bk];
+                        ra += ds;
+                        rn += dn;
+                        if cn > 0 { re += dn as f64 * cs / cn as f64; }
+                    }
+                    pb[format!("{pname}_range")] = json!({"actual": ra / rn.max(1) as f64, "expected": re / rn.max(1) as f64});
+                }
+                part_b.push(pb);
+                // examples (15m, swing, ES breaks a low, NQ holds), raw U26 prices from 2026-06-16
+                if tf == 15 && r == sm::Ref::Swing && sw == 1 {
+                    let ex: Vec<&sm::Event> = div.iter().filter(|e| e.side < 0 && p.days[b[e.t].day as usize].date >= d(2026, 6, 16)).collect();
+                    println!("\n   Examples to check on a chart (15m candles, ESU2026 / NQU2026, times New York; the 'swing' is the 15m candle at that time):");
+                    for e in ex.iter().rev().take(5).rev() {
+                        let nqx = sm::trade(&p, &b, &flat, e, 0, 4, false);
+                        let fol = sm::follows(&b, e, 4, false);
+                        let move_txt = match nqx {
+                            Some(x) => format!("next hour NQ {} {:+.2} pts (next open → +1h)", if x.2 >= 0.0 { "rose" } else { "fell" }, x.2),
+                            None => "no trade (signal after 16:44 ET, prop flat time)".to_string(),
+                        };
+                        println!("   • candle {}: ES low {:.2} < ES swing low {:.2} (candle {})  |  NQ low {:.2} ≥ NQ low {:.2}  →  {}; NQ {} its own low within 1h",
+                            ny(b[e.t].first), b[e.t].l[1], e.ref_sw, ny(b[e.ref_bar].first), b[e.t].l[0], e.ref_ho, move_txt, if fol { "DID break" } else { "did not break" });
+                    }
+                    println!();
+                }
+                // PART C/D variants
+                for traded_holder in [true, false] {
+                    for h in if daily { vec![1usize] } else { vec![1, 2, 4, 8] } {
+                        for reclaim in [false, true] {
+                            let tr = sm::variant_trades(&p, &b, &a, &flat, &div, traded_holder, h, reclaim, daily);
+                            let x = if traded_holder { 1 - sw } else { sw };
+                            for dir in [1.0f64, -1.0] {
+                                let (si, so) = (sm::stats(&tr, is0, is1, dir, sm::COST_PTS[x]), sm::stats(&tr, oos0, oos1, dir, sm::COST_PTS[x]));
+                                rows.push(json!({"tf": tfn, "ref": r.name(), "sweeper": names[sw], "traded": names[x], "role": if traded_holder { "holder" } else { "sweeper" }, "h": h, "reclaim": reclaim, "dir": if dir > 0.0 { "REV" } else { "FOLLOW" }, "is": si, "oos": so}));
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+    // PART B print
+    println!("\nPART B — after 'X breaks, Y holds', does Y break its own level within H bars? actual vs expected from matched control bars (all years)");
+    println!("{:<6} {:<4} {:<18} | {:>15} {:>15} {:>15} {:>15}", "TF", "ref", "case", "H=1", "H=2", "H=4", "H=8");
+    for pb in &part_b {
+        let cell = |hi: usize| {
+            let (i, o) = (&pb["is"][hi], &pb["oos"][hi]);
+            let n = f(i, "n") + f(o, "n");
+            let act = (f(i, "actual") * f(i, "n") + f(o, "actual") * f(o, "n")) / n.max(1.0);
+            let exp = (f(i, "expected") * f(i, "n") + f(o, "expected") * f(o, "n")) / n.max(1.0);
+            format!("{:>5.1}% vs {:>4.1}%", 100.0 * act, 100.0 * exp)
+        };
+        let rr = |k: &str| (f(&pb[k], "actual"), f(&pb[k], "expected"));
+        let ((ia, ie), (oa, oe)) = (rr("is_range"), rr("oos_range"));
+        println!("{:<6} {:<4} {:<18} | {} {} {} {} | range next 4 bars (ATR) IS {:.2} vs {:.2}, OOS {:.2} vs {:.2}", pb["tf"].as_str().unwrap(), pb["ref"].as_str().unwrap(), format!("{} breaks", pb["sweeper"].as_str().unwrap()), cell(0), cell(1), cell(2), cell(3), ia, ie, oa, oe);
+    }
+    // PART C — the two primary tests
+    let find = |tf: &str, r: &str, sw: &str, role: &str, h: u64, rec: bool, dir: &str| rows.iter().find(|x| x["tf"] == tf && x["ref"] == r && x["sweeper"] == sw && x["role"] == role && x["h"].as_u64() == Some(h) && x["reclaim"].as_bool() == Some(rec) && x["dir"] == dir).cloned();
+    println!("\nPART C — primary tests (15m, swing, ES breaks & NQ holds, trade NQ, hold 1 hour, cost 1.0 pt):");
+    let mut prim = vec![];
+    for (lab, dir) in [("H1 FOLLOW (NQ catches up)", "FOLLOW"), ("H2 REV (SMT reversal)", "REV")] {
+        let v = find("15m", "SW", "ES", "holder", 4, false, dir).unwrap();
+        let (i, o) = (&v["is"], &v["oos"]);
+        let pass = f(i, "net_pts") > 0.0 && f(o, "net_pts") > 0.0 && f(o, "t") >= 2.0;
+        println!("   {:<28} IS n {:>5} gross {:>+6.2} net {:>+6.2} pt t {:>5.2} | OOS n {:>5} gross {:>+6.2} net {:>+6.2} pt t {:>5.2} win {:>3.0}% → {}", lab, i["n"], f(i, "gross_pts"), f(i, "net_pts"), f(i, "t"), o["n"], f(o, "gross_pts"), f(o, "net_pts"), f(o, "t"), 100.0 * f(o, "win"), if pass { "PASS" } else { "FAIL" });
+        prim.push(json!({"test": lab, "row": v, "pass": pass}));
+    }
+    // raw information content: gross in ATR units, swing ref, no reclaim, trade the holder
+    println!("\nGross move of the HOLDER after the divergence, REV sign (+ = reversal, − = the holder follows), in ATR of the bar and points; swing ref, no confirmation:");
+    println!("{:<6} {:<10} {:>2} | {:>8} {:>8} {:>6} | {:>8} {:>8} {:>6} | {:>6}", "TF", "case", "H", "IS ATR", "IS pts", "t", "OOS ATR", "OOS pts", "t", "cost");
+    for (_, tfn) in tfs {
+        for sw in ["ES", "NQ"] {
+            for h in [1u64, 2, 4, 8] {
+                if let Some(v) = find(tfn, "SW", sw, "holder", h, false, "REV") {
+                    let (i, o) = (&v["is"], &v["oos"]);
+                    let tr = v["traded"].as_str().unwrap();
+                    println!("{:<6} {:<10} {:>2} | {:>+8.3} {:>+8.2} {:>6.2} | {:>+8.3} {:>+8.2} {:>6.2} | {:>6.1}", tfn, format!("{sw} breaks"), h, f(i, "gross_atr"), f(i, "gross_pts"), f(i, "t_gross_atr"), f(o, "gross_atr"), f(o, "gross_pts"), f(o, "t_gross_atr"), if tr == "NQ" { 1.0 } else { 0.7 });
+                }
+            }
+        }
+    }
+    // PART D — exploratory grid
+    let elig: Vec<&serde_json::Value> = {
+        let mut e: Vec<&serde_json::Value> = rows
+            .iter()
+            .filter(|v| {
+                let i = &v["is"];
+                if f(i, "n") < 100.0 || f(i, "t") < 3.0 {
+                    return false;
+                }
+                let msw = if v["sweeper"] == "ES" { "NQ" } else { "ES" };
+                rows.iter().any(|m| m["tf"] == v["tf"] && m["ref"] == v["ref"] && m["sweeper"] == msw && m["role"] == v["role"] && m["h"] == v["h"] && m["reclaim"] == v["reclaim"] && m["dir"] == v["dir"] && f(&m["is"], "net_pts") > 0.0)
+            })
+            .collect();
+        e.sort_by(|a, b| f(&b["is"], "t").partial_cmp(&f(&a["is"], "t")).unwrap());
+        e
+    };
+    let pos_is = rows.iter().filter(|v| f(&v["is"], "net_pts") > 0.0).count();
+    let best_is = rows.iter().map(|v| f(&v["is"], "t")).filter(|x| x.is_finite()).fold(f64::NEG_INFINITY, f64::max);
+    let gmax = rows.iter().map(|v| f(&v["is"], "gross_atr")).filter(|x| x.is_finite()).fold(f64::NEG_INFINITY, f64::max);
+    println!("\nPART D — {} variants: {} net-positive in IS; best IS t {:.2}; largest IS gross {:+.3} ATR; eligible (t ≥ 3 + mirror > 0): {}", rows.len(), pos_is, best_is, gmax, elig.len());
+    let mut oos_res = vec![];
+    for v in elig.iter().take(3) {
+        let msw = if v["sweeper"] == "ES" { "NQ" } else { "ES" };
+        let m = rows.iter().find(|m| m["tf"] == v["tf"] && m["ref"] == v["ref"] && m["sweeper"] == msw && m["role"] == v["role"] && m["h"] == v["h"] && m["reclaim"] == v["reclaim"] && m["dir"] == v["dir"]).unwrap();
+        let (i, o) = (&v["is"], &v["oos"]);
+        let pass = f(o, "net_pts") > 0.0 && f(o, "t") >= 2.4 && f(&m["oos"], "net_pts") > 0.0;
+        println!("   {} {} {} breaks, trade {} ({}), H {}, reclaim {}, {} | IS n {} net {:+.2} t {:.2} | OOS n {} gross {:+.2} net {:+.2} t {:.2} | mirror OOS net {:+.2} → {}", v["tf"].as_str().unwrap(), v["ref"].as_str().unwrap(), v["sweeper"].as_str().unwrap(), v["traded"].as_str().unwrap(), v["role"].as_str().unwrap(), v["h"], v["reclaim"], v["dir"].as_str().unwrap(), i["n"], f(i, "net_pts"), f(i, "t"), o["n"], f(o, "gross_pts"), f(o, "net_pts"), f(o, "t"), f(&m["oos"], "net_pts"), if pass { "PASS" } else { "FAIL" });
+        oos_res.push(json!({"variant": v, "mirror": m, "pass": pass}));
+    }
+    // top of the IS ranking regardless of eligibility (for transparency)
+    let mut by_t: Vec<&serde_json::Value> = rows.iter().filter(|v| f(&v["is"], "n") >= 100.0).collect();
+    by_t.sort_by(|a, b| f(&b["is"], "t").partial_cmp(&f(&a["is"], "t")).unwrap_or(std::cmp::Ordering::Equal));
+    println!("   top 5 by IS net t (n ≥ 100), shown for transparency:");
+    for v in by_t.iter().take(5) {
+        println!("     {} {} {} breaks, trade {}, H {}, reclaim {}, {} | IS n {} net {:+.2} t {:.2} | OOS net {:+.2} t {:.2}", v["tf"].as_str().unwrap(), v["ref"].as_str().unwrap(), v["sweeper"].as_str().unwrap(), v["traded"].as_str().unwrap(), v["h"], v["reclaim"], v["dir"].as_str().unwrap(), v["is"]["n"], f(&v["is"], "net_pts"), f(&v["is"], "t"), f(&v["oos"], "net_pts"), f(&v["oos"], "t"));
+    }
+    std::fs::write(out, serde_json::to_string(&json!({"part_a": part_a, "part_b": part_b, "primary": prim, "rows": rows, "eligible_oos": oos_res}))?)?;
+    println!("written {}", out.display());
+    Ok(())
+}
+
+fn smt_u_cli(nq: &std::path::Path, es: &std::path::Path, out: &std::path::Path) -> Result<()> {
+    use q22_research::smt as sm;
+    let d = |y, m, dd| NaiveDate::from_ymd_opt(y, m, dd).unwrap();
+    let f = |v: &serde_json::Value, k: &str| v[k].as_f64().unwrap_or(f64::NAN);
+    let (is0, is1, oos0, oos1) = (d(2010, 6, 7), d(2018, 12, 31), d(2019, 1, 2), d(2026, 7, 9));
+    let p = load_pair(nq, es, "contract")?;
+    let names = ["NQ", "ES"];
+    let levels = [sm::Level::Pd, sm::Level::On, sm::Level::As, sm::Level::Lo];
+    let mut rows: Vec<serde_json::Value> = vec![];
+    println!("Events (first SMT per level/side/day in 08:30–11:00 ET, 5m candles), {} sessions:", p.days.len());
+    for lv in levels {
+        let evs = sm::session_events(&p, lv);
+        let n_es = evs.iter().filter(|e| e.sweeper == 1).count();
+        let n_nq = evs.len() - n_es;
+        println!("   {:<16} {:>5} events ({:.2}/week): ES takes & NQ holds {:>5}, NQ takes & ES holds {:>5}; reclaim {:.0}%", lv.name(), evs.len(), evs.len() as f64 / (p.days.len() as f64 / 5.0), n_es, n_nq, 100.0 * evs.iter().filter(|e| e.reclaim).count() as f64 / evs.len().max(1) as f64);
+        for (swn, swf) in [("ES", Some(1usize)), ("NQ", Some(0)), ("either", None)] {
+            let keep = move |e: &sm::SessEvent| swf.map_or(true, |s| e.sweeper == s);
+            for traded_holder in [true, false] {
+                for ex in [30i64, 60, 120, 0] {
+                    for rec in [false, true] {
+                        let tr = sm::session_trades(&p, &evs, &keep, traded_holder, ex, rec);
+                        for dir in [1.0f64, -1.0] {
+                            rows.push(json!({"level": lv.name(), "sweeper": swn, "role": if traded_holder { "holder" } else { "sweeper" }, "exit": if ex == 0 { "15:59".to_string() } else { format!("{ex}m") }, "reclaim": rec, "dir": if dir > 0.0 { "REV" } else { "FOLLOW" },
+                                "is": sm::stats_usd(&tr, is0, is1, dir), "oos": sm::stats_usd(&tr, oos0, oos1, dir)}));
+                        }
+                    }
+                }
+            }
+        }
+    }
+    let _ = names;
+    let get = |lv: &str, sw: &str, role: &str, ex: &str, rec: bool, dir: &str| rows.iter().find(|r| r["level"] == lv && r["sweeper"] == sw && r["role"] == role && r["exit"] == ex && r["reclaim"].as_bool() == Some(rec) && r["dir"] == dir).cloned();
+    let line = |lab: &str, r: &serde_json::Value| {
+        let (i, o) = (&r["is"], &r["oos"]);
+        println!("   {:<44} IS n {:>4} gross ${:>+6.2} net ${:>+6.2} t {:>5.2} | OOS n {:>4} gross ${:>+6.2} net ${:>+6.2} t {:>5.2} win {:>3.0}%", lab, i["n"], f(i, "gross_usd"), f(i, "net_usd"), f(i, "t"), o["n"], f(o, "gross_usd"), f(o, "net_usd"), f(o, "t"), 100.0 * f(o, "win"));
+    };
+    println!("\nPrimary (London H/L, either index sweeps, trade the holder, REV, 60 min, $ per micro contract):");
+    let pr_rev = get("LO London", "either", "holder", "60m", false, "REV").unwrap();
+    line("REV (ICT reading)", &pr_rev);
+    line("FOLLOW (the holder catches up)", &get("LO London", "either", "holder", "60m", false, "FOLLOW").unwrap());
+    let prim_pass = f(&pr_rev["is"], "net_usd") > 0.0 && f(&pr_rev["oos"], "net_usd") > 0.0 && f(&pr_rev["oos"], "t") >= 2.0;
+    println!("   primary: {}", if prim_pass { "PASS" } else { "FAIL" });
+    println!("\nGross $ per micro contract by level, holder traded, REV sign, no reclaim (either sweeper):");
+    for lv in levels {
+        for ex in ["30m", "60m", "120m", "15:59"] {
+            if let Some(r) = get(lv.name(), "either", "holder", ex, false, "REV") {
+                line(&format!("{} exit {}", lv.name(), ex), &r);
+            }
+        }
+    }
+    // selection
+    let mirror_ok = |r: &serde_json::Value, per: &str| -> bool {
+        let sws: Vec<&str> = match r["sweeper"].as_str().unwrap() { "ES" => vec!["NQ"], "NQ" => vec!["ES"], _ => vec!["ES", "NQ"] };
+        sws.iter().all(|m| rows.iter().any(|x| x["level"] == r["level"] && x["sweeper"] == *m && x["role"] == r["role"] && x["exit"] == r["exit"] && x["reclaim"] == r["reclaim"] && x["dir"] == r["dir"] && f(&x[per], "net_usd") > 0.0))
+    };
+    let mut elig: Vec<&serde_json::Value> = rows.iter().filter(|r| f(&r["is"], "n") >= 100.0 && f(&r["is"], "t") >= 3.0 && mirror_ok(r, "is")).collect();
+    elig.sort_by(|a, b| f(&b["is"], "t").partial_cmp(&f(&a["is"], "t")).unwrap());
+    let pos = rows.iter().filter(|r| f(&r["is"], "net_usd") > 0.0).count();
+    let best = rows.iter().filter(|r| f(&r["is"], "n") >= 100.0).map(|r| f(&r["is"], "t")).fold(f64::NEG_INFINITY, f64::max);
+    println!("\nGrid: {} variants, {} net-positive IS, best IS t (n ≥ 100) {:.2}, eligible {}", rows.len(), pos, best, elig.len());
+    let mut oos = vec![];
+    for r in elig.iter().take(3) {
+        let pass = f(&r["oos"], "net_usd") > 0.0 && f(&r["oos"], "t") >= 2.4 && mirror_ok(r, "oos");
+        line(&format!("{} {} sweeps, {}, {}, rec {}, {}", r["level"].as_str().unwrap(), r["sweeper"].as_str().unwrap(), r["role"].as_str().unwrap(), r["exit"].as_str().unwrap(), r["reclaim"], r["dir"].as_str().unwrap()), r);
+        println!("      → {}", if pass { "PASS" } else { "FAIL" });
+        oos.push(json!({"row": r, "pass": pass}));
+    }
+    let mut by_t: Vec<&serde_json::Value> = rows.iter().filter(|r| f(&r["is"], "n") >= 100.0).collect();
+    by_t.sort_by(|a, b| f(&b["is"], "t").partial_cmp(&f(&a["is"], "t")).unwrap_or(std::cmp::Ordering::Equal));
+    println!("   top 5 by IS t (transparency):");
+    for r in by_t.iter().take(5) {
+        line(&format!("{} {} sweeps, {}, {}, rec {}, {}", r["level"].as_str().unwrap(), r["sweeper"].as_str().unwrap(), r["role"].as_str().unwrap(), r["exit"].as_str().unwrap(), r["reclaim"], r["dir"].as_str().unwrap()), r);
+    }
+    std::fs::write(out, serde_json::to_string(&json!({"rows": rows, "primary_pass": prim_pass, "eligible_oos": oos}))?)?;
+    println!("written {}", out.display());
+    Ok(())
+}
+
 fn prop_synthetic(horizon: usize) -> Result<()> {
     let r = q22_research::prop::LUCID_FLEX_50K;
     let sigmas = [100.0, 150.0, 200.0, 300.0, 400.0, 600.0, 800.0];
@@ -1690,6 +2000,8 @@ async fn main() -> Result<()> {
         Cmd::PropQ { data, nq, es, out } => tokio::task::spawn_blocking(move || prop_q(&data, &nq, &es, &out)).await??,
         Cmd::PropR { data, nq, es, out } => tokio::task::spawn_blocking(move || prop_r(&data, &nq, &es, &out)).await??,
         Cmd::Leadlag { nq, es, out } => tokio::task::spawn_blocking(move || leadlag_cli(&nq, &es, &out)).await??,
+        Cmd::Smt { nq, es, out } => tokio::task::spawn_blocking(move || smt_cli(&nq, &es, &out)).await??,
+        Cmd::SmtU { nq, es, out } => tokio::task::spawn_blocking(move || smt_u_cli(&nq, &es, &out)).await??,
         Cmd::FetchMarkets { out } => fetch_markets(&out).await?,
         Cmd::Trend { data, nq, out } => tokio::task::spawn_blocking(move || trend_cli(&data, &nq, &out)).await??,
         Cmd::Lab { nq, es, results, bind } => {
