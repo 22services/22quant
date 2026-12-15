@@ -696,3 +696,173 @@ pub fn ev_policy(units: &[Unit], from: NaiveDate, to: NaiveDate, stop: NaiveDate
         "ends": {"eval_fail": count("eval_fail"), "eval_open": count("eval_open"), "funded_fail": count("funded_fail"), "funded_open": count("funded_open"), "max_payouts": count("max_payouts")},
     })
 }
+
+// ───────────────────────────── Addendum P: many accounts, copy trading ─────────────────────────────
+
+#[derive(Clone, Debug, Default)]
+pub struct Account {
+    pub funded: bool,
+    bal: f64,
+    peak: f64,
+    best: f64,
+    locked: bool,
+    good: usize,
+    cycle: f64,
+    pub payouts: usize,
+    /// consecutive sessions sized to 0 contracts (D-P1: 20 in a row → abandoned)
+    idle: usize,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub enum Step {
+    Live,
+    Breach,
+    Passed,
+    Payout(f64),
+    Done(f64),
+}
+
+impl Account {
+    /// One session; mirrors `attempt_policy` exactly.
+    pub fn step(&mut self, u: &Unit, r: &Rules, p: &Policy) -> Step {
+        let floor = if self.locked { r.lock_at } else { (self.peak - r.max_loss).min(r.lock_at) };
+        let c = contracts(u, self.bal - floor, p);
+        if self.bal + c * u.mae <= floor {
+            return Step::Breach;
+        }
+        // D-P1: an account the policy can no longer size is abandoned (it would never trade again)
+        self.idle = if c == 0.0 && u.w > 0.0 { self.idle + 1 } else { 0 };
+        if self.idle >= 20 && self.bal - floor < 0.5 * u.sigma / u.w.max(1.0) / p.kappa.min(1e9) {
+            return Step::Breach;
+        }
+        let pnl = c * u.pnl;
+        self.bal += pnl;
+        self.peak = self.peak.max(self.bal);
+        if !self.funded {
+            self.best = self.best.max(pnl);
+            if self.bal >= r.target && self.best <= r.consistency * self.bal {
+                *self = Account { funded: true, ..Default::default() };
+                return Step::Passed;
+            }
+            return Step::Live;
+        }
+        self.cycle += pnl;
+        if pnl >= r.payout_day_min {
+            self.good += 1;
+        }
+        if self.good >= r.payout_days && self.cycle > 0.0 {
+            let req = (r.payout_frac * self.bal).min(r.payout_cap);
+            if req >= r.payout_min {
+                self.bal -= req;
+                self.locked = true;
+                self.good = 0;
+                self.cycle = 0.0;
+                self.payouts += 1;
+                return if self.payouts >= r.max_payouts { Step::Done(req) } else { Step::Payout(req) };
+            }
+        }
+        Step::Live
+    }
+}
+
+/// Buy evaluations with cash, copy the book to every live account, reinvest payouts.
+pub fn scale(units: &[Unit], from: NaiveDate, to: NaiveDate, cash0: f64, cap: usize, r: &Rules, p: &Policy) -> Value {
+    scale_gap(units, from, to, cash0, cap, 0, r, p)
+}
+
+/// `gap`: minimum sessions between two evaluation purchases (D-P4 staggering; 0 = buy at once).
+#[allow(clippy::too_many_arguments)]
+pub fn scale_gap(units: &[Unit], from: NaiveDate, to: NaiveDate, cash0: f64, cap: usize, gap: usize, r: &Rules, p: &Policy) -> Value {
+    let mut since = usize::MAX;
+    let (mut cash, mut fees, mut paid) = (cash0, 0.0, 0.0);
+    let mut live: Vec<Account> = vec![];
+    let (mut bought, mut passed, mut peak_live, mut funded_days) = (0usize, 0usize, 0usize, 0usize);
+    let (mut hi, mut dd) = (cash0, 0.0f64);
+    let mut curve = vec![];
+    for u in units.iter().filter(|u| u.date >= from && u.date <= to) {
+        let mut keep = vec![];
+        for mut a in live.drain(..) {
+            match a.step(u, r, p) {
+                Step::Breach => {}
+                Step::Passed => {
+                    passed += 1;
+                    keep.push(a);
+                }
+                Step::Payout(x) => {
+                    cash += r.split * x;
+                    paid += r.split * x;
+                    keep.push(a);
+                }
+                Step::Done(x) => {
+                    cash += r.split * x;
+                    paid += r.split * x;
+                }
+                Step::Live => keep.push(a),
+            }
+        }
+        live = keep;
+        funded_days += live.iter().filter(|a| a.funded).count();
+        // buy after the session; the new evaluation trades from the next session
+        since = since.saturating_add(1);
+        while cash >= r.fee && live.len() < cap && (gap == 0 || since >= gap) {
+            since = 0;
+            cash -= r.fee;
+            fees += r.fee;
+            bought += 1;
+            live.push(Account::default());
+        }
+        peak_live = peak_live.max(live.len());
+        // cash + nothing for open accounts (conservative)
+        hi = hi.max(cash);
+        dd = dd.min(cash - hi);
+        curve.push((u.date.to_string(), cash));
+    }
+    json!({"from": from.to_string(), "to": to.to_string(), "cap": cap, "cash_start": cash0, "cash_end": cash, "fees": fees, "paid": paid,
+           "evals_bought": bought, "passed": passed, "peak_live": peak_live, "funded_account_months": funded_days as f64 / 21.0,
+           "worst_cash_dd": dd, "curve": curve.iter().step_by(21).collect::<Vec<_>>()})
+}
+
+/// Gaussian units for the illustration (σ̂ = σ, weight 1).
+pub fn gaussian_units(n: usize, sr: f64, sigma: f64, start: NaiveDate, seed: u64) -> Vec<Unit> {
+    use rand::{Rng, SeedableRng};
+    let mut rng = rand::rngs::StdRng::seed_from_u64(seed);
+    let mu = sr / 252f64.sqrt() * sigma;
+    (0..n)
+        .map(|i| {
+            let (u1, u2): (f64, f64) = (rng.gen::<f64>().max(1e-12), rng.gen());
+            let z = (-2.0 * u1.ln()).sqrt() * (2.0 * std::f64::consts::PI * u2).cos();
+            let pnl = mu + sigma * z;
+            Unit { date: start + chrono::Duration::days(i as i64), pnl, mae: pnl.min(0.0), sigma, w: 1.0 }
+        })
+        .collect()
+}
+
+#[cfg(test)]
+mod scale_tests {
+    use super::*;
+
+    #[test]
+    fn account_step_matches_attempt_policy() {
+        let u = gaussian_units(600, 0.8, 300.0, NaiveDate::from_ymd_opt(2020, 1, 1).unwrap(), 3);
+        let (r, p) = (LUCID_FLEX_50K, Policy { kappa: 0.2, b_max: 400.0 });
+        for s in (0..300).step_by(7) {
+            let a = attempt_policy(&u, s, 300, &r, &p);
+            let mut acc = Account::default();
+            let (mut pays, mut passed) = (vec![], false);
+            for x in &u[s..s + 300] {
+                match acc.step(x, &r, &p) {
+                    Step::Breach => break,
+                    Step::Passed => passed = true,
+                    Step::Payout(v) => pays.push(v),
+                    Step::Done(v) => {
+                        pays.push(v);
+                        break;
+                    }
+                    Step::Live => {}
+                }
+            }
+            assert_eq!(passed, a.passed, "start {s}");
+            assert_eq!(pays, a.payouts, "start {s}");
+        }
+    }
+}

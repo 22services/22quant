@@ -1324,3 +1324,84 @@ B_max ∈ {100, 200, 300, 400}.
    D-L2 says per-account Sharpe ≈ 1.0 (EV ≈ +$380) needs about 4–6 uncorrelated sources of
    Sharpe ≈ 0.4–0.5. Next: download HistData FX/metals and test the documented FX time-of-day
    effect (Ranaldo 2009; Breedon & Ranaldo 2013), which is independent of equity premia.
+
+## Addendum P — multi-account scaling with copy trading (written 2026-12-15, before any P result was computed)
+
+**Origin:** the owner asked to combine the strategy above with the video "Comment passer de 0 à 5M$
+de capital en trading prop firm" (Tilen Nagy, youtu.be/Epxb1tf0XUo).
+* Its transcript could not be read here: YouTube blocks transcript requests from this cloud IP,
+  and the page text is rendered by JavaScript.
+* This addendum tests the method the title names, not claims taken from the video:
+  * buy evaluations;
+  * copy one strategy to every live account;
+  * reinvest payouts into new evaluations;
+  * scale the number of accounts.
+
+**Simulation (`q22 prop-scale`):**
+* Strategy: the Addendum O book (MNQ full session, weight 2 on event sessions), with the IS-chosen
+  barrier policy κ 0.20, B_max $400. Each account sizes from **its own** cushion. Copying sends the
+  same signal to every account; the contract counts differ.
+* LucidFlex 50K rules as in L.
+* Cash starts at $1,000. Each session, while cash ≥ $127 and live accounts < cap, one evaluation
+  is bought. It starts trading at the next session.
+* Payouts × 90% go to cash; an account ends at a breach or after its 5th payout.
+* Caps on live accounts (evaluations + funded): 5, 10, 20. Lucid's own limit is not verified, so
+  these are parameters.
+* Windows: IS 2010-06 → 2018 and OOS 2019 → 2026-07.
+
+**Reported:** final cash, total fees, total payouts, peak live accounts, worst cash drawdown, and
+funded account-months.
+* **Illustration of the arithmetic (not a test):** the same process on synthetic Gaussian units of
+  Sharpe 0, 0.5, 1.0 and 1.5.
+
+**Gate:** OOS final cash > $1,000 (more money out than in) in both OOS halves at every cap.
+
+**D-P1 (bug found in the first run, fixed before the result was read as final):** an account whose
+cushion is too small for the policy to size even 1 contract stopped trading, and stayed "live"
+forever, holding a slot. That froze every run once all slots were taken, and made the synthetic
+medians identical. Fix: an account sized to 0 contracts for 20 sessions in a row is abandoned
+(counted as a breach). The O results (250-session life) are unaffected in sign; this only matters for
+unlimited lives.
+
+**Prohibited and not simulated:** opposite positions across accounts ("hedging" between
+accounts), which Lucid's rules restrict. It is not an edge in any case, since the firm keeps the
+fees on the losing side.
+
+### Addendum P — result (2026-12-15), `q22 prop-scale` → `results/prop_P.{txt,json}`
+
+**Registered single paths** (κ 0.20 / $400, $1,000 start, buy as soon as cash allows; cash end):
+
+| Window | Cap 5 | Cap 10 | Cap 20 |
+|---|---|---|---|
+| IS 2010–2018 | $74 | $120 | $26 |
+| OOS 2019–2022 | $6,384 | $119 | $119 |
+| OOS 2023–2026 | $54,210 | $104,710 | $199,622 |
+
+**Gate: FAIL.** The outcome depends on the start date. It ranges from ruin to +$200k, and is
+ruin in 2019–22 at caps 10 and 20.
+
+**D-P3 (diagnostic): rolling starts every 21 sessions, 2-year runs, $1,000 bankroll.**
+* Registered policy: runs ending above $1,000 are 4–8% IS and 0–9% OOS. The median end is $111
+  (the bankroll spent and every account lost) in every case.
+* D-P2 flat $200 budget: 2–9% of runs end above $1,000.
+
+**D-P4 (diagnostic): one evaluation per 21 sessions at most (staggered).**
+* 13–16% of runs end above $1,000 IS, 0–9% OOS. Medians stay at $111.
+* Synthetic Gaussian books under the same process (flat 1 contract, cap 10):
+  * median end $111 at every Sharpe from 0 to 1.5;
+  * the 90th percentile is $66k at Sharpe 0.5 and $199k at Sharpe 1.5.
+
+**5 whys:**
+1. *Why does scaling to many accounts fail?* In most start dates the bankroll is spent on
+   evaluations that all fail.
+2. *Why do they all fail?* Copy trading puts the **same daily P&L** in every account. N accounts
+   are one bet × N, not N bets, so they pass or breach together.
+3. *Why doesn't staggering fix it?* It spreads entry dates, but each account still has EV ≈ $0
+   (Addendum O). More accounts at EV ≈ 0 only add fees and variance.
+4. *Why can single paths show +$200k?* Strong one-directional periods (2023–26 Nasdaq) make every
+   copied account pay at once. That is the survivor path a "0 → $5M" story shows. Across start
+   dates the median is ruin.
+5. *Root cause:* **account scaling multiplies an edge; it cannot create one.** Copying a book with
+   Sharpe ≈ 0.4 across accounts gives a lottery: median ruin, rare large wins. The binding
+   constraint is still per-account Sharpe ≥ ≈1.0 from independent sources (Addendum O). Only then
+   does scaling (staggered, cash reserve, cap) turn a positive per-account EV into income.

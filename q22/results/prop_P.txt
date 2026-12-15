@@ -1,0 +1,42 @@
+Real book (Addendum O strategy), $1,000 start, payouts reinvested:
+window           cap |  cash end     fees  payouts  evals passed funded·mo  worst DD
+IS 2010–2018       5 |        74    13208    12282 104 44     90.8    -10033
+IS 2010–2018      10 |       120    20066    19186 158 70    156.5    -14097
+IS 2010–2018      20 |        26    26797    25823 211 104    259.7    -15748
+OOS 2019–2026      5 |     55078    34290    88368 270 90    140.0     -6985
+OOS 2019–2026     10 |       119    11684    10803 92 30     28.6    -10414
+OOS 2019–2026     20 |       119    11684    10803 92 20     23.4     -9144
+OOS 2019–2022      5 |      6384    18415    23799 145 45     55.7     -6350
+OOS 2019–2022     10 |       119    11684    10803 92 30     28.6    -10414
+OOS 2019–2022     20 |       119    11684    10803 92 20     23.4     -9144
+OOS 2023–2026      5 |     54210    17145    70355 135 50     65.7     -5080
+OOS 2023–2026     10 |    104710    33528   137238 264 94    122.1    -10160
+OOS 2023–2026     20 |    199622    64897   263519 511 168    219.3    -20320
+gate (cash end > $1,000 in both OOS halves at every cap): FAIL
+
+D-P3 rolling starts (every 21 sessions, 2-year runs, $1,000 bankroll), share of runs ending above $1,000 and median end:
+   policy κ0.20/$400  IS  cap  5: runs  77  ends > $1,000:   8%  median $    111  mean $     639  p10 $  111  p90 $     452
+   policy κ0.20/$400  IS  cap 10: runs  77  ends > $1,000:   6%  median $    111  mean $     660  p10 $  111  p90 $     111
+   policy κ0.20/$400  IS  cap 20: runs  77  ends > $1,000:   4%  median $    111  mean $     490  p10 $  111  p90 $     111
+   policy κ0.20/$400  OOS cap  5: runs  66  ends > $1,000:   9%  median $    111  mean $    1187  p10 $   94  p90 $     111
+   policy κ0.20/$400  OOS cap 10: runs  66  ends > $1,000:   3%  median $    111  mean $     928  p10 $  111  p90 $     111
+   policy κ0.20/$400  OOS cap 20: runs  66  ends > $1,000:   0%  median $    111  mean $     109  p10 $  111  p90 $     111
+   flat $200 (D-P2)   IS  cap  5: runs  77  ends > $1,000:   9%  median $    111  mean $     846  p10 $  111  p90 $     389
+   flat $200 (D-P2)   IS  cap 10: runs  77  ends > $1,000:   9%  median $    111  mean $    1048  p10 $  111  p90 $     119
+   flat $200 (D-P2)   IS  cap 20: runs  77  ends > $1,000:   8%  median $    111  mean $     920  p10 $  111  p90 $     119
+   flat $200 (D-P2)   OOS cap  5: runs  66  ends > $1,000:   5%  median $    111  mean $     440  p10 $  111  p90 $     356
+   flat $200 (D-P2)   OOS cap 10: runs  66  ends > $1,000:   5%  median $    111  mean $     476  p10 $  111  p90 $     111
+   flat $200 (D-P2)   OOS cap 20: runs  66  ends > $1,000:   2%  median $    111  mean $     128  p10 $   83  p90 $     111
+
+D-P4 staggered: at most one new evaluation every 21 sessions (same rolling starts, cap 10):
+   policy κ0.20/$400  IS : runs  77  ends > $1,000:  13%  median $   111  mean $    421  p10 $   58  p90 $   2292  evals/run 11.7
+   policy κ0.20/$400  OOS: runs  66  ends > $1,000:   0%  median $   111  mean $    117  p10 $   48  p90 $    197  evals/run 12.0
+   flat $200          IS : runs  77  ends > $1,000:  16%  median $   111  mean $   1226  p10 $   65  p90 $   7413  evals/run 11.6
+   flat $200          OOS: runs  66  ends > $1,000:   9%  median $   111  mean $    253  p10 $   10  p90 $    959  evals/run 13.3
+
+Illustration: same process on synthetic Gaussian books ($300/day σ, flat 1 contract, 1,890 sessions ≈ 7.5 years, cap 10, 50 runs):
+   Sharpe 0.0: cash end median $111  (10th pct $111, 90th pct $123)
+   Sharpe 0.5: cash end median $111  (10th pct $111, 90th pct $66209)
+   Sharpe 1.0: cash end median $111  (10th pct $111, 90th pct $139759)
+   Sharpe 1.5: cash end median $111  (10th pct $111, 90th pct $199408)
+written results/prop_P.json
