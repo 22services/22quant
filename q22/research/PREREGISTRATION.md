@@ -1405,3 +1405,113 @@ ruin in 2019–22 at caps 10 and 20.
    Sharpe ≈ 0.4 across accounts gives a lottery: median ruin, rare large wins. The binding
    constraint is still per-account Sharpe ≥ ≈1.0 from independent sources (Addendum O). Only then
    does scaling (staggered, cash reserve, cap) turn a positive per-account EV into income.
+
+## Addendum Q — the video's own rules: aggressive evaluation, conservative funded, waves (written 2026-12-15, before any Q result was computed)
+
+**Source:** transcript pasted by the owner (Tilen Nagy, "Comment passer de 0 à 5M$ de capital en
+trading prop firm").
+
+**Rules extracted (timestamps):**
+* **V1 (6:07–6:15):** "le scaling… ne crée pas un edge… ça exploite l'edge que tu as déjà"
+  (scaling doesn't create an edge; it exploits the one you already have). Same conclusion as P.
+* **V2 (6:23–10:15, 16:05–17:37):** buy challenges in batches; failures are part of the
+  calculation; judge the whole operation's return, not challenge by challenge.
+* **V3 (12:09–15:22, 31:03):** maximum risk allowed in the evaluation (he used 4% per trade,
+  firms accept 2–3%). The evaluation is a coin flip ("pile ou face"), so pass or fail it fast.
+* **V4 (31:38–33:19):** funded = "gros pivot". Low risk (0.25–1% per trade), the goal is to keep
+  the account for years.
+* **V5 (27:03–28:14):** never trade every challenge at once. Use waves of 3 accounts (1 master + 2
+  copies); the next wave starts when this one is resolved.
+* **V6 (19:07–22:54):** his worked example.
+  * FTMO 100K at €439.
+  * "Average" trader passes 12% → €3,658 per funded account. Edge trader passes 26% → €1,688.
+  * 2% payouts (€2,000).
+  * Break-even at the 3rd payout (average) or the 1st (edge).
+  * The pass rates and the number of payouts are *assumed*, not measured. Q measures them.
+* **V7:** diversify across firms (firm-closure risk); budget you accept to lose. These are not
+  simulated, since there is one firm's rules here.
+
+**Why V3 + V4 can matter mathematically:** with little or no edge, bold play maximises the chance
+of reaching a target before a barrier, and timid play maximises survival once there is something
+to keep (Dubins & Savage 1965). The LucidFlex 40% consistency rule limits bold play: no single day
+may exceed 40% of the profit when passing. The simulator enforces it.
+
+**Test (`q22 prop-q`):**
+* **Strategy:** the O book (MNQ full session, weight 2 on event sessions). It is the best
+  prop-legal book, with EV ≈ $0. The rules are tested *on top of* it.
+* **Two-phase flat sizing:**
+  * evaluation budget B_e ∈ {200, 400, 700, 1000, 1500} $/session;
+  * funded budget B_f ∈ {50, 100, 150, 200, 300};
+  * contracts = round(w·B/σ̂), cap 40 micros (Lucid's maximum);
+  * an account sized to 0 contracts for 20 sessions is abandoned (D-P1);
+  * life 500 sessions, start every 5 sessions.
+* **Choice:** on IS 2010-06 → 2018 by EV per evaluation. Reported on OOS 2019 → and on both halves.
+* **Baseline:** the same-budget single-phase rule (B_e = B_f), chosen on IS the same way.
+* **Waves (V5):** bankroll $1,000.
+  * Each wave buys 3 evaluations ($381), all copying the book.
+  * The next wave is bought when every evaluation of the current wave has passed or failed.
+  * Funded accounts keep running (cap 10).
+  * Rolling starts every 21 sessions, 2-year runs, compared with buying as cash allows.
+
+**Gates:**
+1. OOS EV per evaluation > 0 in both halves.
+2. Two-phase beats single-phase OOS.
+3. Wave bankroll ends above $1,000 in ≥ 50% of OOS rolling runs.
+
+### Addendum Q — result (2026-12-15), `q22 prop-q` → `results/prop_Q.{txt,json}`
+
+**V3: aggressive evaluation lowers the pass rate.**
+* IS pass rate: 26% at B_e $200, 21% at $400, 14–15% at $700–1,500.
+* EV per evaluation falls with B_e at almost every B_f.
+
+**V4: very low funded risk does not pay.**
+* B_f $50 is the worst column (−$66 to −$29 IS).
+* Lucid pays only after 5 days of at least $150, which are rare at $50 of daily risk.
+
+| IS-chosen rule | IS EV | OOS EV | Pass | ≥ 1 payout | 2019–22 | 2023– |
+|---|---|---|---|---|---|---|
+| Two-phase B_e $200 / B_f $300 | +$69 | **+$14** | 33% | 16% | −$25 | +$132 |
+| Single-phase B $150 | +$46 | **+$57** | 39% | 28% | +$67 | +$23 |
+
+**V5 waves, $1,000 bankroll, rolling 2-year runs:**
+
+| | Waves of 3: ends > $1,000 | Waves of 3: mean end | Buy at once: ends > $1,000 | Buy at once: mean end |
+|---|---|---|---|---|
+| IS | 23% | $1,259 | 8% | $1,250 |
+| OOS | 20% | $1,266 | 6% | $1,030 |
+
+* Medians are $111 everywhere (bankroll spent and lost).
+* Waves keep money for later attempts and triple the share of winning runs. They do not change
+  the median.
+
+**Gates:**
+1. EV > 0 in both OOS halves for the two-phase rule: **NOT MET**.
+2. Two-phase beats single-phase: **FAIL**.
+3. Waves end above $1,000 in ≥ 50% of OOS runs: **FAIL**.
+
+**Noted, not a pass:** the single-phase B $150 baseline has OOS EV +$57, positive in both halves
+(+$67, +$23). This is the first such result in L–Q. But it was picked from 9 budgets on IS.
+Its 275 OOS attempts overlap (a start every 5 sessions, 500-session lives), giving roughly 7–8
+independent lives, with EV sd ≈ $400. So the standard error is about $150, and +$57 is not
+distinguishable from 0. Candidate for forward paper-testing only.
+
+**The video's worked example (V6) against measurement:**
+* His arithmetic is right: €439 / 0.26 = €1,688 and €439 / 0.12 = €3,658 per funded account.
+* It assumes every funded account reaches its payouts. Measured on LucidFlex with the best book
+  here, P(≥ 1 payout | passed) is 16/33 = 48% (two-phase) or 28/39 = 72% (single-phase). The
+  payout is capped at $2,000.
+* **The funded phase, not the evaluation, is where the money is lost.**
+
+**5 whys:**
+1. *Why NOT MET?* Aggressive evaluations pass less often, and two-phase sizing loses in 2019–22.
+2. *Why does "pile ou face" (bold play) fail?* LucidFlex is built against it. The 40% consistency
+   rule needs at least 3 good days, and the trailing max loss is breached intraday (MAE). A large
+   size reaches the floor before the target. FTMO's static 10% drawdown with no consistency rule
+   (the firm in the video) is friendlier to it; that firm is not simulated here.
+3. *Why doesn't "very low risk once funded" help?* Lucid's payout rule needs 5 days of at least
+   $150. The low end of 0.25–1% risk rarely produces them, so payouts never come.
+4. *Why do waves help only the mean?* They preserve bankroll for more attempts. Each attempt
+   still has EV ≈ $0–60, so the distribution stays a lottery with a slightly positive mean.
+5. *Root cause:* the video's own V1. These are **allocation rules**: they redistribute outcomes
+   across accounts and time, and cannot replace the per-account edge (Sharpe ≈ 1+) that is
+   missing (Addenda O, P).

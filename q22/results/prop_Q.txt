@@ -1,0 +1,19 @@
+IS grid, EV per LucidFlex 50K evaluation ($), 500-session life (rows: evaluation budget, columns: funded budget):
+   Be\Bf           50          100          150          200          300
+     200    -36/ 26%    +52/ 26%    +38/ 26%    +12/ 26%    +69/ 26%
+     400    -29/ 21%    -33/ 21%     +3/ 21%    -22/ 21%     -4/ 21%
+     700    -55/ 15%    -38/ 15%     -1/ 15%    -35/ 15%    -21/ 15%
+    1000    -66/ 14%    -45/ 14%    +13/ 14%    -26/ 14%    -20/ 14%
+    1500    -54/ 15%    -29/ 15%    +12/ 15%    -11/ 15%    -34/ 15%
+
+two-phase  Be $200 / Bf $300       IS   +69 | OOS   +14 (pass  33%, ≥1 payout  16%, payouts/eval 0.20) | 2019–22   -25 (200 att.) | 2023–  +132 (75 att.)
+single-phase B $150                IS   +46 | OOS   +57 (pass  39%, ≥1 payout  28%, payouts/eval 0.34) | 2019–22   +67 (200 att.) | 2023–   +23 (75 att.)
+
+Bankroll $1,000, rolling starts every 21 sessions, 2-year runs, two-phase sizing above:
+   IS  waves of 3 (V5)      runs  77  ends > $1,000:  23%  median $   111  mean $   1259  p10 $   63  p90 $   3733
+   IS  buy as cash allows   runs  77  ends > $1,000:   8%  median $   111  mean $   1250  p10 $  110  p90 $    111
+   OOS waves of 3 (V5)      runs  66  ends > $1,000:  20%  median $   111  mean $   1266  p10 $   89  p90 $   6622
+   OOS buy as cash allows   runs  66  ends > $1,000:   6%  median $   111  mean $   1030  p10 $  111  p90 $    111
+
+gate 1 (EV > 0 both OOS halves): NOT MET · gate 2 (two-phase beats single OOS): FAIL · gate 3 (waves end up in ≥ 50% OOS runs): FAIL
+written results/prop_Q.json

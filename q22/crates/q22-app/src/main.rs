@@ -214,6 +214,17 @@ enum Cmd {
         #[arg(long, default_value = "results/prop_P.json")]
         out: PathBuf,
     },
+    /// Addendum Q: the video's rules (aggressive evaluation, conservative funded, waves).
+    PropQ {
+        #[arg(long, default_value = "data/markets")]
+        data: PathBuf,
+        #[arg(long, default_value = "data/databento/NQ_c1_1m.csv")]
+        nq: PathBuf,
+        #[arg(long, default_value = "data/databento/ES_c1_1m.csv")]
+        es: PathBuf,
+        #[arg(long, default_value = "results/prop_Q.json")]
+        out: PathBuf,
+    },
     /// Prop-firm objective: LucidFlex EV per evaluation of prop-compatible books (Addendum L).
     Prop {
         #[arg(long, default_value = "data/markets")]
@@ -783,6 +794,73 @@ fn prop_scale(data: &std::path::Path, nq: &std::path::Path, es: &std::path::Path
         illus.push(json!({"sharpe": sr, "median": ends[25], "p10": ends[5], "p90": ends[45]}));
     }
     std::fs::write(out, serde_json::to_string(&json!({"policy": {"kappa": 0.2, "b_max": 400.0}, "runs": res, "gate": gate, "illustration": illus}))?)?;
+    println!("written {}", out.display());
+    Ok(())
+}
+
+fn prop_q(data: &std::path::Path, nq: &std::path::Path, es: &std::path::Path, out: &std::path::Path) -> Result<()> {
+    use q22_research::prop as pr;
+    let d = |y, m, dd| NaiveDate::from_ymd_opt(y, m, dd).unwrap();
+    let f = |v: &serde_json::Value, k: &str| v[k].as_f64().unwrap_or(f64::NAN);
+    let (is0, is1, oos0, end) = (d(2010, 6, 7), d(2018, 12, 31), d(2019, 1, 2), d(2026, 7, 10));
+    let p = load_pair(nq, es, "contract")?;
+    let nyse: Vec<NaiveDate> = pr::load_daily(&data.join("SPY.csv"))?.keys().copied().collect();
+    let cal = pr::calendar_flags(&nyse);
+    let full = pr::hold_usd(&p, q22_research::pair::NQ, pr::MNQ, 0.50, 1319);
+    let u = pr::units(&full, &|x| if cal.get(&x).is_some_and(|c| c.0 || c.1) { 2.0 } else { 1.0 });
+    let r = pr::LUCID_FLEX_50K;
+    let (every, horizon, cap) = (5usize, 500usize, 40.0);
+    let flat = |b: f64| pr::Policy { kappa: f64::INFINITY, b_max: b };
+    let ev = |be: f64, bf: f64, a: NaiveDate, b: NaiveDate, stop: NaiveDate| pr::ev_two(&u, a, b, stop, every, horizon, &r, &flat(be), &flat(bf), cap);
+    let mut grid = vec![];
+    for be in [200.0, 400.0, 700.0, 1000.0, 1500.0] {
+        for bf in [50.0, 100.0, 150.0, 200.0, 300.0] {
+            grid.push((be, bf, ev(be, bf, is0, is1, d(2019, 1, 1))));
+        }
+    }
+    println!("IS grid, EV per LucidFlex 50K evaluation ($), 500-session life (rows: evaluation budget, columns: funded budget):");
+    print!("{:>8}", "Be\\Bf");
+    for bf in [50, 100, 150, 200, 300] { print!(" {:>12}", bf); }
+    println!();
+    for be in [200.0, 400.0, 700.0, 1000.0, 1500.0] {
+        print!("{:>8}", be);
+        for g in grid.iter().filter(|g| g.0 == be) { print!(" {:>+6.0}/{:>3.0}%", f(&g.2, "ev_per_eval"), 100.0 * f(&g.2, "pass_rate")); }
+        println!();
+    }
+    let best_two = grid.iter().max_by(|a, b| f(&a.2, "ev_per_eval").partial_cmp(&f(&b.2, "ev_per_eval")).unwrap()).unwrap().clone();
+    let mut singles: Vec<(f64, serde_json::Value)> = [50.0, 100.0, 150.0, 200.0, 300.0, 400.0, 700.0, 1000.0, 1500.0].iter().map(|b| (*b, ev(*b, *b, is0, is1, d(2019, 1, 1)))).collect();
+    singles.sort_by(|a, b| f(&b.1, "ev_per_eval").partial_cmp(&f(&a.1, "ev_per_eval")).unwrap());
+    let best_one = singles[0].clone();
+    let report = |name: &str, be: f64, bf: f64, is: &serde_json::Value| -> serde_json::Value {
+        let o = ev(be, bf, oos0, end, end);
+        let h1 = ev(be, bf, oos0, d(2023, 1, 1), end);
+        let h2 = ev(be, bf, d(2023, 1, 1), end, end);
+        println!("{:<34} IS {:>+5.0} | OOS {:>+5.0} (pass {:>3.0}%, ≥1 payout {:>3.0}%, payouts/eval {:.2}) | 2019–22 {:>+5.0} ({} att.) | 2023– {:>+5.0} ({} att.)", name, f(is, "ev_per_eval"), f(&o, "ev_per_eval"), 100.0 * f(&o, "pass_rate"), 100.0 * f(&o, "any_payout"), f(&o, "mean_payouts"), f(&h1, "ev_per_eval"), h1["attempts"], f(&h2, "ev_per_eval"), h2["attempts"]);
+        json!({"be": be, "bf": bf, "is": is, "oos": o, "h1": h1, "h2": h2})
+    };
+    println!();
+    let two = report(&format!("two-phase  Be ${} / Bf ${}", best_two.0, best_two.1), best_two.0, best_two.1, &best_two.2);
+    let one = report(&format!("single-phase B ${}", best_one.0), best_one.0, best_one.0, &best_one.1);
+    let g1 = f(&two["h1"], "ev_per_eval") > 0.0 && f(&two["h2"], "ev_per_eval") > 0.0;
+    let g2 = f(&two["oos"], "ev_per_eval") > f(&one["oos"], "ev_per_eval");
+    // waves
+    println!("\nBankroll $1,000, rolling starts every 21 sessions, 2-year runs, two-phase sizing above:");
+    let mut wv = vec![];
+    let mut g3 = false;
+    for (wname, a, b) in [("IS", is0, d(2016, 12, 31)), ("OOS", oos0, d(2024, 7, 9))] {
+        for (mode, wave) in [("waves of 3 (V5)", 3usize), ("buy as cash allows", 0)] {
+            let starts: Vec<NaiveDate> = u.iter().map(|x| x.date).filter(|x| *x >= a && *x <= b).step_by(21).collect();
+            let mut ends: Vec<f64> = starts.iter().map(|s0| f(&pr::scale_waves(&u, *s0, *s0 + chrono::Duration::days(730), 1000.0, wave, 10, &r, &flat(best_two.0), &flat(best_two.1), cap), "cash_end")).collect();
+            ends.sort_by(|x, y| x.partial_cmp(y).unwrap());
+            let up = ends.iter().filter(|x| **x > 1000.0).count() as f64 / ends.len() as f64;
+            let mean = ends.iter().sum::<f64>() / ends.len() as f64;
+            println!("   {:<3} {:<20} runs {:>3}  ends > $1,000: {:>3.0}%  median ${:>6.0}  mean ${:>7.0}  p10 ${:>5.0}  p90 ${:>7.0}", wname, mode, ends.len(), 100.0 * up, ends[ends.len() / 2], mean, ends[ends.len() / 10], ends[ends.len() * 9 / 10]);
+            if wname == "OOS" && wave == 3 { g3 = up >= 0.5; }
+            wv.push(json!({"window": wname, "mode": mode, "share_up": up, "median": ends[ends.len() / 2], "mean": mean}));
+        }
+    }
+    println!("\ngate 1 (EV > 0 both OOS halves): {} · gate 2 (two-phase beats single OOS): {} · gate 3 (waves end up in ≥ 50% OOS runs): {}", if g1 { "MET" } else { "NOT MET" }, if g2 { "PASS" } else { "FAIL" }, if g3 { "PASS" } else { "FAIL" });
+    std::fs::write(out, serde_json::to_string(&json!({"grid": grid.iter().map(|g| json!({"be": g.0, "bf": g.1, "is": g.2})).collect::<Vec<_>>(), "two_phase": two, "single_phase": one, "waves": wv, "gates": [g1, g2, g3]}))?)?;
     println!("written {}", out.display());
     Ok(())
 }
@@ -1471,6 +1549,7 @@ async fn main() -> Result<()> {
         Cmd::PropN { data, nq, es, out } => tokio::task::spawn_blocking(move || prop_n(&data, &nq, &es, &out)).await??,
         Cmd::PropO { data, nq, es, out, horizon } => tokio::task::spawn_blocking(move || prop_o(&data, &nq, &es, &out, horizon)).await??,
         Cmd::PropScale { data, nq, es, out } => tokio::task::spawn_blocking(move || prop_scale(&data, &nq, &es, &out)).await??,
+        Cmd::PropQ { data, nq, es, out } => tokio::task::spawn_blocking(move || prop_q(&data, &nq, &es, &out)).await??,
         Cmd::FetchMarkets { out } => fetch_markets(&out).await?,
         Cmd::Trend { data, nq, out } => tokio::task::spawn_blocking(move || trend_cli(&data, &nq, &out)).await??,
         Cmd::Lab { nq, es, results, bind } => {

@@ -612,8 +612,12 @@ pub struct Policy {
 }
 
 fn contracts(u: &Unit, cushion: f64, p: &Policy) -> f64 {
+    contracts_cap(u, cushion, p, 10.0)
+}
+
+fn contracts_cap(u: &Unit, cushion: f64, p: &Policy, cap: f64) -> f64 {
     let b = p.b_max.min(p.kappa * cushion.max(0.0));
-    if u.sigma <= 0.0 { 0.0 } else { (u.w * b / u.sigma).round().clamp(0.0, 10.0) }
+    if u.sigma <= 0.0 { 0.0 } else { (u.w * b / u.sigma).round().clamp(0.0, cap) }
 }
 
 /// `attempt` with barrier-aware sizing (same rules and order of checks).
@@ -725,8 +729,14 @@ pub enum Step {
 impl Account {
     /// One session; mirrors `attempt_policy` exactly.
     pub fn step(&mut self, u: &Unit, r: &Rules, p: &Policy) -> Step {
+        self.step2(u, r, p, p, 10.0)
+    }
+
+    /// Addendum Q: evaluation policy `pe`, funded policy `pf`, contract cap.
+    pub fn step2(&mut self, u: &Unit, r: &Rules, pe: &Policy, pf: &Policy, cap: f64) -> Step {
+        let p = if self.funded { pf } else { pe };
         let floor = if self.locked { r.lock_at } else { (self.peak - r.max_loss).min(r.lock_at) };
-        let c = contracts(u, self.bal - floor, p);
+        let c = contracts_cap(u, self.bal - floor, p, cap);
         if self.bal + c * u.mae <= floor {
             return Step::Breach;
         }
@@ -865,4 +875,85 @@ mod scale_tests {
             assert_eq!(pays, a.payouts, "start {s}");
         }
     }
+}
+
+// ───────────────────────────── Addendum Q: two-phase sizing, waves ─────────────────────────────
+
+/// EV per evaluation with phase-dependent sizing (run with `Account::step2`).
+#[allow(clippy::too_many_arguments)]
+pub fn ev_two(units: &[Unit], from: NaiveDate, to: NaiveDate, stop: NaiveDate, every: usize, horizon: usize, r: &Rules, pe: &Policy, pf: &Policy, cap: f64) -> Value {
+    let cut = units.iter().position(|u| u.date >= stop).unwrap_or(units.len());
+    let book = &units[..cut];
+    let starts: Vec<usize> = (0..book.len()).filter(|&i| book[i].date >= from && book[i].date < to).step_by(every).filter(|&i| i + horizon <= book.len()).collect();
+    let (mut net, mut passed, mut any, mut npay) = (vec![], 0usize, 0usize, 0usize);
+    for &s in &starts {
+        let mut a = Account::default();
+        let mut paid = 0.0;
+        let mut was_passed = false;
+        for u in &book[s..s + horizon] {
+            match a.step2(u, r, pe, pf, cap) {
+                Step::Breach => break,
+                Step::Passed => was_passed = true,
+                Step::Payout(x) => paid += x,
+                Step::Done(x) => {
+                    paid += x;
+                    break;
+                }
+                Step::Live => {}
+            }
+        }
+        passed += was_passed as usize;
+        any += (paid > 0.0) as usize;
+        npay += a.payouts;
+        net.push(r.split * paid - r.fee);
+    }
+    let n = net.len().max(1) as f64;
+    json!({"attempts": net.len(), "ev_per_eval": net.iter().sum::<f64>() / n, "pass_rate": passed as f64 / n, "any_payout": any as f64 / n, "mean_payouts": npay as f64 / n})
+}
+
+/// V5 waves: buy `wave` evaluations together; the next wave only once every evaluation of the
+/// current wave has passed or failed. `wave == 0` → buy as cash allows (P behaviour). Funded cap.
+#[allow(clippy::too_many_arguments)]
+pub fn scale_waves(units: &[Unit], from: NaiveDate, to: NaiveDate, cash0: f64, wave: usize, funded_cap: usize, r: &Rules, pe: &Policy, pf: &Policy, cap: f64) -> Value {
+    let mut cash = cash0;
+    let (mut fees, mut paid, mut bought) = (0.0, 0.0, 0usize);
+    let mut live: Vec<Account> = vec![];
+    for u in units.iter().filter(|u| u.date >= from && u.date <= to) {
+        let mut keep = vec![];
+        for mut a in live.drain(..) {
+            match a.step2(u, r, pe, pf, cap) {
+                Step::Breach => {}
+                Step::Payout(x) => {
+                    cash += r.split * x;
+                    paid += r.split * x;
+                    keep.push(a);
+                }
+                Step::Done(x) => {
+                    cash += r.split * x;
+                    paid += r.split * x;
+                }
+                _ => keep.push(a),
+            }
+        }
+        live = keep;
+        let in_eval = live.iter().filter(|a| !a.funded).count();
+        let funded = live.len() - in_eval;
+        if wave == 0 {
+            while cash >= r.fee && live.len() < funded_cap {
+                cash -= r.fee;
+                fees += r.fee;
+                bought += 1;
+                live.push(Account::default());
+            }
+        } else if in_eval == 0 && funded < funded_cap {
+            let k = wave.min((cash / r.fee) as usize).min(funded_cap - funded);
+            for _ in 0..k {
+                cash -= r.fee;
+                fees += r.fee;
+                bought += 1;
+                live.push(Account::default());
+            }
+        }
+    }
+    json!({"cash_end": cash, "fees": fees, "paid": paid, "evals_bought": bought})
 }
