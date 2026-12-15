@@ -957,3 +957,47 @@ pub fn scale_waves(units: &[Unit], from: NaiveDate, to: NaiveDate, cash0: f64, w
     }
     json!({"cash_end": cash, "fees": fees, "paid": paid, "evals_bought": bought})
 }
+
+// ───────────────────────────── Addendum R: NQ + ES, granularity-aware ─────────────────────────────
+
+fn tstats(v: &[f64]) -> (f64, f64) {
+    let n = v.len() as f64;
+    let m = v.iter().sum::<f64>() / n;
+    (m, (v.iter().map(|x| (x - m).powi(2)).sum::<f64>() / (n - 1.0)).sqrt())
+}
+
+/// Per-session units already sized for budget `b` (σ = b so that a flat policy at `b` takes exactly
+/// "1 unit"), choosing integer contracts of NQ and ES (ES disabled when `use_es` is false).
+/// Returns the units and, per date, (c_nq, c_es).
+pub fn combo_units(nq: &BTreeMap<NaiveDate, (Leg, f64)>, es: &BTreeMap<NaiveDate, (Leg, f64)>, weight: &dyn Fn(NaiveDate) -> f64, b: f64, use_es: bool) -> (Vec<Unit>, Vec<(NaiveDate, f64, f64)>) {
+    let dates: Vec<NaiveDate> = nq.keys().filter(|d| es.contains_key(d)).copied().collect();
+    let pn: Vec<f64> = dates.iter().map(|d| nq[d].0.pnl).collect();
+    let pe: Vec<f64> = dates.iter().map(|d| es[d].0.pnl).collect();
+    let (mut units, mut used) = (vec![], vec![]);
+    for t in 60..dates.len() {
+        let (_, sn) = tstats(&pn[t - 20..t]);
+        let (_, se) = tstats(&pe[t - 20..t]);
+        let (mn, sdn) = tstats(&pn[t - 60..t]);
+        let (me, sde) = tstats(&pe[t - 60..t]);
+        let cov: f64 = (t - 60..t).map(|i| (pn[i] - mn) * (pe[i] - me)).sum::<f64>() / 59.0;
+        let rho = (cov / (sdn * sde)).clamp(-1.0, 1.0);
+        let w = weight(dates[t]);
+        let target = w * b;
+        let (mut best, mut bc) = (f64::INFINITY, (0.0, 0.0));
+        for cn in 0..=6 {
+            for ce in 0..=(if use_es { 6 } else { 0 }) {
+                let (x, y) = (cn as f64, ce as f64);
+                let sig = (x * x * sn * sn + y * y * se * se + 2.0 * rho * x * y * sn * se).max(0.0).sqrt();
+                let err = (sig - target).abs();
+                if err < best - 1e-9 {
+                    best = err;
+                    bc = (x, y);
+                }
+            }
+        }
+        let (d, (ln, le)) = (dates[t], (nq[&dates[t]].0, es[&dates[t]].0));
+        units.push(Unit { date: d, pnl: bc.0 * ln.pnl + bc.1 * le.pnl, mae: bc.0 * ln.mae + bc.1 * le.mae, sigma: b, w: 1.0 });
+        used.push((d, bc.0, bc.1));
+    }
+    (units, used)
+}

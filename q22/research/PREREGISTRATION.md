@@ -1515,3 +1515,81 @@ distinguishable from 0. Candidate for forward paper-testing only.
 5. *Root cause:* the video's own V1. These are **allocation rules**: they redistribute outcomes
    across accounts and time, and cannot replace the per-account edge (Sharpe ≈ 1+) that is
    missing (Addenda O, P).
+
+## Addendum R — NQ **and** ES together: granularity-aware sizing (written 2026-12-15, before any R result was computed)
+
+**Owner's request:** use the NQ and ES data from the repository (`NQ DATA/`, `ES DATA/`, raw Databento
+GLBX ohlcv-1m, 2010-06 → 2026-07).
+* These are the files every addendum already used, through `q22 databento` → `data/databento/*_c1_1m.csv`.
+* ES was dropped from O–Q because its legs had IS Sharpe ≈ 0.
+
+**Problem noticed after Q (hypothesis, measured below before the test):**
+* Dollar budgets are rounded to whole contracts. 1 MNQ held 18:01 → 15:59 now has a daily σ of
+  roughly $500–650.
+* So budgets of $150–300 round to **0 contracts** on most recent sessions.
+* Q's single-phase "+$57" may therefore come mostly from 2019–2022, when NQ was cheaper. Its
+  2023– figure would rest on few trades.
+* 1 MES (≈ $300–350/day) is the smallest equity unit available; mixing it with MNQ fixes the
+  granularity.
+
+**Book R:** each session, choose integer (c_NQ, c_ES) with c ∈ 0..6 to minimise
+|σ_combo − w·B|, where:
+* σ_combo = √(c_N²σ_N² + c_E²σ_E² + 2ρ·c_N·c_E·σ_N·σ_E);
+* σ is the trailing 20-session σ of each 1-contract full-session P&L, and ρ the trailing
+  60-session correlation, both known before the session;
+* w = 2 on turn-of-month and pre-holiday sessions (as in O), else 1;
+* hold 18:01 → 15:59 ET; costs $0.50/side + 1 tick;
+* MAE = c_N·MAE_N + c_E·MAE_E (conservative).
+
+**Comparison:** NQ-only with the same rule (c_ES = 0).
+
+**Grid:** single-phase B ∈ {150, 200, 300, 400, 600} (single phase, since Q found it beats
+two-phase).
+* Chosen on IS 2010-06 → 2018 by LucidFlex 50K EV, 500-session life, start every 5 sessions.
+* OOS 2019 → 2026-07 and both halves.
+* Waves-of-3 bankroll test as in Q.
+
+**Also reported:** the share of sessions traded per year, NQ-only vs NQ+ES, at the chosen B.
+
+**Gates:**
+1. OOS EV per evaluation > 0 in both halves.
+2. NQ+ES beats NQ-only in OOS EV at their IS-chosen B.
+
+### Addendum R — result (2026-12-15), `q22 prop-r` → `results/prop_R.{txt,json}`
+
+**Granularity, measured.** Daily σ of 1 contract held 18:01 → 15:59:
+
+| | 2012 | 2019 | 2022 | 2024 | 2026 |
+|---|---|---|---|---|---|
+| MNQ | $50 | $146 | $503 | $423 | $740 |
+| MES | $56 | $111 | $302 | $209 | $315 |
+
+**NQ-only at B $150 (Q's "+$57") barely traded recently.** Share of sessions with ≥ 1 contract:
+100% to 2019, 64% in 2021, 36% in 2024, 23% in 2025, 12% in 2026. **Q's single-phase result is a
+granularity artefact.** Its accounts mostly idled after 2021, so it is withdrawn as a candidate.
+The IS EV differs from Q's +$46 (−$7 here) because R picks the integer count closest to the target
+σ (Q rounded B/σ̂) and needs 60 sessions of warm-up.
+
+**NQ + ES, granularity-aware (trades 92–100% of sessions in every year, mostly 1 MES now):**
+
+| Book | Chosen B | IS EV | OOS EV | 2019–22 | 2023– | Book $ Sharpe IS / OOS |
+|---|---|---|---|---|---|---|
+| NQ only | $150 | −$7 | +$57 | +$67 | +$23 | 0.43 / 0.71 (mostly flat after 2021) |
+| **NQ + ES** | $200 | −$23 | **−$23** | −$18 | −$30 | 0.26 / 0.37 |
+
+* Waves of 3 with the NQ + ES book, $1,000 bankroll: 11% of IS runs and **0% of OOS runs** end above
+  $1,000.
+* **Gate 1: NOT MET. Gate 2: FAIL.**
+
+**5 whys:**
+1. *Why NOT MET?* Traded every session at the intended risk, the equity book loses $23 per
+   evaluation OOS (Sharpe 0.37).
+2. *Why did NQ-only look positive?* It could not size 1 MNQ inside a $150–300 budget after 2021, so
+   it sat out most sessions. Idle accounts cannot breach. The "edge" was not trading.
+3. *Why is the properly traded book ≈ 0?* It holds the US equity premium in session, Sharpe
+   0.3–0.4. LucidFlex needs about 1.0 (D-L2).
+4. *Why does adding ES not diversify?* NQ and ES correlate about 0.9, and ES's in-session premium
+   is smaller (IS Sharpe 0.05). Same bet, less return.
+5. *Root cause (confirmed with both index datasets):* **NQ and ES together contain one premium.**
+   The missing ingredient is independent sources (other asset classes' intraday data), not sizing,
+   scaling or account-management rules.
