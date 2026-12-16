@@ -523,6 +523,19 @@ whole LucidFlex 50K lifecycle on real sessions, out of sample 2019–2026:
 * **Next step needs data this session cannot fetch:** long intraday history for non-equity Lucid
   products (FX, gold, crude).
 
+
+### 7.12 NQ/ES SMT divergence, every way it is traded (Addenda S–V)
+
+| Test | Command | Result (OOS 2019–2026, costs included) |
+|---|---|---|
+| 1-minute lead-lag catch-up (S) | `q22 leadlag` | no lead at 1 minute (cross-correlations ±0.04); best rule +0.06 pt (t 0.02) |
+| Swing SMT, 5m → daily (T) | `q22 smt` | 15m: 18 a week (ES breaks, NQ holds); "late one follows" short NQ −2.14 pt (t −3.9); 1,008 variants, 0 eligible |
+| ICT killzone SMT at PD/ON/Asia/London (U) | `q22 smt-u` | 384 variants, 0 eligible; London primary −$2.85 per micro |
+| 22 confirmation layers, stacks, ICT MSS+FVG entries, persistence (V) | `q22 smt-layers` | 3,926 cells, 2 finalists, 0 pass (OOS t −0.08 and 0.86) |
+
+A divergence predicts more movement, not its direction, and no filter built from the same price
+data changes that. Worked examples with raw U26 prices are in `results/smt_*.txt`.
+
 ## 8. Earlier results on free data (2020–23 index CFDs, BTC)
 
 The data is public and free (see [`data/README.md`](data/README.md)). Costs are always

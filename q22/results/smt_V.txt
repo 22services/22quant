@@ -1,0 +1,376 @@
+prepared in 23.2s; VIX IS terciles 13.57 / 17.47
+   E15    32186 events (38.9/week IS, 38.7/week OOS)
+   E60     8331 events (10.5/week IS, 9.6/week OOS)
+   E240    2010 events (2.6/week IS, 2.2/week OOS)
+   EKZ     6726 events (8.5/week IS, 7.7/week OOS)
+evaluated 3926 cells in 30.8s (3231 in rounds 1–3)
+
+BASELINES (no filter), per context — IS | OOS:
+   E15 REV NQ X1 time                   IS n 12695 net  -1.13 pt $  -2.26 t -12.91 | OOS n 11039 net  -1.30 pt $  -2.60 t -3.08
+   E15 REV NQ X2 16:44                  IS n  2198 net  -1.79 pt $  -3.59 t -1.87 | OOS n  1943 net  -1.82 pt $  -3.65 t -0.38
+   E15 REV NQ X3 2R                     IS n 14472 net  -1.08 pt $  -2.16 t -21.66 | OOS n 12866 net  -1.29 pt $  -2.58 t -5.31
+   E15 REV NQ X4 liquidity              IS n 14162 net  -0.99 pt $  -1.98 t -18.57 | OOS n 12426 net  -1.79 pt $  -3.57 t -6.74
+   E15 FOLLOW NQ X1 time                IS n 12695 net  -0.87 pt $  -1.74 t -9.91 | OOS n 11039 net  -0.70 pt $  -1.40 t -1.66
+   E15 FOLLOW NQ X2 16:44               IS n  2198 net  -0.21 pt $  -0.41 t -0.21 | OOS n  1943 net  -0.18 pt $  -0.35 t -0.04
+   E15 FOLLOW NQ X3 2R                  IS n 13234 net  -0.97 pt $  -1.93 t -12.39 | OOS n 11556 net  -0.24 pt $  -0.47 t -0.64
+   E15 FOLLOW NQ X4 liquidity           IS n 15570 net  -1.03 pt $  -2.07 t -28.53 | OOS n 14070 net  -1.05 pt $  -2.10 t -6.37
+   E15 REV ES X1 time                   IS n 12695 net  -0.74 pt $  -3.68 t -23.59 | OOS n 11039 net  -0.75 pt $  -3.74 t -8.03
+   E15 REV ES X2 16:44                  IS n  2198 net  -1.04 pt $  -5.18 t -3.02 | OOS n  1943 net  -0.43 pt $  -2.13 t -0.40
+   E15 REV ES X3 2R                     IS n 14357 net  -0.73 pt $  -3.64 t -37.63 | OOS n 12803 net  -0.84 pt $  -4.21 t -15.64
+   E15 REV ES X4 liquidity              IS n 14200 net  -0.72 pt $  -3.60 t -35.41 | OOS n 12475 net  -0.75 pt $  -3.74 t -12.06
+   E15 FOLLOW ES X1 time                IS n 12695 net  -0.66 pt $  -3.32 t -21.25 | OOS n 11039 net  -0.65 pt $  -3.26 t -7.01
+   E15 FOLLOW ES X2 16:44               IS n  2198 net  -0.36 pt $  -1.82 t -1.06 | OOS n  1943 net  -0.97 pt $  -4.87 t -0.92
+   E15 FOLLOW ES X3 2R                  IS n 13138 net  -0.76 pt $  -3.81 t -26.21 | OOS n 11559 net  -0.67 pt $  -3.36 t -8.02
+   E15 FOLLOW ES X4 liquidity           IS n 15336 net  -0.68 pt $  -3.38 t -45.77 | OOS n 13884 net  -0.67 pt $  -3.34 t -17.05
+   E60 REV NQ X1 time                   IS n  3858 net  -1.58 pt $  -3.15 t -6.57 | OOS n  3122 net  -0.27 pt $  -0.55 t -0.23
+   E60 REV NQ X2 16:44                  IS n  1961 net  -2.24 pt $  -4.49 t -2.42 | OOS n  1642 net  -3.51 pt $  -7.03 t -0.78
+   E60 REV NQ X3 2R                     IS n  4243 net  -0.96 pt $  -1.92 t -6.00 | OOS n  3408 net  -1.85 pt $  -3.69 t -2.35
+   E60 REV NQ X4 liquidity              IS n  4172 net  -1.10 pt $  -2.20 t -6.84 | OOS n  3394 net  -1.27 pt $  -2.55 t -1.52
+   E60 FOLLOW NQ X1 time                IS n  3858 net  -0.42 pt $  -0.85 t -1.77 | OOS n  3122 net  -1.73 pt $  -3.45 t -1.45
+   E60 FOLLOW NQ X2 16:44               IS n  1961 net  +0.24 pt $  +0.49 t  0.26 | OOS n  1642 net  +1.51 pt $  +3.03 t  0.34
+   E60 FOLLOW NQ X3 2R                  IS n  3955 net  -0.96 pt $  -1.91 t -4.09 | OOS n  3261 net  -0.88 pt $  -1.75 t -0.78
+   E60 FOLLOW NQ X4 liquidity           IS n  4330 net  -0.98 pt $  -1.95 t -7.66 | OOS n  3563 net  -1.72 pt $  -3.45 t -2.68
+   E60 REV ES X1 time                   IS n  3858 net  -0.83 pt $  -4.13 t -9.94 | OOS n  3122 net  -0.55 pt $  -2.77 t -2.15
+   E60 REV ES X2 16:44                  IS n  1961 net  -1.04 pt $  -5.21 t -3.21 | OOS n  1642 net  -1.07 pt $  -5.35 t -1.08
+   E60 REV ES X3 2R                     IS n  4178 net  -0.71 pt $  -3.53 t -11.96 | OOS n  3376 net  -0.86 pt $  -4.30 t -4.81
+   E60 REV ES X4 liquidity              IS n  4178 net  -0.77 pt $  -3.85 t -12.92 | OOS n  3411 net  -0.75 pt $  -3.74 t -3.92
+   E60 FOLLOW ES X1 time                IS n  3858 net  -0.57 pt $  -2.87 t -6.91 | OOS n  3122 net  -0.85 pt $  -4.23 t -3.28
+   E60 FOLLOW ES X2 16:44               IS n  1961 net  -0.36 pt $  -1.79 t -1.10 | OOS n  1642 net  -0.33 pt $  -1.65 t -0.33
+   E60 FOLLOW ES X3 2R                  IS n  3960 net  -0.79 pt $  -3.93 t -9.45 | OOS n  3265 net  -0.64 pt $  -3.18 t -2.54
+   E60 FOLLOW ES X4 liquidity           IS n  4317 net  -0.65 pt $  -3.25 t -13.28 | OOS n  3540 net  -0.57 pt $  -2.84 t -3.89
+   E240 REV NQ X1 time                  IS n  1016 net  +0.14 pt $  +0.28 t  0.21 | OOS n   803 net  +1.38 pt $  +2.76 t  0.38
+   E240 REV NQ X2 16:44                 IS n   936 net  -0.31 pt $  -0.63 t -0.27 | OOS n   735 net  +1.23 pt $  +2.45 t  0.21
+   E240 REV NQ X3 2R                    IS n  1094 net  -0.95 pt $  -1.90 t -2.13 | OOS n   847 net  +1.13 pt $  +2.25 t  0.43
+   E240 REV NQ X4 liquidity             IS n  1100 net  -0.22 pt $  -0.44 t -0.45 | OOS n   849 net  +1.88 pt $  +3.76 t  0.67
+   E240 FOLLOW NQ X1 time               IS n  1016 net  -2.14 pt $  -4.28 t -3.22 | OOS n   803 net  -3.38 pt $  -6.76 t -0.92
+   E240 FOLLOW NQ X2 16:44              IS n   936 net  -1.69 pt $  -3.37 t -1.44 | OOS n   735 net  -3.23 pt $  -6.45 t -0.56
+   E240 FOLLOW NQ X3 2R                 IS n  1071 net  -1.36 pt $  -2.73 t -2.15 | OOS n   836 net  -0.40 pt $  -0.81 t -0.12
+   E240 FOLLOW NQ X4 liquidity          IS n  1101 net  -1.49 pt $  -2.97 t -3.77 | OOS n   859 net  -5.26 pt $ -10.53 t -2.24
+   E240 REV ES X1 time                  IS n  1016 net  -0.42 pt $  -2.08 t -1.77 | OOS n   803 net  +0.18 pt $  +0.92 t  0.23
+   E240 REV ES X2 16:44                 IS n   936 net  -0.69 pt $  -3.47 t -1.69 | OOS n   735 net  +0.08 pt $  +0.42 t  0.07
+   E240 REV ES X3 2R                    IS n  1089 net  -0.81 pt $  -4.03 t -4.58 | OOS n   852 net  -0.02 pt $  -0.12 t -0.05
+   E240 REV ES X4 liquidity             IS n  1083 net  -0.56 pt $  -2.78 t -3.03 | OOS n   838 net  -0.04 pt $  -0.18 t -0.06
+   E240 FOLLOW ES X1 time               IS n  1016 net  -0.98 pt $  -4.92 t -4.17 | OOS n   803 net  -1.58 pt $  -7.92 t -2.02
+   E240 FOLLOW ES X2 16:44              IS n   936 net  -0.71 pt $  -3.53 t -1.72 | OOS n   735 net  -1.48 pt $  -7.42 t -1.15
+   E240 FOLLOW ES X3 2R                 IS n  1062 net  -0.87 pt $  -4.35 t -3.82 | OOS n   832 net  -0.71 pt $  -3.57 t -0.99
+   E240 FOLLOW ES X4 liquidity          IS n  1101 net  -0.84 pt $  -4.20 t -5.77 | OOS n   854 net  -1.38 pt $  -6.89 t -2.78
+   EKZ REV NQ X1 time                   IS n  2027 net  -0.20 pt $  -0.40 t -0.56 | OOS n  1754 net  -0.49 pt $  -0.97 t -0.27
+   EKZ REV NQ X2 16:44                  IS n  1765 net  -0.51 pt $  -1.01 t -0.56 | OOS n  1489 net  -3.62 pt $  -7.23 t -0.79
+   EKZ REV NQ X3 2R                     IS n  2752 net  -0.93 pt $  -1.86 t -7.72 | OOS n  2257 net  -0.68 pt $  -1.35 t -0.91
+   EKZ REV NQ X4 liquidity              IS n  2678 net  -1.18 pt $  -2.37 t -6.71 | OOS n  2208 net  -1.98 pt $  -3.96 t -2.01
+   EKZ FOLLOW NQ X1 time                IS n  2027 net  -1.80 pt $  -3.60 t -5.11 | OOS n  1754 net  -1.51 pt $  -3.03 t -0.84
+   EKZ FOLLOW NQ X2 16:44               IS n  1765 net  -1.49 pt $  -2.99 t -1.66 | OOS n  1489 net  +1.62 pt $  +3.23 t  0.35
+   EKZ FOLLOW NQ X3 2R                  IS n  2592 net  -1.40 pt $  -2.80 t -6.82 | OOS n  2141 net  -1.84 pt $  -3.69 t -1.64
+   EKZ FOLLOW NQ X4 liquidity           IS n  2753 net  -1.22 pt $  -2.44 t -13.10 | OOS n  2288 net  -1.90 pt $  -3.80 t -3.47
+   EKZ REV ES X1 time                   IS n  2027 net  -0.42 pt $  -2.11 t -3.71 | OOS n  1754 net  -0.41 pt $  -2.03 t -1.10
+   EKZ REV ES X2 16:44                  IS n  1765 net  -0.57 pt $  -2.87 t -1.84 | OOS n  1489 net  -0.72 pt $  -3.59 t -0.72
+   EKZ REV ES X3 2R                     IS n  2731 net  -0.77 pt $  -3.85 t -17.47 | OOS n  2252 net  -0.53 pt $  -2.66 t -3.21
+   EKZ REV ES X4 liquidity              IS n  2593 net  -0.85 pt $  -4.27 t -12.24 | OOS n  2161 net  -0.90 pt $  -4.51 t -4.27
+   EKZ FOLLOW ES X1 time                IS n  2027 net  -0.98 pt $  -4.89 t -8.60 | OOS n  1754 net  -0.99 pt $  -4.97 t -2.68
+   EKZ FOLLOW ES X2 16:44               IS n  1765 net  -0.83 pt $  -4.13 t -2.64 | OOS n  1489 net  -0.68 pt $  -3.41 t -0.68
+   EKZ FOLLOW ES X3 2R                  IS n  2553 net  -0.97 pt $  -4.86 t -13.88 | OOS n  2129 net  -0.71 pt $  -3.53 t -3.06
+   EKZ FOLLOW ES X4 liquidity           IS n  2653 net  -0.71 pt $  -3.57 t -15.69 | OOS n  2197 net  -0.69 pt $  -3.43 t -4.98
+   E15 REV NQ MSS market, 2R            IS n  2503 net  -1.01 pt $  -2.02 t -2.91 | OOS n  1945 net  -0.67 pt $  -1.34 t -0.39
+   E15 REV NQ MSS market, liquidity     IS n  1253 net  -1.13 pt $  -2.27 t -5.30 | OOS n   969 net  -1.24 pt $  -2.47 t -0.98
+   E15 REV NQ MSS FVG limit, 2R         IS n  1074 net  -0.88 pt $  -1.77 t -2.16 | OOS n   864 net  -1.30 pt $  -2.61 t -0.72
+   E15 REV NQ MSS FVG limit, liquidity  IS n   941 net  -0.96 pt $  -1.91 t -4.55 | OOS n   756 net  -0.96 pt $  -1.91 t -0.86
+   E15 REV ES MSS market, 2R            IS n  2377 net  -0.90 pt $  -4.52 t -7.03 | OOS n  1986 net  -0.67 pt $  -3.34 t -1.75
+   E15 REV ES MSS market, liquidity     IS n  1134 net  -0.73 pt $  -3.67 t -7.51 | OOS n  1041 net  -0.92 pt $  -4.58 t -3.10
+   E15 REV ES MSS FVG limit, 2R         IS n   958 net  -1.00 pt $  -5.01 t -6.21 | OOS n   899 net  -0.72 pt $  -3.58 t -1.71
+   E15 REV ES MSS FVG limit, liquidity  IS n   822 net  -0.68 pt $  -3.41 t -6.88 | OOS n   796 net  -0.87 pt $  -4.36 t -3.56
+   E60 REV NQ MSS market, 2R            IS n   746 net  +0.06 pt $  +0.12 t  0.07 | OOS n   598 net  +7.16 pt $ +14.31 t  1.57
+   E60 REV NQ MSS market, liquidity     IS n   375 net  -0.10 pt $  -0.20 t -0.15 | OOS n   323 net  +4.04 pt $  +8.09 t  0.89
+   E60 REV NQ MSS FVG limit, 2R         IS n   303 net  +1.27 pt $  +2.54 t  1.17 | OOS n   208 net  +5.86 pt $ +11.72 t  0.86
+   E60 REV NQ MSS FVG limit, liquidity  IS n   266 net  +0.11 pt $  +0.22 t  0.16 | OOS n   191 net  +1.76 pt $  +3.52 t  0.32
+   E60 REV ES MSS market, 2R            IS n   804 net  -1.02 pt $  -5.12 t -3.26 | OOS n   602 net  -0.65 pt $  -3.24 t -0.75
+   E60 REV ES MSS market, liquidity     IS n   404 net  -0.51 pt $  -2.56 t -2.01 | OOS n   321 net  -0.22 pt $  -1.08 t -0.26
+   E60 REV ES MSS FVG limit, 2R         IS n   331 net  -0.29 pt $  -1.45 t -0.70 | OOS n   206 net  -1.25 pt $  -6.26 t -1.02
+   E60 REV ES MSS FVG limit, liquidity  IS n   299 net  -0.09 pt $  -0.45 t -0.34 | OOS n   189 net  -0.25 pt $  -1.27 t -0.31
+   E240 REV NQ MSS market, 2R           IS n   234 net  +0.52 pt $  +1.05 t  0.26 | OOS n   158 net +16.29 pt $ +32.57 t  1.57
+   E240 REV NQ MSS market, liquidity    IS n   153 net  +0.31 pt $  +0.61 t  0.22 | OOS n    95 net +30.98 pt $ +61.95 t  2.50
+   E240 REV NQ MSS FVG limit, 2R        IS n    43 net  -3.76 pt $  -7.52 t -0.80 | OOS n    35 net  -4.95 pt $  -9.90 t -0.40
+   E240 REV NQ MSS FVG limit, liquidity IS n    42 net  -0.21 pt $  -0.43 t -0.09 | OOS n    33 net  +5.47 pt $ +10.94 t  0.52
+   E240 REV ES MSS market, 2R           IS n   237 net  -1.49 pt $  -7.43 t -2.05 | OOS n   158 net  +2.36 pt $ +11.78 t  1.22
+   E240 REV ES MSS market, liquidity    IS n   144 net  -1.22 pt $  -6.09 t -1.99 | OOS n    87 net  +6.39 pt $ +31.93 t  2.72
+   E240 REV ES MSS FVG limit, 2R        IS n    51 net  -2.22 pt $ -11.10 t -1.08 | OOS n    35 net  -1.01 pt $  -5.07 t -0.36
+   E240 REV ES MSS FVG limit, liquidity IS n    49 net  -0.67 pt $  -3.37 t -1.16 | OOS n    33 net  +1.91 pt $  +9.53 t  1.03
+   EKZ REV NQ MSS market, 2R            IS n   396 net  -2.08 pt $  -4.17 t -2.29 | OOS n   283 net  +5.34 pt $ +10.68 t  1.01
+   EKZ REV NQ MSS market, liquidity     IS n   390 net  -1.15 pt $  -2.30 t -1.41 | OOS n   274 net  +4.61 pt $  +9.22 t  0.97
+   EKZ REV NQ MSS FVG limit, 2R         IS n   165 net  -1.32 pt $  -2.64 t -1.23 | OOS n   109 net  -1.37 pt $  -2.73 t -0.19
+   EKZ REV NQ MSS FVG limit, liquidity  IS n   165 net  -0.91 pt $  -1.83 t -0.87 | OOS n   108 net  -0.30 pt $  -0.60 t -0.04
+   EKZ REV ES MSS market, 2R            IS n   407 net  -1.27 pt $  -6.34 t -3.63 | OOS n   303 net  -0.09 pt $  -0.46 t -0.08
+   EKZ REV ES MSS market, liquidity     IS n   395 net  -0.99 pt $  -4.93 t -3.49 | OOS n   288 net  -1.05 pt $  -5.23 t -1.04
+   EKZ REV ES MSS FVG limit, 2R         IS n   150 net  -0.97 pt $  -4.83 t -1.89 | OOS n   115 net  +1.44 pt $  +7.21 t  0.75
+   EKZ REV ES MSS FVG limit, liquidity  IS n   150 net  -1.07 pt $  -5.37 t -2.23 | OOS n   114 net  -0.65 pt $  -3.27 t -0.51
+
+LAYER TABLE (round 1 single layers; for each value the context with the best IS t among the 64; OOS shown for transparency, not used to select):
+layer                      value                | ctx t≥2 | best context (by IS t)               |                                 IS |                                OOS
+sweeper                    ES sweeps            |   0/64  | E240 REV NQ X1 time                  | n   518 net  +1.28 pt $  +2.55 t  1.47 | n   389 net  +4.99 pt $  +9.99 t  0.82
+sweeper                    NQ sweeps            |   0/64  | EKZ FOLLOW NQ X2 16:44               | n  1323 net  +0.63 pt $  +1.27 t  0.63 | n  1066 net  +1.26 pt $  +2.52 t  0.24
+side                       lows (bullish SMT)   |   0/64  | E15 REV NQ X2 16:44                  | n  2150 net  +1.09 pt $  +2.18 t  1.16 | n  1897 net  +7.01 pt $ +14.02 t  1.50
+side                       highs (bearish SMT)  |   0/64  | E240 REV NQ X1 time                  | n   613 net  +1.17 pt $  +2.35 t  1.35 | n   457 net  +0.04 pt $  +0.09 t  0.01
+4h trend                   aligned              |   0/64  | E240 REV NQ X1 time                  | n   225 net  +1.79 pt $  +3.58 t  1.21 | n   178 net  +2.97 pt $  +5.95 t  0.32
+4h trend                   counter              |   0/64  | E240 REV NQ X1 time                  | n   848 net  -0.24 pt $  -0.47 t -0.33 | n   655 net  -0.41 pt $  -0.83 t -0.10
+daily trend                aligned              |   0/64  | E60 FOLLOW NQ X2 16:44               | n  1540 net  +0.17 pt $  +0.35 t  0.17 | n  1277 net  +0.92 pt $  +1.83 t  0.20
+daily trend                counter              |   0/64  | E240 REV NQ X1 time                  | n   637 net  +0.17 pt $  +0.35 t  0.20 | n   506 net  -6.05 pt $ -12.10 t -1.29
+intraday trend             aligned              |   0/64  | E240 REV NQ X2 16:44                 | n   196 net  +1.79 pt $  +3.58 t  0.82 | n   156 net +13.89 pt $ +27.78 t  1.03
+intraday trend             counter              |   0/64  | E60 FOLLOW NQ X2 16:44               | n   898 net  -0.06 pt $  -0.12 t -0.05 | n   742 net  +0.69 pt $  +1.38 t  0.13
+volume spike               yes                  |   0/64  | E240 REV NQ X4 liquidity             | n   499 net  +0.55 pt $  +1.10 t  0.75 | n   348 net  +1.38 pt $  +2.76 t  0.35
+volume spike               no                   |   0/64  | EKZ FOLLOW ES X2 16:44               | n   293 net  +1.29 pt $  +6.47 t  1.63 | n   306 net  -0.35 pt $  -1.76 t -0.19
+value area                 outside              |   0/64  | E240 REV NQ X1 time                  | n  1011 net  +0.10 pt $  +0.20 t  0.15 | n   801 net  +1.73 pt $  +3.46 t  0.47
+value area                 inside               |   0/48  | EKZ REV NQ X1 time                   | n   943 net  +0.24 pt $  +0.49 t  0.46 | n   788 net  -0.25 pt $  -0.51 t -0.10
+VIX                        low                  |   0/64  | E240 REV NQ X1 time                  | n   373 net  +1.15 pt $  +2.30 t  1.18 | n    90 net  +5.63 pt $ +11.26 t  0.94
+VIX                        mid                  |   0/64  | E60 FOLLOW NQ X2 16:44               | n   662 net  +1.29 pt $  +2.58 t  0.84 | n   558 net  +3.48 pt $  +6.97 t  0.49
+VIX                        high                 |   0/64  | EKZ REV NQ X1 time                   | n   639 net  +1.02 pt $  +2.04 t  1.40 | n   946 net  +1.87 pt $  +3.73 t  0.69
+ATR regime                 expanding            |   0/64  | EKZ REV NQ X1 time                   | n   972 net  +0.60 pt $  +1.19 t  1.02 | n   800 net  +3.20 pt $  +6.39 t  1.05
+ATR regime                 contracting          |   0/64  | E240 REV NQ X1 time                  | n   547 net  +0.08 pt $  +0.16 t  0.10 | n   462 net  +0.14 pt $  +0.27 t  0.04
+session                    Asia                 |   0/32  | E60 FOLLOW NQ X2 16:44               | n   709 net  +0.38 pt $  +0.75 t  0.21 | n   564 net +16.76 pt $ +33.52 t  1.87
+session                    London               |   0/48  | E240 REV NQ X1 time                  | n   284 net  +0.66 pt $  +1.32 t  0.63 | n   223 net  -3.57 pt $  -7.14 t -0.59
+session                    NY AM                |   0/64  | E60 FOLLOW NQ X1 time                | n   806 net  +0.54 pt $  +1.07 t  0.76 | n   616 net  -2.82 pt $  -5.64 t -0.72
+session                    lunch                |   0/32  | E60 REV NQ X3 2R                     | n   810 net  +0.21 pt $  +0.42 t  0.40 | n   660 net  -3.58 pt $  -7.16 t -1.54
+session                    NY PM                |   0/48  | E240 REV NQ X4 liquidity             | n   360 net  +0.92 pt $  +1.84 t  1.02 | n   264 net  -2.70 pt $  -5.41 t -0.70
+weekday                    Mon                  |   0/64  | E60 FOLLOW NQ X2 16:44               | n   387 net  +1.73 pt $  +3.46 t  0.82 | n   322 net +10.89 pt $ +21.78 t  1.20
+weekday                    Tue                  |   0/64  | E240 REV NQ X4 liquidity             | n   219 net  +1.62 pt $  +3.24 t  1.38 | n   196 net  +3.88 pt $  +7.77 t  0.67
+weekday                    Wed                  |   0/64  | E60 REV NQ X2 16:44                  | n   405 net  +2.77 pt $  +5.55 t  1.15 | n   325 net  -3.90 pt $  -7.80 t -0.40
+weekday                    Thu                  |   0/64  | E240 REV NQ X4 liquidity             | n   217 net  +0.69 pt $  +1.38 t  0.64 | n   164 net  +5.34 pt $ +10.68 t  0.66
+weekday                    Fri                  |   1/64  | E15 FOLLOW NQ X2 16:44               | n   437 net  +4.27 pt $  +8.54 t  2.12 | n   384 net  -5.46 pt $ -10.93 t -0.49
+premium/discount           aligned              |   0/64  | E240 REV NQ X1 time                  | n   924 net  +0.13 pt $  +0.26 t  0.18 | n   724 net  -2.93 pt $  -5.87 t -0.82
+premium/discount           not                  |   0/64  | E240 REV NQ X4 liquidity             | n   150 net  +1.29 pt $  +2.59 t  1.45 | n   107 net +15.81 pt $ +31.62 t  1.95
+1h FVG                     touched              |   0/62  | E240 REV NQ X2 16:44                 | n   433 net  -0.34 pt $  -0.68 t -0.20 | n   346 net  +0.88 pt $  +1.75 t  0.11
+1h FVG                     none                 |   0/64  | E60 FOLLOW NQ X2 16:44               | n  1868 net  +0.95 pt $  +1.90 t  1.03 | n  1577 net  +0.73 pt $  +1.47 t  0.16
+sweep excess               small                |   0/64  | E240 REV NQ X2 16:44                 | n   526 net  +0.87 pt $  +1.74 t  0.60 | n   428 net  +6.67 pt $ +13.35 t  0.82
+sweep excess               large                |   0/64  | E60 FOLLOW NQ X2 16:44               | n  1442 net  +0.77 pt $  +1.54 t  0.83 | n  1128 net  -3.64 pt $  -7.28 t -0.82
+holder distance            near                 |   0/64  | EKZ REV NQ X2 16:44                  | n  1199 net  +1.53 pt $  +3.07 t  1.38 | n   971 net  -7.94 pt $ -15.89 t -1.41
+holder distance            far                  |   0/64  | EKZ FOLLOW NQ X2 16:44               | n  1031 net  +0.53 pt $  +1.07 t  0.47 | n   863 net  +1.04 pt $  +2.09 t  0.18
+level age                  young                |   0/64  | E240 REV NQ X1 time                  | n   571 net  +0.75 pt $  +1.50 t  0.87 | n   410 net  +3.75 pt $  +7.50 t  0.68
+level age                  old                  |   0/64  | E15 REV NQ X2 16:44                  | n  2146 net  +0.86 pt $  +1.72 t  0.91 | n  1903 net  -4.96 pt $  -9.91 t -1.05
+equal lows/highs | level   equal                |   0/48  | E240 REV NQ X1 time                  | n   169 net  +2.14 pt $  +4.27 t  1.24 | n   126 net  +4.83 pt $  +9.66 t  0.55
+equal lows/highs | level   single               |   0/48  | E240 REV NQ X1 time                  | n   884 net  +0.06 pt $  +0.13 t  0.09 | n   695 net  +1.14 pt $  +2.28 t  0.28
+equal lows/highs | level   PD                   |   0/16  | EKZ REV ES X2 16:44                  | n   400 net  -0.19 pt $  -0.97 t -0.35 | n   360 net  -1.24 pt $  -6.20 t -0.62
+equal lows/highs | level   ON                   |   0/16  | EKZ REV NQ X1 time                   | n  1729 net  -0.11 pt $  -0.21 t -0.28 | n  1358 net  +0.56 pt $  +1.13 t  0.27
+equal lows/highs | level   AS                   |   0/16  | EKZ REV NQ X1 time                   | n   429 net  +0.05 pt $  +0.11 t  0.06 | n   374 net  -2.87 pt $  -5.74 t -0.68
+equal lows/highs | level   LO                   |   0/16  | EKZ REV NQ X2 16:44                  | n   861 net  +0.21 pt $  +0.41 t  0.17 | n   690 net -11.98 pt $ -23.97 t -1.77
+reclaim                    yes                  |   0/64  | E240 REV NQ X1 time                  | n   608 net  +0.53 pt $  +1.06 t  0.62 | n   495 net  +0.44 pt $  +0.88 t  0.09
+reclaim                    no                   |   0/64  | E60 FOLLOW NQ X2 16:44               | n  1268 net  +0.56 pt $  +1.12 t  0.55 | n  1004 net  +0.87 pt $  +1.74 t  0.16
+FOMC/NFP day               yes                  |   0/48  | EKZ REV NQ X2 16:44                  | n   114 net  +5.96 pt $ +11.91 t  1.51 | n   104 net -30.50 pt $ -61.01 t -1.38
+FOMC/NFP day               no                   |   0/64  | E240 REV NQ X1 time                  | n   947 net  +0.28 pt $  +0.56 t  0.43 | n   740 net  +3.05 pt $  +6.10 t  0.80
+HTF SMT stack              yes                  |   0/48  | E60 FOLLOW NQ X2 16:44               | n   417 net  +0.95 pt $  +1.90 t  0.56 | n   334 net  +9.41 pt $ +18.82 t  1.10
+HTF SMT stack              no                   |   0/64  | E240 REV NQ X1 time                  | n  1016 net  +0.14 pt $  +0.28 t  0.21 | n   803 net  +1.38 pt $  +2.76 t  0.38
+
+STACKS (round 2 greedy, IS only) — the 15 deepest-best by IS t:
+   E15 REV NQ X2 16:44                  side=lows (bullish SMT) + weekday=Tue + 4h trend=counter               IS n   237 net  +9.81 pt $ +19.62 t  3.27 | OOS n   208 net  -1.09 pt $  -2.18 t -0.08
+   E60 FOLLOW ES X2 16:44               VIX=mid + ATR regime=expanding + reclaim=no                            IS n   179 net  +4.00 pt $ +20.01 t  3.10 | OOS n   115 net  +2.85 pt $ +14.27 t  0.86
+   E60 REV NQ X2 16:44                  weekday=Wed + sweeper=NQ sweeps + intraday trend=counter               IS n   284 net  +8.91 pt $ +17.82 t  3.00 | OOS n   208 net -11.70 pt $ -23.39 t -1.08
+   E15 FOLLOW NQ X2 16:44               weekday=Fri + holder distance=near + intraday trend=aligned            IS n   416 net  +6.01 pt $ +12.02 t  2.97 | OOS n   356 net +11.05 pt $ +22.09 t  1.07
+   E15 FOLLOW ES X2 16:44               weekday=Fri + holder distance=near + FOMC/NFP day=no                   IS n   331 net  +2.03 pt $ +10.13 t  2.81 | OOS n   289 net  -4.93 pt $ -24.64 t -1.79
+   EKZ REV ES X2 16:44                  weekday=Wed + ATR regime=contracting + equal lows/highs | level=ON     IS n   195 net  +2.11 pt $ +10.54 t  2.67 | OOS n   154 net  -0.97 pt $  -4.83 t -0.34
+   E15 FOLLOW NQ X2 16:44               weekday=Fri + holder distance=near                                     IS n   432 net  +5.29 pt $ +10.58 t  2.66 | OOS n   377 net  +3.66 pt $  +7.32 t  0.36
+   EKZ REV NQ X2 16:44                  holder distance=near + side=lows (bullish SMT) + VIX=mid               IS n   221 net  +4.94 pt $  +9.87 t  2.50 | OOS n   171 net -12.26 pt $ -24.53 t -0.99
+   E15 REV ES X2 16:44                  side=lows (bullish SMT) + weekday=Thu + sweeper=ES sweeps              IS n   348 net  +1.71 pt $  +8.55 t  2.45 | OOS n   313 net  -1.22 pt $  -6.09 t -0.53
+   E240 REV NQ X1 time                  sweeper=ES sweeps + VIX=low + FOMC/NFP day=no                          IS n   175 net  +3.30 pt $  +6.60 t  2.41 | OOS n    35 net +25.89 pt $ +51.77 t  2.49
+   E15 FOLLOW ES X2 16:44               weekday=Fri + holder distance=near                                     IS n   432 net  +1.59 pt $  +7.96 t  2.35 | OOS n   377 net  -0.89 pt $  -4.43 t -0.37
+   EKZ REV NQ X1 time                   VIX=high + value area=inside + FOMC/NFP day=no                         IS n   250 net  +2.87 pt $  +5.75 t  2.35 | OOS n   391 net  +1.54 pt $  +3.07 t  0.37
+   EKZ FOLLOW ES X2 16:44               volume spike=no + side=highs (bearish SMT) + FOMC/NFP day=no           IS n   165 net  +2.41 pt $ +12.07 t  2.27 | OOS n   186 net  -0.15 pt $  -0.77 t -0.07
+   E60 FOLLOW NQ X1 time                session=NY AM + VIX=mid + 1h FVG=none                                  IS n   219 net  +2.53 pt $  +5.05 t  2.24 | OOS n   177 net  +3.45 pt $  +6.89 t  0.51
+   EKZ REV NQ X1 time                   VIX=high + value area=inside                                           IS n   265 net  +2.65 pt $  +5.31 t  2.24 | OOS n   419 net  +3.68 pt $  +7.37 t  0.89
+
+ROUND 3 (ICT MSS entry model, REV) — unfiltered and best stacks:
+   E15 REV NQ MSS market, 2R                    no filter                                                    IS n  2503 net  -1.01 pt $  -2.02 t -2.91 | OOS n  1945 net  -0.67 pt $  -1.34 t -0.39
+   E15 REV NQ MSS market, 2R                    VIX=mid                                                      IS n   851 net  +0.01 pt $  +0.01 t  0.01 | OOS n   645 net  +1.90 pt $  +3.80 t  0.74
+   E15 REV NQ MSS market, 2R                    VIX=mid + weekday=Thu                                        IS n   163 net  +2.26 pt $  +4.52 t  1.75 | OOS n   120 net  +7.75 pt $ +15.50 t  1.23
+   E15 REV NQ MSS market, liquidity             no filter                                                    IS n  1253 net  -1.13 pt $  -2.27 t -5.30 | OOS n   969 net  -1.24 pt $  -2.47 t -0.98
+   E15 REV NQ MSS market, liquidity             HTF SMT stack=yes                                            IS n   229 net  -0.47 pt $  -0.94 t -1.00 | OOS n   162 net  -3.20 pt $  -6.40 t -1.05
+   E15 REV NQ MSS market, liquidity             HTF SMT stack=yes + reclaim=yes                              IS n   159 net  -0.20 pt $  -0.39 t -0.36 | OOS n   117 net  -4.89 pt $  -9.78 t -1.37
+   E15 REV NQ MSS FVG limit, 2R                 no filter                                                    IS n  1074 net  -0.88 pt $  -1.77 t -2.16 | OOS n   864 net  -1.30 pt $  -2.61 t -0.72
+   E15 REV NQ MSS FVG limit, 2R                 VIX=mid                                                      IS n   363 net  +0.67 pt $  +1.33 t  1.10 | OOS n   262 net  +4.32 pt $  +8.64 t  1.43
+   E15 REV NQ MSS FVG limit, 2R                 VIX=mid + ATR regime=expanding                               IS n   174 net  +1.98 pt $  +3.96 t  1.96 | OOS n   119 net +10.21 pt $ +20.43 t  2.05
+   E15 REV NQ MSS FVG limit, liquidity          no filter                                                    IS n   941 net  -0.96 pt $  -1.91 t -4.55 | OOS n   756 net  -0.96 pt $  -1.91 t -0.86
+   E15 REV NQ MSS FVG limit, liquidity          weekday=Wed                                                  IS n   188 net  -0.37 pt $  -0.73 t -0.75 | OOS n   174 net  -3.40 pt $  -6.81 t -1.40
+   E15 REV NQ MSS FVG limit, liquidity          weekday=Wed + FOMC/NFP day=no                                IS n   167 net  -0.11 pt $  -0.22 t -0.23 | OOS n   138 net  -6.05 pt $ -12.11 t -2.35
+   E15 REV ES MSS market, 2R                    no filter                                                    IS n  2377 net  -0.90 pt $  -4.52 t -7.03 | OOS n  1986 net  -0.67 pt $  -3.34 t -1.75
+   E15 REV ES MSS market, 2R                    FOMC/NFP day=yes                                             IS n   174 net  -0.70 pt $  -3.50 t -1.43 | OOS n   170 net  +1.48 pt $  +7.40 t  1.06
+   E15 REV ES MSS market, 2R                    FOMC/NFP day=yes + 1h FVG=none                               IS n   151 net  -1.18 pt $  -5.91 t -2.27 | OOS n   143 net  +1.96 pt $  +9.80 t  1.33
+   E15 REV ES MSS market, liquidity             no filter                                                    IS n  1134 net  -0.73 pt $  -3.67 t -7.51 | OOS n  1041 net  -0.92 pt $  -4.58 t -3.10
+   E15 REV ES MSS market, liquidity             weekday=Fri                                                  IS n   226 net  -0.32 pt $  -1.58 t -1.48 | OOS n   192 net  -0.53 pt $  -2.66 t -0.77
+   E15 REV ES MSS market, liquidity             weekday=Fri + FOMC/NFP day=no                                IS n   176 net  -0.31 pt $  -1.55 t -1.21 | OOS n   150 net  -0.50 pt $  -2.50 t -0.62
+   E15 REV ES MSS FVG limit, 2R                 no filter                                                    IS n   958 net  -1.00 pt $  -5.01 t -6.21 | OOS n   899 net  -0.72 pt $  -3.58 t -1.71
+   E15 REV ES MSS FVG limit, 2R                 weekday=Mon                                                  IS n   202 net  -0.76 pt $  -3.78 t -1.88 | OOS n   154 net  -0.86 pt $  -4.30 t -0.94
+   E15 REV ES MSS FVG limit, 2R                 weekday=Mon + equal lows/highs | level=single                IS n   167 net  -0.46 pt $  -2.30 t -1.01 | OOS n   134 net  -0.71 pt $  -3.57 t -0.72
+   E15 REV ES MSS FVG limit, liquidity          no filter                                                    IS n   822 net  -0.68 pt $  -3.41 t -6.88 | OOS n   796 net  -0.87 pt $  -4.36 t -3.56
+   E15 REV ES MSS FVG limit, liquidity          weekday=Tue                                                  IS n   174 net  -0.58 pt $  -2.89 t -2.69 | OOS n   179 net  -2.29 pt $ -11.47 t -4.59
+   E15 REV ES MSS FVG limit, liquidity          weekday=Tue + FOMC/NFP day=no                                IS n   172 net  -0.57 pt $  -2.83 t -2.61 | OOS n   179 net  -2.29 pt $ -11.47 t -4.59
+   E60 REV NQ MSS market, 2R                    no filter                                                    IS n   746 net  +0.06 pt $  +0.12 t  0.07 | OOS n   598 net  +7.16 pt $ +14.31 t  1.57
+   E60 REV NQ MSS market, 2R                    ATR regime=expanding                                         IS n   361 net  +1.52 pt $  +3.04 t  0.99 | OOS n   255 net +11.34 pt $ +22.69 t  1.32
+   E60 REV NQ MSS market, 2R                    ATR regime=expanding + sweep excess=small                    IS n   204 net  +2.59 pt $  +5.18 t  1.21 | OOS n   165 net +11.36 pt $ +22.73 t  1.14
+   E60 REV NQ MSS market, liquidity             no filter                                                    IS n   375 net  -0.10 pt $  -0.20 t -0.15 | OOS n   323 net  +4.04 pt $  +8.09 t  0.89
+   E60 REV NQ MSS market, liquidity             daily trend=counter                                          IS n   213 net  +0.86 pt $  +1.72 t  1.05 | OOS n   182 net  +7.80 pt $ +15.61 t  1.30
+   E60 REV NQ MSS market, liquidity             daily trend=counter + HTF SMT stack=no                       IS n   185 net  +1.17 pt $  +2.34 t  1.31 | OOS n   159 net  +7.95 pt $ +15.90 t  1.19
+   E60 REV NQ MSS FVG limit, 2R                 no filter                                                    IS n   303 net  +1.27 pt $  +2.54 t  1.17 | OOS n   208 net  +5.86 pt $ +11.72 t  0.86
+   E60 REV NQ MSS FVG limit, 2R                 value area=outside                                           IS n   201 net  +3.14 pt $  +6.27 t  2.37 | OOS n   139 net  +8.81 pt $ +17.62 t  0.96
+   E60 REV NQ MSS FVG limit, 2R                 value area=outside + FOMC/NFP day=no                         IS n   186 net  +3.32 pt $  +6.65 t  2.38 | OOS n   129 net  +9.07 pt $ +18.15 t  0.95
+   E60 REV NQ MSS FVG limit, liquidity          no filter                                                    IS n   266 net  +0.11 pt $  +0.22 t  0.16 | OOS n   191 net  +1.76 pt $  +3.52 t  0.32
+   E60 REV NQ MSS FVG limit, liquidity          premium/discount=aligned                                     IS n   169 net  +0.95 pt $  +1.89 t  1.07 | OOS n   124 net  +6.12 pt $ +12.25 t  0.77
+   E60 REV NQ MSS FVG limit, liquidity          premium/discount=aligned + FOMC/NFP day=no                   IS n   154 net  +0.57 pt $  +1.15 t  0.63 | OOS n   113 net  +6.17 pt $ +12.33 t  0.71
+   E60 REV ES MSS market, 2R                    no filter                                                    IS n   804 net  -1.02 pt $  -5.12 t -3.26 | OOS n   602 net  -0.65 pt $  -3.24 t -0.75
+   E60 REV ES MSS market, 2R                    weekday=Wed                                                  IS n   167 net  -0.37 pt $  -1.86 t -0.54 | OOS n   145 net  -3.11 pt $ -15.57 t -1.90
+   E60 REV ES MSS market, liquidity             no filter                                                    IS n   404 net  -0.51 pt $  -2.56 t -2.01 | OOS n   321 net  -0.22 pt $  -1.08 t -0.26
+   E60 REV ES MSS market, liquidity             holder distance=far                                          IS n   215 net  -0.07 pt $  -0.34 t -0.17 | OOS n   187 net  +0.39 pt $  +1.93 t  0.30
+   E60 REV ES MSS market, liquidity             holder distance=far + premium/discount=aligned               IS n   160 net  +0.18 pt $  +0.88 t  0.35 | OOS n   144 net  +0.77 pt $  +3.86 t  0.49
+   E60 REV ES MSS FVG limit, 2R                 no filter                                                    IS n   331 net  -0.29 pt $  -1.45 t -0.70 | OOS n   206 net  -1.25 pt $  -6.26 t -1.02
+   E60 REV ES MSS FVG limit, 2R                 intraday trend=counter                                       IS n   225 net  +0.42 pt $  +2.10 t  0.81 | OOS n   128 net  -1.44 pt $  -7.18 t -1.07
+   E60 REV ES MSS FVG limit, 2R                 intraday trend=counter + 1h FVG=none                         IS n   165 net  +0.93 pt $  +4.64 t  1.49 | OOS n    94 net  -0.57 pt $  -2.84 t -0.36
+   E60 REV ES MSS FVG limit, liquidity          no filter                                                    IS n   299 net  -0.09 pt $  -0.45 t -0.34 | OOS n   189 net  -0.25 pt $  -1.27 t -0.31
+   E60 REV ES MSS FVG limit, liquidity          ATR regime=contracting                                       IS n   163 net  +0.37 pt $  +1.85 t  1.22 | OOS n   105 net  -0.52 pt $  -2.61 t -0.64
+   E60 REV ES MSS FVG limit, liquidity          ATR regime=contracting + FOMC/NFP day=no                     IS n   150 net  +0.22 pt $  +1.10 t  0.70 | OOS n    96 net  -0.48 pt $  -2.40 t -0.56
+   E240 REV NQ MSS market, 2R                   no filter                                                    IS n   234 net  +0.52 pt $  +1.05 t  0.26 | OOS n   158 net +16.29 pt $ +32.57 t  1.57
+   E240 REV NQ MSS market, 2R                   volume spike=no                                              IS n   164 net  +3.44 pt $  +6.88 t  1.51 | OOS n   125 net +14.38 pt $ +28.75 t  1.15
+   E240 REV NQ MSS market, 2R                   volume spike=no + value area=outside                         IS n   162 net  +3.54 pt $  +7.08 t  1.53 | OOS n   125 net +14.38 pt $ +28.75 t  1.15
+   E240 REV NQ MSS market, liquidity            no filter                                                    IS n   153 net  +0.31 pt $  +0.61 t  0.22 | OOS n    95 net +30.98 pt $ +61.95 t  2.50
+   E240 REV NQ MSS market, liquidity            value area=outside                                           IS n   150 net  +0.40 pt $  +0.79 t  0.28 | OOS n    95 net +30.98 pt $ +61.95 t  2.50
+   E240 REV NQ MSS market, liquidity            value area=outside + HTF SMT stack=no                        IS n   150 net  +0.40 pt $  +0.79 t  0.28 | OOS n    95 net +30.98 pt $ +61.95 t  2.50
+   E240 REV NQ MSS FVG limit, 2R                no filter                                                    IS n    43 net  -3.76 pt $  -7.52 t -0.80 | OOS n    35 net  -4.95 pt $  -9.90 t -0.40
+   E240 REV NQ MSS FVG limit, liquidity         no filter                                                    IS n    42 net  -0.21 pt $  -0.43 t -0.09 | OOS n    33 net  +5.47 pt $ +10.94 t  0.52
+   E240 REV ES MSS market, 2R                   no filter                                                    IS n   237 net  -1.49 pt $  -7.43 t -2.05 | OOS n   158 net  +2.36 pt $ +11.78 t  1.22
+   E240 REV ES MSS market, 2R                   intraday trend=counter                                       IS n   156 net  -0.39 pt $  -1.94 t -0.52 | OOS n   103 net  +1.86 pt $  +9.32 t  0.82
+   E240 REV ES MSS market, 2R                   intraday trend=counter + value area=outside                  IS n   153 net  -0.36 pt $  -1.79 t -0.48 | OOS n   103 net  +1.86 pt $  +9.32 t  0.82
+   E240 REV ES MSS market, liquidity            no filter                                                    IS n   144 net  -1.22 pt $  -6.09 t -1.99 | OOS n    87 net  +6.39 pt $ +31.93 t  2.72
+   E240 REV ES MSS FVG limit, 2R                no filter                                                    IS n    51 net  -2.22 pt $ -11.10 t -1.08 | OOS n    35 net  -1.01 pt $  -5.07 t -0.36
+   E240 REV ES MSS FVG limit, liquidity         no filter                                                    IS n    49 net  -0.67 pt $  -3.37 t -1.16 | OOS n    33 net  +1.91 pt $  +9.53 t  1.03
+   EKZ REV NQ MSS market, 2R                    no filter                                                    IS n   396 net  -2.08 pt $  -4.17 t -2.29 | OOS n   283 net  +5.34 pt $ +10.68 t  1.01
+   EKZ REV NQ MSS market, 2R                    value area=inside                                            IS n   151 net  -0.57 pt $  -1.13 t -0.34 | OOS n   102 net  -4.53 pt $  -9.06 t -0.50
+   EKZ REV NQ MSS market, 2R                    value area=inside + session=NY AM                            IS n   150 net  -0.53 pt $  -1.05 t -0.32 | OOS n   102 net  -4.53 pt $  -9.06 t -0.50
+   EKZ REV NQ MSS market, liquidity             no filter                                                    IS n   390 net  -1.15 pt $  -2.30 t -1.41 | OOS n   274 net  +4.61 pt $  +9.22 t  0.97
+   EKZ REV NQ MSS market, liquidity             sweep excess=small                                           IS n   219 net  +0.01 pt $  +0.03 t  0.01 | OOS n   187 net  +0.57 pt $  +1.15 t  0.12
+   EKZ REV NQ MSS market, liquidity             sweep excess=small + equal lows/highs | level=ON             IS n   153 net  +0.63 pt $  +1.26 t  0.42 | OOS n   123 net  +2.79 pt $  +5.58 t  0.50
+   EKZ REV NQ MSS FVG limit, 2R                 no filter                                                    IS n   165 net  -1.32 pt $  -2.64 t -1.23 | OOS n   109 net  -1.37 pt $  -2.73 t -0.19
+   EKZ REV NQ MSS FVG limit, 2R                 FOMC/NFP day=no                                              IS n   161 net  -1.25 pt $  -2.49 t -1.15 | OOS n   102 net  -5.30 pt $ -10.60 t -0.74
+   EKZ REV NQ MSS FVG limit, 2R                 FOMC/NFP day=no + session=NY AM                              IS n   160 net  -1.30 pt $  -2.59 t -1.19 | OOS n   101 net  -5.58 pt $ -11.15 t -0.77
+   EKZ REV NQ MSS FVG limit, liquidity          no filter                                                    IS n   165 net  -0.91 pt $  -1.83 t -0.87 | OOS n   108 net  -0.30 pt $  -0.60 t -0.04
+   EKZ REV NQ MSS FVG limit, liquidity          volume spike=yes                                             IS n   153 net  -0.56 pt $  -1.12 t -0.50 | OOS n    88 net  +6.89 pt $ +13.78 t  0.68
+   EKZ REV NQ MSS FVG limit, liquidity          volume spike=yes + FOMC/NFP day=no                           IS n   150 net  -0.39 pt $  -0.78 t -0.35 | OOS n    82 net  +6.18 pt $ +12.37 t  0.57
+   EKZ REV ES MSS market, 2R                    no filter                                                    IS n   407 net  -1.27 pt $  -6.34 t -3.63 | OOS n   303 net  -0.09 pt $  -0.46 t -0.08
+   EKZ REV ES MSS market, 2R                    intraday trend=counter                                       IS n   259 net  -0.73 pt $  -3.64 t -1.63 | OOS n   208 net  +0.67 pt $  +3.33 t  0.53
+   EKZ REV ES MSS market, 2R                    intraday trend=counter + daily trend=counter                 IS n   158 net  -0.27 pt $  -1.36 t -0.48 | OOS n   133 net  +0.35 pt $  +1.73 t  0.21
+   EKZ REV ES MSS market, liquidity             no filter                                                    IS n   395 net  -0.99 pt $  -4.93 t -3.49 | OOS n   288 net  -1.05 pt $  -5.23 t -1.04
+   EKZ REV ES MSS market, liquidity             daily trend=counter                                          IS n   236 net  -0.56 pt $  -2.81 t -1.52 | OOS n   176 net  -0.67 pt $  -3.36 t -0.49
+   EKZ REV ES MSS market, liquidity             daily trend=counter + level age=young                        IS n   182 net  -0.20 pt $  -1.01 t -0.47 | OOS n   126 net  +0.73 pt $  +3.66 t  0.46
+   EKZ REV ES MSS FVG limit, 2R                 no filter                                                    IS n   150 net  -0.97 pt $  -4.83 t -1.89 | OOS n   115 net  +1.44 pt $  +7.21 t  0.75
+   EKZ REV ES MSS FVG limit, 2R                 session=NY AM                                                IS n   150 net  -0.97 pt $  -4.83 t -1.89 | OOS n   114 net  +1.48 pt $  +7.39 t  0.77
+   EKZ REV ES MSS FVG limit, liquidity          no filter                                                    IS n   150 net  -1.07 pt $  -5.37 t -2.23 | OOS n   114 net  -0.65 pt $  -3.27 t -0.51
+   EKZ REV ES MSS FVG limit, liquidity          session=NY AM                                                IS n   150 net  -1.07 pt $  -5.37 t -2.23 | OOS n   113 net  -0.64 pt $  -3.18 t -0.49
+
+FINALISTS: 2 cells reach IS n ≥ 150, net > 0, t ≥ 3.0; top 2 go to OOS once:
+   E15 REV NQ X2 16:44                  side=lows (bullish SMT) + weekday=Tue + 4h trend=counter               IS n   237 net  +9.81 pt $ +19.62 t  3.27 | OOS n   208 net  -1.09 pt $  -2.18 t -0.08 → FAIL
+   E60 FOLLOW ES X2 16:44               VIX=mid + ATR regime=expanding + reclaim=no                            IS n   179 net  +4.00 pt $ +20.01 t  3.10 | OOS n   115 net  +2.85 pt $ +14.27 t  0.86 → FAIL
+
+ROUND 4a — single new layers (best context by IS t):
+   1h order block     touched  | ctx t≥2:  0/41 | E240 REV NQ X1 time                  IS n   130 net  +0.84 pt $  +1.67 t  0.59 | OOS n   117 net +10.40 pt $ +20.81 t  1.35
+   1h order block     none     | ctx t≥2:  0/64 | E60 FOLLOW NQ X2 16:44               IS n  1948 net  +0.25 pt $  +0.51 t  0.27 | OOS n  1626 net  +1.17 pt $  +2.34 t  0.26
+   ICT macro window   in       | ctx t≥2:  0/64 | E15 FOLLOW NQ X2 16:44               IS n  1152 net  +0.77 pt $  +1.53 t  0.77 | OOS n   933 net  -3.22 pt $  -6.45 t -0.79
+   ICT macro window   out      | ctx t≥2:  0/64 | E240 REV NQ X1 time                  IS n   740 net  +0.59 pt $  +1.18 t  0.84 | OOS n   577 net  -3.33 pt $  -6.66 t -0.92
+
+ROUND 4b — persistence baselines (no filter):
+   persist E15 REV NQ X1 time                   IS n  9460 net  -1.11 pt $  -2.22 t -10.91 | OOS n  8340 net  -1.16 pt $  -2.32 t -2.48
+   persist E15 REV NQ X2 16:44                  IS n  2189 net  -1.46 pt $  -2.92 t -1.53 | OOS n  1927 net  -0.38 pt $  -0.77 t -0.08
+   persist E15 REV NQ X3 2R                     IS n  9194 net  -1.04 pt $  -2.07 t -10.58 | OOS n  8194 net  -0.51 pt $  -1.01 t -1.11
+   persist E15 REV NQ X4 liquidity              IS n  9765 net  -1.03 pt $  -2.05 t -12.88 | OOS n  8646 net  -1.31 pt $  -2.62 t -3.55
+   persist E15 FOLLOW NQ X1 time                IS n  9460 net  -0.89 pt $  -1.78 t -8.77 | OOS n  8340 net  -0.84 pt $  -1.68 t -1.80
+   persist E15 FOLLOW NQ X2 16:44               IS n  2189 net  -0.54 pt $  -1.08 t -0.57 | OOS n  1927 net  -1.62 pt $  -3.23 t -0.34
+   persist E15 FOLLOW NQ X3 2R                  IS n  9740 net  -0.93 pt $  -1.86 t -11.06 | OOS n  8612 net  -0.50 pt $  -1.00 t -1.28
+   persist E15 FOLLOW NQ X4 liquidity           IS n 10724 net  -0.94 pt $  -1.88 t -17.25 | OOS n  9602 net  -1.36 pt $  -2.73 t -5.58
+   persist E15 REV ES X1 time                   IS n  9460 net  -0.74 pt $  -3.69 t -20.93 | OOS n  8340 net  -0.73 pt $  -3.64 t -7.21
+   persist E15 REV ES X2 16:44                  IS n  2189 net  -0.88 pt $  -4.41 t -2.62 | OOS n  1927 net  -0.10 pt $  -0.52 t -0.10
+   persist E15 REV ES X3 2R                     IS n  8995 net  -0.75 pt $  -3.77 t -20.27 | OOS n  8123 net  -0.74 pt $  -3.71 t -7.32
+   persist E15 REV ES X4 liquidity              IS n  9771 net  -0.75 pt $  -3.75 t -25.78 | OOS n  8684 net  -0.64 pt $  -3.21 t -7.62
+   persist E15 FOLLOW ES X1 time                IS n  9460 net  -0.66 pt $  -3.31 t -18.73 | OOS n  8340 net  -0.67 pt $  -3.36 t -6.65
+   persist E15 FOLLOW ES X2 16:44               IS n  2189 net  -0.52 pt $  -2.59 t -1.54 | OOS n  1927 net  -1.30 pt $  -6.48 t -1.25
+   persist E15 FOLLOW ES X3 2R                  IS n  9724 net  -0.73 pt $  -3.64 t -23.60 | OOS n  8662 net  -0.79 pt $  -3.93 t -9.22
+   persist E15 FOLLOW ES X4 liquidity           IS n 10651 net  -0.68 pt $  -3.38 t -32.23 | OOS n  9570 net  -0.80 pt $  -4.02 t -14.48
+   persist E60 REV NQ X1 time                   IS n  2604 net  -1.53 pt $  -3.05 t -5.09 | OOS n  2179 net  -1.69 pt $  -3.38 t -1.20
+   persist E60 REV NQ X2 16:44                  IS n  1640 net  -1.25 pt $  -2.49 t -1.28 | OOS n  1353 net  -3.26 pt $  -6.53 t -0.70
+   persist E60 REV NQ X3 2R                     IS n  2578 net  -1.07 pt $  -2.14 t -3.71 | OOS n  2135 net  +1.36 pt $  +2.73 t  0.93
+   persist E60 REV NQ X4 liquidity              IS n  2639 net  -1.05 pt $  -2.10 t -4.46 | OOS n  2210 net  +0.32 pt $  +0.65 t  0.24
+   persist E60 FOLLOW NQ X1 time                IS n  2604 net  -0.47 pt $  -0.95 t -1.58 | OOS n  2179 net  -0.31 pt $  -0.62 t -0.22
+   persist E60 FOLLOW NQ X2 16:44               IS n  1640 net  -0.75 pt $  -1.51 t -0.78 | OOS n  1353 net  +1.26 pt $  +2.53 t  0.27
+   persist E60 FOLLOW NQ X3 2R                  IS n  2621 net  -0.72 pt $  -1.45 t -2.57 | OOS n  2218 net  +1.09 pt $  +2.19 t  0.86
+   persist E60 FOLLOW NQ X4 liquidity           IS n  2732 net  -1.08 pt $  -2.16 t -5.83 | OOS n  2294 net  -1.53 pt $  -3.05 t -1.67
+   persist E60 REV ES X1 time                   IS n  2604 net  -0.83 pt $  -4.17 t -7.85 | OOS n  2179 net  -0.86 pt $  -4.30 t -2.74
+   persist E60 REV ES X2 16:44                  IS n  1640 net  -0.75 pt $  -3.73 t -2.21 | OOS n  1353 net  -0.95 pt $  -4.77 t -0.93
+   persist E60 REV ES X3 2R                     IS n  2546 net  -0.77 pt $  -3.85 t -7.08 | OOS n  2126 net  -0.63 pt $  -3.16 t -1.94
+   persist E60 REV ES X4 liquidity              IS n  2666 net  -0.76 pt $  -3.82 t -8.57 | OOS n  2201 net  -0.40 pt $  -2.02 t -1.28
+   persist E60 FOLLOW ES X1 time                IS n  2604 net  -0.57 pt $  -2.83 t -5.33 | OOS n  2179 net  -0.54 pt $  -2.70 t -1.72
+   persist E60 FOLLOW ES X2 16:44               IS n  1640 net  -0.65 pt $  -3.27 t -1.93 | OOS n  1353 net  -0.45 pt $  -2.23 t -0.43
+   persist E60 FOLLOW ES X3 2R                  IS n  2651 net  -0.53 pt $  -2.64 t -5.14 | OOS n  2215 net  -0.31 pt $  -1.54 t -1.06
+   persist E60 FOLLOW ES X4 liquidity           IS n  2752 net  -0.67 pt $  -3.33 t -9.60 | OOS n  2299 net  -0.63 pt $  -3.15 t -2.94
+   persist E240 REV NQ X1 time                  IS n   468 net  -1.59 pt $  -3.18 t -1.51 | OOS n   404 net  +2.02 pt $  +4.04 t  0.47
+   persist E240 REV NQ X2 16:44                 IS n   453 net  -3.57 pt $  -7.14 t -2.30 | OOS n   388 net  -4.00 pt $  -8.00 t -0.57
+   persist E240 REV NQ X3 2R                    IS n   477 net  -0.79 pt $  -1.58 t -0.77 | OOS n   409 net  +1.09 pt $  +2.18 t  0.24
+   persist E240 REV NQ X4 liquidity             IS n   477 net  -1.85 pt $  -3.70 t -2.11 | OOS n   409 net  +5.85 pt $ +11.70 t  1.25
+   persist E240 FOLLOW NQ X1 time               IS n   468 net  -0.41 pt $  -0.82 t -0.39 | OOS n   404 net  -4.02 pt $  -8.04 t -0.93
+   persist E240 FOLLOW NQ X2 16:44              IS n   453 net  +1.57 pt $  +3.14 t  1.01 | OOS n   388 net  +2.00 pt $  +4.00 t  0.29
+   persist E240 FOLLOW NQ X3 2R                 IS n   477 net  +0.25 pt $  +0.50 t  0.28 | OOS n   407 net  -2.91 pt $  -5.82 t -0.82
+   persist E240 FOLLOW NQ X4 liquidity          IS n   480 net  -0.03 pt $  -0.07 t -0.04 | OOS n   411 net  -2.65 pt $  -5.30 t -0.88
+   persist E240 REV ES X1 time                  IS n   468 net  -1.05 pt $  -5.24 t -2.89 | OOS n   404 net  +0.28 pt $  +1.42 t  0.29
+   persist E240 REV ES X2 16:44                 IS n   453 net  -1.82 pt $  -9.11 t -3.32 | OOS n   388 net  -1.48 pt $  -7.38 t -0.94
+   persist E240 REV ES X3 2R                    IS n   474 net  -0.60 pt $  -2.98 t -1.54 | OOS n   408 net  -0.20 pt $  -0.99 t -0.21
+   persist E240 REV ES X4 liquidity             IS n   474 net  -0.95 pt $  -4.75 t -2.70 | OOS n   405 net  +0.31 pt $  +1.56 t  0.31
+   persist E240 FOLLOW ES X1 time               IS n   468 net  -0.35 pt $  -1.76 t -0.97 | OOS n   404 net  -1.68 pt $  -8.42 t -1.73
+   persist E240 FOLLOW ES X2 16:44              IS n   453 net  +0.42 pt $  +2.11 t  0.77 | OOS n   388 net  +0.08 pt $  +0.38 t  0.05
+   persist E240 FOLLOW ES X3 2R                 IS n   475 net  -0.22 pt $  -1.11 t -0.70 | OOS n   409 net  -0.22 pt $  -1.11 t -0.26
+   persist E240 FOLLOW ES X4 liquidity          IS n   480 net  -0.59 pt $  -2.94 t -1.88 | OOS n   411 net  -0.54 pt $  -2.71 t -0.81
+   persist EKZ REV NQ X1 time                   IS n  1770 net  -0.76 pt $  -1.51 t -2.03 | OOS n  1504 net  -0.86 pt $  -1.73 t -0.45
+   persist EKZ REV NQ X2 16:44                  IS n  1575 net  -1.33 pt $  -2.65 t -1.41 | OOS n  1310 net  -2.46 pt $  -4.91 t -0.54
+   persist EKZ REV NQ X3 2R                     IS n  2224 net  -1.10 pt $  -2.21 t -5.49 | OOS n  1828 net  -0.20 pt $  -0.39 t -0.18
+   persist EKZ REV NQ X4 liquidity              IS n  2204 net  -1.06 pt $  -2.13 t -4.33 | OOS n  1800 net  -1.25 pt $  -2.50 t -0.94
+   persist EKZ FOLLOW NQ X1 time                IS n  1770 net  -1.24 pt $  -2.49 t -3.35 | OOS n  1504 net  -1.14 pt $  -2.27 t -0.60
+   persist EKZ FOLLOW NQ X2 16:44               IS n  1575 net  -0.67 pt $  -1.35 t -0.72 | OOS n  1310 net  +0.46 pt $  +0.91 t  0.10
+   persist EKZ FOLLOW NQ X3 2R                  IS n  2180 net  -1.16 pt $  -2.32 t -5.15 | OOS n  1811 net  -2.18 pt $  -4.37 t -1.81
+   persist EKZ FOLLOW NQ X4 liquidity           IS n  2311 net  -1.13 pt $  -2.26 t -9.70 | OOS n  1898 net  -2.62 pt $  -5.24 t -3.72
+   persist EKZ REV ES X1 time                   IS n  1770 net  -0.55 pt $  -2.76 t -4.58 | OOS n  1504 net  -0.55 pt $  -2.76 t -1.40
+   persist EKZ REV ES X2 16:44                  IS n  1575 net  -0.73 pt $  -3.65 t -2.24 | OOS n  1310 net  -0.45 pt $  -2.27 t -0.46
+   persist EKZ REV ES X3 2R                     IS n  2204 net  -0.77 pt $  -3.86 t -10.77 | OOS n  1820 net  -0.59 pt $  -2.96 t -2.49
+   persist EKZ REV ES X4 liquidity              IS n  2132 net  -0.83 pt $  -4.16 t -8.96 | OOS n  1766 net  -0.99 pt $  -4.97 t -3.69
+   persist EKZ FOLLOW ES X1 time                IS n  1770 net  -0.85 pt $  -4.24 t -7.02 | OOS n  1504 net  -0.85 pt $  -4.24 t -2.16
+   persist EKZ FOLLOW ES X2 16:44               IS n  1575 net  -0.67 pt $  -3.35 t -2.05 | OOS n  1310 net  -0.95 pt $  -4.73 t -0.95
+   persist EKZ FOLLOW ES X3 2R                  IS n  2191 net  -0.90 pt $  -4.49 t -11.71 | OOS n  1802 net  -0.52 pt $  -2.61 t -2.13
+   persist EKZ FOLLOW ES X4 liquidity           IS n  2235 net  -0.74 pt $  -3.72 t -13.22 | OOS n  1844 net  -0.72 pt $  -3.62 t -4.35
+
+ROUND 4 stacks — the 15 best by IS t:
+   E15 REV NQ X2 16:44                          side=lows (bullish SMT) + weekday=Tue + 4h trend=counter               IS n   237 net  +9.81 pt $ +19.62 t  3.27 | OOS n   208 net  -1.09 pt $  -2.18 t -0.08
+   E60 FOLLOW ES X2 16:44                       VIX=mid + ATR regime=expanding + reclaim=no                            IS n   179 net  +4.00 pt $ +20.01 t  3.10 | OOS n   115 net  +2.85 pt $ +14.27 t  0.86
+   E60 REV NQ X2 16:44                          weekday=Wed + sweeper=NQ sweeps + intraday trend=counter               IS n   284 net  +8.91 pt $ +17.82 t  3.00 | OOS n   208 net -11.70 pt $ -23.39 t -1.08
+   E15 FOLLOW NQ X2 16:44                       weekday=Fri + holder distance=near + intraday trend=aligned            IS n   416 net  +6.01 pt $ +12.02 t  2.97 | OOS n   356 net +11.05 pt $ +22.09 t  1.07
+   E15 FOLLOW ES X2 16:44                       weekday=Fri + holder distance=near + FOMC/NFP day=no                   IS n   331 net  +2.03 pt $ +10.13 t  2.81 | OOS n   289 net  -4.93 pt $ -24.64 t -1.79
+   EKZ REV ES X2 16:44                          weekday=Wed + ATR regime=contracting + equal lows/highs | level=ON     IS n   195 net  +2.11 pt $ +10.54 t  2.67 | OOS n   154 net  -0.97 pt $  -4.83 t -0.34
+   E15 FOLLOW NQ X2 16:44                       weekday=Fri + holder distance=near                                     IS n   432 net  +5.29 pt $ +10.58 t  2.66 | OOS n   377 net  +3.66 pt $  +7.32 t  0.36
+   persist EKZ FOLLOW ES X2 16:44               volume spike=no + HTF SMT stack=yes                                    IS n   166 net  +2.54 pt $ +12.69 t  2.56 | OOS n   171 net  -2.74 pt $ -13.68 t -1.16
+   EKZ REV NQ X2 16:44                          holder distance=near + side=lows (bullish SMT) + VIX=mid               IS n   221 net  +4.94 pt $  +9.87 t  2.50 | OOS n   171 net -12.26 pt $ -24.53 t -0.99
+   persist E15 FOLLOW ES X2 16:44               weekday=Fri + 4h trend=aligned                                         IS n   417 net  +1.68 pt $  +8.39 t  2.50 | OOS n   356 net  +2.35 pt $ +11.76 t  0.98
+   E15 REV ES X2 16:44                          side=lows (bullish SMT) + weekday=Thu + sweeper=ES sweeps              IS n   348 net  +1.71 pt $  +8.55 t  2.45 | OOS n   313 net  -1.22 pt $  -6.09 t -0.53
+   persist E60 FOLLOW NQ X2 16:44               HTF SMT stack=yes + 1h FVG=none                                        IS n   287 net  +4.82 pt $  +9.65 t  2.41 | OOS n   255 net +12.24 pt $ +24.48 t  1.26
+   E240 REV NQ X1 time                          sweeper=ES sweeps + VIX=low + FOMC/NFP day=no                          IS n   175 net  +3.30 pt $  +6.60 t  2.41 | OOS n    35 net +25.89 pt $ +51.77 t  2.49
+   E15 FOLLOW ES X2 16:44                       weekday=Fri + holder distance=near                                     IS n   432 net  +1.59 pt $  +7.96 t  2.35 | OOS n   377 net  -0.89 pt $  -4.43 t -0.37
+   EKZ REV NQ X1 time                           VIX=high + value area=inside + FOMC/NFP day=no                         IS n   250 net  +2.87 pt $  +5.75 t  2.35 | OOS n   391 net  +1.54 pt $  +3.07 t  0.37
+
+ROUND 4 FINALISTS: 0 new cells reach IS n ≥ 150, net > 0, t ≥ 3.0; top 0 go to OOS once:
+
+CLOSEST (post hoc, ranked by min(IS t, OOS t) over all 3926 cells — uses OOS, so it is a description, not a test):
+   E15 REV NQ MSS FVG limit, 2R         VIX=mid + ATR regime=expanding                                         IS n   174 net  +1.98 pt $  +3.96 t  1.96 | OOS n   119 net +10.21 pt $ +20.43 t  2.05
+   persist E240 FOLLOW NQ X2 16:44      side=highs (bearish SMT) + ICT macro window=out                        IS n   193 net  +5.37 pt $ +10.73 t  2.15 | OOS n   154 net +16.05 pt $ +32.11 t  1.55
+   E240 FOLLOW NQ X2 16:44              weekday=Fri + premium/discount=not                                     IS n   158 net  +3.88 pt $  +7.76 t  1.45 | OOS n   123 net +20.12 pt $ +40.24 t  1.62
+   E240 FOLLOW NQ X2 16:44              weekday=Fri + premium/discount=not + value area=outside                IS n   158 net  +3.88 pt $  +7.76 t  1.45 | OOS n   123 net +20.12 pt $ +40.24 t  1.62
+   E240 FOLLOW NQ X2 16:44              weekday=Fri + premium/discount=not                                     IS n   158 net  +3.88 pt $  +7.76 t  1.45 | OOS n   123 net +20.12 pt $ +40.24 t  1.62
+
+WORKED EXAMPLES (raw contract prices = Databento price − roll offset; U26 window first):
+  [E15 REV NQ X2 16:44] side=lows (bullish SMT) + weekday=Tue + 4h trend=counter | 0.53 trades/week OOS
+     • 15m candle 2026-06-22 21:30: ESU2026 ES low 7521.00 beyond its 15m swing low (candle 2026-06-22 20:15) low 7522.00; NQU2026 NQ low 30465.50 held vs 30461.25. Trade LONG NQU2026 from 2026-06-22 21:45 at 30471.25 → exit 2026-06-23 16:44 at 29730.00: -741.25 pts gross, -742.25 net = $-1484.50 per micro.
+     • 15m candle 2026-07-06 19:15: NQU2026 NQ low 29872.75 beyond its 15m swing low (candle 2026-07-06 13:30) low 29882.25; ESU2026 ES low 7591.75 held vs 7575.25. Trade LONG NQU2026 from 2026-07-06 19:30 at 29897.25 → exit 2026-07-07 16:44 at 29416.25: -481.00 pts gross, -482.00 net = $-964.00 per micro.
+  [E60 FOLLOW ES X2 16:44] VIX=mid + ATR regime=expanding + reclaim=no | 0.30 trades/week OOS
+     • 1h candle 2026-06-16 11:00: NQU2026 NQ low 30407.75 beyond its 1h swing low (candle 2026-06-15 05:00) low 30506.75; ESU2026 ES low 7599.00 held vs 7583.75. Trade SHORT ESU2026 from 2026-06-16 12:00 at 7609.75 → exit 2026-06-16 16:44 at 7584.75: +25.00 pts gross, +24.30 net = $+121.50 per micro.
+     • 1h candle 2026-06-17 10:00: ESU2026 ES low 7560.50 beyond its 1h swing low (candle 2026-06-16 16:00) low 7578.00; NQU2026 NQ low 30284.75 held vs 30272.25. Trade SHORT ESU2026 from 2026-06-17 11:00 at 7572.25 → exit 2026-06-17 16:44 at 7511.50: +60.75 pts gross, +60.05 net = $+300.25 per micro.
+     • 1h candle 2026-06-18 20:00: NQU2026 NQ low 30628.00 beyond its 1h swing low (candle 2026-06-18 15:00) low 30645.25; ESU2026 ES low 7556.00 held vs 7549.00. Trade SHORT ESU2026 from 2026-06-18 21:00 at 7558.25 → exit 2026-06-19 12:59 at 7556.25: +2.00 pts gross, +1.30 net = $+6.50 per micro.
+  [E15 REV NQ MSS FVG limit, 2R] VIX=mid + ATR regime=expanding | 0.31 trades/week OOS
+     • 15m candle 2026-06-16 03:15: ESU2026 ES high 7627.75 beyond its 15m swing high (candle 2026-06-15 23:30) high 7627.50; NQU2026 NQ high 30843.25 held vs 30860.00. Trade SHORT NQU2026 from 2026-06-16 03:53 at 30832.50 → exit 2026-06-16 04:04 at 30860.25: -27.75 pts gross, -28.75 net = $-57.50 per micro.
+     • 15m candle 2026-06-16 05:45: ESU2026 ES low 7618.75 beyond its 15m swing low (candle 2026-06-16 03:45) low 7620.25; NQU2026 NQ low 30863.25 held vs 30808.00. Trade LONG NQU2026 from 2026-06-16 06:52 at 30913.50 → exit 2026-06-16 09:07 at 30807.75: -105.75 pts gross, -106.75 net = $-213.50 per micro.
+     • 15m candle 2026-06-17 04:00: NQU2026 NQ high 30584.50 beyond its 15m swing high (candle 2026-06-17 03:00) high 30579.75; ESU2026 ES high 7608.25 held vs 7612.50. Trade SHORT NQU2026 from 2026-06-17 05:04 at 30525.25 → exit 2026-06-17 07:55 at 30406.25: +119.00 pts gross, +118.00 net = $+236.00 per micro.
+written results/smt_V.json (30.9s)

@@ -17,6 +17,7 @@ pub mod pair;
 pub mod prop;
 pub mod sim;
 pub mod smt;
+pub mod smtx;
 pub mod studies;
 pub mod trend;
 

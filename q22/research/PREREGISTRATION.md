@@ -1889,3 +1889,234 @@ sessions):**
    levels, prior-day levels and ICT session liquidity):* **NQ/ES divergence contains no
    directional information that survives costs.** Same root cause as R/S/T: NQ and ES are one
    premium with noise between them.
+
+## Addendum V — confirmation layers on top of SMT divergences: a fixed, mechanical search (written 2026-12-15, before any V result was computed)
+
+**Request.** Starting from T and U (raw divergences carry no direction), add confirmation layers or
+complementary patterns, and iterate until one combination passes. **Pass (owner's gate):** net per
+trade > 0 **and t ≥ 3.0 in both** IS 2010-06 → 2018 and OOS 2019 → 2026-07, costs included.
+
+**Guard against manufacturing an edge.** Stacking filters until something passes is how false
+edges are made. So:
+* the whole search below is fixed **now** and runs mechanically in one pass;
+* selection uses **IS only**;
+* at most **10 finalists** are looked at OOS;
+* OOS numbers of every other cell are printed only at the end, for transparency, and select
+  nothing.
+* With t ≥ 3.0 required OOS (one-sided p ≈ 0.0013 per look), the chance that one of 10 null
+  finalists passes is about 1.3%.
+* Anything tried after this run, having seen OOS, is labelled exploratory and cannot pass.
+
+**Base events** (both sweepers, lows and highs):
+* **E15 / E60 / E240:** swing-point SMT on 15m / 1h / 4h bars, definition T-SW.
+* **EKZ:** first killzone SMT at PD / ON / Asia / London levels, definition U.
+* Decision at the close of the event bar; entry at the next 1-minute open.
+
+**Contexts:** base (4) × traded instrument (NQ = MNQ, ES = MES) × direction (REV, FOLLOW) ×
+exit (4) = **64**.
+
+**Exits:**
+* **X1 time:** E15 60m, E60 120m, E240 240m, EKZ 60m.
+* **X2:** end of session (16:44 ET).
+* **X3:** stop 1 tick beyond the traded instrument's event-bar extreme on the losing side (at
+  least 0.03 × daily ATR away); target 2R; time cap 16:44.
+* **X4:** same stop, target the "opposite liquidity" of the traded instrument since the reference
+  formed (REV long: highest high since the reference start; FOLLOW short after a low divergence:
+  lowest low since the reference start − 1 tick; mirrored for highs). Time cap 16:44. No trade if
+  the target is not beyond entry.
+* Stop and target are checked on 1-minute bars; if both fall in the same minute, the stop counts.
+* Non-overlapping trades within a context.
+* **Costs per round trip:** MNQ 1.0 pt ($2.00), MES 0.7 pt ($3.50). Results in points and $ per
+  micro contract.
+
+**Confirmation layers** (all causal, known at the decision time; "aligned" is relative to the
+trade direction):
+
+| # | Layer | Values |
+|---|---|---|
+| 1 | Sweeper | ES / NQ |
+| 2 | Side | lows / highs |
+| 3 | HTF trend: price vs EMA20 of completed 4h closes | aligned / counter |
+| 4 | Daily trend: price vs SMA20 of prior session closes | aligned / counter |
+| 5 | Intraday trend: price vs the session's 18:00 open | aligned / counter |
+| 6 | Volume: sweeper's event-bar volume ≥ 1.5 × its 20-bar average | yes / no |
+| 7 | Volume profile: sweeper's extreme outside the previous RTH value area (70%, 1-tick bins, volume spread evenly over each minute's range) | outside / inside |
+| 8 | VIX prior close, IS terciles | low / mid / high |
+| 9 | Daily ATR(14) vs its 60-session median | expanding / contracting |
+| 10 | Session of entry: Asia 18:00–02:00, London 02:00–08:30, NY AM 08:30–11:00, lunch 11:00–13:30, PM 13:30–16:44 | 5 |
+| 11 | Weekday | Mon–Fri |
+| 12 | Premium/discount vs the previous session's range (long in the lower half, short in the upper half) | aligned / not |
+| 13 | Unfilled 1h FVG of the trade direction (formed in the last 5 sessions) touched by the event bar | yes / no |
+| 14 | Sweeper excess beyond its level, in TF ATR, split at the IS median | small / large |
+| 15 | Holder distance from its level, in TF ATR, split at the IS median | near / far |
+| 16 | Level age (bars since the swing / level formed), split at the IS median | young / old |
+| 17 | Swing bases: equal lows/highs (another sweeper swing within 0.1 TF ATR in the prior 64 bars). EKZ: level type PD / ON / AS / LO | 2 / 4 |
+| 18 | Reclaim (sweeper's event bar closes back inside) | yes / no |
+| 19 | FOMC or NFP session | yes / no |
+| 20 | Multi-timeframe stack: a same-side SMT on the next higher TF (E15 ← 1h within 4h; E60 ← 4h within 8h; E240 ← daily within 2 sessions; EKZ ← 15m within 60 min) | yes / no |
+
+**Round 1 (single layers):** every context × every layer value (about 3,000 cells).
+
+**Round 2 (stacking):** in each context, a greedy search.
+* Start unfiltered. At each depth add the layer value that maximises IS net t, keeping
+  IS n ≥ 150 non-overlapping trades.
+* Depth 1 to 3. Each depth's best is recorded.
+
+**Round 3 (ICT entry model, REV only):** after the divergence, wait up to 12 lower-timeframe bars
+(E15 → 5m, E60 → 15m, E240 → 1h, EKZ → 1m) for a market-structure shift on the traded instrument.
+* **MSS:** an LTF close beyond the extreme of the 6 LTF bars ending at the event bar, with
+  displacement: the MSS bar's range ≥ 1.5 × the mean of the 20 prior LTF ranges.
+* The sweep extreme must not be exceeded before the MSS.
+* **Entries:**
+  * A = market at the next minute after the MSS bar.
+  * B = limit at the MSS FVG's near edge (candle 1 high for longs), if a 3-candle FVG forms
+    around the MSS bar. It waits up to 12 LTF bars.
+* **Stop:** 1 tick beyond the sweep extreme of the traded instrument (at least 0.03 × daily ATR).
+* **Targets:** 2R, or opposite liquidity as X4. Time cap 16:44.
+* 4 bases × 2 instruments × 2 entries × 2 targets = **32 contexts**. Each runs unfiltered, plus
+  greedy stacking to depth 2.
+
+**Finalists:**
+* All cells from rounds 1–3 with IS n ≥ 150, IS net > 0 and IS t ≥ 3.0.
+* Ranked by IS t, top 10 (at most) go to OOS once.
+* **PASS:** OOS net > 0 and OOS t ≥ 3.0.
+
+**Report:**
+* The table of layers with per-trade net (pts and $ per micro) and t.
+* For each finalist: worked examples with exact times and raw prices. U26 contracts
+  (2026-06-16 → 07-09) where available; else the then-front contract's raw prices
+  (Panama − offset), with its symbol.
+* The frequency per week.
+* A 5-whys on the final result. If none passes, the closest result, ranked by min(IS t, OOS t).
+
+### Addendum V, rounds 1–3 — result (2026-12-15), `q22 smt-layers` → `results/smt_V.{txt,json}`
+
+**Events:**
+
+| Base | Events | Per week IS | Per week OOS |
+|---|---|---|---|
+| E15 | 32,186 | 38.9 | 38.7 |
+| E60 | 8,331 | 10.5 | 9.6 |
+| E240 | 2,010 | 2.6 | 2.2 |
+| EKZ | 6,726 | 8.5 | 7.7 |
+
+3,295 cells were evaluated. VIX IS terciles: 13.57 / 17.47.
+
+**Baselines (no filter):** 58 of 64 contexts are net-negative IS. Typical net is −$2 to −$4 per micro
+contract, at t −3 to −46.
+
+**Round 1 (single layers):** across 54 layer values × 64 contexts, **one** cell reaches IS t ≥ 2:
+Friday, E15 FOLLOW NQ X2, t 2.12 IS, −0.49 OOS. No layer value is helpful in more than 1 context
+of 64.
+
+**Round 2 (greedy stacks to depth 3):** the best IS t is 3.27.
+
+**Round 3 (ICT MSS entry model):**
+* No unfiltered context is significantly positive IS. The best are E60 REV NQ MSS-FVG 2R
+  (+$2.54, t 1.17) and E240 REV NQ MSS market 2R (+$1.05, t 0.26).
+* Stacks reach at most IS t 2.38.
+
+**Finalists (IS n ≥ 150, net > 0, t ≥ 3.0): 2 of 3,295 → OOS once:**
+
+| Finalist | IS net (t) | OOS net (t) | Verdict |
+|---|---|---|---|
+| E15 REV NQ X2, lows + Tuesday + 4h trend counter | +$19.62 (3.27) | −$2.18 (−0.08) | **FAIL** |
+| E60 FOLLOW ES X2, VIX mid + ATR expanding + no reclaim | +$20.01 (3.10) | +$14.27 (0.86) | **FAIL** |
+
+**Closest (post hoc, uses OOS, a description only):** E240 FOLLOW NQ X2 + Friday + P/D not aligned,
+IS +$7.76 (t 1.45) and OOS +$40.24 (t 1.62).
+
+**Note on the null:** the maximum IS t expected from about 3,300 correlated tries under no edge is
+around 3.5. The observed 3.27 is what luck alone produces, and neither finalist replicates.
+
+## Addendum V, round 4 — layers from the owner's list not yet tested (written 2026-12-15, before any round-4 result was computed)
+
+**What's left untested.** The owner listed order blocks and "distance/duration between the two
+breaks". Rounds 1–3 tested FVGs (not order blocks) and static distances (excess, holder distance,
+level age), but not *persistence*. ICT "macro" windows refine the killzone timing. Round 4 adds
+them under the same gate.
+* Its OOS looks are counted on top of rounds 1–3: at most 10 more.
+* Combined false-pass risk for 20 null looks at t ≥ 3.0 is about 2.7%.
+
+**New layers:**
+* **21 — Order block (1h, traded instrument, formed in the last 5 sessions, first retest):**
+  * Bullish OB = a down-close 1h candle followed by a 1h candle that closes above its high with
+    range ≥ 1.0 × the mean of the 20 prior 1h ranges. Zone = [low, high] of the down candle.
+  * Not touched since formation until the event bar, which trades into it (low ≤ zone top).
+    Bearish mirrored.
+  * Aligned with the trade direction: touched / none.
+* **22 — ICT macro window** for the entry minute: 08:50–09:10, 09:50–10:10, 10:50–11:10,
+  13:10–13:40, 15:15–15:45 ET. Values: in / out.
+
+**New entry family — persistence ("duration"):** the divergence must still hold one event-TF candle
+later.
+* The holder has not broken its level by the close of the next candle: next 15m/1h/4h candle;
+  next 5m candle for EKZ, same session.
+* Entry at the next minute after that candle. The stop uses the extremes of both candles.
+  Features are recomputed at the new decision time.
+
+**Search:**
+* **4a:** the 64 original contexts.
+  * Single layers 21 and 22 (all values).
+  * Greedy stacks to depth 3 over all 22 layers. A stack identical to a rounds 1–3 cell is
+    skipped.
+* **4b:** the 64 persistence contexts (4 bases × 2 instruments × 2 directions × 4 exits).
+  * Unfiltered, plus greedy stacks to depth 2 over all 22 layers.
+* **Selection:** IS only, n ≥ 150 non-overlapping trades.
+* **Finalists:** IS net > 0 and t ≥ 3.0, top 10 by IS t → OOS once.
+* **PASS:** OOS net > 0 and t ≥ 3.0.
+
+### Addendum V, round 4 — result (2026-12-16), same run (`results/smt_V.{txt,json}`, 3,926 cells in total)
+
+**Round 4a — new single layers (best context by IS t):**
+
+| Layer value | Best context | IS net (t) | OOS net (t) |
+|---|---|---|---|
+| Order block touched | E240 REV NQ X1 | +$1.67 (0.59) | +$20.81 (1.35) |
+| Order block none | | (0.27) | |
+| Macro window in | | (0.77) | |
+| Macro window out | | (0.84) | |
+
+* No context reaches IS t ≥ 2 with any new value.
+* Greedy stacks over all 22 layers end at the same stacks as round 2: the new layers are never
+  the best addition.
+
+**Round 4b — persistence (the divergence still holds one candle later):**
+* All 64 unfiltered contexts are between −$9.11 and +$3.14 per micro IS, and none is significant.
+* The best persistence stack reaches IS t 2.56.
+
+**Round-4 finalists: 0 new cells reach IS t ≥ 3.0, so no OOS look.**
+
+**Total over Addendum V: 3,926 cells, 2 finalists, 0 passes.**
+
+**Closest (post hoc, uses OOS, a description only):** E15 REV NQ, ICT MSS entry with an FVG limit, 2R
+target, VIX mid + daily ATR expanding.
+* IS: n 174, +1.98 pt ($3.96), t 1.96.
+* OOS: n 119, +10.21 pt ($20.43), t 2.05.
+* 0.31 trades a week.
+* It fails t ≥ 3 in both periods, and choosing it used OOS.
+
+**Example check.** The worked examples were checked against the raw outright contracts in
+`NQ DATA/` and `ES DATA/` (NQU6/ESU6); candle extremes, swing levels, entry, stop and target fills
+all match to the tick. Examples whose reference swing formed before the 2026-06-16 roll print
+roll-adjusted (Panama) reference levels and are not exact on a U26 chart. Only fully-U26 examples
+are quoted in the report.
+
+**5 whys — why no confirmation layer turns SMT into an edge:**
+1. *Why did nothing pass?* The two best IS results (t 3.27 and 3.10, both three-filter stacks) are
+   what luck produces from about 3,900 tries (expected maximum ≈ 3.5). Out of sample they give
+   t −0.08 and 0.86.
+2. *Why do layers not create direction?* After a divergence the next move is roughly symmetric
+   (T, D-T1). Filtering a symmetric distribution by features unrelated to its sign selects random
+   subsets, whose IS winners are noise.
+3. *Why are trend, volatility, time, volume, FVG, order blocks, persistence and liquidity levels
+   unrelated to the sign?* They are all computed from the same public NQ/ES prices and volumes, at
+   horizons where these markets are close to a martingale after costs. Gross R is about 0 across
+   D, T, U, the factory and here.
+4. *Why do stacked confluences look convincing on charts?* With 3–4 conditions there is always a
+   recent streak of winners somewhere. The large losers are forgotten (finalist 1's OOS example:
+   −742 points in one trade).
+5. *Root cause:* **the divergence carries no directional information, and conditions built from
+   the same public price data cannot add any.** Stacking them multiplies the chances of a lucky
+   in-sample fit, not the edge. A real edge needs information that is not already in NQ/ES prices
+   (order flow, options positioning, other markets) or a structural cost advantage.

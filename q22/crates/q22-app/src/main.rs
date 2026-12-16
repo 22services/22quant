@@ -263,6 +263,17 @@ enum Cmd {
         #[arg(long, default_value = "results/smt_U.json")]
         out: PathBuf,
     },
+    /// Addendum V: confirmation layers on top of SMT divergences (fixed mechanical search).
+    SmtLayers {
+        #[arg(long, default_value = "data/databento/NQ_c1_1m.csv")]
+        nq: PathBuf,
+        #[arg(long, default_value = "data/databento/ES_c1_1m.csv")]
+        es: PathBuf,
+        #[arg(long, default_value = "data/markets")]
+        data: PathBuf,
+        #[arg(long, default_value = "results/smt_V.json")]
+        out: PathBuf,
+    },
     /// Prop-firm objective: LucidFlex EV per evaluation of prop-compatible books (Addendum L).
     Prop {
         #[arg(long, default_value = "data/markets")]
@@ -1313,6 +1324,367 @@ fn smt_u_cli(nq: &std::path::Path, es: &std::path::Path, out: &std::path::Path) 
     Ok(())
 }
 
+#[derive(Clone)]
+struct Cell {
+    round: u8,
+    base: usize,
+    x: usize,
+    dir: usize,
+    /// rounds 1–2: exit 0..3; round 3: entry * 2 + target
+    model: usize,
+    filters: Vec<(usize, u8)>,
+    is: q22_research::smtx::St,
+    oos: q22_research::smtx::St,
+}
+
+fn smt_layers_cli(nq: &std::path::Path, es: &std::path::Path, data: &std::path::Path, out: &std::path::Path) -> Result<()> {
+    use q22_research::smt as sm;
+    use q22_research::smtx as sx;
+    let d = |y, m, dd| NaiveDate::from_ymd_opt(y, m, dd).unwrap();
+    let (is0, is1, oos0, oos1) = (d(2010, 6, 7), d(2018, 12, 31), d(2019, 1, 2), d(2026, 7, 9));
+    let t0 = std::time::Instant::now();
+    let p = load_pair(nq, es, "contract")?;
+    let ex = sx::extras(&p, nq, es)?;
+    let pv = sx::prefix_vol(&ex);
+    let flat = sm::flat_index(&p);
+    let bar_of = |b: &[sm::Bar]| -> Vec<u32> {
+        let mut v = vec![0u32; p.ts.len()];
+        for (k, bb) in b.iter().enumerate() {
+            for slot in v.iter_mut().take(bb.last + 1).skip(bb.first) {
+                *slot = k as u32;
+            }
+        }
+        v
+    };
+    let (b5, b15, b60, b240, bd) = (sm::bars(&p, 5), sm::bars(&p, 15), sm::bars(&p, 60), sm::bars(&p, 240), sm::bars(&p, 0));
+    let (a5, a15, a60, a240, ad) = (sm::atr(&b5), sm::atr(&b15), sm::atr(&b60), sm::atr(&b240), sm::atr(&bd));
+    let (o5, o15, o60) = (bar_of(&b5), bar_of(&b15), bar_of(&b60));
+    // 1-minute "bars" for the EKZ entry model (LTF = 1m)
+    let b1: Vec<sm::Bar> = (0..p.ts.len()).map(|i| sm::Bar { day: p.day_of[i], first: i, last: i, h: [p.px[0][i].h, p.px[1][i].h], l: [p.px[0][i].l, p.px[1][i].l], c: [p.px[0][i].c, p.px[1][i].c] }).collect();
+    let o1: Vec<u32> = (0..p.ts.len() as u32).collect();
+    let evs = [sx::swing_events(&p, &b15, &a15, &pv, 0), sx::swing_events(&p, &b60, &a60, &pv, 1), sx::swing_events(&p, &b240, &a240, &pv, 2), sx::killzone_events(&p, &b5, &a5, &o5, &pv)];
+    let evd = sx::swing_events(&p, &bd, &ad, &pv, 9);
+    let htf = |v: &[sx::Ev]| -> Vec<(usize, i8)> {
+        let mut h: Vec<(usize, i8)> = v.iter().map(|e| (e.dec, e.side)).collect();
+        h.sort();
+        h
+    };
+    let htfs = [(htf(&evs[1]), 240i64), (htf(&evs[2]), 480), (htf(&evd), 4320), (htf(&evs[0]), 60)];
+    let vix = q22_research::prop::load_daily(&data.join("VIX.csv"))?;
+    let mut iv: Vec<f64> = p.days.iter().filter(|x| x.date >= is0 && x.date <= is1).filter_map(|x| q22_research::prop::prior(&vix, x.date)).collect();
+    iv.sort_by(|a, b| a.partial_cmp(b).unwrap());
+    let vt = (iv[iv.len() / 3], iv[2 * iv.len() / 3]);
+    let cal = q22_research::factory::events(&p);
+    let va = sx::value_areas(&p, &ex);
+    let feats: Vec<Vec<sx::Feat>> = (0..4).map(|k| sx::features(&p, &ex, &evs[k], &b240, &b60, &va, &vix, &cal, &htfs[k].0, htfs[k].1)).collect();
+    let meds: Vec<sx::Medians> = (0..4).map(|k| sx::medians(&evs[k], &p, is1)).collect();
+    let outs: Vec<Vec<sx::Out>> = (0..4).map(|k| sx::outcomes(&p, &evs[k], &flat)).collect();
+    let mss: Vec<Vec<sx::Out>> = vec![sx::mss_outcomes(&p, &evs[0], &flat, &b5, &o5), sx::mss_outcomes(&p, &evs[1], &flat, &b15, &o15), sx::mss_outcomes(&p, &evs[2], &flat, &b60, &o60), sx::mss_outcomes(&p, &evs[3], &flat, &b1, &o1)];
+    drop(b1);
+    // round 4b: persistence events (divergence still holding one event-TF candle later)
+    let b240_of = bar_of(&b240);
+    let evp = [sx::persist(&p, &evs[0], &b15, &o15), sx::persist(&p, &evs[1], &b60, &o60), sx::persist(&p, &evs[2], &b240, &b240_of), sx::persist(&p, &evs[3], &b5, &o5)];
+    let feats_p: Vec<Vec<sx::Feat>> = (0..4).map(|k| sx::features(&p, &ex, &evp[k], &b240, &b60, &va, &vix, &cal, &htfs[k].0, htfs[k].1)).collect();
+    let outs_p: Vec<Vec<sx::Out>> = (0..4).map(|k| sx::outcomes(&p, &evp[k], &flat)).collect();
+    println!("prepared in {:.1}s; VIX IS terciles {:.2} / {:.2}", t0.elapsed().as_secs_f64(), vt.0, vt.1);
+    let weeks = |a: NaiveDate, b: NaiveDate| p.days.iter().filter(|x| x.date >= a && x.date <= b).count() as f64 / 5.0;
+    let (wk_is, wk_oos) = (weeks(is0, is1), weeks(oos0, oos1));
+    for k in 0..4 {
+        let n_is = evs[k].iter().filter(|e| p.days[e.day].date <= is1).count();
+        println!("   {:<5} {:>6} events ({:.1}/week IS, {:.1}/week OOS)", sx::BASES[k], evs[k].len(), n_is as f64 / wk_is, (evs[k].len() - n_is) as f64 / wk_oos);
+    }
+    let names = ["NQ", "ES"];
+    let dirs = ["REV", "FOLLOW"];
+    let models3 = ["MSS market, 2R", "MSS market, liquidity", "MSS FVG limit, 2R", "MSS FVG limit, liquidity"];
+    // evaluation of one cell
+    let eval = |round: u8, base: usize, x: usize, dir: usize, model: usize, filters: &[(usize, u8)]| -> (Cell, Vec<sx::Trade>) {
+        let ev: &Vec<sx::Ev> = if round == 5 { &evp[base] } else { &evs[base] };
+        let f = if round == 5 { &feats_p[base] } else { &feats[base] };
+        let slot = |i: usize| if round == 3 { ((i * 2 + x) * 2 + model / 2) * 2 + model % 2 } else { ((i * 2 + x) * 2 + dir) * 4 + model };
+        let side = |i: usize| if dir == 0 { -(ev[i].side as f64) } else { ev[i].side as f64 };
+        let keep = |i: usize| filters.iter().all(|(l, v)| sx::layer_value(*l, &ev[i], &f[i], x, side(i), &meds[base], vt) == *v);
+        let o = if round == 3 { &mss[base] } else if round == 5 { &outs_p[base] } else { &outs[base] };
+        let tr = sx::trades(&p, ev, o, &slot, &keep);
+        let c = Cell { round, base, x, dir, model, filters: filters.to_vec(), is: sx::st(&tr, x, is0, is1), oos: sx::st(&tr, x, oos0, oos1) };
+        (c, tr)
+    };
+    let mut cells: Vec<Cell> = vec![];
+    // ROUNDS 1 & 2
+    for base in 0..4 {
+        for x in 0..2 {
+            for dir in 0..2 {
+                for exit in 0..4 {
+                    cells.push(eval(1, base, x, dir, exit, &[]).0);
+                    for (l, (_, vals)) in sx::LAYERS.iter().enumerate().take(20) {
+                        for v in 0..vals.len() as u8 {
+                            let c = eval(1, base, x, dir, exit, &[(l, v)]).0;
+                            if c.is.n > 0 || c.oos.n > 0 {
+                                cells.push(c);
+                            }
+                        }
+                    }
+                    // greedy stacking, depth 1..3, IS only
+                    let mut cur: Vec<(usize, u8)> = vec![];
+                    for _depth in 0..3 {
+                        let mut best: Option<Cell> = None;
+                        for (l, (_, vals)) in sx::LAYERS.iter().enumerate().take(20) {
+                            if cur.iter().any(|c| c.0 == l) {
+                                continue;
+                            }
+                            for v in 0..vals.len() as u8 {
+                                let mut fl = cur.clone();
+                                fl.push((l, v));
+                                let c = eval(2, base, x, dir, exit, &fl).0;
+                                if c.is.n >= 150 && best.as_ref().map_or(true, |b| c.is.t > b.is.t) {
+                                    best = Some(c);
+                                }
+                            }
+                        }
+                        let Some(b) = best else { break };
+                        cur = b.filters.clone();
+                        cells.push(b);
+                    }
+                }
+            }
+        }
+    }
+    // ROUND 3: ICT entry model (REV), unfiltered + greedy depth 2
+    for base in 0..4 {
+        for x in 0..2 {
+            for model in 0..4 {
+                cells.push(eval(3, base, x, 0, model, &[]).0);
+                let mut cur: Vec<(usize, u8)> = vec![];
+                for _depth in 0..2 {
+                    let mut best: Option<Cell> = None;
+                    for (l, (_, vals)) in sx::LAYERS.iter().enumerate().take(20) {
+                        if cur.iter().any(|c| c.0 == l) {
+                            continue;
+                        }
+                        for v in 0..vals.len() as u8 {
+                            let mut fl = cur.clone();
+                            fl.push((l, v));
+                            let c = eval(3, base, x, 0, model, &fl).0;
+                            if c.is.n >= 150 && best.as_ref().map_or(true, |b| c.is.t > b.is.t) {
+                                best = Some(c);
+                            }
+                        }
+                    }
+                    let Some(b) = best else { break };
+                    cur = b.filters.clone();
+                    cells.push(b);
+                }
+            }
+        }
+    }
+    let key = |c: &Cell| {
+        let mut f = c.filters.clone();
+        f.sort();
+        format!("{} {} {} {} {} {:?}", match c.round { 3 => "mss", 5 => "persist", _ => "std" }, c.base, c.x, c.dir, c.model, f)
+    };
+    let old_keys: std::collections::BTreeSet<String> = cells.iter().map(key).collect();
+    // ROUND 4a: layers 21–22 on the 64 original contexts + greedy stacks over all 22 layers (depth 3)
+    for base in 0..4 {
+        for x in 0..2 {
+            for dir in 0..2 {
+                for exit in 0..4 {
+                    for l in 20..22usize {
+                        for v in 0..2u8 {
+                            let c = eval(4, base, x, dir, exit, &[(l, v)]).0;
+                            if c.is.n > 0 || c.oos.n > 0 {
+                                cells.push(c);
+                            }
+                        }
+                    }
+                    let mut cur: Vec<(usize, u8)> = vec![];
+                    for _depth in 0..3 {
+                        let mut best: Option<Cell> = None;
+                        for (l, (_, vals)) in sx::LAYERS.iter().enumerate() {
+                            if cur.iter().any(|c| c.0 == l) {
+                                continue;
+                            }
+                            for v in 0..vals.len() as u8 {
+                                let mut fl = cur.clone();
+                                fl.push((l, v));
+                                let c = eval(4, base, x, dir, exit, &fl).0;
+                                if c.is.n >= 150 && best.as_ref().map_or(true, |b| c.is.t > b.is.t) {
+                                    best = Some(c);
+                                }
+                            }
+                        }
+                        let Some(b) = best else { break };
+                        cur = b.filters.clone();
+                        cells.push(b);
+                    }
+                }
+            }
+        }
+    }
+    // ROUND 4b: persistence entry, unfiltered + greedy stacks over all 22 layers (depth 2)
+    for base in 0..4 {
+        for x in 0..2 {
+            for dir in 0..2 {
+                for exit in 0..4 {
+                    cells.push(eval(5, base, x, dir, exit, &[]).0);
+                    let mut cur: Vec<(usize, u8)> = vec![];
+                    for _depth in 0..2 {
+                        let mut best: Option<Cell> = None;
+                        for (l, (_, vals)) in sx::LAYERS.iter().enumerate() {
+                            if cur.iter().any(|c| c.0 == l) {
+                                continue;
+                            }
+                            for v in 0..vals.len() as u8 {
+                                let mut fl = cur.clone();
+                                fl.push((l, v));
+                                let c = eval(5, base, x, dir, exit, &fl).0;
+                                if c.is.n >= 150 && best.as_ref().map_or(true, |b| c.is.t > b.is.t) {
+                                    best = Some(c);
+                                }
+                            }
+                        }
+                        let Some(b) = best else { break };
+                        cur = b.filters.clone();
+                        cells.push(b);
+                    }
+                }
+            }
+        }
+    }
+    println!("evaluated {} cells in {:.1}s ({} in rounds 1–3)", cells.len(), t0.elapsed().as_secs_f64(), old_keys.len());
+    let fdesc = |fl: &[(usize, u8)]| if fl.is_empty() { "no filter".to_string() } else { fl.iter().map(|(l, v)| format!("{}={}", sx::LAYERS[*l].0, sx::LAYERS[*l].1[*v as usize])).collect::<Vec<_>>().join(" + ") };
+    let cdesc = |c: &Cell| format!("{}{} {} {} {}", if c.round == 5 { "persist " } else { "" }, sx::BASES[c.base], if c.round == 3 { "REV" } else { dirs[c.dir] }, names[c.x], if c.round == 3 { models3[c.model] } else { sx::EXITS[c.model] });
+    let stl = |s: &sx::St| format!("n {:>5} net {:>+6.2} pt ${:>+7.2} t {:>5.2}", s.n, s.net, s.usd, s.t);
+    // unfiltered baselines
+    println!("\nBASELINES (no filter), per context — IS | OOS:");
+    for c in cells.iter().filter(|c| c.filters.is_empty() && (c.round == 1 || c.round == 3)) {
+        println!("   {:<36} IS {} | OOS {}", cdesc(c), stl(&c.is), stl(&c.oos));
+    }
+    // LAYER TABLE (round 1): per layer value, best context by IS t
+    println!("\nLAYER TABLE (round 1 single layers; for each value the context with the best IS t among the 64; OOS shown for transparency, not used to select):");
+    println!("{:<26} {:<20} | {:>7} | {:<36} | {:>34} | {:>34}", "layer", "value", "ctx t≥2", "best context (by IS t)", "IS", "OOS");
+    let mut layer_rows = vec![];
+    for (l, (lname, vals)) in sx::LAYERS.iter().enumerate() {
+        for (v, vname) in vals.iter().enumerate() {
+            let cs: Vec<&Cell> = cells.iter().filter(|c| c.round == 1 && c.filters.len() == 1 && c.filters[0] == (l, v as u8) && c.is.n >= 100).collect();
+            if cs.is_empty() {
+                continue;
+            }
+            let good = cs.iter().filter(|c| c.is.t >= 2.0).count();
+            let b = cs.iter().max_by(|a, b| a.is.t.partial_cmp(&b.is.t).unwrap()).unwrap();
+            println!("{:<26} {:<20} | {:>3}/{:<3} | {:<36} | {} | {}", lname, vname, good, cs.len(), cdesc(b), stl(&b.is), stl(&b.oos));
+            layer_rows.push(json!({"layer": lname, "value": vname, "contexts_is_t_ge_2": good, "contexts": cs.len(), "best": cdesc(b), "is": sx::st_json(&b.is), "oos": sx::st_json(&b.oos)}));
+        }
+    }
+    // greedy stacks: best per context at each depth
+    println!("\nSTACKS (round 2 greedy, IS only) — the 15 deepest-best by IS t:");
+    let mut st2: Vec<&Cell> = cells.iter().filter(|c| c.round == 2).collect();
+    let mut st4: Vec<&Cell> = cells.iter().filter(|c| c.round >= 4 && !c.filters.is_empty()).collect();
+    st4.sort_by(|a, b| b.is.t.partial_cmp(&a.is.t).unwrap());
+    st2.sort_by(|a, b| b.is.t.partial_cmp(&a.is.t).unwrap());
+    for c in st2.iter().take(15) {
+        println!("   {:<36} {:<70} IS {} | OOS {}", cdesc(c), fdesc(&c.filters), stl(&c.is), stl(&c.oos));
+    }
+    println!("\nROUND 3 (ICT MSS entry model, REV) — unfiltered and best stacks:");
+    for c in cells.iter().filter(|c| c.round == 3) {
+        println!("   {:<44} {:<60} IS {} | OOS {}", cdesc(c), fdesc(&c.filters), stl(&c.is), stl(&c.oos));
+    }
+    // FINALISTS (IS only) → OOS once
+    let mut fin: Vec<&Cell> = cells.iter().filter(|c| c.round <= 3 && c.is.n >= 150 && c.is.net > 0.0 && c.is.t >= 3.0).collect();
+    fin.sort_by(|a, b| b.is.t.partial_cmp(&a.is.t).unwrap());
+    let mut seen = std::collections::BTreeSet::new();
+    fin.retain(|c| seen.insert(format!("{} {} {:?}", c.round.min(2), cdesc(c), c.filters)));
+    let n_cand = fin.len();
+    fin.truncate(10);
+    println!("\nFINALISTS: {} cells reach IS n ≥ 150, net > 0, t ≥ 3.0; top {} go to OOS once:", n_cand, fin.len());
+    let mut passes = vec![];
+    for c in &fin {
+        let pass = c.oos.net > 0.0 && c.oos.t >= 3.0;
+        println!("   {:<36} {:<70} IS {} | OOS {} → {}", cdesc(c), fdesc(&c.filters), stl(&c.is), stl(&c.oos), if pass { "PASS" } else { "FAIL" });
+        if pass {
+            passes.push((*c).clone());
+        }
+    }
+    // ROUND 4 report and finalists (IS only, new definitions only) → OOS once
+    println!("\nROUND 4a — single new layers (best context by IS t):");
+    for l in 20..22usize {
+        for v in 0..2u8 {
+            let cs: Vec<&Cell> = cells.iter().filter(|c| c.round == 4 && c.filters.len() == 1 && c.filters[0] == (l, v) && c.is.n >= 100).collect();
+            if let Some(b) = cs.iter().max_by(|a, b| a.is.t.partial_cmp(&b.is.t).unwrap()) {
+                println!("   {:<18} {:<8} | ctx t≥2: {:>2}/{:<2} | {:<36} IS {} | OOS {}", sx::LAYERS[l].0, sx::LAYERS[l].1[v as usize], cs.iter().filter(|c| c.is.t >= 2.0).count(), cs.len(), cdesc(b), stl(&b.is), stl(&b.oos));
+            }
+        }
+    }
+    println!("\nROUND 4b — persistence baselines (no filter):");
+    for c in cells.iter().filter(|c| c.round == 5 && c.filters.is_empty()) {
+        println!("   {:<44} IS {} | OOS {}", cdesc(c), stl(&c.is), stl(&c.oos));
+    }
+    println!("\nROUND 4 stacks — the 15 best by IS t:");
+    for c in st4.iter().take(15) {
+        println!("   {:<44} {:<70} IS {} | OOS {}", cdesc(c), fdesc(&c.filters), stl(&c.is), stl(&c.oos));
+    }
+    let mut fin4: Vec<&Cell> = cells.iter().filter(|c| c.round >= 4 && c.is.n >= 150 && c.is.net > 0.0 && c.is.t >= 3.0 && !old_keys.contains(&key(c))).collect();
+    fin4.sort_by(|a, b| b.is.t.partial_cmp(&a.is.t).unwrap());
+    let mut seen4 = std::collections::BTreeSet::new();
+    fin4.retain(|c| seen4.insert(key(c)));
+    let n_cand4 = fin4.len();
+    fin4.truncate(10);
+    println!("\nROUND 4 FINALISTS: {} new cells reach IS n ≥ 150, net > 0, t ≥ 3.0; top {} go to OOS once:", n_cand4, fin4.len());
+    for c in &fin4 {
+        let pass = c.oos.net > 0.0 && c.oos.t >= 3.0;
+        println!("   {:<44} {:<70} IS {} | OOS {} → {}", cdesc(c), fdesc(&c.filters), stl(&c.is), stl(&c.oos), if pass { "PASS" } else { "FAIL" });
+        if pass {
+            passes.push((*c).clone());
+        }
+    }
+    // closest (post hoc, uses OOS: labelled, not a test)
+    let mut close: Vec<&Cell> = cells.iter().filter(|c| c.is.n >= 150 && c.oos.n >= 100 && c.is.net > 0.0 && c.oos.net > 0.0).collect();
+    close.sort_by(|a, b| b.is.t.min(b.oos.t).partial_cmp(&a.is.t.min(a.oos.t)).unwrap());
+    println!("\nCLOSEST (post hoc, ranked by min(IS t, OOS t) over all {} cells — uses OOS, so it is a description, not a test):", cells.len());
+    for c in close.iter().take(5) {
+        println!("   {:<36} {:<70} IS {} | OOS {}", cdesc(c), fdesc(&c.filters), stl(&c.is), stl(&c.oos));
+    }
+    // EXAMPLES: for finalists, passes and the best closest cell
+    let ny = |i: usize| p.ts[i].with_timezone(&chrono_tz::America::New_York).format("%Y-%m-%d %H:%M").to_string();
+    let mut ex_json = vec![];
+    let mut show: Vec<Cell> = fin.iter().chain(fin4.iter()).map(|c| (*c).clone()).collect();
+    if let Some(c) = close.first() {
+        show.push((*c).clone());
+    }
+    println!("\nWORKED EXAMPLES (raw contract prices = Databento price − roll offset; U26 window first):");
+    for c in &show {
+        let (_, tr) = eval(c.round, c.base, c.x, c.dir, c.model, &c.filters);
+        let mut pick: Vec<&sx::Trade> = tr.iter().filter(|t| t.date >= d(2026, 6, 16)).collect();
+        if pick.len() < 2 {
+            pick = tr.iter().filter(|t| t.date >= oos0).collect::<Vec<_>>().into_iter().rev().take(3).collect::<Vec<_>>().into_iter().rev().collect();
+        }
+        println!("  [{}] {} | {}", cdesc(c), fdesc(&c.filters), if c.oos.n > 0 { format!("{:.2} trades/week OOS", c.oos.n as f64 / wk_oos) } else { String::new() });
+        for t in pick.iter().take(3) {
+            let e = if c.round == 5 { &evp[c.base][t.ev] } else { &evs[c.base][t.ev] };
+            let (sw, ho, x) = (e.sweeper, 1 - e.sweeper, c.x);
+            let raw = |inst: usize, v: f64| v - ex.off[inst][e.dec] as f64;
+            let con = |inst: usize| ex.names[inst][ex.con[inst][e.dec] as usize].clone();
+            let s = if c.dir == 0 || c.round == 3 { -(e.side as f64) } else { e.side as f64 };
+            let entry_px = t.entry_px;
+            let exit_px = entry_px + s * t.gross;
+            let lowhigh = if e.side < 0 { "low" } else { "high" };
+            let level_desc = if e.base == 3 { ["previous-day RTH", "overnight", "Asia", "London"][e.level as usize].to_string() } else { format!("{} swing {} (candle {})", ["15m", "1h", "4h"][e.base], lowhigh, ny(e.ref_bar_first)) };
+            let ho_ext = if e.side < 0 { e.bar_l[ho] } else { e.bar_h[ho] };
+            let line = format!("{} candle {}: {} {} {} {:.2} beyond its {} {} {:.2}; {} {} {} {:.2} held vs {:.2}. Trade {} {} from {} at {:.2} → exit {} at {:.2}: {:+.2} pts gross, {:+.2} net = ${:+.2} per micro.",
+                ["15m", "1h", "4h", "5m"][e.base], ny(e.bar_first), con(sw), names[sw], lowhigh, raw(sw, e.sw_ext), level_desc, lowhigh, raw(sw, e.ref_sw),
+                con(ho), names[ho], lowhigh, raw(ho, ho_ext), raw(ho, e.ref_ho),
+                if s > 0.0 { "LONG" } else { "SHORT" }, con(x), ny(t.entry), raw(x, entry_px), ny(t.exit), raw(x, exit_px), t.gross, t.gross - sx::COST[x], (t.gross - sx::COST[x]) * sx::MULT[x]);
+            println!("     • {line}");
+            ex_json.push(json!({"cell": cdesc(c), "filters": fdesc(&c.filters), "example": line}));
+        }
+    }
+    let cj = |c: &Cell| json!({"round": c.round, "context": cdesc(c), "filters": fdesc(&c.filters), "is": sx::st_json(&c.is), "oos": sx::st_json(&c.oos)});
+    std::fs::write(out, serde_json::to_string(&json!({
+        "cells": cells.iter().map(cj).collect::<Vec<_>>(), "layer_table": layer_rows, "n_finalist_candidates": n_cand,
+        "finalists": fin.iter().map(|c| cj(c)).collect::<Vec<_>>(), "n_finalist_candidates_round4": n_cand4, "finalists_round4": fin4.iter().map(|c| cj(c)).collect::<Vec<_>>(), "passes": passes.iter().map(cj).collect::<Vec<_>>(),
+        "closest": close.iter().take(5).map(|c| cj(c)).collect::<Vec<_>>(), "examples": ex_json, "vix_terciles": [vt.0, vt.1]}))?)?;
+    println!("written {} ({:.1}s)", out.display(), t0.elapsed().as_secs_f64());
+    Ok(())
+}
+
 fn prop_synthetic(horizon: usize) -> Result<()> {
     let r = q22_research::prop::LUCID_FLEX_50K;
     let sigmas = [100.0, 150.0, 200.0, 300.0, 400.0, 600.0, 800.0];
@@ -2002,6 +2374,7 @@ async fn main() -> Result<()> {
         Cmd::Leadlag { nq, es, out } => tokio::task::spawn_blocking(move || leadlag_cli(&nq, &es, &out)).await??,
         Cmd::Smt { nq, es, out } => tokio::task::spawn_blocking(move || smt_cli(&nq, &es, &out)).await??,
         Cmd::SmtU { nq, es, out } => tokio::task::spawn_blocking(move || smt_u_cli(&nq, &es, &out)).await??,
+        Cmd::SmtLayers { nq, es, data, out } => tokio::task::spawn_blocking(move || smt_layers_cli(&nq, &es, &data, &out)).await??,
         Cmd::FetchMarkets { out } => fetch_markets(&out).await?,
         Cmd::Trend { data, nq, out } => tokio::task::spawn_blocking(move || trend_cli(&data, &nq, &out)).await??,
         Cmd::Lab { nq, es, results, bind } => {
