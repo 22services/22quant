@@ -4271,3 +4271,20 @@ which one of its contracts may no longer be held. A break-even exit is decided a
 4. *Why does the gap not close by itself?* Nothing forces two different coins to be worth the same. The same coin on two exchanges, or a contract and its coin, can be delivered against each other; these two cannot.
 5. *Why not use the gaps that are forced to close?* They need money on two exchanges (Y, AM) or the coin itself (Z), which a prop account does not have.
    **Root cause: a gap that nothing forces to close is not an arbitrage, it is two bets.** The question that remains: in ONE account, are there two contracts on **the same thing**?
+
+## Addendum AR — the same thing twice on one exchange: gold against gold, ETH/BTC against ETH and BTC (written 2026-12-27, before any price or rate of these contracts was read, except the published averages below)
+
+**Why.** AQ's root cause: only a gap that something forces to close is an arbitrage. In one Bybit account there are contracts on the same thing: **gold three times** (PAXG since 2022-03, XAUT since 2025-04-03, XAU since 2026-03-09), and **ETHBTC** (since 2024-06-07) beside ETH and BTC.
+
+**Not for a prop account.** HyroTrader allows hedging inside one account (§10.2A(a), S2.A4(a)), but forbids "opening opposing positions in the same or a substantially correlated instrument within a single Trading Account in order to neutralise risk while satisfying an activity, volume, trading-day or **profit requirement**" (§10.2(i); S2.3 says the
+same). Selling gold against gold to reach the target without risk is what this sentence describes. **Whatever the result, it will not be proposed for an evaluation.** It is measured as the owner's own money, like Y, Z and AM. (The funding book is another matter: different coins, a real risk, a deepest loss of 42 to 54%.)
+
+**Documented.** Average funding a year, April 2025–April 2026: PAXG 5.8%, XAUT 12.4% (Blockworks Advisory, https://blockworks.com/insights/ethena-gold-basis), or 3.6% and 5.1% (Kairos, quoted there): a gap of 1.5 to 6.6% a year between two contracts on the same metal.
+
+**Data.** Bybit's own hourly prices and funding (`rogerdehe/klines-bybit`), to 2026-07-14.
+
+**Measured (no gate: a one-off analysis).**
+1. Funding a year of each contract; moves of the price gap: deviation a day, largest gap, worst day.
+2. AM's rule as it is: sell the contract that pays the most, buy the one that pays the least, when the average gap of the last **7 days** pays for the round trip in a week; and a slower one: **30 days**, paid in a month. Out when the average changes sign. 0.065% per trade: 0.26% per round trip for gold, 0.39% for ETHBTC (three contracts). With and without break-even (as in AM: from +0.13%).
+3. A year, one side = the capital, against T-bills; t; trades, win rate, average trade.
+**Expectation:** a funding gap of 2 to 6% a year on gold, after costs about what T-bills pay; next to nothing on ETHBTC; break-even does not help. Fifteen months of gold cannot prove anything.
