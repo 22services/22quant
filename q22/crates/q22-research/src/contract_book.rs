@@ -111,9 +111,18 @@ pub struct Plan {
     pub cap: f64,
     pub cost: f64,
     pub stop_cost: f64,
+    /// share of the funding due to the book that the firm really credits (what the book owes is always paid)
+    pub credit: f64,
 }
 
-pub const PLAN: Plan = Plan { sigma: 0.01, stop: 0.03, cap: 1.0, cost: 0.001, stop_cost: 0.002 };
+pub const PLAN: Plan = Plan { sigma: 0.01, stop: 0.03, cap: 1.0, cost: 0.001, stop_cost: 0.002, credit: 1.0 };
+
+impl Plan {
+    /// a funding payment as the account feels it (positive = paid)
+    pub fn owed(&self, x: f64) -> f64 {
+        if x < 0.0 { x * self.credit } else { x }
+    }
+}
 
 /// `set`: indices of the coins used; `dir[i][t]`: direction decided at the close of day `t`.
 pub fn run(m: &Market, set: &[usize], dir: &[Vec<i8>], p: &Plan, from: NaiveDate, to: NaiveDate) -> (Vec<Day>, u32) {
@@ -124,7 +133,7 @@ pub fn run(m: &Market, set: &[usize], dir: &[Vec<i8>], p: &Plan, from: NaiveDate
         let (mut gain, mut fund, mut cost, mut worst, mut drop) = (0.0, 0.0, 0.0, 0.0f64, 0.0f64);
         if t >= from && q.iter().any(|x| *x != 0.0) {
             // longs pay an unknown funding at the default rate; shorts receive only what is known
-            let day_fund: f64 = set.iter().zip(&q).map(|(&i, &q)| q * Some(m.coins[i].fund[t]).filter(|f| f.is_finite()).unwrap_or(if q > 0.0 { DEFAULT_FUNDING } else { 0.0 })).sum();
+            let day_fund: f64 = set.iter().zip(&q).map(|(&i, &q)| p.owed(q * Some(m.coins[i].fund[t]).filter(|f| f.is_finite()).unwrap_or(if q > 0.0 { DEFAULT_FUNDING } else { 0.0 }))).sum();
             // value per unit of price for each coin, so that the account is Σ w·price − Σ q
             let w: Vec<f64> = set.iter().zip(&q).map(|(&i, &q)| q / m.coins[i].c[t - 1]).collect();
             let q0: f64 = q.iter().sum();

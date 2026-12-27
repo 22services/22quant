@@ -13,6 +13,7 @@ mod datafiles;
 mod contract_cli;
 mod crypto_cli;
 mod crypto_fetch;
+mod carry_book_cli;
 mod perp_fetch;
 mod premia_cli;
 mod trend_cli_aa;
@@ -345,6 +346,21 @@ enum Cmd {
     /// Addendum AC: every USDT perpetual (daily), hours and funding of the universe, seven ETFs.
     FetchPerps {
         #[arg(long, default_value = "data/crypto")]
+        out: PathBuf,
+        /// Addendum AD: hours and funding of the other contracts the firm allows (after `fetch-market-caps`)
+        #[arg(long)]
+        wide: bool,
+    },
+    /// Addendum AD: daily market cap of every coin with a perpetual (Coin Metrics), checked against Binance's prices.
+    FetchMarketCaps {
+        #[arg(long, default_value = "data/crypto")]
+        out: PathBuf,
+    },
+    /// Addendum AD: cross-sectional carry on the coins HyroTrader's contract allows, tested on unused coins first.
+    CarryBook {
+        #[arg(long, default_value = "data/crypto")]
+        data: PathBuf,
+        #[arg(long, default_value = "results/carry_book_AD.json")]
         out: PathBuf,
     },
     /// Addendum AC: four independent documented premia in one account, against random portfolios.
@@ -2589,7 +2605,9 @@ async fn main() -> Result<()> {
             }
         }
         Cmd::CryptoTrend { data, out } => tokio::task::spawn_blocking(move || trend_cli_aa::run(&data, &out)).await??,
-        Cmd::FetchPerps { out } => perp_fetch::run(&out).await?,
+        Cmd::FetchPerps { out, wide } => if wide { perp_fetch::wide(&out).await? } else { perp_fetch::run(&out).await? },
+        Cmd::FetchMarketCaps { out } => perp_fetch::market_caps(&out).await?,
+        Cmd::CarryBook { data, out } => tokio::task::spawn_blocking(move || carry_book_cli::run(&data, &out)).await??,
         Cmd::CryptoPremia { data, out } => tokio::task::spawn_blocking(move || premia_cli::run(&data, &out)).await??,
         Cmd::CryptoContract { data, out } => tokio::task::spawn_blocking(move || contract_cli::run(&data, &out)).await??,
         Cmd::Carry { data, out } => tokio::task::spawn_blocking(move || crypto_cli::carry(&data, &out)).await??,

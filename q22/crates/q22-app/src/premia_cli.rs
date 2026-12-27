@@ -10,34 +10,34 @@ use q22_research::crypto_trend::{self as ct, Attempt, Day, Firm, Rng, HYRO_2STEP
 use q22_research::premia::{self as pm, Score, Sleeve, World};
 use serde_json::{json, Value};
 
-const H: usize = 730;
+pub const H: usize = 730;
 const PATHS: usize = 4000;
 const BOOKS: usize = 1000;
 
-fn f(v: &Value, k: &str) -> f64 {
+pub fn f(v: &Value, k: &str) -> f64 {
     v[k].as_f64().unwrap_or(f64::NAN)
 }
-fn d(y: i32, m: u32, dd: u32) -> NaiveDate {
+pub fn d(y: i32, m: u32, dd: u32) -> NaiveDate {
     NaiveDate::from_ymd_opt(y, m, dd).unwrap()
 }
-type Win = (&'static str, NaiveDate, NaiveDate);
-fn cut(v: &[Day], w: &Win) -> Vec<Day> {
+pub type Win = (&'static str, NaiveDate, NaiveDate);
+pub fn cut(v: &[Day], w: &Win) -> Vec<Day> {
     v.iter().filter(|x| x.date >= w.1 && x.date <= w.2).copied().collect()
 }
-fn boot(v: &[Day], firm: &Firm, seed: u64) -> Value {
+pub fn boot(v: &[Day], firm: &Firm, seed: u64) -> Value {
     ct::summary(&ct::bootstrap(v, firm, H, PATHS, seed), firm)
 }
-fn sharpe(v: &[Day]) -> f64 {
+pub fn sharpe(v: &[Day]) -> f64 {
     f(&ct::stats(v), "sharpe")
 }
-fn line(s: &Value) -> String {
+pub fn line(s: &Value) -> String {
     let day = |k: &str| s[k].as_u64().map_or("-".into(), |x| x.to_string());
     format!(
         "funded {:>3.0}%  paid {:>3.0}%  ({:.1} payouts)  received {:>6.0} $  EV {:>+6.0} $ | median days: funded {:>3}, first payout {:>3}",
         100.0 * f(s, "funded"), 100.0 * f(s, "any_payout"), f(s, "payouts"), f(s, "paid"), f(s, "ev"), day("days_to_funded"), day("days_to_first_payout")
     )
 }
-fn corr(a: &[Day], b: &[Day]) -> f64 {
+pub fn corr(a: &[Day], b: &[Day]) -> f64 {
     let n = a.len() as f64;
     let m = |v: &[Day]| v.iter().map(|x| x.net).sum::<f64>() / n;
     let (ma, mb) = (m(a), m(b));
@@ -78,7 +78,7 @@ pub fn run(dir: &Path, out: &Path) -> Result<()> {
     writeln!(o, "Addendum AC — four premia in one account, σ* {:.2}% a day, costs {:.0} bp, HyroTrader Two-Step $100K, {} $", 100.0 * plan.sigma, 1e4 * plan.cost, firm.fee)?;
 
     let names = ["S1 crypto trend", "S2 crypto momentum", "S3 crypto carry", "S4 metals/oil/indices"];
-    let real: [Sleeve; 4] = [pm::crypto_trend(w, None), pm::cross_section(w, Score::Momentum, None), pm::cross_section(w, Score::Carry, None), pm::other_trend(w, None)];
+    let real: [Sleeve; 4] = [pm::crypto_trend(w, None), pm::cross_section(w, &w.members, Score::Momentum, None), pm::cross_section(w, &w.members, Score::Carry, None), pm::other_trend(w, None)];
     let all: Vec<&Sleeve> = real.iter().collect();
 
     writeln!(o, "\nUNIVERSE of S2 and S3 (perpetuals, average number per year; smallest 30-day median volume)")?;
@@ -145,8 +145,8 @@ pub fn run(dir: &Path, out: &Path) -> Result<()> {
                         .map(|_| {
                             let d1 = pm::random_dirs(w.trend.iter().map(|x| x.1.as_slice()), from, &mut rng);
                             let d4 = pm::random_dirs(w.etfs.iter().map(|x| x.dir.as_slice()), from, &mut rng);
-                            let (m2, m3) = (pm::swaps(w, &mut rng), pm::swaps(w, &mut rng));
-                            let v = [pm::crypto_trend(w, Some(&d1)), pm::cross_section(w, Score::Momentum, Some(&m2)), pm::cross_section(w, Score::Carry, Some(&m3)), pm::other_trend(w, Some(&d4))];
+                            let (m2, m3) = (pm::swaps(&w.members, &mut rng), pm::swaps(&w.members, &mut rng));
+                            let v = [pm::crypto_trend(w, Some(&d1)), pm::cross_section(w, &w.members, Score::Momentum, Some(&m2)), pm::cross_section(w, &w.members, Score::Carry, Some(&m3)), pm::other_trend(w, Some(&d4))];
                             pm::simulate(w, &v.iter().collect::<Vec<_>>(), 4.0, plan, a0, z).0
                         })
                         .collect::<Vec<_>>()

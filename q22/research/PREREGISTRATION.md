@@ -3062,3 +3062,16 @@ Already seen: XAU longs paid 12% a year.
 
 **Expectation stated beforehand:** NEW earns its funding but pays part of it back in price; net Sharpe about
 0.5; gate 1 more likely to pass than to fail; ALL around 0.8, EV positive on history.
+
+### Addendum AD — implementation notes (2026-12-27, after the downloads, before any AD score, return or result was computed)
+
+* **Market caps:** 415 of 483 coins with a perpetual and a spot pair have a verified value (578,923
+  coin-days; 2,755 were rejected by the price check).
+* **Survivorship danger:** the 68 coins without a value are often dead or renamed ones (LUNC, BNX, COCOS,
+  VIDT …), and leaving them out could flatter carry. The whole test is therefore repeated with market caps
+  ignored (volume rule only, 200 random books). It is a check, not a gate.
+* **Coins:** 88 to 167 contracts allowed a day from 2021 on (83 in 2026), 38 to 118 of them new. NEW starts
+  30 days after it first has 10 coins, because its size needs 30 days of its own returns.
+* **Hours:** 7,833 contract-months; the monthly files miss 133 contract-days, all found in the daily files.
+* **Funding credit:** what the book owes is always paid in full; only what it is due is multiplied by 1, ½ or 0.
+* The refactoring left AC's output identical, byte for byte.

@@ -195,3 +195,170 @@ pub async fn run(out: &Path) -> Result<()> {
     std::fs::write(out.join("etf_daily.csv"), csv)?;
     Ok(())
 }
+
+/// `q22 fetch-market-caps`: Coin Metrics' community API, estimated market cap of every coin with a perpetual.
+/// A value is kept only if the same source's price that day is within 10% of Binance's close.
+pub async fn market_caps(out: &Path) -> Result<()> {
+    let a = Archive(reqwest::Client::builder().user_agent("q22-research/1.0").timeout(Duration::from_secs(60)).build()?);
+    let api = "https://community-api.coinmetrics.io/v4";
+    let json = |b: Vec<u8>| -> Result<serde_json::Value> { Ok(serde_json::from_slice(&b)?) };
+    let cat = json(a.get(&format!("{api}/catalog-v2/asset-metrics?metrics=CapMrktEstUSD&page_size=10000")).await?)?;
+    let ids: Vec<String> = cat["data"].as_array().into_iter().flatten().filter_map(|x| x["asset"].as_str().map(str::to_string)).collect();
+    let bases: BTreeSet<String> = premia::load(&out.join("perp_daily.csv"), &out.join("binance_daily.csv"))?.into_iter().map(|p| p.base).filter(|b| !b.is_empty()).collect();
+    // asset id → coins it could be, with the number of units in one Binance unit
+    let mut who: BTreeMap<String, Vec<(String, f64)>> = BTreeMap::new();
+    for b in &bases {
+        let names = [(b.as_str(), 1.0)].into_iter().chain([("1000000", 1e6), ("1000", 1e3), ("1M", 1e6)].into_iter().filter_map(|(p, m)| Some((b.strip_prefix(p)?, m))));
+        for (n, m) in names {
+            let n = n.to_lowercase();
+            for id in ids.iter().filter(|i| **i == n || i.strip_prefix(&n).is_some_and(|r| r.starts_with('_'))) {
+                who.entry(id.clone()).or_default().push((b.clone(), m));
+            }
+        }
+    }
+    let mut close: std::collections::HashMap<(String, String), f64> = Default::default();
+    for l in std::fs::read_to_string(out.join("binance_daily.csv"))?.lines().skip(1) {
+        let p: Vec<&str> = l.split(',').collect();
+        if bases.contains(p[1]) {
+            close.insert((p[1].to_string(), p[2].to_string()), p[6].parse()?);
+        }
+    }
+    let list: Vec<String> = who.keys().cloned().collect();
+    let pages: Vec<Result<Vec<(String, String, f64, f64)>>> = futures::stream::iter(list.chunks(12).map(|c| c.join(",")).collect::<Vec<_>>())
+        .map(|c| {
+            let a = a.clone();
+            async move {
+                let mut url = format!("{api}/timeseries/asset-metrics?assets={c}&metrics=CapMrktEstUSD,PriceUSD&frequency=1d&start_time=2019-12-01&end_time=2026-11-30&page_size=10000");
+                let mut v = vec![];
+                loop {
+                    let j: serde_json::Value = serde_json::from_slice(&a.get(&url).await?)?;
+                    for r in j["data"].as_array().into_iter().flatten() {
+                        let g = |k: &str| r[k].as_str().and_then(|x| x.parse::<f64>().ok());
+                        if let (Some(id), Some(t), Some(cap), Some(px)) = (r["asset"].as_str(), r["time"].as_str(), g("CapMrktEstUSD"), g("PriceUSD")) {
+                            v.push((id.to_string(), t[..10].to_string(), cap, px));
+                        }
+                    }
+                    match j["next_page_url"].as_str() {
+                        Some(u) => url = u.to_string(),
+                        None => return Ok(v),
+                    }
+                }
+            }
+        })
+        .buffer_unordered(4)
+        .collect()
+        .await;
+    let (mut best, mut wrong): (BTreeMap<(String, String), (f64, f64)>, usize) = (BTreeMap::new(), 0);
+    for (id, d, cap, px) in pages.into_iter().collect::<Result<Vec<_>>>()?.concat() {
+        for (b, m) in &who[&id] {
+            let k = (b.clone(), d.clone());
+            if let Some(c) = close.get(&k) {
+                let e = (px * m / c - 1.0).abs();
+                if e > 0.10 {
+                    wrong += 1;
+                } else if best.get(&k).is_none_or(|x| e < x.0) {
+                    best.insert(k, (e, cap));
+                }
+            }
+        }
+    }
+    let body: String = best.iter().map(|((b, d), (_, c))| format!("{b},{d},{c:.0}\n")).collect();
+    std::fs::write(out.join("marketcap.csv"), format!("base,date,cap\n{body}"))?;
+    let ok: BTreeSet<&String> = best.keys().map(|k| &k.0).collect();
+    println!("✓ {} of {} coins have a verified market cap, {} coin-days ({wrong} rejected by the price check)", ok.len(), bases.len(), best.len());
+    println!("  without: {}", bases.iter().filter(|b| !ok.contains(b)).cloned().collect::<Vec<_>>().join(" "));
+    Ok(())
+}
+
+/// `q22 fetch-perps --wide`: hours and funding of the contracts of Addendum AD that AC did not need, and of the
+/// gold contracts. Needs the files of `fetch-perps` and `fetch-market-caps`.
+pub async fn wide(out: &Path) -> Result<()> {
+    let a = Archive(reqwest::Client::builder().user_agent("q22-research/1.0").timeout(Duration::from_secs(60)).build()?);
+    let t0 = std::time::Instant::now();
+    let mut perps = premia::load(&out.join("perp_daily.csv"), &out.join("binance_daily.csv"))?;
+    premia::load_caps(&out.join("marketcap.csv"), &mut perps)?;
+    let (all, new) = premia::allowed_universe(&perps);
+    for y in 2020..=2026 {
+        let of = |u: &BTreeMap<usize, Vec<usize>>| { let v: Vec<usize> = u.iter().filter(|(t, _)| q22_research::crypto_trend::date(**t).year() == y).map(|x| x.1.len()).collect(); v.iter().sum::<usize>() as f64 / v.len().max(1) as f64 };
+        println!("  {y}: {:.0} contracts allowed on average, {:.0} of them new", of(&all), of(&new));
+    }
+    // download for the survivorship check too: coins without a known market cap are often dead ones
+    premia::volume_only(&mut perps);
+    let (all, _) = premia::allowed_universe(&perps);
+    let mut have: HashSet<(String, String)> = HashSet::new();
+    let base = std::fs::read_to_string(out.join("perp_1h.csv"))?;
+    for l in base.lines().skip(1) {
+        let mut p = l.split(',');
+        if let (Some(s), Some(Ok(t))) = (p.next(), p.next().map(|t| t.parse::<i64>())) {
+            if t % 86_400 == 0 {
+                have.insert((s.to_string(), ms_date(t * 1000).to_string()));
+            }
+        }
+    }
+    drop(base);
+    let mut need: BTreeSet<(String, String)> = BTreeSet::new();
+    for (t, m) in &all {
+        let d = q22_research::crypto_trend::date(t + 1);
+        for k in 0..2 {
+            let x = d + chrono::Months::new(k);
+            need.extend(m.iter().map(|&i| (perps[i].sym.clone(), format!("{}-{:02}", x.year(), x.month()))));
+        }
+    }
+    for s in premia::GOLD {
+        need.extend((2025..=2026).flat_map(|y| (1..=12).map(move |m| (s.to_string(), format!("{y}-{m:02}")))));
+    }
+    // contract-days that trade, in a needed month, without hours yet
+    let missing: Vec<(String, NaiveDate)> = perps
+        .iter()
+        .flat_map(|p| p.c.iter().enumerate().filter(|x| x.1.is_finite()).map(|(t, _)| (p.sym.clone(), q22_research::crypto_trend::date(t))))
+        .filter(|(s, d)| need.contains(&(s.clone(), format!("{}-{:02}", d.year(), d.month()))) && !have.contains(&(s.clone(), d.to_string())))
+        .collect();
+    let months: BTreeSet<(String, String)> = missing.iter().map(|(s, d)| (s.clone(), format!("{}-{:02}", d.year(), d.month()))).collect();
+    let files = months.iter().map(|(s, m)| (s.clone(), format!("{ROOT}/klines/{s}/1h/{s}-1h-{m}.zip"))).collect();
+    let mut hours: BTreeMap<String, BTreeMap<i64, String>> = BTreeMap::new();
+    let n = a
+        .each_found(files, |s, x| {
+            if let Some(Ok(t)) = x.first().map(|t| t.parse::<i64>()) {
+                hours.entry(s.to_string()).or_default().insert(t / 1000, format!("{},{},{}", x[2], x[3], x[4]));
+            }
+        })
+        .await?;
+    let left: Vec<(String, String)> = missing
+        .iter()
+        .filter(|(s, d)| !hours.get(s).is_some_and(|h| h.contains_key(&d.and_hms_opt(0, 0, 0).unwrap().and_utc().timestamp())))
+        .map(|(s, d)| (s.clone(), format!("data/futures/um/daily/klines/{s}/1h/{s}-1h-{d}.zip")))
+        .collect();
+    let holes = left.len();
+    let found = a
+        .each_found(left, |s, x| {
+            if let Some(Ok(t)) = x.first().map(|t| t.parse::<i64>()) {
+                hours.entry(s.to_string()).or_default().insert(t / 1000, format!("{},{},{}", x[2], x[3], x[4]));
+            }
+        })
+        .await?;
+    let mut w = std::io::BufWriter::new(std::fs::File::create(out.join("perp_1h_wide.csv"))?);
+    use std::io::Write;
+    writeln!(w, "sym,ts,high,low,close")?;
+    for (s, h) in &hours {
+        for (t, r) in h {
+            writeln!(w, "{s},{t},{r}")?;
+        }
+    }
+    w.flush()?;
+    println!("✓ {n} files of {}, {} hourly candles; {holes} contract-days missing, {found} found in the daily files ({:.0} s)", months.len(), hours.values().map(|h| h.len()).sum::<usize>(), t0.elapsed().as_secs_f64());
+    let known: HashSet<String> = std::fs::read_to_string(out.join("perp_funding.csv"))?.lines().skip(1).filter_map(|l| l.split(',').next().map(str::to_string)).collect();
+    let who: BTreeSet<String> = need.iter().map(|x| x.0.clone()).filter(|s| !known.contains(s)).collect();
+    let files = a.zips(who.iter().map(|s| (s.clone(), format!("{ROOT}/fundingRate/{s}/"))).collect()).await?;
+    let mut fund: BTreeMap<(String, NaiveDate), f64> = BTreeMap::new();
+    let n = a
+        .each(files, |s, x| {
+            if let (Some(Ok(t)), Some(Ok(r))) = (x.first().map(|t| t.parse::<i64>()), x.get(2).map(|r| r.parse::<f64>())) {
+                *fund.entry((s.to_string(), ms_date(t - 60_000))).or_default() += r;
+            }
+        })
+        .await?;
+    let body: String = fund.iter().map(|((s, d), r)| format!("{s},{d},{r:.8}\n")).collect();
+    std::fs::write(out.join("perp_funding_wide.csv"), format!("sym,date,rate\n{body}"))?;
+    println!("✓ {n} files, funding of {} more contracts, {} contract-days ({:.0} s)", who.len(), fund.len(), t0.elapsed().as_secs_f64());
+    Ok(())
+}
