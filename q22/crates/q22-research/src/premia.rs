@@ -288,6 +288,28 @@ pub fn on_bybit(p: &mut [Perp], tw: &[Twin], hours: &Path) -> Result<[Vec<Vec<bo
     Ok([all, known])
 }
 
+/// Addendum AJ: the days at whose close a contract was in Bybit's Innovation Zone. `zone`: `contract,from,to,notice`, the day it
+/// entered and the day it left (nothing when it is still there); `twins`: the file of `load_twins`, for Bybit's name each day.
+pub fn load_zone(zone: &Path, twins: &Path, p: &[Perp]) -> Result<Vec<Vec<bool>>> {
+    let read = |f: &Path, how: &str| std::fs::read_to_string(f).with_context(|| format!("{} (run `q22 {how}`)", f.display()));
+    let mut stays: HashMap<String, Vec<(usize, usize)>> = HashMap::new();
+    for l in read(zone, "fetch-zone")?.lines().skip(1) {
+        let r: Vec<&str> = l.split(',').collect();
+        stays.entry(r[0].to_string()).or_default().push((idx(r[1].parse()?), if r[2].is_empty() { usize::MAX } else { idx(r[2].parse()?) }));
+    }
+    let at: HashMap<&str, usize> = p.iter().enumerate().map(|(i, x)| (x.sym.as_str(), i)).collect();
+    let mut out = vec![vec![false; p[0].c.len()]; p.len()];
+    for l in read(twins, "fetch-bybit")?.lines().skip(1) {
+        let r: Vec<&str> = l.split(',').collect();
+        let (Some(&i), Some(v)) = (at.get(r[0]), stays.get(r[2])) else { continue };
+        let t = idx(r[1].parse()?);
+        if t < out[i].len() {
+            out[i][t] = v.iter().any(|x| x.0 <= t && t < x.1);
+        }
+    }
+    Ok(out)
+}
+
 /// What each contract added to a book at volatility `sigma`, before trading costs, over `days`.
 pub fn by_contract(world: &World, s: &Sleeve, sigma: f64, days: std::ops::RangeInclusive<usize>) -> Vec<f64> {
     let mut out = vec![0.0; world.perps.len()];
@@ -1076,6 +1098,23 @@ mod tests {
         assert!(w.perps[11].allowed[29] && !w.perps[11].allowed[30] && w.perps[10].allowed[27] && !w.perps[10].allowed[28]);
         let s = cross_section(&w, &w.members, Score::Momentum, None);
         assert!(s.w[29].iter().any(|x| x.0 == 11) && !s.w[30].iter().any(|x| x.0 == 11));
+    }
+
+    #[test]
+    fn a_contract_is_in_the_zone_from_its_entry_to_the_day_before_its_exit() {
+        let w = world();
+        let dir = std::env::temp_dir().join(format!("q22-zone-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let sym = |i: usize| w.perps[i].sym.as_str();
+        // the first contract stays 5 days, comes back on day 20 for good; the second is known to Bybit as X until day 9, then as Y
+        std::fs::write(dir.join("z.csv"), format!("contract,from,to,notice\nA,{},{},u\nA,{},,u\nY,{},{},u\n", date(3), date(8), date(20), date(5), date(12))).unwrap();
+        let body: String = (0..40).map(|t| format!("{},{},A,1,1,0\n{},{},{},1,1,0\n", sym(0), date(t), sym(1), date(t), if t < 10 { "X" } else { "Y" })).collect();
+        std::fs::write(dir.join("t.csv"), format!("sym,date,bybit,close,quote_volume,rate\n{body}")).unwrap();
+        let z = load_zone(&dir.join("z.csv"), &dir.join("t.csv"), &w.perps).unwrap();
+        std::fs::remove_dir_all(dir).unwrap();
+        let days = |i: usize| (0..40).filter(|&t| z[i][t]).collect::<Vec<_>>();
+        assert_eq!(days(0), [3, 4, 5, 6, 7].into_iter().chain(20..40).collect::<Vec<_>>());
+        assert_eq!((days(1), days(2).len()), (vec![10, 11], 0));
     }
 
     #[test]
