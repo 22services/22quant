@@ -2748,3 +2748,57 @@ prop-firm rules, and doubling the costs or adding a day of delay changes little 
 
 **Root cause:** the edge that survives here is in the contract, and the book did not use it.
 **Next (Addendum AB):** a book designed for the contract, with random directions as the control.
+
+## Addendum AB — a book built for the contract (written 2026-12-27, before any AB result was computed)
+
+**Hypothesis.** HyroTrader's Two-Step pays for movement: the trader's loss is capped at the fee, gains
+are paid. A low-cost book kept near constant risk therefore has a positive EV per evaluation **even
+with no market edge**, and a documented trend rule may add to it. This is not a claim about
+predicting prices.
+
+**What was already seen:** AA's results, so the long-only trend's returns for 2019–2026 are known
+(good to 2024, negative after). Not seen: any constant-risk, long/short, always-long or random book.
+
+**Terms, now confirmed on HyroTrader's own pages** (`llms.txt` price list; FAQ on payouts): $579 for
+$100K, deposit refunded with the first payout, 10% + 5% targets, 5% daily, 10% maximum loss, 40% rule,
+4 + 4 days, profit per payout request capped at 5% of the balance ("request a payout once your profit
+reaches 5%, then keep trading toward the next one"). Five reviews: the 10% floor is static and the
+balance resets after a payout. Funded positions ≤ 2× the balance; I keep 1×.
+
+**Book.**
+* BTC, or BTC + ETH at equal risk (perpetuals; Binance spot minutes as prices, real funding).
+* At each 00:00 UTC: position = direction × σ* / σ̂, where σ̂ is the RiskMetrics volatility of daily
+  returns (λ = 0.94) and σ* the wanted daily volatility of the account. Sum of positions ≤ 1× the
+  balance. Traded when the direction changes or the size is off by more than 20%.
+* **Stop:** when the account is 3% of the balance below its high of the day (minute closes), close
+  everything at the next minute's open and stay out until 00:00 UTC. The firm's limit is 5%, so this
+  holds whether the firm measures from the start or from the high of the day.
+* Costs: 10 bp per trade; 20 bp on a stop. Shorts receive funding only where it is known.
+
+**Directions:**
+* **T1:** long while ≥ 5 of the 9 Donchian models of Addendum AA are long, otherwise flat.
+* **T2:** sign of (long models − short models); the short models are the exact mirror image.
+* **T3:** always long.
+* **Placebo:** random direction, changing as often as T2 does. 200 random books.
+
+**Grid:** 2 coin sets × 3 directions × σ* ∈ {0.5, 0.75, 1.0, 1.25, 1.5}% = **30 books**.
+**Choice, on 2019–2022 only:** the highest EV in the *worse* of its two halves (2019–20, 2021–22). AA
+showed that a choice based on one regime's drift does not carry over.
+
+**Account simulation:** as in AA (limits checked on the minute path; targets at the daily close; idle
+days; closing costs; 730 days).
+
+**Gates:**
+1. *The contract:* the average EV of the placebos at σ* = 1.0% is > 0 in 2019–22, 2023–24 and 2025–26.
+2. *The goal:* the chosen book has EV > 0 (a) on real history 2023–26, and (b) in bootstrap on
+   2023–24, on 2025–26 and after 2025-03-20.
+3. *Prudence:* over 2023–26 it stays > 0 with costs doubled, with a trailing 10% floor, and with the
+   daily limit measured from the day's high.
+
+**The goal counts as met only if 2 and 3 both hold.** Reported whatever happens: the EV if only one
+payout is ever received, the share of payouts that could be refused before EV reaches zero, the share
+of resampled histories with EV > 0, the owner's t ≥ 3 test on the daily P&L, the median time, all
+account sizes, and the same book on the firm's One-Step and Core programmes.
+
+**Expectation stated beforehand:** placebos positive but well below the Gaussian +$2,238, because of
+fat tails, funding and costs; the t ≥ 3 test fails, since no price edge is claimed.
