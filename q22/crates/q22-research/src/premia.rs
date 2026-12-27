@@ -813,6 +813,20 @@ pub fn even_betas(world: &World, members: &[Vec<usize>], s: &Sleeve) -> Sleeve {
     Sleeve::new(world, w)
 }
 
+/// Addendum AP: the same positions, held after a close only when the last `l` results of the book on paper add up to more than zero
+/// (never before there are `l` of them).
+pub fn follow(s: &Sleeve, paper: &[crate::crypto_trend::Day], l: usize) -> Sleeve {
+    let first = paper.first().map_or(0, |d| idx(d.date));
+    let mut w = vec![vec![]; s.w.len()];
+    for (t, w) in w.iter_mut().enumerate().skip(first) {
+        let k = t + 1 - first;
+        if k >= l && k <= paper.len() && paper[k - l..k].iter().map(|d| d.net).sum::<f64>() > 0.0 {
+            *w = s.w[t].clone();
+        }
+    }
+    Sleeve { w, r: s.r.clone(), k: s.k.clone() }
+}
+
 /// S1: BTC and ETH at equal risk. `dir`: directions of a control book.
 pub fn crypto_trend(world: &World, dir: Option<&[Vec<i8>]>) -> Sleeve {
     let n = world.members.len();
@@ -1090,6 +1104,24 @@ mod tests {
         assert!((side(&e.w[70], -1.0) - side(&e.w[70], 1.0)).abs() < 1e-12 && (e.w[70].iter().map(|x| x.1.abs()).sum::<f64>() - 1.0).abs() < 1e-12);
         // contracts of a side keep their proportions, and nothing changes while betas are unknown
         assert!((e.w[70][0].1 - e.w[70][3].1).abs() < 1e-12 && e.w[30] == s.w[30]);
+    }
+
+    #[test]
+    fn a_book_that_follows_its_own_results() {
+        let w = world();
+        let s = cross_section(&w, &w.members, Score::Carry, None);
+        // on paper from day 10: three losses, then gains larger than them, then losses again
+        let paper: Vec<crate::crypto_trend::Day> = [-1.0, -1.0, -1.0, 2.0, 2.0, -5.0, 1.0]
+            .iter()
+            .enumerate()
+            .map(|(k, x)| crate::crypto_trend::Day { date: date(10 + k), net: *x, worst: 0.0, drop: 0.0, gross: 0.0, coins: 0, fund: 0.0, cost: 0.0 })
+            .collect();
+        let f = follow(&s, &paper, 3);
+        // sums of three: day 12 −3, day 13 0, day 14 +3, day 15 −1, day 16 −2; day 17 has no result yet
+        let held: Vec<usize> = (0..40).filter(|&t| !f.w[t].is_empty()).collect();
+        assert_eq!(held, [14]);
+        // the scale that brings the book to its volatility does not see the pause
+        assert!(f.w[14] == s.w[14] && f.k == s.k);
     }
 
     #[test]

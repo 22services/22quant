@@ -397,6 +397,15 @@ enum Cmd {
         #[arg(long, default_value = "results/betas_AO.json")]
         out: PathBuf,
     },
+    /// Addendum AP: the funding book held only after its last month, or its last year, was good on paper.
+    Follow {
+        #[arg(long, default_value = "data/crypto")]
+        data: PathBuf,
+        #[arg(long, default_value = "marketcap_filled.csv")]
+        caps: String,
+        #[arg(long, default_value = "results/follow_AP.json")]
+        out: PathBuf,
+    },
     /// Addendum AN data: every file the frozen funding book needs, to the end of the last month (about ten minutes).
     FetchForward {
         #[arg(long, default_value = "data/crypto_new")]
@@ -2761,6 +2770,7 @@ async fn main() -> Result<()> {
         Cmd::FetchFlow { out } => perp_fetch::flow(&out).await?,
         Cmd::Flow { data, caps, out } => tokio::task::spawn_blocking(move || flow_cli::run(&data, &caps, &out)).await??,
         Cmd::EvenBetas { data, caps, out } => tokio::task::spawn_blocking(move || betas_cli::run(&data, &caps, &out)).await??,
+        Cmd::Follow { data, caps, out } => tokio::task::spawn_blocking(move || betas_cli::follow(&data, &caps, &out)).await??,
         Cmd::FetchForward { out, now } => forward_cli::fetch(&out, now).await?,
         Cmd::Forward { data, caps, from, to, frozen, out } => tokio::task::spawn_blocking(move || forward_cli::run(&data, &caps, from, to, &frozen, &out)).await??,
         Cmd::Positions { data, caps, balance, day, out } => tokio::task::spawn_blocking(move || forward_cli::positions(&data, &caps, balance, day, &out)).await??,
