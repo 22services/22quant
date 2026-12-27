@@ -39,6 +39,21 @@ dashboard using TradingView Lightweight Charts.
 >   is closed to prop accounts. LucidFlex (one-time fee) makes each attempt about 3× cheaper
 >   than Topstep's monthly billing.
 > * Nothing here makes money *quickly*. Run `signals` first, then `assist`, before `auto`.
+>
+> **Crypto, tested in December 2026 (details in [§7.13](#713-crypto-arbitrage-with-and-without-break-even-addenda-y-z-am-aq-ar) and [§7.14](#714-the-funding-book-the-only-candidate-for-a-prop-account-addenda-aaap))**
+> * **Arbitrage exists and pays less than a T-bill.** The same perpetual on two exchanges, 2023–26:
+>   +3.3% a year after costs, against 4.5% for T-bills. It needs your own money on both exchanges,
+>   and prop firms ban it across accounts.
+> * **A break-even stop makes losses smaller *and* wins rarer.** It never made price arbitrage better
+>   (worse in 26 comparisons of 30, equal in 4), made funding arbitrage worse in 12 of 12, and
+>   changed nothing on 27,246 NQ trades.
+> * **One candidate for a prop account: the funding book.** On Bybit's prices and HyroTrader's rules,
+>   a $579 evaluation was worth **+$11,400 to +$12,600** on the days of 2023–26, against +$500 to
+>   +$1,700 for the same machine without an edge.
+>   **Label: NOT PROVEN.** t is about 2 where 3 is required; ten losing quarters (−45%) came before ten
+>   winning ones (+108%); an evaluation bought in 2021–22 was worth about nothing (+$39).
+>   The book is frozen and will be judged on days that no test has seen (`q22 forward`, first look on
+>   2027-02-28).
 
 ---
 
@@ -75,6 +90,14 @@ signal, every block and its reason, fills, the account buffer and the equity cur
 | `q22 fetch-markets` · `q22 trend` | Multi-market trend following (23 ETFs) with vol-target and drawdown-control overlays (Addendum I). |
 | `q22 lab [--bind 127.0.0.1:8822]` | **Strategy Lab web app** (Chrome, EN/FR): 2,160 strategies through 8 agents, kill funnel, leaderboard, finalists, prop simulation. `q22 factory` runs it headless. |
 | `q22 broker-check -c …` | Connects to the configured broker (ProjectX, Rithmic, Tradovate, Bybit) and prints the account, positions and recent bars. **Read-only.** |
+| `q22 fetch-forward [--now]` · `q22 forward` · `q22 positions --balance 100000` | **The funding book** (§7.14): its data (about ten minutes; `--now` goes up to yesterday), its verdict on new days, and the positions it holds after the last close. |
+| `q22 fetch-crypto` · `crypto-arb` · `break-even` | Price arbitrage between exchanges and the break-even stop (Addendum Y). |
+| `q22 fetch-carry` · `carry` · `funding-arb` | Spot against perpetual (Z); the same perpetual on Binance and Bybit (AM). |
+| `q22 coin-pairs` | Pairs of coins inside one account, with and without break-even (AQ). |
+| `q22 fetch-crypto-daily` · `crypto-trend` · `crypto-contract` | Crypto trend and constant-risk books on HyroTrader's rules (AA, AB). |
+| `q22 fetch-perps [--wide]` · `fetch-market-caps [--fill]` · `fetch-bybit` · `fetch-zone` · `fetch-flow` | Data of the tests below, in `data/crypto/`. |
+| `q22 crypto-premia` · `carry-book [--bybit] [--by-risk] [--until-median]` · `zone` | From four premia (AC) to the funding book: on Binance (AD), on Bybit (AE), weighted by risk (AF), kept longer (AG), without the Innovation Zone (AJ). |
+| `q22 issuance` · `patience` · `flow` · `rankings` · `even-betas` · `follow` | What was tried to improve it: new supply (AH), waiting orders (AI), taker flow (AK), ten documented rankings (AL), equal betas (AO), following its phases (AP). |
 
 All commands are run as `cargo run --release -p q22-app -- <command> …`, or use
 `target/release/q22` after one build. Reproduce every number in this README:
@@ -99,7 +122,7 @@ It **refuses to start live `auto` mode on a firm that does not allow it**.
 | Firm | Bots allowed? | How q22 connects | Status in q22 |
 |---|---|---|---|
 | **Topstep** (Combine → Express Funded) | **Yes, through the TopstepX API**, which must be actively monitored. **No VPS, VPN or remote servers**: run it on your own computer. HFT, micro-scalping and max size into tier-1 news are banned. | ProjectX Gateway REST (`api.topstepx.com`), API key from your Topstep dashboard | **Implemented** (`config/topstep_50k_live.toml`) |
-| **HyroTrader** (crypto, Bybit) | Marketed as allowed, **but** the terms ban bots "except where expressly permitted". **Get written confirmation from support**, or use `assist` mode. The challenge trades a Bybit **demo** sub-account. | Bybit v5 REST (`api-demo.bybit.com` for the challenge, `api.bybit.com` when funded) | **Implemented** (`config/hyrotrader_btc.toml`) |
+| **HyroTrader** (crypto, Bybit) | **Yes, when the strategy is your own** (terms of 2026-12-14: bots and AI agents allowed; copy trading, third-party signals, and hedging or arbitrage across accounts banned). Every account is simulated, funded ones included. Its Tealstreet and Tiger terminals are closed to the US, Canada, mainland China, Hong Kong, Singapore and wherever Bybit is restricted. | Bybit v5 REST on a **demo** sub-account (`api-demo.bybit.com`), before and after funding | **Implemented** (`config/hyrotrader_btc.toml`); `q22 positions` for the funding book, orders by hand |
 | **Lucid Trading** (LucidFlex / LucidPro) | **Yes**, in evaluation and funded accounts; HFT is the only automation ban. Flat by 4:45 PM ET. | **Rithmic R \| Protocol** (WebSocket + protobuf, via `rithmic-rs`). It needs Rithmic's one-time **conformance test**, which gives you the app-name prefix and URL. | **Implemented** (`config/nq_es_lucidflex_50k.toml`, presets `lucidflex_50k` and `lucidpro_50k`) |
 | Tradovate-hosted prop accounts (Lucid, Apex, Tradeify…) | Tradovate itself **does not give API access to prop or evaluation accounts**. A personal API key cannot reach them. | Only authorised partner bridges (TradingView webhooks via PickMyTrade or TradersPost) | Not supported. Use Rithmic for Lucid. |
 | Your own Tradovate account | Yes: funded account of at least $1,000 plus the $25/month API add-on (CME data for the API is extra) | Tradovate REST + market-data WebSocket | **Implemented** (`broker = "tradovate"`) |
@@ -536,6 +559,84 @@ whole LucidFlex 50K lifecycle on real sessions, out of sample 2019–2026:
 A divergence predicts more movement, not its direction, and no filter built from the same price
 data changes that. Worked examples with raw U26 prices are in `results/smt_*.txt`.
 
+Holding NQ against ES in one account (Addendum X, `q22 spread`) cuts the daily risk of one MNQ from
+$435 to $168 and leaves nothing to win: 18 variants, all negative after costs.
+
+### 7.13 Crypto arbitrage, with and without break-even (Addenda Y, Z, AM, AQ, AR)
+
+| What is traded | Period | After costs | Break-even |
+|---|---|---|---|
+| **Price gap between two exchanges** (5 pairs, minute by minute) | 2019–26 | 0 of 60 variants pass. A gap larger than the fees: 1% of the minutes of 2019, **0.001% in 2026** (Binance/OKX). $10,000 on each side made $26 in 2025 and $58 in 2026 | against no stop: worse in 26 comparisons, equal in 4, never better |
+| **Spot against perpetual** (Bitfinex/Deribit), above T-bills | 2023–26 | +0.3% a year (t 0.4) | entry only when it pays: +0.1% |
+| **Same perpetual on Binance and Bybit**: sold where funding is high, bought where it is low | 2023–26 | net **+3.3% a year**, $665 on $20,000; T-bills paid 4.5% | average trade worse in **12 cases of 12** |
+| **Two coins that move together**, one account | 2023–26 | 58% of the trades win, average trade **−0.21%**; pairs drawn at random: −0.25% | average loss 3.5 → 2.7%, win rate 58 → 54%, average trade −0.20% |
+| **Gold against gold** (PAXG, XAUT, XAU), one account | 2025-04 → 2026-07 | −2.0% and +1.0% a year; T-bills 3.8% | worse in 2 cases of 2 |
+
+* **The large gaps of the past were locked money**, not income: 98% of the 2020 minutes above costs fall
+  in the weeks when OKX had frozen all withdrawals.
+* **It is not free of risk.** Worst pair of the third line: SOL during the fall of FTX, −15.6% in eight days.
+* **It cannot be done on a prop account**: there is one exchange, no money to tie up, and hedging across
+  accounts is banned. Inside one account hedging is allowed, but not to reach the target without risk
+  (HyroTrader's terms, §10.2(i)).
+* **Why break-even does not help:** it decides when a trade ends, not what the price does next. Losses
+  shrink, wins become rarer, and on a gap that closes it leaves just before the payment.
+* **Root cause:** arbitrage pays for being cheap and fast. A prop account pays for carrying a risk.
+
+### 7.14 The funding book: the only candidate for a prop account (Addenda AA–AP)
+
+**The idea.** On perpetual contracts, the side in the majority pays the other one every few hours: that
+is funding. The book takes the unpopular side: it buys the coins whose funding is lowest and sells those
+whose funding is highest, about 35 contracts, as many dollars bought as sold.
+
+**The frozen rule** (Addendum AJ, first run): contracts on both Binance and Bybit, listed 90 days, at
+least $5M traded a day, market cap known and above $100M, outside Bybit's Innovation Zone. Buy the 30% with the
+lowest seven-day funding, sell the 30% with the highest, weights in inverse proportion to volatility,
+seven daily tranches, 0.75% of risk a day, at most 1.9× the balance, out for the day at −3%. Costs
+charged: 0.10% of every trade (measured on 45.8 million Bybit trades: 0.058 ± 0.007%).
+
+| Bybit's prices and funding, first run | 2021 (half) | 2022 | 2023 | 2024 | 2025 | 2026 | 2023–26 |
+|---|---|---|---|---|---|---|---|
+| Net, % of the balance a year | +31.1 | **−16.8** | **−8.8** | +13.3 | +27.5 | +53.6 | **+20.7** |
+
+| One HyroTrader Two-Step evaluation, $100K, $579 | Expected value |
+|---|---|
+| 2023–26, corrected for bias, four runs | **+$11,428 to +$12,572** |
+| the same machine without an edge | +$463 to +$1,696 |
+| 2023–26, days in their real order, a start every 5 days | +$17,209 (39% funded) |
+| 2021-07–2022 | +$39 |
+| 2023 alone | −$90 |
+| 2023–26, costs doubled | +$5,537 |
+| 2023–26, one payout and never another | +$1,278 |
+| 2023–26, funding not credited by the firm | +$3,229 |
+
+**Why it is not proven.**
+* **Its days are not independent.** Good and bad stretches last for months: ten quarters lost 45%, the next
+  ten won 108%. The t of 2.8 found with independent days is about **2.0** once this is allowed for.
+* **Deepest loss from a high:** 42% inside 2023–26, 53.5% since 2021 (fixed size). An account that must
+  stop at −10% goes through several evaluations in such a stretch.
+* **The payment itself covers little more than the costs** (2023–26: funding +9.3% a year, costs −8.2%).
+  Most of the profit, +19.6% a year, came from prices: crowded coins falling behind the others.
+* **It was chosen after many tests on the same days** (35 on crypto). With long phases even a book without any
+  edge is worth +$3,253 on paper; what counts is the difference.
+* **Nothing tried since improves it:** new supply, waiting orders, taker flow, ten documented rankings, equal
+  betas, following its phases.
+
+**How it will be judged (Addendum AN, `q22 forward`).** Only days from 2026-12-01 count. At each month's end
+from 2027-02-28 to 2029-11-30, with n = the number of days: proven if t ≥ 2.75 × (1095/n)^¼, dead if
+t ≤ −2.0, dropped if still open at the end. A book without an edge passes 5% of the time; a book as good as
+this one looked, 51%.
+
+```bash
+q22 fetch-forward --out data/crypto_new          # once a month, about ten minutes
+q22 forward   --data data/crypto_new             # the verdict so far
+
+q22 fetch-forward --now --out data/crypto_new    # today's positions: data up to yesterday…
+q22 positions --data data/crypto_new --balance 100000   # …and what the book holds, as a table and positions.csv
+```
+
+In a running month the funding of the last days is rebuilt from Binance's premium index: the list then
+differs a little by name from the judged one, and collects 97% of the same payment (November 2026).
+
 ## 8. Earlier results on free data (2020–23 index CFDs, BTC)
 
 The data is public and free (see [`data/README.md`](data/README.md)). Costs are always
@@ -604,8 +705,8 @@ it. Topstep would not yet close it.
 ### 8.3 Crypto: BTC daily trend on HyroTrader rules
 
 These numbers are for 2014-01→2026-10, hourly bars, HyroTrader 2-step phase 1 ($10k, +10%
-target, 10% max loss, 5% daily from the day's high), 1.5% risk per trade with an exchange-side
-stop.
+target, 10% max loss, 5% daily limit measured from the day's high, stricter than the firm's current
+rule: 5% below the equity of 00:00 UTC), 1.5% risk per trade with an exchange-side stop.
 
 | Metric | Result |
 |---|---|
@@ -616,8 +717,10 @@ stop.
 | Calendar days to pass (median) | **537 (≈18 months)** |
 | Rolling starts still unfinished at the data end | 158 of 446 |
 
-It almost never fails, but it is slow. The $159 fee is refundable after the first payout and
-there is no time limit, so it can work as a patient side position. It is not a fast path.
+It almost never fails, but it is slow. The deposit ($119 for $10K in December 2026) comes back with
+the first payout and there is no time limit, so it can work as a patient side position. It is not a
+fast path. On the same rules, a trend book on BTC was worth −$577 per evaluation in 2025–26
+(Addendum AA).
 
 The guard caps risk at 15% of the buffer, which is $150 (1.5%). Raising the risk setting further
 changed nothing.
@@ -625,7 +728,9 @@ changed nothing.
 ### 8.4 What is *not* modelled
 
 * The funded stage: Topstep Express Funded payout rules (changed in April 2026), scaling plans,
-  HyroTrader's funded-stage limits (25% margin cap, 2× notional).
+  HyroTrader's funded-stage limits (25% margin cap, 2× notional) for the BTC trend of §8.3. The books of
+  §7.14 do go through HyroTrader's funded stage: payouts, reset, limits.
+* Whether HyroTrader's simulated account credits funding (§9): unconfirmed.
 * Queue position and partial fills.
 * Real CME futures microstructure. The 2020-23 files are index CFD prices with tick volume, a
   close proxy for MNQ/MES but not the futures themselves. The bundled 2026 file *is* NQ futures.
@@ -680,10 +785,20 @@ library's documented API. **They have not been run against a live Rithmic or Tra
 from this environment**, because no credentials are available here. Do the read-only check, then
 paper-trade, before risking an evaluation.
 
-**HyroTrader:** use `config/hyrotrader_btc.toml` and switch to `broker = "bybit"`. Set
-`bybit_base = "https://api-demo.bybit.com"` for the challenge, export `Q22_BYBIT_KEY` and
-`Q22_BYBIT_SECRET` (a trade-only key with no withdrawal permission), and get HyroTrader's written
-OK for bots first.
+**HyroTrader (terms of 2026-12-14, checked December 2026):**
+
+* **Bots are allowed** when the strategy is your own. For the BTC trend: `config/hyrotrader_btc.toml`,
+  `broker = "bybit"`, `bybit_base = "https://api-demo.bybit.com"`, and `Q22_BYBIT_KEY` /
+  `Q22_BYBIT_SECRET` in the environment (a trade-only key, no withdrawal permission).
+* **For the funding book, check one thing first, for free:** on the trial account, hold a small
+  position across 00:00, 08:00 or 16:00 UTC and read the transaction log. If no funding is credited,
+  the book is worth about a quarter of the figure above (+$3,229).
+* **The limits that matter:** Two-Step daily limit 5% below the equity of 00:00 UTC, One-Step 4%; maximum
+  loss 10% and 8%; one day counts for at most 40% of the target; 4 trading days per phase (3 on One-Step);
+  coins under $100M of market cap or in the Innovation Zone at most 5% of the balance in all. Once funded: at most 2×
+  the balance and 25% of margin, each payout at most 5% of the balance, then the balance starts again.
+* **What the firm may do:** passing does not oblige it to offer a funded account, and its reviewers can
+  refuse a payout they judge to be gambling. The payer is a company in the British Virgin Islands.
 
 ## 10. Dashboard and security
 
@@ -728,7 +843,25 @@ OK for bots first.
 * Lévy's arcsine law (1940), where a random walk's maximum falls in time —
   https://en.wikipedia.org/wiki/Arcsine_laws_(Wiener_process)
 
-**Prop-firm rules (checked October 2026; verify before you buy — firms change rules often)**
+**Crypto: arbitrage and funding (sections 7.13 and 7.14)**
+* Makarov & Schoar (2020), *Trading and arbitrage in cryptocurrency markets*, JFE — https://eprints.lse.ac.uk/100409
+* Crépellière, Pelster & Zeisberger, *Arbitrage in the market for cryptocurrencies* —
+  https://wiwi.uni-paderborn.de/fileadmin-wiwi/cetar/TAF_Working_Paper_Series/TAF_WP_067_CrepellierePelsterZeisberger2022_rev.pdf
+* Schmeling, Schrimpf & Todorov, *Crypto carry*, BIS Working Paper 1087 —
+  https://www.bis.org/publications/working-paper-1087-crypto-carry
+* He, Manela, Ross & von Wachter, *Fundamentals of Perpetual Futures* — https://arxiv.org/abs/2212.06888
+* Zhivkov (2026), *The Two-Tiered Structure of Cryptocurrency Funding Rate Markets*, Mathematics —
+  https://www.mdpi.com/2227-7390/14/2/346
+* Koijen, Moskowitz, Pedersen & Vrugt, *Carry* (its long good and bad phases) — https://www.nber.org/papers/w19325
+* Tadi & Witzany, *Copula-based trading of cointegrated cryptocurrency pairs* — https://arxiv.org/abs/2305.06961
+* Fil & Kristoufek, *Pairs trading in cryptocurrency markets* — https://ieeexplore.ieee.org/document/9200323
+* OKX's frozen withdrawals (2020) —
+  https://coindesk.com/markets/2020/10/16/okex-suspends-withdrawals-says-key-holder-not-available-due-to-cooperation-with-investigation/
+* Funding of the gold contracts — https://blockworks.com/insights/ethena-gold-basis
+* Every other source is named next to the test it was used for in
+  [`research/PREREGISTRATION.md`](research/PREREGISTRATION.md), Addenda Y to AR.
+
+**Prop-firm rules (Topstep, Lucid, Apex: October 2026; HyroTrader: December 2026. Verify before you buy: firms change rules often)**
 * Topstep:
   * TopstepX API access — https://help.topstep.com/en/articles/11187768-topstepx-api-access
   * Pricing — https://help.topstep.com/en/articles/14289835-topstep-pricing-and-payment-questions
@@ -742,8 +875,11 @@ OK for bots first.
   https://gateway.docs.projectx.com/docs/api-reference/order/order-place/ ·
   https://gateway.docs.projectx.com/docs/api-reference/market-data/retrieve-bars/
 * HyroTrader:
+  * General terms — https://www.hyrotrader.com/terms-and-conditions/ · funded agreement —
+    https://www.hyrotrader.com/challenge-terms/ · prices — https://www.hyrotrader.com/llms.txt
   * Trading rules — https://www.hyrotrader.com/trading-rules/
-  * Max loss per trade — https://www.hyrotrader.com/faq/rules/what-is-the-maximum-loss-per-trade-rule/
+  * Daily limit — https://www.hyrotrader.com/faq/rules/how-is-the-5-daily-drawdown-calculated/
+  * Bots — https://www.hyrotrader.com/faq/getting-started/can-i-use-a-trading-bot-or-an-ai-agent/
   * Bybit API setup — https://www.hyrotrader.com/faq/bybit-platform/how-to-correctly-set-up-bybit-api-and-why-am-i-getting-an-error-when-connecting-the-api/
   * Reviews — https://cryptoslate.com/prop-firms/hyrotrader-review/ ·
     https://thetrustedprop.com/blogs/hyrotrader-review-2026-rules-fees-payouts
@@ -771,6 +907,13 @@ OK for bots first.
 * NQ 1-minute 2026 sample (MIT) — https://github.com/getdata-finance/nq-1m-ohlcv-stocks-historical-data
 * Index 5-minute 2020-23 (MIT) — https://github.com/TheSnowGuru/Stocks-Futures-Financial-Time-series-Tick-Bar-Data
 * BTC hourly — https://github.com/mouadja02/bitcoin-technical-indicators-dataset
+* Binance public archive (candles, funding, premium index) — https://data.binance.vision
+* Bybit public archive (every trade) — https://public.bybit.com/trading/ · notices —
+  https://announcements.bybit.com
+* Bybit candles and funding to July 2026 (MIT) — https://huggingface.co/datasets/rogerdehe/klines-bybit
+* Market caps: Coin Metrics community data — https://coinmetrics.io · CoinPaprika —
+  https://coinpaprika.com · **CoinCodex** — https://coincodex.com (free for non-commercial use, attribution
+  required, not to be redistributed: the files stay on your computer)
 
 ---
 
