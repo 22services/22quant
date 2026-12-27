@@ -122,7 +122,9 @@ impl PropRules {
                 "https://blog.pickmytrade.io/topstepx-automation-2026/".into(),
             ],
         };
-        let hyro = |size: f64, target_pct: f64, max_pct: f64, daily_pct: f64, label: &str| PropRules {
+        // Contract of December 2026. Where it became milder (daily limit from the equity at 00:00 UTC, no loss limit per
+        // trade, One-Step floor of 8%), q22 keeps the older, stricter rule.
+        let hyro = |size: f64, target_pct: f64, max_pct: f64, daily_pct: f64, days: u32, label: &str| PropRules {
             name: format!("hyrotrader_{label}"),
             firm: "HyroTrader (Bybit API)".into(),
             account_size: size,
@@ -135,28 +137,32 @@ impl PropRules {
             daily_loss_fails_account: true,
             consistency_share: Some(0.4),
             consistency_mode: ConsistencyMode::ShareOfTotalProfit,
-            min_trading_days: 0,
+            min_trading_days: days,
             max_contracts_mini: None,
             max_leverage: Some(2.0),
             flat_by_ct: None,
             overnight_allowed: true,
-            // The 5-minute stop-loss rule was withdrawn in 2026; q22 still attaches an exchange-side
-            // stop to every Bybit entry, which keeps the 3% per-position loss cap mechanical.
+            // No stop-loss is required any more; q22 still attaches an exchange-side stop to every Bybit entry.
             stop_required_within_s: None,
             max_risk_per_trade_pct: Some(0.03),
             automation: Automation::Full,
             vps_vpn_prohibited: false,
             hft_prohibited: false,
             notes: vec![
-                "Realised loss on one position must stay ≤ 3% of the initial balance (reviewed manually); q22 sizes to ≤ 1.5% and always sends an exchange-side stop.".into(),
-                "Daily drawdown trails the day's highest balance and resets at 00:00 UTC.".into(),
-                "Evaluation: no single day may exceed 40% of total profit.".into(),
-                "The challenge trades a Bybit DEMO sub-account (api-demo.bybit.com) with your own API key; funded = real Bybit sub-account.".into(),
-                "Bots: marketed as allowed, but the terms ban bots 'except where expressly permitted' — get written confirmation from support before running auto mode.".into(),
+                "Daily limit: fixed for the day, below the equity at 00:00 UTC (Two-Step 5%, One-Step 4% of the initial balance). q22 measures it from the day's high, which is stricter.".into(),
+                "Maximum loss: 10% (Two-Step); 8% on One-Step accounts bought since 5 November 2026, 6% before. q22 uses 6% on One-Step.".into(),
+                "No loss limit per trade and no compulsory stop-loss on One-Step and Two-Step (2% per trade on Hyro Instant only). q22 keeps its own 3% cap.".into(),
+                "Evaluation: one day counts for at most 40% of the profit target. A trading day counts only if a trade of at least 5% of the initial balance, closed that day, moved by 1% or more: 4 days per phase (Two-Step), 3 (One-Step).".into(),
+                "Every account is simulated, funded ones included: a Bybit DEMO sub-account (api-demo.bybit.com) with your own API key.".into(),
+                "Bots: allowed when the strategy is your own. Copy trading, account mirroring and third-party signals are banned; so is hedging across accounts.".into(),
+                "Coins with a market cap below $100M or less than $5M traded a day on Bybit: at most 5% of the initial balance in total.".into(),
             ],
             sources: vec![
                 "https://www.hyrotrader.com/trading-rules/".into(),
-                "https://www.hyrotrader.com/faq/rules/what-is-the-maximum-loss-per-trade-rule/".into(),
+                "https://www.hyrotrader.com/challenge-terms/".into(),
+                "https://www.hyrotrader.com/faq/rules/how-is-the-5-daily-drawdown-calculated/".into(),
+                "https://www.hyrotrader.com/faq/evaluation-process/minimum-trading-days/".into(),
+                "https://www.hyrotrader.com/faq/getting-started/can-i-use-a-trading-bot-or-an-ai-agent/".into(),
                 "https://www.hyrotrader.com/faq/bybit-platform/how-to-correctly-set-up-bybit-api-and-why-am-i-getting-an-error-when-connecting-the-api/".into(),
                 "https://cryptoslate.com/prop-firms/hyrotrader-review/".into(),
                 "https://www.proptradingvibes.com/blog/hyrotrader-rules-overview".into(),
@@ -167,9 +173,9 @@ impl PropRules {
             "topstep_50k" => topstep(50_000.0, 3_000.0, 2_000.0, 5.0, 1_000.0),
             "topstep_100k" => topstep(100_000.0, 6_000.0, 3_000.0, 10.0, 2_000.0),
             "topstep_150k" => topstep(150_000.0, 9_000.0, 4_500.0, 15.0, 3_000.0),
-            "hyrotrader_2step_phase1" => hyro(size.unwrap_or(10_000.0), 0.10, 0.10, 0.05, "2step_phase1"),
-            "hyrotrader_2step_phase2" => hyro(size.unwrap_or(10_000.0), 0.05, 0.10, 0.05, "2step_phase2"),
-            "hyrotrader_1step" => hyro(size.unwrap_or(10_000.0), 0.10, 0.06, 0.04, "1step"),
+            "hyrotrader_2step_phase1" => hyro(size.unwrap_or(10_000.0), 0.10, 0.10, 0.05, 4, "2step_phase1"),
+            "hyrotrader_2step_phase2" => hyro(size.unwrap_or(10_000.0), 0.05, 0.10, 0.05, 4, "2step_phase2"),
+            "hyrotrader_1step" => hyro(size.unwrap_or(10_000.0), 0.10, 0.06, 0.04, 3, "1step"),
             "lucidflex_50k" | "lucidpro_50k" => {
                 let flex = name == "lucidflex_50k";
                 PropRules {
