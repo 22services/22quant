@@ -274,6 +274,17 @@ enum Cmd {
         #[arg(long, default_value = "results/smt_V.json")]
         out: PathBuf,
     },
+    /// Addendum X: NQ/ES spread in one account (X1–X3) and inversely correlated hedges / FX pairs (X4).
+    Spread {
+        #[arg(long, default_value = "data/databento/NQ_c1_1m.csv")]
+        nq: PathBuf,
+        #[arg(long, default_value = "data/databento/ES_c1_1m.csv")]
+        es: PathBuf,
+        #[arg(long, default_value = "data/futures")]
+        futures: PathBuf,
+        #[arg(long, default_value = "results/spread_X.json")]
+        out: PathBuf,
+    },
     /// Prop-firm objective: LucidFlex EV per evaluation of prop-compatible books (Addendum L).
     Prop {
         #[arg(long, default_value = "data/markets")]
@@ -1685,6 +1696,102 @@ fn smt_layers_cli(nq: &std::path::Path, es: &std::path::Path, data: &std::path::
     Ok(())
 }
 
+fn spread_cli(nq: &std::path::Path, es: &std::path::Path, fut: &std::path::Path, out: &std::path::Path) -> Result<()> {
+    use q22_research::pair::{ES, NQ};
+    use q22_research::prop as pr;
+    use q22_research::spread as sx;
+    use std::collections::BTreeMap;
+    let d = |y, m, dd| NaiveDate::from_ymd_opt(y, m, dd).unwrap();
+    let f = |v: &serde_json::Value, k: &str| v[k].as_f64().unwrap_or(f64::NAN);
+    let (is0, is1, oos0, oos1) = (d(2010, 6, 7), d(2018, 12, 31), d(2019, 1, 2), d(2026, 7, 9));
+    let p = load_pair(nq, es, "contract")?;
+    let plans = sx::plans(&p);
+    let mean_k = plans.iter().map(|s| s.k).sum::<f64>() / plans.len() as f64;
+    println!("Spread unit = 1 MNQ against k MES (k = rounded 60-session beta): mean k {:.2} over {} sessions; cost per round trip ${:.2} at k = 2", mean_k, plans.len(), sx::spread_cost(2.0));
+    // risk profile: spread vs 1 MNQ alone, per session (gross, 18:01 → 15:59)
+    let sp = sx::session_spread(&p, &plans);
+    let spm: BTreeMap<NaiveDate, f64> = plans.iter().zip(&sp).map(|(s, v)| (s.date, *v)).collect();
+    let nq1: BTreeMap<NaiveDate, f64> = pr::hold_usd(&p, NQ, pr::MNQ, 0.0, 1319).into_iter().map(|(dt, x)| (dt, x.0.pnl)).filter(|(dt, _)| spm.contains_key(dt)).collect();
+    let es1: BTreeMap<NaiveDate, f64> = pr::hold_usd(&p, ES, pr::MES, 0.0, 1319).into_iter().map(|(dt, x)| (dt, x.0.pnl)).collect();
+    println!("\nRISK PROFILE per session (gross, no signal):");
+    for (name, a, b) in [("IS 2010–2018", is0, is1), ("OOS 2019–2026", oos0, oos1)] {
+        let (s1, s2) = (sx::daily_stats(&nq1, a, b), sx::daily_stats(&spm, a, b));
+        println!("   {name}: 1 MNQ alone σ ${:.0}, worst ${:.0} ({}), days < −$1,000 {:.1}% | spread σ ${:.0}, worst ${:.0} ({}), days < −$1,000 {:.2}%", f(&s1, "sd_usd"), f(&s1, "worst_usd"), s1["worst_date"].as_str().unwrap_or(""), 100.0 * f(&s1, "share_below_1000"), f(&s2, "sd_usd"), f(&s2, "worst_usd"), s2["worst_date"].as_str().unwrap_or(""), 100.0 * f(&s2, "share_below_1000"));
+    }
+    let cy = sx::corr_by_year(&nq1, &es1, 2010, 2026);
+    println!("   NQ–ES daily correlation by year: {}", cy.iter().map(|(y, c)| format!("{y} {c:.2}")).collect::<Vec<_>>().join(" · "));
+    // X1–X3
+    let mut rows = vec![];
+    let mut pass_any = false;
+    println!("\nX1–X3 (net $ per spread trade, costs on both legs):");
+    println!("{:<44} | {:>5} {:>8} {:>8} {:>6} | {:>5} {:>8} {:>8} {:>6} | {:>6} | gate", "variant", "IS n", "gross", "net", "t", "OOS n", "gross", "net", "t", "/week");
+    let mut run = |name: String, tr: Vec<sx::Tr>, rows: &mut Vec<serde_json::Value>| {
+        let (i, o) = (sx::stats(&tr, is0, is1), sx::stats(&tr, oos0, oos1));
+        let pass = f(&i, "net_usd") > 0.0 && f(&i, "t") >= 3.0 && f(&o, "net_usd") > 0.0 && f(&o, "t") >= 3.0;
+        pass_any |= pass;
+        println!("{:<44} | {:>5} {:>+8.2} {:>+8.2} {:>6.2} | {:>5} {:>+8.2} {:>+8.2} {:>6.2} | {:>6.2} | {}", name, i["n"], f(&i, "gross_usd"), f(&i, "net_usd"), f(&i, "t"), o["n"], f(&o, "gross_usd"), f(&o, "net_usd"), f(&o, "t"), f(&o, "per_week"), if pass { "PASS" } else { "fail" });
+        rows.push(json!({"variant": name, "is": i, "oos": o, "pass": pass}));
+    };
+    for w in [30usize, 60, 120] {
+        for z in [2.0, 3.0] {
+            run(format!("X1 mean reversion W{w} Z{z}"), sx::x1(&p, &plans, w, z), &mut rows);
+        }
+    }
+    for (t, tn) in [(960u16, "10:00"), (1020, "11:00"), (1080, "12:00")] {
+        for (dir, dn) in [(1.0, "MOM"), (-1.0, "REV")] {
+            run(format!("X2 open→{tn} sign, {dn}, hold to 15:59"), sx::x2(&p, &plans, t, dir), &mut rows);
+        }
+    }
+    for n in [1usize, 5, 20] {
+        for (dir, dn) in [(1.0, "MOM"), (-1.0, "REV")] {
+            run(format!("X3 previous {n} session(s), {dn}"), sx::x3(&p, &plans, n, dir), &mut rows);
+        }
+    }
+    // X4 daily (Yahoo session bars, no 15% filter)
+    let (x4is0, x4is1, x4o0, x4o1) = (is0, is1, oos0, d(2026, 12, 7));
+    let lb = |s: &str| sx::load_bars_raw(&fut.join(format!("{s}.csv")));
+    let (bnq, b6e, b6s, b6j, bgc) = (lb("NQ")?, lb("6E")?, lb("6S")?, lb("6J")?, lb("GC")?);
+    let nqd = sx::session_usd(&bnq, 2.0);
+    println!("\nX4a — long 1 MNQ every session, hedged with the minimum-variance amount (previous 60 sessions) of an 'inverse' asset; net of costs:");
+    let mut x4 = vec![];
+    for (name, bars, mult, rt) in [("6E (euro = mirror of the dollar index)", &b6e, 125_000.0, 17.3), ("6J (yen, safe haven)", &b6j, 12_500_000.0, 17.3), ("MGC (micro gold)", &bgc, 10.0, 3.6)] {
+        let hg = sx::session_usd(bars, mult);
+        let cyr = sx::corr_by_year(&nqd, &hg, 2010, 2026);
+        let (un, he, mh) = sx::hedged(&nqd, &hg, rt);
+        println!("   {name}: mean |hedge| {:.2} contracts per MNQ; daily correlation with NQ by year: {}", mh, cyr.iter().map(|(y, c)| format!("{y} {c:+.2}")).collect::<Vec<_>>().join(" "));
+        for (pn, a, b) in [("IS", x4is0, x4is1), ("OOS", x4o0, x4o1)] {
+            let (su, sh) = (sx::daily_stats(&un, a, b), sx::daily_stats(&he, a, b));
+            println!("      {pn:<3} unhedged: net ${:>+6.2}/session σ ${:>5.0} Sharpe {:>5.2} worst ${:>6.0} | hedged: net ${:>+6.2} σ ${:>5.0} Sharpe {:>5.2} t {:>5.2} worst ${:>6.0} ({})", f(&su, "mean_usd"), f(&su, "sd_usd"), f(&su, "sharpe"), f(&su, "worst_usd"), f(&sh, "mean_usd"), f(&sh, "sd_usd"), f(&sh, "sharpe"), f(&sh, "t"), f(&sh, "worst_usd"), sh["worst_date"].as_str().unwrap_or(""));
+            x4.push(json!({"hedge": name, "period": pn, "unhedged": su, "hedged": sh}));
+        }
+        let (hi, ho) = (sx::daily_stats(&he, x4is0, x4is1), sx::daily_stats(&he, x4o0, x4o1));
+        let pass = f(&hi, "mean_usd") > 0.0 && f(&hi, "t") >= 3.0 && f(&ho, "mean_usd") > 0.0 && f(&ho, "t") >= 3.0;
+        pass_any |= pass;
+        println!("      gate (hedged net > 0 and t ≥ 3 in both): {}", if pass { "PASS" } else { "fail" });
+    }
+    println!("\nX4b — EUR/USD vs USD/CHF ('inversely correlated pair'): long both = long 6E + short 6S at equal notional = synthetic EUR/CHF; net of 2-leg costs:");
+    let r6e: BTreeMap<NaiveDate, f64> = b6e.iter().map(|(dt, b)| (*dt, b.c / b.o - 1.0)).collect();
+    let rusdchf: BTreeMap<NaiveDate, f64> = b6s.iter().map(|(dt, b)| (*dt, b.o / b.c - 1.0)).collect();
+    let cyf = sx::corr_by_year(&r6e, &rusdchf, 2010, 2026);
+    println!("   EUR/USD vs USD/CHF daily correlation by year: {}", cyf.iter().map(|(y, c)| format!("{y} {c:+.2}")).collect::<Vec<_>>().join(" "));
+    for (dir, dn) in [(1.0, "long EUR/CHF (long EUR/USD + long USD/CHF; carry side)"), (-1.0, "short EUR/CHF (short both)")] {
+        let (syn, e_alone) = sx::eurchf(&b6e, &b6s, dir, 17.3);
+        for (pn, a, b) in [("IS", x4is0, x4is1), ("OOS", x4o0, x4o1)] {
+            let (ss, se) = (sx::daily_stats(&syn, a, b), sx::daily_stats(&e_alone, a, b));
+            println!("   {dn:<56} {pn:<3}: net ${:>+7.2}/session t {:>5.2} σ ${:>5.0} (6E alone σ ${:>5.0}) worst ${:>8.0} ({})", f(&ss, "mean_usd"), f(&ss, "t"), f(&ss, "sd_usd"), f(&se, "sd_usd"), f(&ss, "worst_usd"), ss["worst_date"].as_str().unwrap_or(""));
+            x4.push(json!({"pair": dn, "period": pn, "synthetic": ss, "eur_alone": se}));
+        }
+        let (si, so) = (sx::daily_stats(&syn, x4is0, x4is1), sx::daily_stats(&syn, x4o0, x4o1));
+        let pass = f(&si, "mean_usd") > 0.0 && f(&si, "t") >= 3.0 && f(&so, "mean_usd") > 0.0 && f(&so, "t") >= 3.0;
+        pass_any |= pass;
+        println!("   gate: {}", if pass { "PASS" } else { "fail" });
+    }
+    println!("\nany variant passes the gate: {}", if pass_any { "YES" } else { "NO" });
+    std::fs::write(out, serde_json::to_string(&json!({"mean_k": mean_k, "nq_es_corr_by_year": cy, "x1_x3": rows, "x4": x4, "any_pass": pass_any}))?)?;
+    println!("written {}", out.display());
+    Ok(())
+}
+
 fn prop_synthetic(horizon: usize) -> Result<()> {
     let r = q22_research::prop::LUCID_FLEX_50K;
     let sigmas = [100.0, 150.0, 200.0, 300.0, 400.0, 600.0, 800.0];
@@ -2375,6 +2482,7 @@ async fn main() -> Result<()> {
         Cmd::Smt { nq, es, out } => tokio::task::spawn_blocking(move || smt_cli(&nq, &es, &out)).await??,
         Cmd::SmtU { nq, es, out } => tokio::task::spawn_blocking(move || smt_u_cli(&nq, &es, &out)).await??,
         Cmd::SmtLayers { nq, es, data, out } => tokio::task::spawn_blocking(move || smt_layers_cli(&nq, &es, &data, &out)).await??,
+        Cmd::Spread { nq, es, futures, out } => tokio::task::spawn_blocking(move || spread_cli(&nq, &es, &futures, &out)).await??,
         Cmd::FetchMarkets { out } => fetch_markets(&out).await?,
         Cmd::Trend { data, nq, out } => tokio::task::spawn_blocking(move || trend_cli(&data, &nq, &out)).await??,
         Cmd::Lab { nq, es, results, bind } => {

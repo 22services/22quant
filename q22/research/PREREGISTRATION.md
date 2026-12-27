@@ -2188,3 +2188,152 @@ With a 750-session life: Sharpe −0.5 → +$38 at σ $600; −0.25 → +$13 at 
    price.** It is positive only where the fee is low (discounts), the rules clip the tail less, the
    trader's costs and behaviour keep Sharpe near zero, and the firm pays. It is thin and fragile,
    and the firm can reprice it at any time.
+
+## Addendum X — NQ/ES relative value inside ONE account (pairs / spread trading) (written 2026-12-27, before any X result was computed)
+
+**Why.** The owner asks for "arbitrage / correlation of two instruments", at a prop firm that
+allows it.
+* **Lucid's rules** (help article 11404734, "Prohibited: Hedging", Nov 2026):
+  * hedging across accounts, across users and "between different firms or funded platforms" is
+    banned, including correlated instruments across accounts ("long ES in one account and short
+    NQ in a separate account");
+  * but "You can go long / short different contracts in the same account."
+* So a long/short MNQ–MES spread in a **single** account is the legitimate form of the idea.
+  Cross-account or cross-firm versions are out of scope (prohibited).
+
+**Spread unit:** 1 MNQ against k MES, with k = round(β), clamped to 1..4.
+* β = cov/var of the 1-contract session P&Ls (18:01 → 15:59 ET) over the previous 60 sessions,
+  known before the session. This makes the spread roughly market-neutral.
+* Spread value inside a session: X = 2·(NQ − NQ_open) − 5k·(ES − ES_open), in $.
+* **Costs per spread round trip:** MNQ 1 pt ($2) + k × MES 0.7 pt ($3.50).
+* Prop-legal: flat by 16:44 ET, every leg on Lucid's product list.
+
+**Hypotheses (18 variants, fixed now):**
+* **X1 — intraday mean reversion (pairs trading; Gatev, Goetzmann & Rouwenhorst 2006):**
+  * z = (X − mean)/sd of X over the last W minutes of the same session;
+  * entries 09:35–15:30 ET: short the spread when z > Z, long when z < −Z;
+  * exit when z crosses 0, or after 60 minutes, or at 15:59;
+  * W ∈ {30, 60, 120}, Z ∈ {2, 3} (6 variants).
+* **X2 — relative intraday momentum** (the market version: Gao, Han, Li & Zhou 2018):
+  * the sign of X from the 18:00 open to T ∈ {10:00, 11:00, 12:00} ET;
+  * hold the spread from T to 15:59 in that direction (MOM) or against it (REV);
+  * 6 variants.
+* **X3 — daily relative momentum** (industry momentum; Moskowitz & Grinblatt 1999):
+  * the sign of the spread's summed session P&L over the previous N ∈ {1, 5, 20} sessions;
+  * hold the spread 18:01 → 15:59, MOM or REV;
+  * 6 variants.
+
+**Gate (owner's):** net $ per trade > 0 **and t ≥ 3.0 in both** IS 2010-06 → 2018 and OOS
+2019 → 2026-07. Selection by IS only; every variant's OOS is reported.
+
+**Also reported:**
+* the spread's risk profile against 1 MNQ alone, by period: daily $ σ, worst day, share of days
+  worse than −$1,000;
+* NQ–ES daily correlation by year.
+
+**If a variant passes:** its session P&L, with intraday MAE, goes through the LucidFlex 50K
+simulator (as in L–R).
+
+### Addendum X, part 4 — "inversely correlated" hedges and FX pairs (written 2026-12-27, before any X4 result was computed; added after the owner's messages)
+
+**Owner's messages:**
+* "use assets who are inversly correlated so the arbitrage can works"
+* "like NQ and US index"
+* "or maybe on forex with inversely correlated pairs"
+
+**Premise to test:** a position combining inversely correlated assets is a **hedge**, not an
+arbitrage.
+* Arbitrage needs two prices bound by a contract (ES vs MES; EUR/USD × USD/CHF vs EUR/CHF, which
+  is triangular arbitrage). Those gaps last microseconds (Kozhan & Tham 2012, *Management
+  Science*), and FTMO and others ban latency arbitrage.
+* A hedge with futures earns roughly the residual's drift minus costs. The test measures whether
+  the hedge improves risk-adjusted returns enough to pay its costs.
+
+**Data:** Yahoo daily continuous futures; session hold = open (18:00 ET) → settlement, flat before
+16:45 ET.
+* Bars are dropped only if OHLC is invalid or O = H = L = C. **The 15% move filter of Addendum M is
+  NOT applied**: real shocks such as 2015-01-15 (SNB) must stay.
+* **D-X1 (log):** that filter removed 2015-01-15 from Addendum M's 6S leg.
+* Dollar P&L per contract: MNQ (NQ × 2), 6E (× 125,000), 6S (× 125,000), 6J (× 12,500,000),
+  MGC (GC × 10).
+* **Round-trip costs per session (Lucid):** MNQ $2.00; MGC $3.60; 6E / 6S / 6J $17.30 (2 × ($2.40
+  + 1 tick)).
+
+**X4a — "NQ against the dollar":**
+* Long 1 MNQ every session (the NQ in-session premium).
+* Hedged with the minimum-variance amount of 6E (the DXY mirror; DX itself is not on Lucid's
+  list), 6J (yen, the safe haven) or MGC (gold).
+* Hedge ratio h = −cov/var over the previous 60 sessions, fractional, which is the best case
+  because integer contracts can only do worse.
+* Cost = 1 MNQ round trip + |h| hedge round trips.
+* **Reported:** daily correlation by year; Sharpe and worst day, hedged vs unhedged, IS and OOS.
+
+**X4b — FX "inversely correlated pairs":**
+* EUR/USD vs USD/CHF: "long both" = long 6E + short 6S at equal notional, which is synthetic
+  long EUR/CHF.
+* Both directions reported. Long EUR/CHF is the carry direction (EUR rates ≥ CHF rates in most
+  of the sample).
+* **Reported:**
+  * correlation of EUR/USD and USD/CHF daily moves;
+  * residual σ vs 6E alone;
+  * worst session (2015-01-15);
+  * net $ per session, t, IS and OOS.
+
+**Windows:** IS 2010-06-07 → 2018-12-31; OOS 2019-01-02 → 2026-12-07 (daily data runs to there).
+
+**Gate (owner's):** net > 0 and t ≥ 3.0 in both periods.
+
+### Addendum X — result (2026-12-27), `q22 spread` → `results/spread_X.{txt,json}`
+
+**Spread unit:** 1 MNQ against k MES; mean k 1.33 over 3,935 sessions. NQ–ES daily correlation
+0.79–0.96 every year.
+
+**Risk profile — the hedge works as risk reduction:**
+
+| | 1 MNQ alone, IS | Spread, IS | 1 MNQ alone, OOS | Spread, OOS |
+|---|---|---|---|---|
+| Daily σ | $92 | $39 | $435 | $168 |
+| Worst day | −$680 | −$288 | −$2,791 | −$1,012 |
+| Days below −$1,000 | 0% | 0% | 1.9% | 0.05% |
+
+**X1–X3, 18 variants: all fail. Every one is net-negative in both periods.**
+* Gross per trade is −$1.92 to +$1.92 per spread against $5.5–$9 of two-leg costs.
+* Net −$3.65 to −$8.72, t −1.8 to −102.
+* Mean reversion (X1) trades up to 46 times a week and pays the spread costs each time.
+
+**X4a — "NQ against the dollar / safe havens": all fail.**
+* Correlation with NQ is weak and unstable: 6E −0.25 to +0.53; 6J −0.46 to +0.14; MGC −0.34 to
+  +0.30.
+* The minimum-variance hedge is only 0.06–0.27 contracts per MNQ, so 0 whole contracts on most
+  days.
+* Hedging lowers net Sharpe in 5 of 6 period × asset cells. The exception is 6J IS (0.40 → 0.50),
+  which reverses OOS (0.46 → 0.28).
+
+**X4b — EUR/USD vs USD/CHF (correlation −0.37 to −0.98 by year): fails both ways.**
+* Long both = synthetic long EUR/CHF: net −$51.70 per session IS (t −2.49), −$43.01 OOS (t −4.48).
+  Two-leg costs are about $38 a session.
+* Worst session **−$27,081 on 2015-01-15** (SNB removed the 1.20 floor), about 13 times
+  LucidFlex's whole $2,000 max loss.
+* Short both: −$23.52 IS, −$26.35 OOS.
+
+**Gate: no variant passes.**
+
+**5 whys:**
+1. *Why did every spread and hedge fail?* The gross gain per trade (about ±$2 for NQ/ES; negative
+   for EUR/CHF) is smaller than the cost of trading two legs ($7–9 for MNQ + MES; about $38 for
+   6E + 6S).
+2. *Why is the gross gain about zero?* The hedge removes the common factor. What remains (tech vs
+   broad market; EUR vs CHF) has no predictable direction at these horizons: X1–X3 test it both
+   ways, and both signs are about 0.
+3. *Why doesn't inverse correlation create an arbitrage?* A hedge cancels risk and expected return
+   together. Futures cost nothing to hold, so a near-perfect hedge earns about 0 before costs.
+   True arbitrage needs prices bound by a contract (ES/MES, triangular FX), and those gaps close
+   in microseconds (Kozhan & Tham 2012). Prop firms ban latency arbitrage.
+4. *Why is the hedge also dangerous?* Correlations are unstable (6J vs NQ swings from −0.46 to
+   +0.14; EUR/USD vs USD/CHF from −0.98 to −0.37). When the link breaks, the "hedged" book takes
+   the whole shock (SNB 2015: −$27,081 per unit). On a prop firm, lower variance also *lowers* the
+   contract's option value (W).
+5. *Root cause:* **correlation is a risk tool, not a source of return.** Relative-value positions
+   inside one account carry no premium here and pay costs twice. The only version that would
+   "lock" a profit (opposite positions across accounts or firms) is explicitly prohibited (Lucid
+   11404734) and is not riskless: the $3,000 target is larger than the $2,000 max loss.

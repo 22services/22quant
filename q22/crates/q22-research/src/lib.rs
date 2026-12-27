@@ -16,6 +16,7 @@ pub mod leadlag;
 pub mod pair;
 pub mod prop;
 pub mod sim;
+pub mod spread;
 pub mod smt;
 pub mod smtx;
 pub mod studies;

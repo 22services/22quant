@@ -1,0 +1,53 @@
+Spread unit = 1 MNQ against k MES (k = rounded 60-session beta): mean k 1.33 over 3935 sessions; cost per round trip $9.00 at k = 2
+
+RISK PROFILE per session (gross, no signal):
+   IS 2010–2018: 1 MNQ alone σ $92, worst $-680 (2018-10-24), days < −$1,000 0.0% | spread σ $39, worst $-288 (2017-06-09), days < −$1,000 0.00%
+   OOS 2019–2026: 1 MNQ alone σ $435, worst $-2791 (2026-06-05), days < −$1,000 1.9% | spread σ $168, worst $-1012 (2026-07-02), days < −$1,000 0.05%
+   NQ–ES daily correlation by year: 2010 0.88 · 2011 0.95 · 2012 0.92 · 2013 0.90 · 2014 0.92 · 2015 0.95 · 2016 0.92 · 2017 0.79 · 2018 0.94 · 2019 0.95 · 2020 0.91 · 2021 0.87 · 2022 0.96 · 2023 0.92 · 2024 0.94 · 2025 0.96 · 2026 0.92
+
+X1–X3 (net $ per spread trade, costs on both legs):
+variant                                      |  IS n    gross      net      t | OOS n    gross      net      t |  /week | gate
+X1 mean reversion W30 Z2                     | 21640    +0.55    -5.02 -102.31 | 18132    +0.35    -7.50 -33.62 |  46.24 | fail
+X1 mean reversion W30 Z3                     | 3242    +0.48    -5.09 -29.58 | 2939    +0.41    -7.25 -11.29 |   7.49 | fail
+X1 mean reversion W60 Z2                     | 13775    +0.45    -5.11 -64.54 | 11497    +0.22    -7.63 -20.98 |  29.32 | fail
+X1 mean reversion W60 Z3                     | 4084    +0.07    -5.49 -28.76 | 3387    -0.48    -8.27  -9.88 |   8.64 | fail
+X1 mean reversion W120 Z2                    | 8667    +0.16    -5.41 -44.52 | 7272    +0.01    -7.84 -14.11 |  18.54 | fail
+X1 mean reversion W120 Z3                    | 3259    -0.13    -5.70 -22.72 | 2760    -0.90    -8.72  -7.90 |   7.04 | fail
+X2 open→10:00 sign, MOM, hold to 15:59       | 2054    +1.92    -3.65  -5.77 | 1870    +1.75    -6.10  -2.29 |   4.77 | fail
+X2 open→10:00 sign, REV, hold to 15:59       | 2054    -1.92    -7.49 -11.83 | 1870    -1.75    -9.59  -3.60 |   4.77 | fail
+X2 open→11:00 sign, MOM, hold to 15:59       | 2053    +1.27    -4.30  -8.33 | 1867    -0.77    -8.62  -3.90 |   4.76 | fail
+X2 open→11:00 sign, REV, hold to 15:59       | 2053    -1.27    -6.84 -13.25 | 1867    +0.77    -7.08  -3.21 |   4.76 | fail
+X2 open→12:00 sign, MOM, hold to 15:59       | 2058    +0.86    -4.71 -10.75 | 1867    -0.42    -8.27  -4.34 |   4.76 | fail
+X2 open→12:00 sign, REV, hold to 15:59       | 2058    -0.86    -6.43 -14.65 | 1867    +0.42    -7.43  -3.90 |   4.76 | fail
+X3 previous 1 session(s), MOM                | 2053    -0.60    -6.17  -7.09 | 1871    +0.81    -7.04  -1.82 |   4.77 | fail
+X3 previous 1 session(s), REV                | 2053    +0.60    -4.97  -5.71 | 1871    -0.81    -8.65  -2.23 |   4.77 | fail
+X3 previous 5 session(s), MOM                | 2056    +0.16    -5.41  -6.22 | 1872    -0.64    -8.49  -2.19 |   4.77 | fail
+X3 previous 5 session(s), REV                | 2056    -0.16    -5.73  -6.60 | 1872    +0.64    -7.20  -1.86 |   4.77 | fail
+X3 previous 20 session(s), MOM               | 2042    -0.30    -5.87  -6.72 | 1871    -0.12    -7.97  -2.06 |   4.77 | fail
+X3 previous 20 session(s), REV               | 2042    +0.30    -5.27  -6.03 | 1871    +0.12    -7.72  -2.00 |   4.77 | fail
+
+X4a — long 1 MNQ every session, hedged with the minimum-variance amount (previous 60 sessions) of an 'inverse' asset; net of costs:
+   6E (euro = mirror of the dollar index): mean |hedge| 0.06 contracts per MNQ; daily correlation with NQ by year: 2010 +0.38 2011 +0.53 2012 +0.38 2013 +0.23 2014 -0.08 2015 -0.25 2016 -0.02 2017 -0.12 2018 +0.07 2019 -0.05 2020 +0.00 2021 +0.14 2022 +0.40 2023 +0.28 2024 +0.10 2025 -0.03 2026 +0.19
+      IS  unhedged: net $ +2.40/session σ $   91 Sharpe  0.42 worst $  -728 | hedged: net $ +2.21 σ $   90 Sharpe  0.39 t  1.14 worst $  -726 (2018-10-10)
+      OOS unhedged: net $+13.94/session σ $  473 Sharpe  0.47 worst $ -3824 | hedged: net $+12.65 σ $  465 Sharpe  0.43 t  1.21 worst $ -3817 (2026-11-05)
+      gate (hedged net > 0 and t ≥ 3 in both): fail
+   6J (yen, safe haven): mean |hedge| 0.08 contracts per MNQ; daily correlation with NQ by year: 2010 -0.43 2011 +0.02 2012 -0.22 2013 -0.25 2014 -0.44 2015 -0.46 2016 -0.34 2017 -0.21 2018 -0.27 2019 -0.45 2020 -0.27 2021 +0.01 2022 +0.14 2023 +0.04 2024 -0.14 2025 -0.18 2026 +0.08
+      IS  unhedged: net $ +2.30/session σ $   91 Sharpe  0.40 worst $  -728 | hedged: net $ +2.73 σ $   87 Sharpe  0.50 t  1.46 worst $  -652 (2018-02-05)
+      OOS unhedged: net $+13.84/session σ $  473 Sharpe  0.46 worst $ -3824 | hedged: net $ +8.40 σ $  470 Sharpe  0.28 t  0.80 worst $ -3825 (2026-11-05)
+      gate (hedged net > 0 and t ≥ 3 in both): fail
+   MGC (micro gold): mean |hedge| 0.27 contracts per MNQ; daily correlation with NQ by year: 2010 +0.16 2011 -0.13 2012 +0.24 2013 +0.09 2014 -0.18 2015 -0.07 2016 -0.30 2017 -0.09 2018 +0.03 2019 -0.34 2020 +0.23 2021 +0.12 2022 +0.06 2023 -0.00 2024 +0.19 2025 +0.05 2026 +0.30
+      IS  unhedged: net $ +2.32/session σ $   91 Sharpe  0.41 worst $  -728 | hedged: net $ +1.81 σ $   91 Sharpe  0.32 t  0.90 worst $  -728 (2018-10-10)
+      OOS unhedged: net $+14.66/session σ $  476 Sharpe  0.49 worst $ -3824 | hedged: net $+12.12 σ $  469 Sharpe  0.41 t  1.15 worst $ -3974 (2026-11-05)
+      gate (hedged net > 0 and t ≥ 3 in both): fail
+
+X4b — EUR/USD vs USD/CHF ('inversely correlated pair'): long both = long 6E + short 6S at equal notional = synthetic EUR/CHF; net of 2-leg costs:
+   EUR/USD vs USD/CHF daily correlation by year: 2010 -0.65 2011 -0.41 2012 -0.98 2013 -0.86 2014 -0.96 2015 -0.37 2016 -0.83 2017 -0.76 2018 -0.73 2019 -0.73 2020 -0.86 2021 -0.82 2022 -0.73 2023 -0.77 2024 -0.70 2025 -0.82 2026 -0.79
+   long EUR/CHF (long EUR/USD + long USD/CHF; carry side)   IS : net $ -51.70/session t -2.49 σ $  963 (6E alone σ $  862) worst $  -27081 (2015-01-15)
+   long EUR/CHF (long EUR/USD + long USD/CHF; carry side)   OOS: net $ -43.01/session t -4.48 σ $  429 (6E alone σ $  604) worst $   -2418 (2022-06-16)
+   gate: fail
+   short EUR/CHF (short both)                               IS : net $ -23.52/session t -1.13 σ $  963 (6E alone σ $  862) worst $  -12811 (2011-09-06)
+   short EUR/CHF (short both)                               OOS: net $ -26.35/session t -2.74 σ $  429 (6E alone σ $  604) worst $   -2322 (2025-03-05)
+   gate: fail
+
+any variant passes the gate: NO
+written results/spread_X.json
