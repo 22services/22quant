@@ -10,6 +10,7 @@ mod appcfg;
 mod backtest;
 mod dashboard;
 mod datafiles;
+mod contract_cli;
 mod crypto_cli;
 mod crypto_fetch;
 mod trend_cli_aa;
@@ -337,6 +338,13 @@ enum Cmd {
         #[arg(long, default_value = "data/crypto")]
         data: PathBuf,
         #[arg(long, default_value = "results/crypto_trend_AA.json")]
+        out: PathBuf,
+    },
+    /// Addendum AB: constant-risk BTC/ETH books built for HyroTrader's contract, with random controls.
+    CryptoContract {
+        #[arg(long, default_value = "data/crypto")]
+        data: PathBuf,
+        #[arg(long, default_value = "results/crypto_contract_AB.json")]
         out: PathBuf,
     },
     /// Addendum Z: BTC funding carry between Bitfinex (spot) and Deribit (perpetual).
@@ -2567,6 +2575,7 @@ async fn main() -> Result<()> {
             }
         }
         Cmd::CryptoTrend { data, out } => tokio::task::spawn_blocking(move || trend_cli_aa::run(&data, &out)).await??,
+        Cmd::CryptoContract { data, out } => tokio::task::spawn_blocking(move || contract_cli::run(&data, &out)).await??,
         Cmd::Carry { data, out } => tokio::task::spawn_blocking(move || crypto_cli::carry(&data, &out)).await??,
         Cmd::FetchMarkets { out } => fetch_markets(&out).await?,
         Cmd::Trend { data, nq, out } => tokio::task::spawn_blocking(move || trend_cli(&data, &nq, &out)).await??,

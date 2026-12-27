@@ -58,6 +58,40 @@ fn median(v: &mut [f64]) -> f64 {
     if n % 2 == 1 { v[n / 2] } else { 0.5 * (v[n / 2 - 1] + v[n / 2]) }
 }
 
+/// How many of the nine Donchian models are long after each close. On negated prices: how many of the
+/// exact mirror images are short.
+pub fn ensemble(c: &[f64], age: &[u32]) -> Vec<u8> {
+    let mut on = vec![0u8; c.len()];
+    let (mut long, mut stop) = ([false; 9], [0.0f64; 9]);
+    for t in 0..c.len() {
+        let a = age[t] as usize;
+        if a <= 1 {
+            long = [false; 9];
+        }
+        if a == 0 {
+            continue;
+        }
+        for (m, &n) in LOOKBACKS.iter().enumerate() {
+            if a < n {
+                continue;
+            }
+            let (up, dn) = c[t + 1 - n..=t].iter().fold((f64::MIN, f64::MAX), |(u, d), &x| (u.max(x), d.min(x)));
+            let mid = 0.5 * (up + dn);
+            if long[m] {
+                if c[t] <= stop[m] {
+                    long[m] = false;
+                } else {
+                    stop[m] = stop[m].max(mid); // the stop in force tomorrow
+                }
+            } else if c[t] >= up && up > dn {
+                (long[m], stop[m]) = (true, mid);
+            }
+        }
+        on[t] = long.iter().filter(|x| **x).count() as u8;
+    }
+    on
+}
+
 impl Coin {
     /// rows: (day index, close, low, dollar volume), ascending.
     pub fn new(base: &str, rows: &[(usize, f64, f64, f64)], nd: usize) -> Coin {
@@ -78,32 +112,9 @@ impl Coin {
             prev = Some((t, close));
         }
         let (mut on, mut vol, mut qv30, mut move30) = (vec![0u8; nd], vec![f64::NAN; nd], vec![0.0; nd], vec![0.0; nd]);
-        let (mut long, mut stop) = ([false; 9], [0.0f64; 9]);
+        on.copy_from_slice(&ensemble(&c, &age));
         for t in 0..nd {
             let a = age[t] as usize;
-            if a <= 1 {
-                long = [false; 9];
-            }
-            if a == 0 {
-                continue;
-            }
-            for (m, &n) in LOOKBACKS.iter().enumerate() {
-                if a < n {
-                    continue;
-                }
-                let (up, dn) = c[t + 1 - n..=t].iter().fold((f64::MIN, f64::MAX), |(u, d), &x| (u.max(x), d.min(x)));
-                let mid = 0.5 * (up + dn);
-                if long[m] {
-                    if c[t] <= stop[m] {
-                        long[m] = false;
-                    } else {
-                        stop[m] = stop[m].max(mid); // the stop in force tomorrow
-                    }
-                } else if c[t] >= up && up > dn {
-                    (long[m], stop[m]) = (true, mid);
-                }
-            }
-            on[t] = long.iter().filter(|x| **x).count() as u8;
             let ret = |k: usize| c[k] / c[k - 1] - 1.0;
             if a >= 91 {
                 let r: Vec<f64> = (t - 89..=t).map(ret).collect();
@@ -204,6 +215,8 @@ pub struct Day {
     pub net: f64,
     /// open result if every coin had hit its low at the same moment
     pub worst: f64,
+    /// largest fall from the day's high (start included); the same as `-worst` where only daily bars are known
+    pub drop: f64,
     /// positions after the close
     pub gross: f64,
     pub coins: u32,
@@ -283,7 +296,7 @@ pub fn run(coins: &[Coin], cfg: &Cfg, from: NaiveDate, to: NaiveDate) -> Vec<Day
             continue;
         }
         cost += std::mem::take(&mut setup_cost);
-        out.push(Day { date: date(t), net: gain - fund - cost, worst: worst.min(0.0) - fund.max(0.0), gross: gross.min(cfg.cap), coins: val.iter().filter(|v| **v > 0.0).count() as u32, fund, cost });
+        out.push(Day { date: date(t), net: gain - fund - cost, worst: worst.min(0.0) - fund.max(0.0), drop: fund.max(0.0) - worst.min(0.0), gross: gross.min(cfg.cap), coins: val.iter().filter(|v| **v > 0.0).count() as u32, fund, cost });
     }
     out
 }
@@ -317,10 +330,17 @@ pub fn stats(v: &[Day]) -> Value {
 pub struct Firm {
     pub size: f64,
     pub fee: f64,
+    /// the fee comes back with the first payout
+    pub refund: bool,
+    pub stages: u8,
     pub target: [f64; 2],
     pub max_loss: f64,
     pub trailing: bool,
     pub daily: f64,
+    /// the daily limit follows the day's high instead of its start
+    pub daily_from_high: bool,
+    /// sensitivity: nothing is ever paid after the first payout
+    pub one_payout: bool,
     /// a day's profit above this share of the target does not count towards it
     pub day_share: f64,
     pub min_days: u32,
@@ -333,7 +353,7 @@ pub struct Firm {
 
 /// HyroTrader Two-Step $100K, rules as read on 2026-12-27 (sources in Addendum AA).
 pub const HYRO_2STEP_100K: Firm =
-    Firm { size: 100_000.0, fee: 579.0, target: [0.10, 0.05], max_loss: 0.10, trailing: false, daily: 0.05, day_share: 0.40, min_days: 4, split: 0.80, pay_cap: 0.05, pay_min: 0.01, cost: 0.001 };
+    Firm { size: 100_000.0, fee: 579.0, refund: true, stages: 2, target: [0.10, 0.05], max_loss: 0.10, trailing: false, daily: 0.05, daily_from_high: false, one_payout: false, day_share: 0.40, min_days: 4, split: 0.80, pay_cap: 0.05, pay_min: 0.01, cost: 0.001 };
 
 #[derive(Clone, Copy, Debug, Default)]
 pub struct Attempt {
@@ -361,7 +381,7 @@ pub fn attempt<'a>(days: impl Iterator<Item = &'a Day>, f: &Firm) -> Attempt {
         }
         let floor = if f.trailing { peak - f.max_loss } else { -f.max_loss };
         let low = d.worst.min(d.net);
-        if low <= -f.daily || e + low <= floor {
+        if low <= -f.daily || (f.daily_from_high && d.drop >= f.daily) || e + low <= floor {
             a.failed = Some((n, stage));
             break;
         }
@@ -369,22 +389,30 @@ pub fn attempt<'a>(days: impl Iterator<Item = &'a Day>, f: &Firm) -> Attempt {
         peak = peak.max(e);
         traded += 1;
         let reopen = 2.0 * f.cost * d.gross;
-        if stage < 2 {
+        if stage < f.stages {
             let target = f.target[stage as usize];
             counted += d.net.min(f.day_share * target);
             if counted >= target && traded >= f.min_days {
                 stage += 1;
-                if stage == 1 { a.pass1 = Some(n) } else { a.funded = Some(n) }
-                e = -reopen - if stage == 1 { qualify } else { 0.0 };
+                if stage == 1 {
+                    a.pass1 = Some(n);
+                }
+                if stage == f.stages {
+                    a.funded = Some(n);
+                }
+                e = -reopen - if stage < f.stages { qualify } else { 0.0 };
                 (counted, peak, traded, since, idle) = (e, 0.0, 0, 0, 3);
             }
         } else {
             since += 1;
             if e >= f.pay_cap || (since >= 30 && e >= f.pay_min) {
-                a.paid += e.min(f.pay_cap) * f.split * f.size + if a.payouts == 0 { f.fee } else { 0.0 };
+                a.paid += e.min(f.pay_cap) * f.split * f.size + if a.payouts == 0 && f.refund { f.fee } else { 0.0 };
                 a.payouts += 1;
                 a.first_pay = a.first_pay.or(Some(n));
                 (e, peak, since, idle) = (-reopen, 0.0, 0, 1);
+                if f.one_payout {
+                    break;
+                }
             }
         }
     }
@@ -402,7 +430,7 @@ pub fn summary(v: &[Attempt], f: &Firm) -> Value {
     let paid = v.iter().map(|a| a.paid).sum::<f64>() / n;
     json!({
         "attempts": v.len(), "pass1": share(&|a| a.pass1.is_some()), "funded": share(&|a| a.funded.is_some()), "any_payout": share(&|a| a.payouts > 0), "failed": share(&|a| a.failed.is_some()),
-        "failed_eval": share(&|a| matches!(a.failed, Some((_, s)) if s < 2)), "paid": paid, "ev": paid - f.fee, "payouts": v.iter().map(|a| a.payouts as f64).sum::<f64>() / n,
+        "failed_eval": share(&|a| matches!(a.failed, Some((_, s)) if s < f.stages)), "paid": paid, "ev": paid - f.fee, "payouts": v.iter().map(|a| a.payouts as f64).sum::<f64>() / n,
         "days_to_funded": med(&|a| a.funded), "days_to_first_payout": med(&|a| a.first_pay),
     })
 }
@@ -509,7 +537,7 @@ mod tests {
     }
 
     fn day(net: f64, worst: f64) -> Day {
-        Day { date: day0(), net, worst, gross: 0.0, coins: 1, fund: 0.0, cost: 0.0 }
+        Day { date: day0(), net, worst, drop: -worst, gross: 0.0, coins: 1, fund: 0.0, cost: 0.0 }
     }
 
     #[test]

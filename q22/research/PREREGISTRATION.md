@@ -2501,14 +2501,15 @@ the *path*, so the same average could still pass more or less often.
 |---|---|---|---|---|
 | Binance/OKX BTC (22 bp) | one-way > 1.5× | 33,556, +44.8, 5.1 | 70, +57.8, **2.2** | fail |
 | Binance/OKX ETH (22 bp) | one-way > 1.5× | 24,146, +41.0, 4.5 | 127, +81.1, **1.8** | fail |
-| Bitfinex/Binance BTC (12 bp today) | one-way > 1.5× | 128 days, +48.7, **1.8** | +25.6, 3.4 | fail |
+| Bitfinex/Binance BTC (12 bp today) | one-way > 1.5× | 1,721 (128 days), +48.7, **1.8** | 305, +25.6, 3.4 | fail |
 | Bitfinex/Bitstamp BTC (42 bp today) | one-way > 1.5× | 132,003, +216.9, 11.1 | 1,396, +49.6, **1.7** | fail |
 | Coinbase/Bitstamp BTC (102 bp) | one-way > 1.5× | 249, +202.8, **2.3** | **17**, +119.8, 2.6 | fail |
 
 * One-way is the best case: it ignores the withdrawal fee, the transfer time and the risk that the
   transfer is refused. Its win rate is near 100% *by construction*, because the gap is still there a
   minute later (57.8 → 57.6 bp on Binance/OKX).
-* Round trips (4 fees, no transfer): 41 of 45 have n < 30 after 2023, or lose.
+* Round trips (4 fees, no transfer): **45 of 45** have n < 30 after 2023, or lose. (Corrected on
+  2026-12-27: this line first said 41 of 45; a recount of `results/crypto_Y.json` gives 45.)
 
 **Share of minutes in which the gap exceeds the one-way cost:**
 
@@ -2802,3 +2803,65 @@ account sizes, and the same book on the firm's One-Step and Core programmes.
 
 **Expectation stated beforehand:** placebos positive but well below the Gaussian +$2,238, because of
 fat tails, funding and costs; the t ≥ 3 test fails, since no price edge is claimed.
+
+### Addendum AB — result (2026-12-27), `q22 crypto-contract` → `results/crypto_contract_AB.{txt,json}`
+
+**Registered result: gates 1, 2 and 3 all pass. It is the first book in this repository to do so.**
+
+| Gate | Measured | |
+|---|---|---|
+| 1. Random directions at σ* = 1% | +$1,497 … +$2,157 in 2019–22, 2023–24 and 2025–26 | pass |
+| 2a. Chosen book, real history 2023–26 | **+$271** (funded 26%) | pass, barely |
+| 2b. Bootstrap 2023–24 / 2025–26 / after the paper | **+$3,483 / +$751 / +$1,876** | pass |
+| 3. Costs doubled / trailing floor / daily limit from the high | +$1,496 / +$1,465 / +$2,057 (all three: +$982) | pass |
+
+* Chosen on 2019–22: **T2, long/short trend, BTC + ETH, σ* = 0.75% a day.**
+* The book: Sharpe 1.04 (t 2.09) in 2019–22, **0.25 (t 0.50) in 2023–26**. The owner's t ≥ 3 test fails,
+  as expected beforehand.
+* 2023–26 attempts: 35% funded, 27% receive at least one payout, a median of 332 days to the first.
+* If only one payout is ever received: +$169.
+* The EV is > 0 in 89% of resampled histories (2023–26).
+* One-Step ($749): +$2,913. Core ($349): +$1,248.
+
+**Checks made after the result (not registered):**
+1. A separate Python program working from the raw files gives the same daily P&L (largest difference
+   8 × 10⁻⁹), the same 20 stops, and the same EVs within sampling error.
+2. **A book with no edge, measured properly** (a new random direction for every attempt) earns
+   **+$907** per evaluation in 2023–26 (+$756 in 2019–22, +$944 in 2025–26). The registered placebo
+   average is too high: each random book was resampled from its own lucky or unlucky history, and EV is
+   convex in the Sharpe.
+3. The same convexity flatters T2. **Bias-corrected EV: +$1,066** in 2023–26, +$342 after the paper.
+4. T2 beats 100% of the 200 random books in 2019–22 (where it was chosen), but only **72% in 2023–26,
+   51% in 2025–26** and 61% after the paper.
+5. Timing luck: with the daily decision moved to each of the 24 hours, the 2023–26 EV is positive 24
+   times out of 24 (+$1,203 … +$4,415, mean +$2,735). 00:00 UTC is a below-average hour.
+6. The contract demands a closed trade every 30 days. T2 left 12 longer gaps in 8 years (longest 68
+   days), so a small close-and-reopen is needed. Not modelled; it costs about 0.01% of the balance.
+
+**The contract itself, now read in full** (HyroTrader Terms, updated 2026-12-14, and Demo Funded Trader
+Agreement):
+* Confirmed: static floor at 90%; daily limit 5% from the 00:00 UTC equity; balance reset after each
+  payout; 5% cap per request; no minimum interval and no maximum number of requests; ≤ 2× notional and
+  ≤ 25% margin when funded; own bots allowed; all trading is simulated.
+* **Prohibited (§10.2(g)): "any strategy that in the Provider's reasonable and good-faith view does not
+  reflect genuine trading skill and instead exploits the mechanics of the Challenge."** Rewards can then
+  be forfeited (§10.3), and on mere suspicion the account can be made smaller (§10.6A, clause 7.11).
+
+**My verdict: the goal is not claimed.** About +$907 of the +$1,066 is what a coin flip earns under this
+contract, and that is precisely the income the firm may refuse. A strategy has to be worth paying
+because its signal works. Books with random or arbitrary directions are withdrawn as candidates.
+
+**5 whys.**
+1. *Why not claim it?* Out of sample the trend book cannot be told apart from chance, so its payouts
+   would rest on the contract's asymmetry.
+2. *Why can it not be told apart?* Sharpe 0.25 over four years is t = 0.5.
+3. *Why so low?* One rule on two coins that point the same way 77% of the time is about one bet at a time.
+4. *Why only one bet?* I took the firm to be a crypto-only venue and tested only the market's direction.
+   Its contract allows 800+ USDT perpetuals, among them gold, silver, oil, SPY, QQQ and IWM, and it
+   allows hedging inside one account.
+5. *Why does that matter?* The information ratio grows with skill × √(number of independent bets)
+   (Grinold 1989). With a small skill per bet, breadth is the only documented lever left.
+
+**Root cause:** one bet instead of a portfolio of independent, documented premia.
+**Next (Addendum AC):** several of them in one account, and each has to beat *random portfolios*, not
+only the fee.

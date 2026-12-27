@@ -1,0 +1,100 @@
+Addendum AB — HyroTrader Two-Step $100K, 579 $; 730-day attempts; stop 3% below the day's high; T2 changes direction every 14.5 days
+
+PLACEBO: 200 random directions, average EV per evaluation ($), real prices, costs and funding
+   coins      σ*/day |        2019–2022       2019–2020       2021–2022       2023–2026       2023–2024       2025–2026 after the paper
+   BTC         0.50% |      +877 ( 64%)    +1600 ( 60%)    +1170 ( 56%)     +972 ( 60%)    +1694 ( 60%)    +1346 ( 56%)    +1570 ( 54%)
+   BTC         0.75% |     +1450 ( 77%)    +2204 ( 70%)    +1991 ( 66%)    +1648 ( 78%)    +2422 ( 74%)    +2209 ( 68%)    +2586 ( 70%)
+   BTC         1.00% |     +1497 ( 82%)    +2347 ( 76%)    +1784 ( 70%)    +1458 ( 78%)    +2205 ( 78%)    +1763 ( 68%)    +2201 ( 74%)
+   BTC         1.25% |     +1324 ( 84%)    +2115 ( 78%)    +1449 ( 72%)    +1003 ( 76%)    +1481 ( 72%)    +1261 ( 69%)    +1645 ( 70%)
+   BTC         1.50% |      +975 ( 80%)    +1417 ( 70%)    +1311 ( 78%)     +628 ( 70%)    +1108 ( 70%)     +755 ( 62%)     +860 ( 62%)
+   BTC+ETH     0.50% |      +772 ( 61%)    +1343 ( 60%)    +1191 ( 56%)     +865 ( 57%)    +1517 ( 55%)    +1293 ( 53%)    +1478 ( 52%)
+   BTC+ETH     0.75% |     +1462 ( 77%)    +2090 ( 72%)    +2062 ( 68%)    +1584 ( 74%)    +2428 ( 72%)    +2150 ( 64%)    +2520 ( 68%)
+   BTC+ETH     1.00% |     +1672 ( 84%)    +2684 ( 79%)    +1964 ( 74%)    +1532 ( 79%)    +2106 ( 76%)    +2157 ( 72%)    +2714 ( 74%)
+   BTC+ETH     1.25% |     +1252 ( 83%)    +2089 ( 78%)    +1472 ( 73%)    +1277 ( 78%)    +1840 ( 77%)    +1587 ( 72%)    +1931 ( 73%)
+   BTC+ETH     1.50% |     +1019 ( 81%)    +1562 ( 78%)    +1242 ( 72%)    +1038 ( 75%)    +1359 ( 73%)    +1269 ( 71%)    +1422 ( 74%)
+   (in brackets: share of the 200 random books with EV > 0)
+
+BOOKS: EV per evaluation ($), bootstrap. The choice uses 2019–2020 and 2021–2022 only (highest worse half)
+   direction            coins    σ*/day |        2019–2022       2019–2020       2021–2022       2023–2026       2023–2024       2025–2026 after the paper
+   T1 long-only trend   BTC       0.50% |            +2484          +10665            -559            +802           +5071            -574            -571
+   T1 long-only trend   BTC       0.75% |            +4441          +15898            -483           +2455           +7897            -481            -467
+   T1 long-only trend   BTC       1.00% |            +5217          +21341            -541           +3646           +9360            -322            -196
+   T1 long-only trend   BTC       1.25% |            +5625          +20778            -470           +3033           +5640             -81             +53
+   T1 long-only trend   BTC       1.50% |            +4488          +18191            -449           +2344           +4408            -304            -318
+   T1 long-only trend   BTC+ETH   0.50% |            +1986           +6608            -449             -54           +1934            -578            -574
+   T1 long-only trend   BTC+ETH   0.75% |            +4233          +12329            -253           +1094           +4408            -539            -492
+   T1 long-only trend   BTC+ETH   1.00% |            +6340          +17758            -200           +2234           +6144            -419            -306
+   T1 long-only trend   BTC+ETH   1.25% |            +7870          +21444            +194           +2629           +4841             -56            +144
+   T1 long-only trend   BTC+ETH   1.50% |            +7818          +19008            +235           +2856           +4656            +266            +433
+   T2 long/short trend  BTC       0.50% |            +7163          +13484           +2353           +1320           +1893            +765           +2197
+   T2 long/short trend  BTC       0.75% |            +9014          +17970           +3303           +2267           +2046           +2272           +4770
+   T2 long/short trend  BTC       1.00% |            +7628          +19177           +1961           +2195           +2070           +2199           +4563
+   T2 long/short trend  BTC       1.25% |            +6999          +18144           +1906           +1158           +1071           +1081           +2677
+   T2 long/short trend  BTC       1.50% |            +5312          +12717           +1704            +860           +1082            +479           +1264
+   T2 long/short trend  BTC+ETH   0.50% |            +5995           +7847           +4135            +802           +2093             -67            +492
+   T2 long/short trend  BTC+ETH   0.75% |            +8984          +11985           +6561           +2081           +3621            +763           +1820
+   T2 long/short trend  BTC+ETH   1.00% |           +10729          +16314           +6391           +2155           +3575            +923           +1958
+   T2 long/short trend  BTC+ETH   1.25% |            +8676          +14569           +4501           +1653           +2805            +510           +1280
+   T2 long/short trend  BTC+ETH   1.50% |            +7070          +10561           +4018           +1610           +2270            +598           +1264
+   T3 always long       BTC       0.50% |            +3408          +14992            -418           +2596          +12353            -359            -288
+   T3 always long       BTC       0.75% |            +4114          +18543            -148           +3479          +16995             -37            +138
+   T3 always long       BTC       1.00% |            +3895          +18759            -100           +3032          +14775             -12            +264
+   T3 always long       BTC       1.25% |            +3442          +17468            -102           +1947           +8038             -45            +246
+   T3 always long       BTC       1.50% |            +2514          +12487              +1           +1279           +5365            -222             -89
+   T3 always long       BTC+ETH   0.50% |            +4305          +13284             +72           +2026           +9333            -300            -131
+   T3 always long       BTC+ETH   0.75% |            +5172          +17063            +370           +2722          +12883             -40            +345
+   T3 always long       BTC+ETH   1.00% |            +5525          +18641            +602           +2678          +10070            +187            +756
+   T3 always long       BTC+ETH   1.25% |            +4310          +17714            +391           +1947           +6557            +166            +603
+   T3 always long       BTC+ETH   1.50% |            +3638          +12094            +415           +1395           +4085            +112            +333
+
+CHOSEN on 2019–2022: T2 long/short trend, BTC+ETH, σ* = 0.75% a day (worse half +6561 $)
+
+The book itself, % of the initial balance a year (stopped on 20 days of 2917)
+   2019–2022        net  +14.1%  daily volatility 0.71%  Sharpe +1.04  t +2.09  max drawdown 10.0%  worst open  -3.4% | position  18%, funding  +2.4%, costs  0.9%
+   2019–2020        net  +17.2%  daily volatility 0.72%  Sharpe +1.24  t +1.76  max drawdown 10.0%  worst open  -3.0% | position  19%, funding  +2.5%, costs  1.1%
+   2021–2022        net  +11.0%  daily volatility 0.69%  Sharpe +0.84  t +1.18  max drawdown  8.5%  worst open  -3.4% | position  17%, funding  +2.3%, costs  0.6%
+   2023–2026        net   +3.1%  daily volatility 0.66%  Sharpe +0.25  t +0.50  max drawdown 16.8%  worst open  -3.2% | position  27%, funding  +1.0%, costs  1.5%
+   2023–2024        net   +5.8%  daily volatility 0.66%  Sharpe +0.46  t +0.66  max drawdown 16.8%  worst open  -3.2% | position  28%, funding  +2.0%, costs  1.6%
+   2025–2026        net   +0.4%  daily volatility 0.66%  Sharpe +0.03  t +0.04  max drawdown 12.6%  worst open  -3.0% | position  27%, funding  +0.1%, costs  1.5%
+   after the paper  net   +3.3%  daily volatility 0.66%  Sharpe +0.26  t +0.35  max drawdown 12.4%  worst open  -3.0% | position  27%, funding  +0.0%, costs  1.4%
+   2019             net  +15.7%  daily volatility 0.68%  Sharpe +1.21  t +1.21  max drawdown  8.4%  worst open  -3.0% | position  18%, funding  +0.9%, costs  1.0%
+   2020             net  +18.6%  daily volatility 0.77%  Sharpe +1.27  t +1.27  max drawdown 10.0%  worst open  -3.0% | position  19%, funding  +4.2%, costs  1.2%
+   2021             net   +6.4%  daily volatility 0.70%  Sharpe +0.48  t +0.48  max drawdown  8.1%  worst open  -3.4% | position  16%, funding  +4.8%, costs  0.6%
+   2022             net  +15.6%  daily volatility 0.68%  Sharpe +1.21  t +1.21  max drawdown  8.3%  worst open  -2.8% | position  18%, funding  -0.3%, costs  0.6%
+   2023             net   +2.3%  daily volatility 0.65%  Sharpe +0.18  t +0.18  max drawdown 16.8%  worst open  -2.6% | position  31%, funding  +1.8%, costs  1.7%
+   2024             net   +9.4%  daily volatility 0.66%  Sharpe +0.74  t +0.74  max drawdown  9.3%  worst open  -3.2% | position  24%, funding  +2.2%, costs  1.5%
+   2025             net   -4.2%  daily volatility 0.60%  Sharpe -0.36  t -0.36  max drawdown 10.3%  worst open  -3.0% | position  26%, funding  +0.6%, costs  1.3%
+   2026             net   +5.0%  daily volatility 0.71%  Sharpe +0.37  t +0.37  max drawdown 10.8%  worst open  -2.9% | position  28%, funding  -0.5%, costs  1.7%
+
+The account
+   (a) real history, a start every 5 days, 2019–2022          phase 1  99%  funded  99%  paid  99%  (7.1 payouts)  received  14228 $  EV +13649 $ | median days: funded 263, first payout 306
+   (a) real history, a start every 5 days, 2023–2026          phase 1  39%  funded  26%  paid  26%  (0.6 payouts)  received    850 $  EV   +271 $ | median days: funded 201, first payout 221
+   (b) bootstrap, 2019–2022                                   phase 1  84%  funded  70%  paid  64%  (4.1 payouts)  received   9441 $  EV  +8862 $ | median days: funded 282, first payout 330
+   (b) bootstrap, 2019–2020                                   phase 1  87%  funded  76%  paid  71%  (5.2 payouts)  received  12537 $  EV +11958 $ | median days: funded 251, first payout 298
+   (b) bootstrap, 2021–2022                                   phase 1  83%  funded  66%  paid  57%  (3.3 payouts)  received   6930 $  EV  +6351 $ | median days: funded 308, first payout 359
+   (b) bootstrap, 2023–2026                                   phase 1  56%  funded  35%  paid  27%  (1.1 payouts)  received   2479 $  EV  +1900 $ | median days: funded 288, first payout 332
+   (b) bootstrap, 2023–2024                                   phase 1  64%  funded  45%  paid  38%  (1.8 payouts)  received   4062 $  EV  +3483 $ | median days: funded 274, first payout 324
+   (b) bootstrap, 2025–2026                                   phase 1  46%  funded  24%  paid  18%  (0.6 payouts)  received   1330 $  EV   +751 $ | median days: funded 281, first payout 321
+   (b) bootstrap, after the paper                             phase 1  57%  funded  35%  paid  28%  (1.1 payouts)  received   2455 $  EV  +1876 $ | median days: funded 276, first payout 332
+   (c) uncertainty, 2019–2022                                 EV 90% range +2049 … +20588 $; EV > 0 in 100% of resampled histories
+   (c) uncertainty, 2023–2026                                 EV 90% range -235 … +8752 $; EV > 0 in 89% of resampled histories
+   (c) uncertainty, after the paper                           EV 90% range -488 … +13171 $; EV > 0 in 82% of resampled histories
+
+Prudence and sensitivities, bootstrap on 2023–2026
+   costs doubled                                              phase 1  50%  funded  30%  paid  24%  (0.9 payouts)  received   2075 $  EV  +1496 $ | median days: funded 279, first payout 323
+   the 10% floor trails the best balance                      phase 1  43%  funded  26%  paid  21%  (0.9 payouts)  received   2044 $  EV  +1465 $ | median days: funded 234, first payout 280
+   daily limit measured from the day's high                   phase 1  55%  funded  34%  paid  28%  (1.2 payouts)  received   2636 $  EV  +2057 $ | median days: funded 290, first payout 335
+   all three together                                         phase 1  39%  funded  22%  paid  17%  (0.7 payouts)  received   1561 $  EV   +982 $ | median days: funded 219, first payout 262
+   only one payout is ever received                           phase 1  55%  funded  34%  paid  28%  (0.3 payouts)  received    748 $  EV   +169 $ | median days: funded 290, first payout 335
+   without the daily stop                                     phase 1  47%  funded  28%  paid  22%  (0.9 payouts)  received   2136 $  EV  +1557 $ | median days: funded 248, first payout 290
+   One-Step $100K, 749 $ (10%, 8% floor, 4% daily)            phase 1  49%  funded  49%  paid  38%  (1.6 payouts)  received   3662 $  EV  +2913 $ | median days: funded 149, first payout 202
+   Core $100K, 349 $ not refunded (10%, 5% floor, 3% daily)   phase 1  37%  funded  37%  paid  24%  (0.7 payouts)  received   1597 $  EV  +1248 $ | median days: funded 116, first payout 156
+
+EV stays positive until 78% of the money due is refused.
+   account    5000 $, fee   59 $: received    140 $, EV    +81 $ (+1.4× the fee)
+   account   10000 $, fee  119 $: received    281 $, EV   +162 $ (+1.4× the fee)
+   account   25000 $, fee  249 $: received    689 $, EV   +440 $ (+1.8× the fee)
+   account   50000 $, fee  379 $: received   1343 $, EV   +964 $ (+2.5× the fee)
+   account  100000 $, fee  579 $: received   2636 $, EV  +2057 $ (+3.6× the fee)
+   account  200000 $, fee  969 $: received   5219 $, EV  +4250 $ (+4.4× the fee)
+written results/crypto_contract_AB.json
