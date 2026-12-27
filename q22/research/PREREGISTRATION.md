@@ -3944,3 +3944,32 @@ minute-by-minute trading; the newest measure of such effects, on 15 minutes, is 
    **Root cause: what is missing is no longer an idea, it is days that no test has seen.**
 
 → **The family "rankings from daily public figures" is closed on these days.** Next: judge the frozen funding book on future days only, with a rule written down before the first of them is read.
+
+## Addendum AM — funding arbitrage between two exchanges, with and without break-even (written 2026-12-27, before any difference between the two exchanges' rates was computed for this test)
+
+**Why now.** The funding book must wait for new days (AL). Meanwhile one part of the owner's request ("crypto arbitrage between two exchanges with break-even") has not been tested. Y traded price gaps and Z spot against perpetual. The form in use today is the **same perpetual on
+two exchanges: bought where funding is low, sold where it is high.** The price cancels out, the difference between the two payments remains.
+
+**Documented.** Zhivkov 2026 (https://www.mdpi.com/2227-7390/14/2/346): 26 exchanges, 749 contracts, **eight days**; 17% of the gaps exceed 0.20%, but of the 20 best pairs 8 win and 12 lose, +$22 on average for $10,000 a side, because the gap reverses before it has paid the costs.
+He, Manela & Ross (https://arxiv.org/abs/2212.06888): rates of different exchanges move together (0.74).
+**What is known from this file:** Bybit pays 84% of what Binance pays on the funding book's positions (AE), so an average gap exists.
+
+**This cannot be done in a prop account.** One account trades on one exchange, and hedging one account against another is banned (S2.A4 b, S2.3). It is judged as the owner's own money, against T-bills, like Y and Z.
+
+**Data (on disk).** 275 contracts with both exchanges' funding and closes, 301,365 contract-days, to 2026-07-14, when the upload's Bybit rates stop.
+
+**Rule.** Every day at 00:00 UTC, for each contract that traded on Bybit on each of the last seven days and trades the next one, with a 30-day median volume ≥ $5M on both exchanges:
+* d = average daily funding of Binance minus Bybit over the last **1, 3 or 7 days**;
+* **enter** when |d| × 7 ≥ the round trip's cost (a week of the same gap pays for the trade), short on the dearer exchange, long on the other;
+* **exit** when d changes sign, or when the contract can no longer be traded;
+* 20 places, the largest |d| first, each 1/20 of the capital **on each side** (all places taken: 2× the capital in all);
+* **costs 0.065% of every trade** (AI: 0.058 ± 0.007%), four trades per pair: **0.26% per round trip**; check at 0.10%.
+
+**With break-even:** once the pair's result, exit costs included, has reached +0.13% of its amount, it is closed as soon as it falls back to zero or below at a daily close; the contract can come back only after its |d| has been below the entry level.
+
+**Six variants (three windows, with and without break-even). Gate:** in 2023-01-01–2026-07-14, return above T-bills with t ≥ 3.0, and above zero in 2023–24 and in 2025–26.
+
+**Reported:** by period and year, funding, price and costs separately; number of trades, win rate, average win, average loss, average trade, with and without break-even; dollars a year on $20,000 (as in Y); worst day, largest loss of a pair.
+**Not measurable here:** an exchange that fails or freezes withdrawals (FTX, OKX in Y), one leg closed by force while the other stays, money tied up on both sides.
+
+**Expectation stated beforehand:** all six fail; win rate 35 to 45%, average trade below zero after costs; break-even cuts the average loss **and** the win rate, and does not improve the average trade.
