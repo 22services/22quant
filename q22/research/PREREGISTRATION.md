@@ -4007,3 +4007,36 @@ He, Manela & Ross (https://arxiv.org/abs/2212.06888): rates of different exchang
    **Root cause: a prop account pays for carrying a risk well; arbitrage is the art of carrying none.** What suits it is a premium earned for a risk, sized to the loss limit: the funding book, still the only candidate, still unproven.
 
 → Next: the rule that will judge the funding book on days nobody has seen, written before the first of them is read.
+
+## Addendum AN — the forward test: how the funding book will be judged on days that nobody has seen (written 2026-12-27, before any December 2026 rate, signal, position or result of the book was read)
+
+**Why.** AL's root cause: what is missing is days that no test has seen. AM's: the funding book is still the only candidate that suits a prop account. Its past stands just under the owner's bar (t 2.77 to 2.89) after 32 crypto tests; no further work on those days can settle it.
+
+**What is judged.** The book of Addendum AJ, first run, frozen: perpetuals of Binance that also trade on Bybit, chosen at each month's end (listed 90 days, 30-day median volume ≥ $5M on both, market cap known and ≥ $100M, outside the Innovation Zone); bought: the 30% with the lowest seven-day funding, sold: the 30%
+with the highest; weights 1/volatility; seven daily tranches; 0.75% a day; at most 1.9×; 20% band; out for the day at −3%; costs 0.10% (0.20% on a stop). **Changing any of these restarts the clock.**
+
+**On which data.** The same public archives, from **2026-12-01**. The upload with Bybit's own rates stopped in July 2026: where it has nothing, Binance's price and rate stand in, and **only 80% of the funding received is credited** (Bybit paid 84% of Binance's in AE, 90% range 80 to 87%); all of what is owed is charged.
+
+**The rule.** At each month's end from day 90 (2027-02-28) to 2029-11-30, with n = the number of new days and t = the t of their average daily net result, **the past not counted**:
+* **PROVEN** if t ≥ 1.92 × (1095/n)^¼ (3.59 on day 90, 3.01 on day 182, 2.53 on day 365, 2.12 on day 731, 1.92 at the end);
+* **DEAD** if t ≤ −1.5;
+* otherwise **OPEN**. The first of the two events decides. Still open on 2029-11-30: not proven, the book is dropped.
+
+**What this rule can do** (its 34 looks simulated with the daily results of 2023–26, their average replaced):
+
+| The book's true Sharpe | proven (median day) | dead | still open after three years |
+|---|---|---|---|
+| 0 (no edge) | **5%** (640) | 36% | 59% |
+| 0.35 | 12% (670) | 22% | 66% |
+| 0.7 | 27% (670) | 13% | 60% |
+| 1.0 | 44% (670) | 8% | 48% |
+| 1.4 (as measured) | 69% (609) | 4% | 27% |
+| 2.0 | 92% (487) | 2% | 6% |
+
+A rule that adds the new days to the past and asks for t ≥ 3.0 was rejected: it would declare a useless book proven 37% of the time, because the past already carries it to the edge.
+
+**What it does not promise.** Three years are not enough to see a small edge: at a true Sharpe of 0.7, the most likely end is "still open". A faster proof does not exist for one book of this volatility; anybody who offers one is counting the past twice.
+
+**Tool:** `q22 forward`. It first recomputes 2020–26 and shows that the book is still AJ's, then judges the new days. The same function can be run from an older date (`--from`), as an example, not as evidence.
+
+**Expectation stated beforehand:** returns fall by 26 to 58% outside the sample that made them known (McLean & Pontiff 2016, https://doi.org/10.1111/jofi.12365), and this book was chosen after about twenty other tests. I expect a true Sharpe near 0.7: about one chance in four of a proof, one in eight of a death, and otherwise an open question.
