@@ -10,6 +10,8 @@ mod appcfg;
 mod backtest;
 mod dashboard;
 mod datafiles;
+mod crypto_cli;
+mod crypto_fetch;
 mod lab;
 mod runner;
 
@@ -283,6 +285,47 @@ enum Cmd {
         #[arg(long, default_value = "data/futures")]
         futures: PathBuf,
         #[arg(long, default_value = "results/spread_X.json")]
+        out: PathBuf,
+    },
+    /// 1-minute candles from public exchange APIs (Addendum Y).
+    FetchCrypto {
+        #[arg(long, default_value = "data/crypto")]
+        out: PathBuf,
+        /// only series whose file name contains this
+        #[arg(long)]
+        only: Option<String>,
+        /// end (exclusive), unix seconds; default 2026-12-27 00:00 UTC
+        #[arg(long, default_value_t = 1_798_329_600)]
+        to: i64,
+    },
+    /// Addendum Y: arbitrage between two crypto exchanges, break-even entry and break-even stop.
+    CryptoArb {
+        #[arg(long, default_value = "data/crypto")]
+        data: PathBuf,
+        #[arg(long, default_value = "results/crypto_Y.json")]
+        out: PathBuf,
+    },
+    /// Addendum Y part 2: the same NQ trades with and without a break-even stop.
+    BreakEven {
+        #[arg(long, default_value = "data/databento/NQ_c1_1m.csv")]
+        nq: PathBuf,
+        #[arg(long, default_value = "data/databento/ES_c1_1m.csv")]
+        es: PathBuf,
+        #[arg(long, default_value = "results/break_even_Y.json")]
+        out: PathBuf,
+    },
+    /// Deribit funding + perpetual prices and T-bill yields (Addendum Z).
+    FetchCarry {
+        #[arg(long, default_value = "data/crypto")]
+        out: PathBuf,
+        #[arg(long, default_value_t = 1_798_329_600)]
+        to: i64,
+    },
+    /// Addendum Z: BTC funding carry between Bitfinex (spot) and Deribit (perpetual).
+    Carry {
+        #[arg(long, default_value = "data/crypto")]
+        data: PathBuf,
+        #[arg(long, default_value = "results/carry_Z.json")]
         out: PathBuf,
     },
     /// Prop-firm objective: LucidFlex EV per evaluation of prop-compatible books (Addendum L).
@@ -2483,6 +2526,11 @@ async fn main() -> Result<()> {
         Cmd::SmtU { nq, es, out } => tokio::task::spawn_blocking(move || smt_u_cli(&nq, &es, &out)).await??,
         Cmd::SmtLayers { nq, es, data, out } => tokio::task::spawn_blocking(move || smt_layers_cli(&nq, &es, &data, &out)).await??,
         Cmd::Spread { nq, es, futures, out } => tokio::task::spawn_blocking(move || spread_cli(&nq, &es, &futures, &out)).await??,
+        Cmd::FetchCrypto { out, only, to } => crypto_fetch::fetch(&out, only, to).await?,
+        Cmd::CryptoArb { data, out } => tokio::task::spawn_blocking(move || crypto_cli::run(&data, &out)).await??,
+        Cmd::BreakEven { nq, es, out } => tokio::task::spawn_blocking(move || crypto_cli::break_even_nq(&load_pair(&nq, &es, "contract")?, &out)).await??,
+        Cmd::FetchCarry { out, to } => crypto_fetch::fetch_carry(&out, to).await?,
+        Cmd::Carry { data, out } => tokio::task::spawn_blocking(move || crypto_cli::carry(&data, &out)).await??,
         Cmd::FetchMarkets { out } => fetch_markets(&out).await?,
         Cmd::Trend { data, nq, out } => tokio::task::spawn_blocking(move || trend_cli(&data, &nq, &out)).await??,
         Cmd::Lab { nq, es, results, bind } => {

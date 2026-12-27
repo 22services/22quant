@@ -1,0 +1,17 @@
+   NQ, 15m SMT reversal, 2R target, 2010–2018, 14380 trades, before costs:
+      no break-even                    win  34.6%  scratch   0.0%  avg win   +5.60  avg loss   -3.09  net  -0.08 pts  vs first  +0.00 (t   0.0)
+      break-even after +1R             win  25.6%  scratch  25.5%  avg win   +5.68  avg loss   -2.06  net  -0.07 pts  vs first  +0.01 (t   0.5)
+      break-even after +0.5R           win  17.4%  scratch  47.9%  avg win   +5.60  avg loss   -1.30  net  -0.10 pts  vs first  -0.02 (t  -0.4)
+   NQ, 15m SMT reversal, 2R target, 2010–2018, 14380 trades, after the 1.0-point cost:
+      no break-even                    win  34.5%  scratch   0.0%  avg win   +4.62  avg loss   -4.08  net  -1.08 pts  vs first  +0.00 (t   0.0)
+      break-even after +1R             win  25.5%  scratch  25.5%  avg win   +4.70  avg loss   -3.06  net  -1.07 pts  vs first  +0.01 (t   0.5)
+      break-even after +0.5R           win  17.4%  scratch  47.9%  avg win   +4.61  avg loss   -2.30  net  -1.10 pts  vs first  -0.02 (t  -0.4)
+   NQ, 15m SMT reversal, 2R target, 2019–2026, 12866 trades, before costs:
+      no break-even                    win  33.2%  scratch   0.0%  avg win  +27.36  avg loss  -14.01  net  -0.29 pts  vs first  +0.00 (t   0.0)
+      break-even after +1R             win  25.5%  scratch  22.8%  avg win  +27.56  avg loss   -9.85  net  -0.30 pts  vs first  -0.01 (t  -0.1)
+      break-even after +0.5R           win  17.2%  scratch  47.1%  avg win  +27.91  avg loss   -6.12  net  -0.26 pts  vs first  +0.03 (t   0.2)
+   NQ, 15m SMT reversal, 2R target, 2019–2026, 12866 trades, after the 1.0-point cost:
+      no break-even                    win  33.1%  scratch   0.0%  avg win  +26.42  avg loss  -15.00  net  -1.29 pts  vs first  +0.00 (t   0.0)
+      break-even after +1R             win  25.5%  scratch  22.8%  avg win  +26.61  avg loss  -10.84  net  -1.30 pts  vs first  -0.01 (t  -0.1)
+      break-even after +0.5R           win  17.2%  scratch  47.1%  avg win  +26.96  avg loss   -7.12  net  -1.26 pts  vs first  +0.03 (t   0.2)
+written results/break_even_Y.json

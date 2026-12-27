@@ -574,6 +574,62 @@ fn path_exit(p: &Pair, x: usize, ei: usize, cap: usize, s: f64, stop: f64, targe
     Some((cap, p.px[x][cap].c))
 }
 
+/// `path_exit` with a break-even stop: once the trade has been `be_r` × R ahead, the stop sits at the
+/// entry price from the next minute on.
+fn path_exit_be(p: &Pair, x: usize, ei: usize, cap: usize, s: f64, stop: f64, target: f64, be_r: f64) -> Option<(usize, f64)> {
+    let entry = p.px[x][ei].o;
+    let trigger = entry + be_r * (entry - stop);
+    let mut st = stop;
+    if (s > 0.0 && entry <= stop) || (s < 0.0 && entry >= stop) {
+        return None;
+    }
+    for k in ei..=cap {
+        let b = &p.px[x][k];
+        let (hit_stop, hit_tgt, ahead) = if s > 0.0 { (b.l <= st, b.h >= target, b.h >= trigger) } else { (b.h >= st, b.l <= target, b.l <= trigger) };
+        if hit_stop {
+            return Some((k, st));
+        }
+        if hit_tgt {
+            return Some((k, target));
+        }
+        if ahead {
+            st = entry;
+        }
+    }
+    Some((cap, p.px[x][cap].c))
+}
+
+/// Addendum Y, BE-NQ: reversal trades after 15m swing SMTs, 2R target, on the same non-overlapping
+/// entries: gross points (date, no break-even, break-even after +1R, after +0.5R).
+pub fn break_even_test(p: &Pair, x: usize) -> Vec<(NaiveDate, [f64; 3])> {
+    let b = smt::bars(p, 15);
+    let a = smt::atr(&b);
+    let flat = smt::flat_index(p);
+    let no_volume = [vec![0.0; p.ts.len() + 1], vec![0.0; p.ts.len() + 1]];
+    let evs = swing_events(p, &b, &a, &no_volume, 0);
+    let mut out = vec![];
+    let mut busy = 0;
+    for e in &evs {
+        let (Some(cap), atr) = (flat[e.day], p.days[e.day].atr[x]) else { continue };
+        if e.entry <= busy || cap <= e.entry || !atr.is_finite() {
+            continue;
+        }
+        let s = -(e.side as f64);
+        let entry = p.px[x][e.entry].o;
+        let mut stop = if s > 0.0 { e.bar_l[x] - TICK } else { e.bar_h[x] + TICK };
+        if s * (entry - stop) < 0.03 * atr {
+            stop = entry - s * 0.03 * atr;
+        }
+        let target = entry + 2.0 * (entry - stop);
+        let g = |r: Option<(usize, f64)>| r.map(|(k, px)| (k, s * (px - entry)));
+        let Some((k, base)) = g(path_exit(p, x, e.entry, cap, s, stop, target)) else { continue };
+        let be = |r: f64| g(path_exit_be(p, x, e.entry, cap, s, stop, target, r)).unwrap().1;
+        out.push((p.days[e.day].date, [base, be(1.0), be(0.5)]));
+        busy = k;
+    }
+    out
+}
+
 /// outcomes[((e * 2 + x) * 2 + dir) * 4 + exit]; dir 0 = REV, 1 = FOLLOW.
 pub fn outcomes(p: &Pair, evs: &[Ev], flat: &[Option<usize>]) -> Vec<Out> {
     let mut out = vec![None; evs.len() * 16];
@@ -880,5 +936,9 @@ mod tests {
         // nothing → close at cap
         let r = path_exit(&p, 0, 0, 2, 1.0, 90.0, 110.0).unwrap();
         assert_eq!(r, (2, 101.0));
+        // break-even: +1R (trigger 101) is reached in minute 0, so minute 1's dip exits at entry
+        assert_eq!(path_exit_be(&p, 0, 0, 2, 1.0, 99.0, 105.0, 1.0).unwrap(), (1, 100.0));
+        // +3R is never reached: the original stop is hit
+        assert_eq!(path_exit_be(&p, 0, 0, 2, 1.0, 99.0, 105.0, 5.0).unwrap(), (1, 99.0));
     }
 }

@@ -2337,3 +2337,136 @@ arbitrage.
    inside one account carry no premium here and pay costs twice. The only version that would
    "lock" a profit (opposite positions across accounts or firms) is explicitly prohibited (Lucid
    11404734) and is not riskless: the $3,000 target is larger than the $2,000 max loss.
+
+### Corrections to Addenda V and X (logged 2026-12-27)
+
+* **V, baselines:** the text says "58 of 64 contexts are net-negative IS". Recounting the table in
+  `results/smt_V.txt` gives **62 of 64** (only E60 FOLLOW NQ X2 and E240 REV NQ X1 are positive).
+  The conclusion is unchanged, slightly stronger.
+* **X, why 3:** "those gaps close in microseconds (Kozhan & Tham 2012)". That paper supports "short
+  lived and risky to execute", not a figure in microseconds. The figure is withdrawn.
+
+## Addendum Y — crypto arbitrage between two exchanges, with "break-even" (written 2026-12-27, before any price was downloaded)
+
+**Request.** "Try crypto arbitrage between two exchanges with break-even so this reduces the loss
+even if the winrate is still low." Two readings of break-even, both tested:
+* **break-even entry:** trade only if the gap exceeds the costs;
+* **break-even stop:** once the trade is ahead, move the stop to entry.
+
+**Evidence before the test.**
+* Makarov & Schoar (2020, JFE): large recurring gaps across exchanges in 2017–18, mostly across
+  countries with capital controls.
+* Crépellière, Pelster & Zeisberger (2022/23): opportunities shrank greatly after April 2018.
+* Bitfinex removed maker and taker fees for everyone on 2025-12-17 (company blog): one leg of an
+  arbitrage has cost nothing since then.
+
+**Data.** Public 1-minute candles, volume > 0 only (no stale prices), to 2026-12-26 23:59 UTC. Same
+quote currency on both sides of every pair, so no stablecoin risk hides in the gap.
+
+| Pair | A | B | From |
+|---|---|---|---|
+| Y-USDT | Binance BTC/USDT | OKX BTC/USDT | 2019-01-01 |
+| Y-USDT-ETH (replication) | Binance ETH/USDT | OKX ETH/USDT | 2019-01-01 |
+| Y-ZERO | Bitfinex BTC/USDT | Binance BTC/USDT | 2019-03-11 |
+| Y-USD1 | Bitfinex BTC/USD | Bitstamp BTC/USD | 2017-01-01 |
+| Y-USD2 | Coinbase BTC-USD | Bitstamp BTC/USD | 2017-01-01 |
+
+**Costs (entry tier, today's schedules applied to all years).**
+* Taker fees: Binance 0.10%, OKX 0.10%, Bitstamp 0.40%, Coinbase 0.60%, Bitfinex 0.20% before
+  2025-12-17 and 0 after.
+* Plus 1 bp of slippage per leg.
+* Candles are *trade* prices, not quotes: the bid–ask spread is only covered by that 1 bp, so
+  results are optimistic.
+
+**Execution.**
+* Capital sits on both exchanges beforehand.
+* Gap g(t) = 10⁴·(P_A − P_B)/mid at the minute close, if both exchanges traded in that minute.
+* A signal at the close of minute t is executed on both at the open of the next minute, which must
+  exist on both.
+* The dear side is sold, the cheap side bought: market-neutral.
+
+**Two ways to realise the gap:**
+* **ROUND TRIP (4 fees):** close when the gap has converged (≤ 0 in trade orientation, at a
+  minute close, executed at the next open), or after 24 h.
+  Net = gap at entry − gap at exit − 2·(fee_A + fee_B) − 4 bp.
+* **ONE-WAY (2 fees):** the executed gap is kept and the coins are later moved back by transfer.
+  Net = gap at entry − (fee_A + fee_B) − 2 bp. Withdrawal fees and transfer time are ignored: the
+  best case possible.
+
+**Break-even entry:** enter when |g| > m × (costs of that mode), m ∈ {1, 1.5, 2}.
+
+**Break-even stop (ROUND TRIP only):** 1R = the entry gap.
+* M0: no stop.
+* M1: stop when the gap has widened by 1R.
+* M2: M1, plus after +0.5R the stop moves to the entry gap (exit when the gap is back at entry).
+* Stops are checked at minute closes and executed at the next open.
+* Reported: win rate, average win, average loss, net per trade, for M0 / M1 / M2 on the *same*
+  signals.
+
+**Variants:** 5 pairs × (3 one-way + 3 × 3 round trip) = **60**.
+
+**Windows and gate (owner's):** net > 0 and t ≥ 3.0 in both IS and OOS, with n ≥ 30 in each.
+* IS 2019 → 2022, OOS 2023 → 2026-12-26.
+* 2017–18 is reported apart for the USD pairs, as history: it cannot pass.
+* **Zero-fee era** (Y-ZERO and Y-USD1 only): 2025-12-17 → 2026-12-26, split at 2026-06-20; the same
+  gate on the two halves.
+* t uses daily sums of trade P&L (days with ≥ 1 trade), because trades within a day share the same
+  episode.
+
+**Also reported for each pair and year:** the median and 99th percentile of |g|, the share of
+minutes above cost, and the **break-even cost**: the total fee at which the one-way version stops
+making money.
+
+**If something passes:** repeat it with one extra minute of delay on both legs before calling it an
+edge, then the capital needed and $ per month at $10,000 per exchange.
+
+### Addendum Y, part 2 — does a break-even stop help? (written 2026-12-27, while the candles were downloading, before any Y result was computed)
+
+The owner's claim is general: break-even "reduces the loss even if the winrate is still low". It is
+tested where nothing else interferes: the **same entries**, with and without it.
+
+* **BE-crypto (costs set to zero):** all 5 pairs; entry when |g| > 10 bp; M0 / M1 / M2 as above.
+  IS and OOS.
+* **BE-NQ (a real stop/target trade):**
+  * entries = every 15m swing SMT (definition T-SW), reversal direction, 1 MNQ;
+  * stop 1 tick beyond the event candle (at least 0.03 × daily ATR), target 2R, out at 16:44 ET;
+  * versions: no break-even; stop to entry after +1R; stop to entry after +0.5R;
+  * if +1R (or +0.5R) and the entry price are touched in the same minute, the stop is not yet
+    considered moved: it is active from the next minute;
+  * net of the 1.0-point round trip. A break-even exit still pays it.
+* **Reported:** win rate, average win, average loss, net per trade, and the paired difference
+  (with − without) with its t-statistic.
+* **Expectation stated beforehand:** if price has no drift, no stop rule changes the average result
+  before costs. Break-even should shrink the average loss *and* the number of winners, leaving the
+  net unchanged within noise. On a converging gap it should hurt, because it closes trades that
+  would have converged.
+
+## Addendum Z — funding carry between two exchanges (written 2026-12-27, before any Z result was computed; only pair Y-ZERO of Addendum Y had been read)
+
+**Why.** A price gap between exchanges must be won in a race. Funding carry is the other
+market-neutral trade between two exchanges, and it is a documented *premium*: leveraged longs pay
+shorts (Schmeling, Schrimpf & Todorov, "Crypto carry", BIS WP 1087: above 10% a year on average,
+with margin and liquidation risk). This repository measured it on Binance only
+(`results/06_carry_funding.md`: 30.6% in 2021, 5.1% in 2025, 1.3% in the first part of 2026).
+
+**Trade.** Long BTC spot on Bitfinex (BTC/USD), short the same amount of BTC-PERPETUAL on Deribit.
+* Costs per side of the switch: Bitfinex 20 bp before 2025-12-17, 0 after; Deribit 3.5 bp taker
+  (its official standard tier); 1 bp slippage per leg.
+* Capital: 1.2 × notional (spot in full, 20% margin on the short).
+* **Yardstick: the 13-week T-bill** (^IRX). Capital that is not deployed earns it, and every result
+  is the *excess* over it. A hedged trade that does not beat T-bills is not an edge.
+* P&L per day = funding received − change of the perpetual's premium over spot − costs.
+
+**Rules, decided daily at 00:00 UTC from the previous 7 days of funding (annualised), fixed now:**
+* **Z0** always on.
+* **Z1** on while funding > T-bill yield.
+* **Z2 (break-even entry)** on when funding > T-bill yield + all costs spread over 30 days; off when
+  below the T-bill yield.
+
+**Windows and gate:** excess return > 0 and t ≥ 3.0 in both 2019-05 → 2022 and 2023 → 2026-12-26.
+The zero-fee era (from 2025-12-17) is reported apart. Also per year: funding, T-bill, excess, worst
+day, drawdown.
+
+**Not modelled, stated as risks:** the failure of either exchange (FTX, November 2022: withdrawals
+halted, then bankruptcy), liquidation of the short in a sharp rally if margin is not topped up,
+taxes.

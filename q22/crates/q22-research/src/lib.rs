@@ -8,6 +8,8 @@
 //!
 //! [`evaluate`] applies the registered pass criteria (research/PREREGISTRATION.md §4).
 
+pub mod carry;
+pub mod crypto_arb;
 pub mod cycle_smt;
 pub mod cycles;
 pub mod edges;
