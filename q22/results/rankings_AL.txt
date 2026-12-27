@@ -1,0 +1,115 @@
+Addendum AL — ten documented rankings, alone and with the funding book of Addendum AJ, traded on Bybit
+σ* 0.75% a day, costs 10 bp, weights 1/volatility, no contract of the Innovation Zone, market caps from marketcap_filled.csv; bar for one of ten tests t ≥ 2.58
+
+════ unknown market cap forbidden, hole in the upload filled with Binance ════
+net Sharpe (t)    2021-07–2022     2023–2026     2023–2024     2025–2026
+funding (AJ)      -0.04 (-0.1)  +1.40 (+2.8)  +0.15 (+0.2)  +2.70 (+3.7)
+MOM3W   alone     -0.44 (-0.5)  -0.60 (-1.2)  -0.61 (-0.9)  -0.58 (-0.8) | 2023–2026 before costs -0.21; profit before costs -13%, of which +48% standing; beyond -0.06 × funding -7.5% a year (t -1.0)
+        +funding  +0.06 (+0.1)  +0.93 (+1.8)  +0.12 (+0.2)  +1.79 (+2.5) | gates 1 FAIL 2 FAIL
+SMALL   alone     -2.15 (-2.6)  -1.07 (-2.1)  -0.67 (-0.9)  -1.52 (-2.1) | 2023–2026 before costs -0.91; profit before costs -58%, of which -126% standing; beyond -0.20 × funding -11.8% a year (t -1.6)
+        +funding  -1.18 (-1.5)  +0.35 (+0.7)  -0.16 (-0.2)  +0.86 (+1.2) | gates 1 FAIL 2 FAIL
+QUIET   alone     -0.71 (-0.9)  -0.99 (-2.0)  -0.70 (-1.0)  -1.32 (-1.8) | 2023–2026 before costs -0.75; profit before costs -47%, of which -158% standing; beyond -0.13 × funding -12.2% a year (t -1.6)
+        +funding  -0.47 (-0.6)  +0.41 (+0.8)  -0.03 (-0.0)  +0.86 (+1.2) | gates 1 FAIL 2 FAIL
+CALM    alone     -0.27 (-0.3)  -0.00 (-0.0)  -0.42 (-0.6)  +0.44 (+0.6) | 2023–2026 before costs +0.18; profit before costs +16%, of which +48% standing; beyond +0.17 × funding -3.5% a year (t -0.5)
+        +funding  -0.13 (-0.2)  +0.97 (+1.9)  -0.05 (-0.1)  +2.05 (+2.8) | gates 1 FAIL 2 FAIL
+WILD    alone     -0.21 (-0.3)  -0.54 (-1.1)  -0.20 (-0.3)  -0.90 (-1.2) | 2023–2026 before costs -0.35; profit before costs -16%, of which -48% standing; beyond -0.18 × funding -4.4% a year (t -0.6)
+        +funding  -0.21 (-0.3)  +0.82 (+1.6)  +0.14 (+0.2)  +1.53 (+2.1) | gates 1 FAIL 2 FAIL
+MAX     alone     -0.29 (-0.4)  -0.81 (-1.6)  -0.62 (-0.9)  -1.01 (-1.4) | 2023–2026 before costs -0.56; profit before costs -26%, of which -34% standing; beyond -0.11 × funding -9.8% a year (t -1.3)
+        +funding  +0.19 (+0.2)  +0.76 (+1.5)  +0.11 (+0.2)  +1.40 (+1.9) | gates 1 FAIL 2 FAIL
+SKEW    alone     -0.54 (-0.7)  -0.13 (-0.2)  +0.09 (+0.1)  -0.35 (-0.5) | 2023–2026 before costs +0.29; profit before costs +21%, of which -16% standing; beyond -0.01 × funding -1.8% a year (t -0.2)
+        +funding  -0.45 (-0.5)  +1.01 (+2.0)  +0.24 (+0.3)  +1.93 (+2.7) | gates 1 FAIL 2 FAIL
+ILLIQ   alone     -0.99 (-1.2)  -0.83 (-1.6)  -0.24 (-0.3)  -1.45 (-2.0) | 2023–2026 before costs -0.66; profit before costs -41%, of which -152% standing; beyond -0.21 × funding -8.5% a year (t -1.1)
+        +funding  -0.44 (-0.5)  +0.45 (+0.9)  +0.07 (+0.1)  +0.83 (+1.1) | gates 1 FAIL 2 FAIL
+REVERT  alone     -2.12 (-2.6)  -1.70 (-3.4)  -1.71 (-2.4)  -1.70 (-2.4) | 2023–2026 before costs -0.30; profit before costs -17%, of which -43% standing; beyond -0.01 × funding -25.9% a year (t -3.3)
+        +funding  -1.25 (-1.5)  -0.06 (-0.1)  -0.79 (-1.1)  +0.70 (+1.0) | gates 1 FAIL 2 FAIL
+FOLLOW  alone     -0.12 (-0.1)  -1.14 (-2.3)  -1.42 (-2.0)  -0.85 (-1.2) | 2023–2026 before costs +0.24; profit before costs +17%, of which +43% standing; beyond +0.03 × funding -18.5% a year (t -2.3)
+        +funding  +0.12 (+0.2)  +0.50 (+1.0)  -0.36 (-0.5)  +1.37 (+1.9) | gates 1 FAIL 2 FAIL
+best of the ten alone in 2023–2026: CALM t -0.01
+
+════ unknown market cap forbidden, hole in the upload forbidden (to 2026-07-14) ════
+net Sharpe (t)    2021-07–2022     2023–2026     2023–2024     2025–2026
+funding (AJ)      +0.29 (+0.4)  +1.51 (+2.8)  +0.55 (+0.8)  +2.82 (+3.5)
+MOM3W   alone     +0.09 (+0.1)  -0.41 (-0.8)  -0.68 (-1.0)  -0.04 (-0.0) | 2023–2026 before costs -0.02; profit before costs -2%, of which +43% standing; beyond -0.00 × funding -6.1% a year (t -0.8)
+        +funding  +0.16 (+0.2)  +1.08 (+2.0)  +0.24 (+0.3)  +2.25 (+2.8) | gates 1 FAIL 2 FAIL
+SMALL   alone     -1.57 (-1.9)  -1.38 (-2.6)  -1.03 (-1.5)  -1.84 (-2.3) | 2023–2026 before costs -1.25; profit before costs -60%, of which -114% standing; beyond -0.21 × funding -16.4% a year (t -2.0)
+        +funding  -1.00 (-1.2)  +0.35 (+0.7)  -0.02 (-0.0)  +0.82 (+1.0) | gates 1 FAIL 2 FAIL
+QUIET   alone     -0.34 (-0.4)  -1.05 (-2.0)  -0.80 (-1.1)  -1.36 (-1.7) | 2023–2026 before costs -0.83; profit before costs -41%, of which -151% standing; beyond -0.10 × funding -14.3% a year (t -1.7)
+        +funding  -0.22 (-0.3)  +0.63 (+1.2)  +0.28 (+0.4)  +1.09 (+1.3) | gates 1 FAIL 2 FAIL
+CALM    alone     +0.77 (+0.9)  +0.11 (+0.2)  -0.33 (-0.5)  +0.70 (+0.9) | 2023–2026 before costs +0.27; profit before costs +16%, of which +51% standing; beyond +0.19 × funding -2.6% a year (t -0.3)
+        +funding  +0.41 (+0.5)  +1.17 (+2.2)  +0.39 (+0.5)  +2.25 (+2.8) | gates 1 FAIL 2 FAIL
+WILD    alone     -1.23 (-1.5)  -0.55 (-1.0)  -0.21 (-0.3)  -0.99 (-1.2) | 2023–2026 before costs -0.38; profit before costs -16%, of which -51% standing; beyond -0.19 × funding -3.8% a year (t -0.5)
+        +funding  -0.62 (-0.8)  +1.04 (+1.9)  +0.66 (+0.9)  +1.51 (+1.9) | gates 1 FAIL 2 FAIL
+MAX     alone     -0.85 (-1.0)  -0.94 (-1.8)  -0.75 (-1.1)  -1.20 (-1.5) | 2023–2026 before costs -0.70; profit before costs -30%, of which -39% standing; beyond -0.14 × funding -10.9% a year (t -1.4)
+        +funding  -0.16 (-0.2)  +0.69 (+1.3)  +0.28 (+0.4)  +1.19 (+1.5) | gates 1 FAIL 2 FAIL
+SKEW    alone     -0.63 (-0.8)  +0.33 (+0.6)  +0.58 (+0.8)  -0.02 (-0.0) | 2023–2026 before costs +0.73; profit before costs +43%, of which -13% standing; beyond -0.01 × funding +5.3% a year (t +0.7)
+        +funding  -0.36 (-0.4)  +1.60 (+3.0)  +1.15 (+1.6)  +2.29 (+2.8) | gates 1 FAIL 2 FAIL
+ILLIQ   alone     -0.69 (-0.8)  -0.92 (-1.7)  -0.42 (-0.6)  -1.58 (-2.0) | 2023–2026 before costs -0.74; profit before costs -38%, of which -146% standing; beyond -0.11 × funding -11.6% a year (t -1.4)
+        +funding  -0.42 (-0.5)  +0.68 (+1.3)  +0.50 (+0.7)  +0.92 (+1.1) | gates 1 FAIL 2 FAIL
+REVERT  alone     -1.52 (-1.9)  -1.54 (-2.9)  -1.61 (-2.3)  -1.45 (-1.8) | 2023–2026 before costs -0.20; profit before costs -8%, of which -39% standing; beyond -0.08 × funding -21.8% a year (t -2.7)
+        +funding  -0.85 (-1.0)  +0.31 (+0.6)  -0.29 (-0.4)  +1.08 (+1.3) | gates 1 FAIL 2 FAIL
+FOLLOW  alone     -0.67 (-0.8)  -1.20 (-2.3)  -1.32 (-1.9)  -1.05 (-1.3) | 2023–2026 before costs +0.11; profit before costs +8%, of which +39% standing; beyond +0.09 × funding -20.5% a year (t -2.5)
+        +funding  -0.16 (-0.2)  +0.44 (+0.8)  -0.12 (-0.2)  +1.18 (+1.5) | gates 1 FAIL 2 FAIL
+best of the ten alone in 2023–2026: SKEW t +0.62
+
+════ unknown market cap allowed, hole in the upload filled with Binance ════
+net Sharpe (t)    2021-07–2022     2023–2026     2023–2024     2025–2026
+funding (AJ)      -0.03 (-0.0)  +1.44 (+2.9)  +0.15 (+0.2)  +2.81 (+3.9)
+MOM3W   alone     -0.46 (-0.6)  -0.61 (-1.2)  -0.59 (-0.8)  -0.63 (-0.9) | 2023–2026 before costs -0.22; profit before costs -14%, of which +49% standing; beyond -0.07 × funding -7.5% a year (t -1.0)
+        +funding  +0.05 (+0.1)  +0.93 (+1.8)  +0.04 (+0.1)  +1.90 (+2.6) | gates 1 FAIL 2 FAIL
+SMALL   alone     -2.15 (-2.6)  -1.08 (-2.1)  -0.69 (-1.0)  -1.53 (-2.1) | 2023–2026 before costs -0.93; profit before costs -59%, of which -125% standing; beyond -0.20 × funding -11.8% a year (t -1.6)
+        +funding  -1.25 (-1.5)  +0.37 (+0.7)  -0.17 (-0.2)  +0.89 (+1.2) | gates 1 FAIL 2 FAIL
+QUIET   alone     -0.84 (-1.0)  -0.88 (-1.7)  -0.57 (-0.8)  -1.21 (-1.7) | 2023–2026 before costs -0.66; profit before costs -38%, of which -153% standing; beyond -0.16 × funding -10.4% a year (t -1.3)
+        +funding  -0.54 (-0.7)  +0.58 (+1.2)  +0.11 (+0.2)  +1.05 (+1.5) | gates 1 FAIL 2 FAIL
+CALM    alone     -0.26 (-0.3)  -0.03 (-0.1)  -0.48 (-0.7)  +0.44 (+0.6) | 2023–2026 before costs +0.15; profit before costs +12%, of which +43% standing; beyond +0.16 × funding -3.9% a year (t -0.5)
+        +funding  -0.07 (-0.1)  +0.94 (+1.9)  -0.15 (-0.2)  +2.14 (+3.0) | gates 1 FAIL 2 FAIL
+WILD    alone     -0.22 (-0.3)  -0.51 (-1.0)  -0.15 (-0.2)  -0.88 (-1.2) | 2023–2026 before costs -0.32; profit before costs -12%, of which -43% standing; beyond -0.17 × funding -3.9% a year (t -0.5)
+        +funding  -0.08 (-0.1)  +1.01 (+2.0)  +0.37 (+0.5)  +1.66 (+2.3) | gates 1 FAIL 2 FAIL
+MAX     alone     -0.36 (-0.4)  -0.80 (-1.6)  -0.57 (-0.8)  -1.05 (-1.5) | 2023–2026 before costs -0.55; profit before costs -25%, of which -30% standing; beyond -0.11 × funding -9.6% a year (t -1.3)
+        +funding  +0.22 (+0.3)  +0.78 (+1.5)  +0.09 (+0.1)  +1.47 (+2.0) | gates 1 FAIL 2 FAIL
+SKEW    alone     -0.51 (-0.6)  -0.26 (-0.5)  -0.10 (-0.1)  -0.42 (-0.6) | 2023–2026 before costs +0.17; profit before costs +15%, of which -20% standing; beyond -0.02 × funding -3.6% a year (t -0.5)
+        +funding  -0.37 (-0.4)  +0.97 (+1.9)  +0.21 (+0.3)  +1.89 (+2.6) | gates 1 FAIL 2 FAIL
+ILLIQ   alone     -1.06 (-1.3)  -0.72 (-1.4)  -0.10 (-0.1)  -1.38 (-1.9) | 2023–2026 before costs -0.54; profit before costs -32%, of which -145% standing; beyond -0.22 × funding -6.7% a year (t -0.9)
+        +funding  -0.44 (-0.5)  +0.72 (+1.4)  +0.38 (+0.5)  +1.05 (+1.4) | gates 1 FAIL 2 FAIL
+REVERT  alone     -2.08 (-2.6)  -1.81 (-3.6)  -1.82 (-2.6)  -1.79 (-2.5) | 2023–2026 before costs -0.40; profit before costs -24%, of which -42% standing; beyond -0.01 × funding -27.6% a year (t -3.5)
+        +funding  -1.34 (-1.6)  -0.09 (-0.2)  -0.96 (-1.4)  +0.82 (+1.1) | gates 1 FAIL 2 FAIL
+FOLLOW  alone     -0.11 (-0.1)  -1.03 (-2.0)  -1.28 (-1.8)  -0.76 (-1.1) | 2023–2026 before costs +0.35; profit before costs +23%, of which +42% standing; beyond +0.02 × funding -16.5% a year (t -2.1)
+        +funding  +0.15 (+0.2)  +0.69 (+1.4)  -0.24 (-0.3)  +1.66 (+2.3) | gates 1 FAIL 2 FAIL
+best of the ten alone in 2023–2026: CALM t -0.07
+
+════ unknown market cap allowed, hole in the upload forbidden (to 2026-07-14) ════
+net Sharpe (t)    2021-07–2022     2023–2026     2023–2024     2025–2026
+funding (AJ)      +0.29 (+0.4)  +1.54 (+2.9)  +0.58 (+0.8)  +2.84 (+3.5)
+MOM3W   alone     +0.09 (+0.1)  -0.40 (-0.8)  -0.68 (-1.0)  -0.02 (-0.0) | 2023–2026 before costs -0.01; profit before costs -2%, of which +44% standing; beyond -0.00 × funding -6.0% a year (t -0.8)
+        +funding  +0.16 (+0.2)  +1.09 (+2.1)  +0.26 (+0.4)  +2.25 (+2.8) | gates 1 FAIL 2 FAIL
+SMALL   alone     -1.57 (-1.9)  -1.38 (-2.6)  -1.02 (-1.5)  -1.84 (-2.3) | 2023–2026 before costs -1.24; profit before costs -60%, of which -114% standing; beyond -0.21 × funding -16.3% a year (t -2.0)
+        +funding  -1.00 (-1.2)  +0.36 (+0.7)  +0.00 (+0.0)  +0.80 (+1.0) | gates 1 FAIL 2 FAIL
+QUIET   alone     -0.34 (-0.4)  -0.96 (-1.8)  -0.83 (-1.2)  -1.15 (-1.4) | 2023–2026 before costs -0.72; profit before costs -40%, of which -152% standing; beyond -0.07 × funding -12.8% a year (t -1.6)
+        +funding  -0.22 (-0.3)  +0.62 (+1.2)  +0.26 (+0.4)  +1.08 (+1.3) | gates 1 FAIL 2 FAIL
+CALM    alone     +0.77 (+0.9)  +0.12 (+0.2)  -0.28 (-0.4)  +0.66 (+0.8) | 2023–2026 before costs +0.28; profit before costs +16%, of which +50% standing; beyond +0.19 × funding -2.5% a year (t -0.3)
+        +funding  +0.41 (+0.5)  +1.16 (+2.2)  +0.37 (+0.5)  +2.24 (+2.8) | gates 1 FAIL 2 FAIL
+WILD    alone     -1.23 (-1.5)  -0.53 (-1.0)  -0.20 (-0.3)  -0.96 (-1.2) | 2023–2026 before costs -0.36; profit before costs -16%, of which -50% standing; beyond -0.19 × funding -3.6% a year (t -0.5)
+        +funding  -0.62 (-0.8)  +1.01 (+1.9)  +0.68 (+1.0)  +1.42 (+1.8) | gates 1 FAIL 2 FAIL
+MAX     alone     -0.85 (-1.0)  -0.96 (-1.8)  -0.73 (-1.0)  -1.27 (-1.6) | 2023–2026 before costs -0.72; profit before costs -31%, of which -38% standing; beyond -0.14 × funding -11.1% a year (t -1.4)
+        +funding  -0.16 (-0.2)  +0.69 (+1.3)  +0.29 (+0.4)  +1.19 (+1.5) | gates 1 FAIL 2 FAIL
+SKEW    alone     -0.63 (-0.8)  +0.31 (+0.6)  +0.54 (+0.8)  -0.01 (-0.0) | 2023–2026 before costs +0.71; profit before costs +42%, of which -15% standing; beyond -0.00 × funding +4.7% a year (t +0.6)
+        +funding  -0.36 (-0.4)  +1.60 (+3.0)  +1.17 (+1.7)  +2.23 (+2.8) | gates 1 FAIL 2 FAIL
+ILLIQ   alone     -0.69 (-0.8)  -0.89 (-1.7)  -0.43 (-0.6)  -1.50 (-1.9) | 2023–2026 before costs -0.71; profit before costs -36%, of which -146% standing; beyond -0.11 × funding -11.3% a year (t -1.4)
+        +funding  -0.42 (-0.5)  +0.73 (+1.4)  +0.53 (+0.8)  +0.99 (+1.2) | gates 1 FAIL 2 FAIL
+REVERT  alone     -1.52 (-1.9)  -1.56 (-2.9)  -1.66 (-2.3)  -1.43 (-1.8) | 2023–2026 before costs -0.22; profit before costs -7%, of which -39% standing; beyond -0.08 × funding -22.1% a year (t -2.7)
+        +funding  -0.85 (-1.0)  +0.34 (+0.6)  -0.26 (-0.4)  +1.09 (+1.4) | gates 1 FAIL 2 FAIL
+FOLLOW  alone     -0.67 (-0.8)  -1.23 (-2.3)  -1.31 (-1.9)  -1.12 (-1.4) | 2023–2026 before costs +0.09; profit before costs +7%, of which +39% standing; beyond +0.09 × funding -20.9% a year (t -2.6)
+        +funding  -0.16 (-0.2)  +0.44 (+0.8)  -0.11 (-0.2)  +1.17 (+1.4) | gates 1 FAIL 2 FAIL
+best of the ten alone in 2023–2026: SKEW t +0.58
+
+GATES OF ADDENDUM AL (in the four runs)
+   MOM3W   1 alone FAIL | 2 with the funding book FAIL
+   SMALL   1 alone FAIL | 2 with the funding book FAIL
+   QUIET   1 alone FAIL | 2 with the funding book FAIL
+   CALM    1 alone FAIL | 2 with the funding book FAIL
+   WILD    1 alone FAIL | 2 with the funding book FAIL
+   MAX     1 alone FAIL | 2 with the funding book FAIL
+   SKEW    1 alone FAIL | 2 with the funding book FAIL
+   ILLIQ   1 alone FAIL | 2 with the funding book FAIL
+   REVERT  1 alone FAIL | 2 with the funding book FAIL
+   FOLLOW  1 alone FAIL | 2 with the funding book FAIL
+   to the account's gates: none

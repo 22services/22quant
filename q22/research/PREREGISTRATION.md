@@ -3905,3 +3905,42 @@ at once with a bar for ten tests.
 A 30-day window needs 30 returns in a row; a coin without its score is not ranked that day. "Beyond the funding book" is the intercept of a regression of the ranking's daily net result on the funding book's.
 **Not fully blind.** Three results already published in this file bear on some of the ten: the 7-day momentum of the same coins had a net Sharpe of −0.63 to −0.75 in 2023–26 (AK), which speaks against MOM3W; the flow in dollars, whose ranking follows small and quiet coins
 (rank correlation −0.63 with volume, −0.46 with market cap), had −0.51 to −0.72 (AK), which speaks against SMALL and QUIET; the coins' own momentum of Addendum AC had −0.20. The other six are blind.
+
+**Result (run once, 2026-12-27, `results/rankings_AL.txt`): nothing passes. Gate 1 FAIL ×10, gate 2 FAIL ×10; nothing goes to the account.** 2023–26, runs 1 / 2 / 3 / 4:
+
+| Ranking | net t alone (2.58 needed) | Sharpe before costs | costs a year | net t with the funding book |
+|---|---|---|---|---|
+| MOM3W | −1.18 / −0.77 / −1.21 / −0.75 | −0.21 / −0.02 / −0.22 / −0.01 | 5.8% | 1.83 / 2.03 / 1.83 / 2.05 |
+| SMALL | −2.11 / −2.59 / −2.13 / −2.59 | −0.91 / −1.25 / −0.93 / −1.24 | 2.0–2.3% | 0.69 / 0.66 / 0.73 / 0.67 |
+| QUIET | −1.95 / −1.97 / −1.74 / −1.81 | −0.75 / −0.83 / −0.66 / −0.72 | 3.4–3.6% | 0.81 / 1.18 / 1.15 / 1.16 |
+| CALM | −0.01 / +0.20 / −0.07 / +0.23 | +0.18 / +0.27 / +0.15 / +0.28 | 2.4–2.8% | 1.91 / 2.20 / 1.87 / 2.17 |
+| WILD | −1.07 / −1.03 / −1.01 / −1.00 | −0.35 / −0.38 / −0.32 / −0.36 | 2.4–2.9% | 1.63 / 1.95 / 2.00 / 1.89 |
+| MAX | −1.60 / −1.77 / −1.59 / −1.81 | −0.56 / −0.70 / −0.55 / −0.72 | 3.5–3.8% | 1.49 / 1.29 / 1.55 / 1.30 |
+| SKEW | −0.25 / **+0.62** / −0.51 / +0.58 | +0.29 / +0.73 / +0.17 / +0.71 | 6.0–6.5% | 1.99 / 3.02 / 1.93 / 3.01 |
+| ILLIQ | −1.65 / −1.73 / −1.43 / −1.68 | −0.66 / −0.74 / −0.54 / −0.71 | 2.7–2.9% | 0.88 / 1.28 / 1.42 / 1.38 |
+| REVERT | −3.37 / −2.90 / −3.58 / −2.93 | −0.30 / −0.20 / −0.40 / −0.22 | 20.5–21.6% | −0.11 / 0.59 / −0.18 / 0.63 |
+| FOLLOW | −2.26 / −2.27 / −2.03 / −2.31 | +0.24 / +0.11 / +0.35 / +0.09 | 20.3–21.5% | 0.99 / 0.83 / 1.37 / 0.83 |
+| *funding book alone* | *2.77 / 2.85 / 2.86 / 2.89* | | | |
+
+* **The nearest miss is SKEW:** beside the funding book its t passes 3.0 in runs 2 and 4 (Sharpe +0.09 and +0.06 above the book alone), but it stays at 1.9–2.0 in runs 1 and 3 and lost money in 2021–22 in all four, alone and with the book.
+* **Every other ranking makes the funding book worse**, by 0.34 to 1.53 of Sharpe.
+* Before costs the ten t run from −2.3 to +1.4, about what ten useless rankings give. SMALL, QUIET and ILLIQ lose through standing positions (−114 to −158%): small coins kept falling behind large ones.
+* **My forecast of a best t between 1.5 and 2 was wrong:** I forgot that costs pull all ten down. The conclusion (nothing passes) was right.
+
+**Checked:** a separate Python program, written from the registration, gives the same Sharpe, t, yearly results, standing shares and regressions in the 40 cases, within 0.00001.
+
+**A correction to Part 1.** "And the contract bans it" says too much. Buying after a crash is allowed; what S2.1 and S2.2 ban is living on fills that a real market would not give, which is what a simulated crash offers.
+
+**What else was looked at, without computing a return.** *Open interest and long/short ratios* (free, on Binance's archive): three searches found no study showing that they rank future returns; testing them without one would be fishing. *Probability-sorted portfolio* (Zhang, Ji, Ma & Cao 2026,
+https://ideas.repec.org/a/eee/phsmap/v700y2026ics0378437126006473.html): machine learning whose inputs and costs are behind a paywall, and a mix of the signals closed below. *Cross-cryptocurrency predictability* (Guo, Sang, Tu & Wang 2024, https://ideas.repec.org/a/eee/dyncon/v163y2024ics0165188924000551.html):
+minute-by-minute trading; the newest measure of such effects, on 15 minutes, is 1.3 bp a trade against 5 bp of the cheapest costs.
+
+**5 whys.**
+1. *Why does nothing pass?* After costs no ranking earns more than a Sharpe of +0.33 in 2023–26; one of ten tests needs about +1.3.
+2. *Why so little?* The best before costs are +0.73, +0.35 and +0.28, and costs take 2 to 22% a year.
+3. *Why so little even before costs, when the papers report large premiums?* They sorted hundreds to thousands of coins, tiny ones included, mostly before 2022. The contract leaves 44 to 107 large contracts, where anybody can compute the same figures from a free file.
+4. *Why not go where the premiums were found?* The low-cap clause allows 5% of the balance for all small coins together, and they cost more to trade.
+5. *Why keep looking on these days, then?* Because each failure left the impression that the next idea might be the right one. With this batch, 31 crypto tests have used the days of 2021–26: one more success on them would prove little, one more failure teaches little.
+   **Root cause: what is missing is no longer an idea, it is days that no test has seen.**
+
+→ **The family "rankings from daily public figures" is closed on these days.** Next: judge the frozen funding book on future days only, with a rule written down before the first of them is read.
