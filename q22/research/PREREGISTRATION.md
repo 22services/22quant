@@ -3432,3 +3432,90 @@ the first run +1.4 to +1.7; gate 1 likely, gate 4 even odds.
   moves" = the rest of the net result. Every report of this family now prints both.
 * The random books have the same memory: they go through the same function.
 * Gate 3 compares with AF's book recomputed inside the same run, not with a file.
+
+### Addendum AG — result (2026-12-27), `q22 carry-book --by-risk --until-median [--bybit]` → `results/carry_patient_AG*.{txt,json}`
+
+**Gates 1, 3 and 4 fail, gate 2 passes. By the registered rule: the payment does not survive the costs in this account, and
+what is left is a bet on price moves.** My forecast (costs from 8% to 3.5–5%) was wrong.
+
+| Run | Left of the payment 2023–26 (t); 2023–24, 2025–26 | Net Sharpe 2023–26 (t), AF → AG | EV, bias-corrected (no edge) |
+|---|---|---|---|
+| Bybit 1 | +1.5% a year (3.9); **−0.4%**, +3.5% | +1.38 → +1.48 (**2.92**) | +$13,349 (+$950) |
+| Bybit 2 | +1.6% (4.0); **−0.1%**, +3.9% | +1.51 → **+1.49** (2.80) | +$11,728 (+$1,602) |
+| Bybit 3 | +1.7% (4.5); **−0.7%**, +4.3% | +1.44 → +1.52 (3.00) | +$13,034 (+$783) |
+| Bybit 4 | +2.0% (4.9); **−0.1%**, +4.7% | +1.53 → **+1.50** (2.81) | +$11,632 (+$1,700) |
+| Binance, two bounds | — | +2.30 → **+2.28**; +2.36 → **+2.33** | +$26,378; +$27,259 |
+
+First run, ALL, % of the balance a year: 2021-07–22 payment +10.3 − costs 5.9 = +4.4 (t 5.6), price moves **−10.5** (t −0.9);
+2023–24 +6.5 − 7.0 = −0.4, price +9.9 (t 1.0); 2025–26 +10.4 − 6.8 = +3.5 (t 6.0), price +29.9 (t 2.9). Net by year: 2021 (half)
++22.0, 2022 −20.3, 2023 +2.4, 2024 +16.6, 2025 +25.2, 2026 +42.5. Account: real history +$7,194 (40% paid); bootstrap 2023–24
++$4,948, 2025–26 +$29,985, 2021-07–22 +$159; funding not credited +$3,467; one payout only +$1,441.
+**Decision between AF and AG: none is better** (AG wins two runs of six). AF stays the reference, being the simpler one.
+
+**Checks.** The separate Python program agrees to 6·10⁻⁸ in the two runs recomputed (Bybit 1, Binance caps allowed), same stops.
+
+**5 whys**
+1. *Why does nothing remain in 2023–24?* Received 6.5%, paid 7.0% in costs.
+2. *Why did costs fall by 16% only, where the paper saves 42%?* A position lives 23 days instead of 19. The paper's signals
+   are computed on months of prices; a coin's funding rank wanders across the median within weeks.
+3. *Why did the payment fall as well?* The coins kept longer are those that pay less: 5.5% a year per unit of exposure
+   instead of 6.5%.
+4. *Why is the payment so thin to begin with?* The most "expensive" 30% pay 11.8% a year, when the exchange's standard rate
+   (0.01% every 8 hours) is already 10.95%. Only the other side, coins whose sellers pay, is really special (−15.0%).
+5. *Root cause:* **a signal that lives three weeks cannot carry a cost of 0.20% per round trip.** The same thing killed the
+   arbitrage between exchanges (Y), the spot–perpetual carry (Z) and this payment: what is certain is priced at its cost.
+→ The next source must be **slow** (it changes over a year, not over weeks) and **not funding**. Addendum AH.
+
+## Addendum AH — a slow second source: new supply, alone and together with AF (written 2026-12-27, before any return of this signal was computed)
+
+**Why.** AG's root cause: a signal that lives three weeks cannot carry the costs. This one is measured over a year and has
+nothing to do with funding.
+
+**The effect, and who documented it.**
+* Stocks: companies that issue shares do worse, companies that buy them back do better. Pontiff & Woodgate (2008), *Share
+  Issuance and Cross-sectional Returns*, Journal of Finance 63(2) (https://ideas.repec.org/a/bla/jfinan/v63y2008i2p921-945.html);
+  McLean, Pontiff & Watanabe (2009), Journal of Financial Economics 94(1): the same in 41 countries, small and large firms
+  (https://ideas.repec.org/a/eee/jfinec/v94y2009i1p1-17.html). Fama and French call it one of the most robust anomalies.
+  **Against it:** the first paper finds nothing before 1970.
+* Coins: Guo (2026), *Token Supply and the Cross-Section of Cryptocurrency Returns*, SSRN 6636258: over 252,211 coin-weeks
+  of 3,333 coins, faster growth of the circulating supply predicts lower returns, mostly **between** projects. Working paper,
+  not peer-reviewed; I could read the abstract only (SSRN refuses automated reading), so its horizon is unknown to me.
+* Mechanism: the newly unlocked coins belong to teams and early investors who paid very little for them. The dates are public.
+
+**I am not blind here, and it has to be said.** That "low float" coins fell in 2024 was in the press, and I have looked at
+the names this signal selects (SUI, ARB, WLD, ENA, TIA… against BNB, MKR, UNI, ETH) to check that they make sense. The
+fairest window is therefore the one **after the warning was public**: Binance Research, "Low Float & High FDV", 17 May 2024
+(https://cointelegraph.com/news/binance-urges-small-medium-projects-high-fdv-trend) → window from **2024-06-01**.
+
+**Signal, fixed.** Supply of a day = market cap ÷ Binance spot close. M = its median over the last 7 days (at least 4 known).
+Signal = ln( M(t) / M(t − 365) ). One year, as in the stock papers; no other horizon will be tried. A coin with less than a
+year of known supply is not ranked. If the price moves by more than ×3 in a day while the market cap does not (ratio
+between 1/2 and 2), the coin was redenominated and its history restarts: one case in the data (QUICK, 2023-07-21).
+
+**Seen beforehand, no return among it:** 22 to 83 coins a day can be ranked, 85–90% of those allowed; 98% of the chosen coins
+are still in their 30% the next day (funding: 88%); median growth +9% a year, 5% of the coins above +135%; rank correlation
+with funding −0.05.
+
+**Books.** Same machine as AF for everything else: outer 30%, 1/σ weights inside a side, seven daily tranches, 0.75% daily
+risk, 1.9× cap, 3% stop, 0.10% costs, funding as paid on Bybit, contract rules on low caps.
+* **ISSUE**: long the coins with the least new supply, short those with the most.
+* **BOTH**: ISSUE and AF's funding book, half of the risk each, in one account.
+
+**Runs.** Bybit with holes filled, Bybit with holes forbidden, and Binance. (An unknown market cap means no signal, so the other
+bound of AE–AG does not apply; AF's half uses "unknown forbidden".)
+
+**Gates.**
+1. **ISSUE alone has skill**, in both Bybit runs: better than 95% of 1,000 random books in 2023–26, before and after costs, and
+   net above zero in 2023–24 and in 2025–26.
+2. **BOTH passes the account tests**, in both Bybit runs: EV above zero on the real history and in the bootstraps of 2023–24,
+   2025–26 and after 2024-06-01; still above zero with costs doubled, with a trailing floor, and with the daily limit from the
+   high; bias-corrected EV above that of random pairs.
+3. **The owner's bar**, in both Bybit runs: BOTH has net t ≥ 3.0 in 2023–26 **and** net above zero in 2021–22.
+4. **Together is better**: net Sharpe of BOTH above AF's in 2023–26, in all three runs.
+
+**If all four hold:** the goal is met on past data — two independent strategies, together positive at the owner's bar.
+**If 1 fails:** new supply is not a source here, and it is dropped. **If only 3 fails:** better, still not proven.
+At least the seventeenth crypto test: without any edge, t ≥ 3 would appear about one time in fifty.
+
+**Expectation stated beforehand:** ISSUE alone, net Sharpe +0.5 to +1.2 in 2023–26 and about zero in 2021–22; correlation
+with AF 0 to 0.3; BOTH +1.4 to +1.9. Gate 1 likely, gate 3 less than even odds because of 2022.
