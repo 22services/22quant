@@ -3738,3 +3738,46 @@ reading of "newly listed coins": every contract that has been on Bybit for less 
 
 **Expectation stated beforehand:** 5 to 10% of the contract-days since September 2024 disappear; Sharpe of the first run from +1.38 to
 +1.2–1.3 (t 2.4 to 2.6); gate 1 passes three times out of four; gate 2 fails.
+
+### Result of Addendum AJ (2026-12-27; `q22 fetch-zone`, `q22 zone`, `results/zone_AJ.{txt,json}`)
+
+**Gate 1 PASS in the four runs, gate 2 FAIL. The funding book survives the whole clause, and stays "positive expected value, not proven".**
+
+**The calendar.** The Rust command read 1,346 notices instead of the 717 selected by hand (it also takes changes of leverage or tick size): 239 stays in the
+zone, 43 ended, one exit without an entry (AVAAI). The two readings, Rust and Python, differ on six contracts, all explained: 1000CAT and
+1000NEIROCTO left on 2024-10-31 (my hand-added lines had no exit), HPOS10I's notice is dated one day before the listing, three contracts have
+a Chinese name and a Latin one. All 74 contracts of the book that first traded after the zone opened have a notice that says where they were listed.
+
+**How much of the book was in the zone: 21 of 61,694 contract-days (0.03%), not the 5 to 10% I expected.** AWE for 20 days and DOLO for one day, −0.7% in
+all. The reason: the zone's contracts trade 0.2 to 1.6 M$ a day (median), so the clause's volume test, applied since AD, already excluded them. The
+others are not on Binance's spot market, or were less than 90 days old.
+
+| Run | with the zone (AF), 2023–26 | without it, 2023–26 | 2021-07–2022, net a year | EV bias-corrected | no edge | account | bar |
+|---|---|---|---|---|---|---|---|
+| 1 | Sharpe +1.38, t 2.73 | **+1.40, t 2.77** | −0.7% | **+11,428 $** | +663 $ | 4 of 4 | FAIL |
+| 2 | +1.51, t 2.84 | +1.51, t 2.85 | +4.3% | +12,227 $ | +1,598 $ | 4 of 4 | FAIL |
+| 3 | +1.44, t 2.84 | +1.44, t 2.86 | −0.5% | +12,156 $ | +463 $ | 4 of 4 | FAIL |
+| 4 | +1.53, t 2.87 | +1.54, t 2.89 | +4.3% | +12,572 $ | +1,696 $ | 4 of 4 | FAIL |
+
+First run, by year: 2021 (half) +31.1%, 2022 −16.8%, 2023 −8.8%, 2024 +13.3%, 2025 +27.5%, 2026 +53.6% (annual rates); largest drawdown 42.1%. EV by period: 2021-07–2022
++39 $, 2023 alone −90 $, 2023–24 +2,332 $, 2025–26 +39,245 $. Costs doubled +5,537 $, three prudence rules together +3,958 $, one payout only +1,278 $, no
+funding credited +3,229 $.
+
+**Reported without a gate: no contract with less than 365 days on Bybit.** t 3.20, 3.18, 3.41 and 3.18 in 2023–26: above the bar in the four runs. **Not usable**: it was
+registered without a gate, and the same book lost at a rate of 25 to 36% a year in the six months of 2022 when it first had enough contracts. It is one more example of what a
+filter chosen after the fact can do.
+
+**Checked:** a separate Python program, with its own calendar of the zone, gives the same four books within 5·10⁻⁸ a day and the same 21 contract-days.
+
+**5 whys.**
+1. *Why is the owner's bar still missed?* t is 2.77 to 2.89 instead of 3.0, and 2021-07–2022 brought nothing.
+2. *Why is t stuck there?* One premium with a net Sharpe of 1.4 needs 4.6 years to reach t = 3.0; there are 3.9.
+3. *Why not improve the book on that past?* Every change since AE was read on the same 3.9 years. The 365-day filter shows it: the bar is passed where the filter is looked at,
+   and missed badly where it is not.
+4. *Why does everything hang on one premium?* Of the four premia of AC, three brought nothing after costs, and AH's new supply neither. The account carries one bet, and one bet's bad years
+   (2022, 2023) are the account's.
+5. *Why was no second one found?* The ones tried were trend, momentum, other assets and supply. **None was chosen because it is documented on perpetual contracts, among large coins, and after 2022,
+   net of costs.** That is the root cause on the research side. On the evidence side it is AI's: only days that do not exist yet can prove the funding book.
+
+→ Two things follow. The funding book is **frozen as in this addendum** and its new days are judged by a rule written beforehand. And the search for a **second, independent premium** starts from what
+the literature documents on perpetuals after 2022: with t near 2.8 for the first, a second one at equal risk with t ≥ 1.45 and no correlation is enough for t = 3.0 together.
