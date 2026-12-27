@@ -1,0 +1,82 @@
+Addendum AC — four premia in one account, σ* 0.75% a day, costs 10 bp, HyroTrader Two-Step $100K, 579 $
+
+UNIVERSE of S2 and S3 (perpetuals, average number per year; smallest 30-day median volume)
+   2020: 28.8 contracts, smallest     5 M$ a day
+   2021: 50.0 contracts, smallest    23 M$ a day
+   2022: 50.0 contracts, smallest    27 M$ a day
+   2023: 50.0 contracts, smallest    35 M$ a day
+   2024: 50.0 contracts, smallest    54 M$ a day
+   2025: 50.0 contracts, smallest    31 M$ a day
+   2026: 50.0 contracts, smallest    17 M$ a day
+
+FUNDING really paid by longs on the firm's other markets, % a year (model: T-bill + 1%)
+   XAUUSDT   +12.0%  (355 days from 2025-12-11)
+   XAGUSDT   +18.6%  (328 days from 2026-01-07)
+   CLUSDT    -25.2%  (245 days from 2026-03-31)
+   BZUSDT    -26.5%  (245 days from 2026-03-31)
+   SPYUSDT    -2.6%  (242 days from 2026-04-03)
+   QQQUSDT    +2.3%  (242 days from 2026-04-03)
+   IWMUSDT    +0.2%  (176 days from 2026-06-08)
+
+EACH SLEEVE ALONE, net Sharpe (t) | before trading costs in 2023–2026
+                                2020-07–2022         2023–2026         2023–2024         2025–2026| gross
+   S1 crypto trend            +1.54 (+2.43)     +0.17 (+0.34)     +0.81 (+1.14)     -0.48 (-0.67) | +0.32
+   S2 crypto momentum         +0.51 (+0.80)     -0.20 (-0.40)     -0.13 (-0.19)     -0.28 (-0.39) | +0.32
+   S3 crypto carry            +1.48 (+2.35)     +0.75 (+1.49)     +0.93 (+1.31)     +0.57 (+0.78) | +1.12
+   S4 metals/oil/indices      +0.02 (+0.02)     +0.07 (+0.14)     -0.72 (-1.02)     +0.88 (+1.22) | +0.38
+   net return by year, % of the balance (at a quarter of the risk)
+   S1 crypto trend           2020 +14.2   2021  +5.3   2022  +8.8   2023  +1.4   2024 +10.9   2025  -4.6   2026  -2.5
+   S2 crypto momentum        2020 +14.8   2021  -8.0   2022  +2.8   2023  -6.1   2024  +4.1   2025  +6.4   2026 -10.3
+   S3 crypto carry           2020 +13.6   2021 +21.3   2022  -6.5   2023  +9.1   2024  +4.8   2025  -1.7   2026  +9.7
+   S4 metals/oil/indices     2020  +5.5   2021  -3.2   2022  -2.0   2023  -4.4   2024  -6.1   2025  +5.9   2026  +6.6
+   correlation of the daily results, 2023–2026
+   S1 crypto trend         +1.00 +0.12 -0.04 +0.09
+   S2 crypto momentum      +0.12 +1.00 +0.01 +0.01
+   S3 crypto carry         -0.04 +0.01 +1.00 -0.06
+   S4 metals/oil/indices   +0.09 +0.01 -0.06 +1.00
+
+THE BOOK (stopped on 23 days of 2344)
+   2020-07–2022      net  +27.7%  daily volatility 0.87%  Sharpe +1.68  t +2.65  max drawdown 15.8%  worst open  -3.5% | positions 119%, funding  -4.6%, costs  7.6%
+   2023–2026         net   +5.3%  daily volatility 0.83%  Sharpe +0.33  t +0.66  max drawdown 19.0%  worst open  -4.2% | positions 142%, funding  -3.4%, costs  9.2%
+   2023–2024         net   +8.6%  daily volatility 0.82%  Sharpe +0.54  t +0.77  max drawdown 19.0%  worst open  -3.2% | positions 149%, funding  -2.5%, costs  9.0%
+   2025–2026         net   +1.8%  daily volatility 0.83%  Sharpe +0.11  t +0.16  max drawdown 15.9%  worst open  -4.2% | positions 136%, funding  -4.4%, costs  9.5%
+   after 2025-03-20  net   +3.1%  daily volatility 0.82%  Sharpe +0.20  t +0.26  max drawdown 15.9%  worst open  -4.2% | positions 136%, funding  -4.9%, costs  9.5%
+   2020              net  +96.0%  daily volatility 0.97%  Sharpe +5.17  t +3.67  max drawdown  5.8%  worst open  -3.1% | positions 113%, funding  -6.2%, costs  7.1%
+   2021              net  +16.2%  daily volatility 0.81%  Sharpe +1.04  t +1.04  max drawdown 14.6%  worst open  -3.5% | positions 120%, funding  -2.5%, costs  7.3%
+   2022              net   +4.8%  daily volatility 0.85%  Sharpe +0.30  t +0.30  max drawdown 15.8%  worst open  -3.3% | positions 122%, funding  -6.0%, costs  8.2%
+   2023              net   +2.4%  daily volatility 0.81%  Sharpe +0.15  t +0.15  max drawdown 19.0%  worst open  -2.8% | positions 158%, funding  -6.2%, costs  9.6%
+   2024              net  +14.7%  daily volatility 0.84%  Sharpe +0.92  t +0.92  max drawdown 12.9%  worst open  -3.2% | positions 139%, funding  +1.1%, costs  8.4%
+   2025              net   +5.7%  daily volatility 0.82%  Sharpe +0.36  t +0.36  max drawdown 15.9%  worst open  -3.4% | positions 143%, funding  -2.7%, costs  9.6%
+   2026              net   -2.4%  daily volatility 0.84%  Sharpe -0.15  t -0.14  max drawdown 15.4%  worst open  -4.2% | positions 129%, funding  -6.2%, costs  9.3%
+   without one sleeve, Sharpe 2023–2026: S1 +0.37; S2 +0.23; S3 -0.32; S4 +0.67; 
+
+1000 RANDOM BOOKS (same construction, no information), net Sharpe
+   2020-07–2022      mean -0.88, 95% of them below +0.16 | the book +1.68 is better than 100.0%
+   2023–2026         mean -1.08, 95% of them below -0.27 | the book +0.33 is better than  99.9%
+   2023–2024         mean -0.98, 95% of them below +0.19 | the book +0.54 is better than  98.8%
+   2025–2026         mean -1.18, 95% of them below +0.05 | the book +0.11 is better than  96.1%
+   after 2025-03-20  mean -1.21, 95% of them below +0.11 | the book +0.20 is better than  96.3%
+   costs a year in 2023–2026: the book 9.2%, random books 13.2% on average
+
+THE ACCOUNT
+   (a) real history, a start every 5 days, 2023–2026        funded  52%  paid  17%  (0.3 payouts)  received    656 $  EV    +77 $ | median days: funded 229, first payout 237
+   (b) bootstrap, 2020-07–2022                              funded  70%  paid  63%  (5.3 payouts)  received  14892 $  EV +14313 $ | median days: funded 139, first payout 177
+   (b) bootstrap, 2023–2026                                 funded  38%  paid  30%  (1.3 payouts)  received   3207 $  EV  +2628 $ | median days: funded 190, first payout 234
+   (b) bootstrap, 2023–2024                                 funded  44%  paid  35%  (1.6 payouts)  received   4295 $  EV  +3716 $ | median days: funded 175, first payout 216
+   (b) bootstrap, 2025–2026                                 funded  33%  paid  26%  (1.0 payouts)  received   2281 $  EV  +1702 $ | median days: funded 213, first payout 255
+   (b) bootstrap, after 2025-03-20                          funded  37%  paid  30%  (1.2 payouts)  received   2848 $  EV  +2269 $ | median days: funded 200, first payout 246
+       bootstrap of 2023 alone                              funded  28%  paid  20%  (0.7 payouts)  received   1640 $  EV  +1061 $ | median days: funded 224, first payout 270
+       bootstrap of 2024 alone                              funded  53%  paid  44%  (2.4 payouts)  received   6393 $  EV  +5814 $ | median days: funded 149, first payout 188
+       bootstrap of 2025 alone                              funded  43%  paid  34%  (1.5 payouts)  received   3476 $  EV  +2897 $ | median days: funded 211, first payout 257
+       bootstrap of 2026 alone                              funded  24%  paid  17%  (0.6 payouts)  received   1347 $  EV   +768 $ | median days: funded 203, first payout 246
+   (c) 2023–2026: EV 90% range -45 … +9309 $; EV > 0 in 95% of resampled histories; bias-corrected EV +1744 $
+   no-edge books, 15000 attempts in 2023–2026               funded   6%  paid   3%  (0.1 payouts)  received    156 $  EV   -423 $ | median days: funded 188, first payout 229
+
+PRUDENCE, bootstrap on 2023–2026
+   costs doubled                                            funded  20%  paid  14%  (0.4 payouts)  received    965 $  EV   +386 $ | median days: funded 186, first payout 226
+   the 10% floor trails the best balance                    funded  27%  paid  20%  (0.8 payouts)  received   1908 $  EV  +1329 $ | median days: funded 148, first payout 186
+   daily limit measured from the day's high                 funded  39%  paid  30%  (1.3 payouts)  received   3150 $  EV  +2571 $ | median days: funded 193, first payout 235
+   all three together                                       funded  14%  paid   9%  (0.2 payouts)  received    595 $  EV    +16 $ | median days: funded 145, first payout 187
+   only one payout is ever received                         funded  39%  paid  30%  (0.3 payouts)  received    874 $  EV   +295 $ | median days: funded 193, first payout 235
+
+GATES: 1 skill PASS | 2 goal PASS | 3 prudence PASS | 4 not just the contract PASS (+1744 against -423 $)

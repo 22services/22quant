@@ -3004,6 +3004,10 @@ repository) gives the same daily results to 4·10⁻⁸, the same 23 stops, and 
 **What limits carry itself:** 15 coins against 15 give 13% of price noise a year around an income of
 11.1 − 4.5 = 6.6%. Its good Sharpe on these 50 coins has now been seen, so it proves nothing further here.
 
+**Correction (2026-12-27, found while running Addendum AS).** On a stopped day the engine took the 3% of the stop *and* the ETFs' whole loss of that day: the same loss twice.
+With the loss counted once (`results/crypto_premia_AC_corrected.txt`): 2023–26 Sharpe +0.33 instead of +0.17 (t 0.66), 2025–26 +0.11 instead of −0.10, EV on real history +$77 instead of −$215, bootstrap +$2,628. **The four gates then pass, by a hair.**
+A t of 0.66 proves nothing, and the lesson below stands: without carry the book's Sharpe is −0.32. Books without ETFs (AD to AR) are unchanged to the last digit. AC stays closed: its coins were not yet held to the contract's whole low-cap clause, which AD to AJ do with carry alone, at four times this Sharpe.
+
 **Contract read again for the next step.** (a) The low-cap rule (S2.A5) is tighter than modelled in AA–AC:
 **5% of the balance in total**, not per coin, for all coins with a market cap below $100M, or $0.5–5M of daily
 volume, or in the Innovation Zone. AC applied only the volume part. (b) No limit on the number of positions.
@@ -4351,3 +4355,50 @@ This is the 36th test on the crypto days (gate 3 only).
 * **The stop gets no credit on the hundred years:** a day whose low is 3% under its start costs 3% or the day's whole loss, whichever is larger, plus 0.20%, and the low counts in full against the firm's 5% and 10%. Before 1962 the close stands for the low. The position is taken again at that close.
 * An evaluation: 730 days drawn in blocks of 90, 20,000 times for the hundred years and each decade; both conditions of gate 2 are asked of each decade, with its own average removed.
 * BOTH: AC's engine as it is, SPY's adjusted prices, the T-bill of `tbill_13w.csv`. "Loses in 2021-07–2022" = net result of the period below zero.
+
+### Result of Addendum AS (2026-12-27; `q22 fetch-shares`, `q22 shares`, `results/shares_AS.{txt,json}`)
+
+**Gates 1 and 2 PASS: the first source in this file to do so. Gate 3 FAILS.**
+
+**A hundred years alone** (1926-08 to 2026-10, 36,609 days, one position about as large as the balance):
+
+| | Net a year | Sharpe | t, phases allowed for | EV of a $579 evaluation | Without its average |
+|---|---|---|---|---|---|
+| **As registered** | **+5.3%** | **0.42** | **3.52** | **+$3,192** (35% paid) | +$1,487 |
+| Since 1962 only, real lows | +2.9% | 0.23 | 1.67 | +$1,870 | +$1,044 |
+| Financing at bill + 3% / + 5% | +3.3 / +1.3% | 0.26 / 0.10 | 2.20 / 0.86 | +$2,436 / +$1,784 | +$1,467 / +$1,450 |
+| Always 1×, no constant risk | +4.5% | 0.25 | 2.12 | +$3,064 | +$1,694 |
+| One payout only | | | | +$325 | +$13 |
+
+* **By decade:** worth more than without its average in 9 of 10. The exception is 1967–76 (−3.4% a year). Real history, a start every 5 days: +$3,199, 38% funded, 33% paid.
+* **About half of the $3,192 is the contract, not the shares.** What the premium adds is $1,705; since 1962, $826.
+* 111 stops, 18 days beyond the firm's 5%. Worst: 1955-09-26 (market −6.5%, account −10.5%), 1987-10-19 (−17.4%, −7.9%).
+
+**Checked on real minutes (post hoc).** S&P 500 future, 2010-07 to 2026-07, days counted from 00:00 UTC as the firm does, the stop filled where the minute closes: Sharpe 0.54 (0.63 with daily bars on the same days), 62 stops instead of 21, **no day at −5%**, EV +$3,024 against +$337 without its average (daily bars: +$3,554 and +$393).
+**What the contract really cost** (assumed: bill + 1% a year). Binance, April to November 2026: SPY **6.6% below** the bill rate, QQQ 1.1% below. Bybit, two months only: SPY 5.0% below, QQQ 0.8% above. At New York's close the contract is within 0.1% of the ETF (standard deviation), and daily moves have a correlation of 0.995 to 0.999.
+
+**Beside the funding book** (four runs). In the first version of the run the engine counted SPY's loss twice on a stopped day (see the correction in AC). Both versions fail:
+
+| BOTH | First run | Corrected |
+|---|---|---|
+| t over 2021-07 to the end, phases (funding alone 1.81 / 1.96 / 1.83 / 2.00) | 2.11 / 2.28 / 2.09 / 2.31 | 2.32 / 2.38 / 2.33 / 2.42 |
+| t in 2023–26, phases (funding alone 2.01 to 2.05) | 2.76 / 2.96 / 2.66 / 3.01 | 3.01 / 3.05 / **2.92** / 3.12 |
+| Net a year, 2021-07 to 2022 | −3.6 / −1.6 / −3.0 / −1.6% | **−3.2 / −1.3 / −2.6 / −1.3%** |
+| Deepest loss (funding alone 53.5 / 40.4 / 53.8 / 39.5%) | 27.8 / 21.8 / 28.0 / 21.8% | 27.4 / 21.8 / 27.5 / 21.8% |
+| EV 2023–26 (funding alone +$14,643 to +$17,018) | +$9,731 to +$15,069 | +$14,484 to +$16,216 |
+| EV over the whole period (funding alone +$8,149 to +$12,166) | +$6,187 to +$8,634 | +$8,737 to +$9,357 |
+
+* The days of the two books are unrelated (correlation −0.11). **The account's deepest loss is halved**, and the evidence is stronger in the four runs.
+* 2022: shares −11.9%, funding −4.0 to −16.8%, BOTH −14.4 to −20.3%.
+* QQQ instead of SPY: the same picture (2023–26 t 3.07 to 3.21; 2022 worse). Gold added: t 3.30 to 4.01 in 2023–26, but gold is there because I know that it rose.
+
+**Independent check** (own Python from the raw files): the hundred years agree to 2·10⁻¹⁶ a day with the same 111 stops, SPY in the four runs to 7·10⁻¹⁸; evaluations within the bootstrap error.
+
+**5 whys.**
+1. *Why does BOTH fail?* It lost in 2022, by 14 to 20%.
+2. *Why, with unrelated days?* Both halves lost the same **year**. Unrelated days do not protect from a shared bad year.
+3. *Why the same year?* Both are paid for holding what others drop. In 2022 money became dear and everything risky was dropped at once.
+4. *Why hold both through it?* Because neither rule looks at whether its payment is still coming. For the funding book, looking did not help (AP), on five years of data.
+5. *Root cause:* **a payment for risk stops exactly when risk is feared, and an account that dies at −10% cannot wait for it to come back.** For shares, a hundred years say whether stepping aside in time works.
+
+**Next (Addendum AT):** the oldest documented way of stepping aside: hold shares only above their ten-month average.

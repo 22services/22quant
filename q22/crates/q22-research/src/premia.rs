@@ -912,14 +912,14 @@ pub fn simulate_with(world: &World, sleeves: &[&Sleeve], parts: f64, plan: &crat
                 drop = drop.max(high - low);
                 last = e[2];
                 if high - low >= plan.stop {
-                    last = e[2].min(high - plan.stop);
+                    // the hour at which the ETFs moved is unknown: a stopped account keeps their loss of the day, never a gain
+                    last = (e[2] + etf.min(0.0)).min(high - plan.stop);
                     out_at = Some(h);
                     break;
                 }
                 high = high.max(e[2]);
             }
-            // the hour at which the ETFs moved is unknown: a stopped account keeps their loss of the day, never a gain
-            gain += last + if out_at.is_some() { etf.min(0.0) } else { etf };
+            gain += if out_at.is_some() { last } else { last + etf };
             if let Some(h) = out_at {
                 fund *= (h + 1) as f64 / 24.0;
                 cost += plan.stop_cost * live.iter().map(|&i| q[i].abs()).sum::<f64>();
@@ -1085,6 +1085,21 @@ mod tests {
         assert!(p.c[90].is_nan() && p.spot[70] && !p.spot[71]);
         assert_eq!((p.qv30[110], p.qv30[129]), (0.0, 9e6));
         std::fs::remove_dir_all(dir).unwrap();
+    }
+
+    #[test]
+    fn a_stopped_day_counts_the_loss_of_an_etf_once() {
+        let n = 40;
+        let mut w = world();
+        let day: Vec<[f64; 3]> = (0..n).map(|t| if t == 35 { [-0.05, 0.0, -0.06] } else if t == 37 { [-0.01, 0.0, -0.04] } else { [0.0; 3] }).collect();
+        w.etfs = vec![Etf { c: vec![1.0; n], day, dir: vec![1; n], vol: vec![0.01; n], group: 0 }];
+        w.tbill = vec![-0.01; n];
+        let plan = crate::contract_book::Plan { sigma: 0.01, ..PLAN };
+        let (v, stops) = simulate(&w, &[&held(&w, 0)], 1.0, &plan, date(32), date(39));
+        // 5% lost, not 3% + 5%; then a day that closed 1% lower after touching the stop: 3%. Out at 0.20%, in again at 0.10%
+        assert_eq!(stops, 2);
+        assert!((v[3].net + 0.05 + 0.003).abs() < 1e-12 && (v[5].net + 0.03 + 0.003).abs() < 1e-12, "{:?} {:?}", v[3], v[5]);
+        assert!((v[3].worst + 0.06).abs() < 1e-12 && v[4].net == 0.0);
     }
 
     #[test]
