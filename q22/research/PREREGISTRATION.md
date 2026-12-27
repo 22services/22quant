@@ -3781,3 +3781,47 @@ filter chosen after the fact can do.
 
 → Two things follow. The funding book is **frozen as in this addendum** and its new days are judged by a rule written beforehand. And the search for a **second, independent premium** starts from what
 the literature documents on perpetuals after 2022: with t near 2.8 for the first, a second one at equal risk with t ≥ 1.45 and no correlation is enough for t = 3.0 together.
+
+## Addendum AK — a second premium documented on perpetual contracts: net taker flow (written 2026-12-27, before any return of this signal was computed; its coverage, turnover and overlap with other rankings had been measured)
+
+**Where it comes from.** AJ's root cause: no second premium had been chosen *because* it is documented on perpetual contracts, among large coins, and recently. Three candidates
+were read; two are refused without a test.
+* **CTREND**, the trend factor made of 28 technical signals (JFQA, https://www.cambridge.org/core/journals/journal-of-financial-and-quantitative-analysis/article/trend-factor-for-the-cross-section-of-cryptocurrency-returns/4C1509ACBA33D5DCAF0AC24379148178):
+  refuted. With its errors corrected, the Sharpe falls from 2.08 to 0.01, and among the 100 largest coins it loses after costs (Pang & Wang, November 2026, https://arxiv.org/pdf/2611.01951).
+* **Net taker flow in dollars.** Luo (Edinburgh thesis, 2025, chapter 3, https://era.ed.ac.uk/bitstream/handle/1842/43608/Luo2025.pdf?isAllowed=y&sequence=1) tests 170 rankings on Binance's perpetuals, 2019–2023.
+  Two families explain all 63 that work: the basis (our funding book) and dollar volume. The strongest of the second is dollars bought minus dollars sold by takers over 7 days:
+  +1.39% a week between extreme fifths (t 5.9), before costs and re-traded every eight hours. The same quantity counted in coins predicts nothing (t 0.27). My measurements, without any return, say why:
+  net flow is negative 85 to 97% of the time, depending on the year, so in dollars the ranking is mostly **a ranking by size**: rank correlation −0.63 with volume and −0.46 with market cap, XRP and DOGE short 99% of the
+  days. The premium of small coins comes from micro-caps of no economic weight (Fieberg, Liedtke & Zaremba 2024, https://www.sciencedirect.com/science/article/abs/pii/S1057521924001509), which the contract forbids. Reported, not judged.
+* **Net taker flow against the coin's own habits.** Anastasopoulos, Gradojevic, Liu, Maynard & Tsiakas (*Order flow and cryptocurrency returns*, Journal of Financial Markets 2026,
+  https://www.sciencedirect.com/science/article/pii/S1386418126000029; working version https://www.efmaefm.org/0EFMAMEETINGS/EFMA%20ANNUAL%20MEETINGS/2025-Greece/papers/OrderFlowpaper.pdf): ln(bought) − ln(sold), divided by its own
+  30-day deviation, 82 coins, spot, over 300 exchanges. Weekly, extreme fifths, February 2020 to June 2022: **+1.61% a week (t 2.13)**, alpha over market, size and momentum +1.44% (t 2.02), Sharpe 1.68, before costs.
+  My measurements: neutral to volume (+0.14) and market cap (+0.14), some momentum inside (+0.37 with the past week's return), **no overlap with the funding book (+0.08)**. This one is tested.
+
+**Evidence against it, stated beforehand.** A t of 2.1 on 28 months is weak. Daily, the same sort earns −0.03% (t −0.19). On 15-minute bars, aggressive flow is followed by a reversal within hours (https://arxiv.org/pdf/2608.21888). I found nothing
+published after 2022 for this measure. And it contains some momentum, which earned a net Sharpe of −0.20 in 2023–26 in AC.
+
+**What I had seen when choosing, and why the choice is not blind.** No return of either measure. But I know, from outside these files, that bitcoin beat most coins in 2023–25, and this measure is long BTC on 95% of the days, ETH on
+91%. Its profit could be that one standing bet. Gate 1 therefore also requires that **more than half of FLOW's profit before costs in 2023–26 come from changes in its positions**, not from its average positions (the
+split of Koijen, Moskowitz, Pedersen & Vrugt, *Carry*, 2018, https://www.nber.org/papers/w19325).
+
+**Data.** Column "taker buy quote volume" of Binance's daily candles of the perpetuals (https://data.binance.vision): 572,443 contract-days from 19,068 monthly files; the 247 days they miss come from the daily files. One impossible
+value (QNT, 2023-09-20, net above volume): that window has no value. Every coin-day of the book has a flow.
+
+**Signal.** At each daily close: F = ln(dollars bought by takers over 7 days ÷ dollars sold by takers over 7 days) ÷ standard deviation of the last 30 daily values of the same log ratio. Highest = long, lowest = short.
+**Book FLOW:** exactly AJ's machine: same coins, outer 30%, weights in 1/volatility, seven daily tranches, 0.75% a day, at most 1.9×, 3% daily stop, 0.10% per trade, funding as Bybit paid it, Bybit's prices, no
+Innovation Zone. **Book BOTH:** the frozen funding book and FLOW in one account, half of the risk each (0.75%/√2), as in AC and AH. Four Bybit runs as in AJ, 1,000 random books each.
+
+**Gates, all in the four runs.**
+1. **FLOW alone has skill.** In 2023–26 its Sharpe beats 95% of the random books after and before costs; net above zero in 2023–24, in 2025–26 and since 2024-01-01 (after both samples); and more than half of its profit before costs comes from
+   changes in its positions.
+2. **The account.** BOTH passes AD's gates 2 to 4 (goal, prudence, not just the contract).
+3. **The owner's bar.** BOTH: net t ≥ 3.0 in 2023–26 and net above zero in 2021-07–2022.
+4. **Better together.** The net Sharpe of BOTH in 2023–26 is above the funding book's alone.
+
+**If all pass**, BOTH replaces the funding book as the frozen system. **If 1 fails**, FLOW is dropped and no other window, horizon or scaling of it is tried. **If 1 passes and 3 or 4 fails**, the funding book stays as it is and FLOW is
+followed beside it on the days to come. This is at least the 21st test on crypto data: a 5% gate alone passed by one of 21 useless ideas is a 66% event, which is why gate 1 alone proves nothing.
+
+**Reported without a gate:** every trade one day late; the flow in dollars, alone and with funding; 7-day momentum on the same coins; FLOW without its ten best coins.
+
+**Expectation stated beforehand:** gate 1 passes one time in five, all four one time in ten. FLOW's net Sharpe in 2023–26 near +0.3, and BOTH below the funding book alone.
