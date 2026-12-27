@@ -1,0 +1,77 @@
+Addendum AT — US shares held only above their average of 210 trading days, against always; 1927-03-16 → 2026-10-30; 82 stops
+
+                            ABOVE THE AVERAGE                                                  ALWAYS HELD
+                    in   net/yr Sharpe phases      EV  no average  deepest |  net/yr Sharpe phases      EV  no average  deepest
+   hundred years   73%    +5.9%  +0.56  +4.81   +3237 $   +1079 $     36% |   +5.2%  +0.42  +3.48   +3128 $   +1440 $    102%
+   to 1976         69%    +7.9%  +0.76  +4.11   +4799 $   +1593 $     36% |   +5.8%  +0.46  +2.38   +3995 $   +2129 $    102%
+   from 1977       77%    +4.0%  +0.37  +2.57   +1822 $    +570 $     33% |   +4.6%  +0.37  +2.64   +2156 $    +725 $     49%
+   1927–1936       63%   +10.3%  +0.99  +2.54   +6926 $   +1481 $     30% |   +7.6%  +0.57  +1.35   +6013 $   +2649 $     81%
+   1937–1946       66%    +7.4%  +0.71  +1.69   +4950 $   +1920 $     36% |   +6.2%  +0.46  +1.09   +4153 $   +2304 $     58%
+   1947–1956       82%   +11.9%  +1.04  +2.75   +6657 $   +1624 $     18% |  +13.7%  +1.07  +3.01   +6028 $   +1397 $     24%
+   1957–1966       72%    +7.4%  +0.77  +1.73   +4597 $   +1463 $     22% |   +5.2%  +0.44  +0.95   +3589 $   +2004 $     41%
+   1967–1976       64%    +2.2%  +0.23  +0.55   +1758 $   +1134 $     31% |   -3.4%  -0.28  -0.61   +1404 $   +2110 $     97%
+   1977–1986       77%    +2.5%  +0.24  +0.62   +1906 $   +1144 $     27% |   +1.6%  +0.13  +0.33   +1622 $   +1239 $     47%
+   1987–1996       82%    +7.2%  +0.63  +1.96   +3586 $    +804 $     23% |   +7.8%  +0.62  +1.84   +3831 $    +972 $     29%
+   1997–2006       71%    +1.3%  +0.13  +0.42    +494 $    +215 $     26% |   +2.0%  +0.17  +0.56   +1177 $    +596 $     49%
+   2007–2016       74%    +3.1%  +0.29  +1.11    +837 $     +50 $     23% |   +4.5%  +0.37  +1.42   +1433 $    +207 $     34%
+   2017–2026       83%    +5.8%  +0.52  +1.66   +2806 $    +540 $     21% |   +7.2%  +0.58  +2.01   +3383 $    +507 $     20%
+
+   bad years for shares, result of the account, %: 1929 -0.1 (-4.4), 1930 -5.3 (-23.9), 1931 +0.0 (-26.3), 1937 -9.0 (-23.8), 1973 -15.1 (-29.4), 1974 +0.0 (-25.0), 2000 -10.7 (-12.5), 2001 -0.7 (-13.9), 2002 -6.9 (-15.9), 2008 -3.0 (-18.9), 2020 +4.6 (+6.6), 2022 -9.3 (-14.8)
+
+═══ BESIDE THE FUNDING BOOK, run 1: unknown market cap forbidden, hole in the upload filled with Binance ═══
+   funding          2021-07–2022  net   -0.7% a year  Sharpe -0.05  t, phases -0.06  deepest loss 24.5%  EV   -285 $, without its average   -264 $
+                    2023–2026     net  +20.7% a year  Sharpe +1.40  t, phases +2.01  deepest loss 42.1%  EV +14643 $, without its average  +3157 $
+                    all           net  +14.8% a year  Sharpe +0.99  t, phases +1.81  deepest loss 53.5%  EV  +8149 $, without its average  +2590 $
+                    by year, %: 2021 +15.7  2022 -16.8  2023 -8.8  2024 +13.3  2025 +27.5  2026 +49.0
+   with shares      2021-07–2022  net   -3.2% a year  Sharpe -0.24  t, phases -0.29  deepest loss 23.4%  EV   +477 $, without its average  +1116 $
+                    2023–2026     net  +19.7% a year  Sharpe +1.56  t, phases +3.01  deepest loss 17.4%  EV +14484 $, without its average   +968 $
+                    all           net  +13.4% a year  Sharpe +1.04  t, phases +2.32  deepest loss 27.4%  EV  +8737 $, without its average  +1471 $
+                    by year, %: 2021 +15.6  2022 -20.3  2023 +3.6  2024 +19.1  2025 +22.5  2026 +32.0
+   with the filter  2021-07–2022  net   -2.6% a year  Sharpe -0.21  t, phases -0.24  deepest loss 22.1%  EV   +483 $, without its average  +1010 $
+                    2023–2026     net  +16.6% a year  Sharpe +1.34  t, phases +2.59  deepest loss 18.9%  EV +11782 $, without its average  +1093 $
+                    all           net  +11.3% a year  Sharpe +0.91  t, phases +2.02  deepest loss 31.9%  EV  +7243 $, without its average  +1496 $
+                    by year, %: 2021 +15.6  2022 -19.5  2023 -0.7  2024 +17.8  2025 +19.5  2026 +28.6
+
+═══ BESIDE THE FUNDING BOOK, run 2: unknown market cap forbidden, hole in the upload forbidden (to 2026-07-14) ═══
+   funding          2021-07–2022  net   +4.3% a year  Sharpe +0.29  t, phases +0.33  deepest loss 22.5%  EV  +3735 $, without its average  +2150 $
+                    2023–2026     net  +22.2% a year  Sharpe +1.51  t, phases +2.01  deepest loss 40.4%  EV +16609 $, without its average  +3406 $
+                    all           net  +16.9% a year  Sharpe +1.14  t, phases +1.96  deepest loss 40.4%  EV +11917 $, without its average  +3028 $
+                    by year, %: 2021 +10.5  2022 -4.0  2023 +11.3  2024 +5.3  2025 +26.8  2026 +35.3
+   with shares      2021-07–2022  net   -1.3% a year  Sharpe -0.09  t, phases -0.11  deepest loss 21.8%  EV   +701 $, without its average  +1059 $
+                    2023–2026     net  +21.4% a year  Sharpe +1.71  t, phases +3.05  deepest loss 19.7%  EV +15822 $, without its average  +1338 $
+                    all           net  +14.6% a year  Sharpe +1.13  t, phases +2.38  deepest loss 21.8%  EV  +9124 $, without its average  +1449 $
+                    by year, %: 2021 +12.5  2022 -14.4  2023 +16.2  2024 +12.1  2025 +21.2  2026 +26.1
+   with the filter  2021-07–2022  net   -0.4% a year  Sharpe -0.03  t, phases -0.03  deepest loss 19.0%  EV   +879 $, without its average   +973 $
+                    2023–2026     net  +18.6% a year  Sharpe +1.51  t, phases +2.82  deepest loss 20.2%  EV +13304 $, without its average  +1197 $
+                    all           net  +13.0% a year  Sharpe +1.04  t, phases +2.22  deepest loss 20.2%  EV  +7970 $, without its average  +1398 $
+                    by year, %: 2021 +12.5  2022 -13.1  2023 +11.2  2024 +12.4  2025 +18.7  2026 +23.7
+
+═══ BESIDE THE FUNDING BOOK, run 3: unknown market cap allowed, hole in the upload filled with Binance ═══
+   funding          2021-07–2022  net   -0.5% a year  Sharpe -0.03  t, phases -0.04  deepest loss 24.1%  EV   -302 $, without its average   -269 $
+                    2023–2026     net  +21.3% a year  Sharpe +1.44  t, phases +2.02  deepest loss 43.2%  EV +15333 $, without its average  +3490 $
+                    all           net  +15.3% a year  Sharpe +1.03  t, phases +1.83  deepest loss 53.8%  EV  +8442 $, without its average  +2794 $
+                    by year, %: 2021 +15.7  2022 -16.4  2023 -8.2  2024 +12.7  2025 +27.9  2026 +51.0
+   with shares      2021-07–2022  net   -2.6% a year  Sharpe -0.20  t, phases -0.24  deepest loss 22.6%  EV   +512 $, without its average  +1072 $
+                    2023–2026     net  +19.8% a year  Sharpe +1.56  t, phases +2.92  deepest loss 18.4%  EV +14743 $, without its average  +1125 $
+                    all           net  +13.6% a year  Sharpe +1.06  t, phases +2.33  deepest loss 27.5%  EV  +9024 $, without its average  +1600 $
+                    by year, %: 2021 +15.6  2022 -19.5  2023 +3.8  2024 +17.0  2025 +23.5  2026 +33.5
+   with the filter  2021-07–2022  net   -2.0% a year  Sharpe -0.17  t, phases -0.19  deepest loss 21.2%  EV   +532 $, without its average   +931 $
+                    2023–2026     net  +17.9% a year  Sharpe +1.44  t, phases +2.66  deepest loss 19.6%  EV +13136 $, without its average  +1388 $
+                    all           net  +12.3% a year  Sharpe +1.00  t, phases +2.13  deepest loss 31.3%  EV  +8162 $, without its average  +1705 $
+                    by year, %: 2021 +15.6  2022 -18.6  2023 -0.9  2024 +17.0  2025 +23.8  2026 +30.2
+
+═══ BESIDE THE FUNDING BOOK, run 4: unknown market cap allowed, hole in the upload forbidden (to 2026-07-14) ═══
+   funding          2021-07–2022  net   +4.3% a year  Sharpe +0.29  t, phases +0.33  deepest loss 22.5%  EV  +3735 $, without its average  +2150 $
+                    2023–2026     net  +22.6% a year  Sharpe +1.54  t, phases +2.05  deepest loss 39.5%  EV +17018 $, without its average  +3398 $
+                    all           net  +17.1% a year  Sharpe +1.16  t, phases +2.00  deepest loss 39.5%  EV +12166 $, without its average  +3037 $
+                    by year, %: 2021 +10.5  2022 -4.0  2023 +11.3  2024 +6.1  2025 +26.9  2026 +35.6
+   with shares      2021-07–2022  net   -1.3% a year  Sharpe -0.09  t, phases -0.11  deepest loss 21.8%  EV   +701 $, without its average  +1059 $
+                    2023–2026     net  +21.7% a year  Sharpe +1.74  t, phases +3.12  deepest loss 19.0%  EV +16216 $, without its average  +1345 $
+                    all           net  +14.9% a year  Sharpe +1.15  t, phases +2.42  deepest loss 21.8%  EV  +9357 $, without its average  +1498 $
+                    by year, %: 2021 +12.5  2022 -14.4  2023 +16.2  2024 +12.6  2025 +22.1  2026 +25.9
+   with the filter  2021-07–2022  net   -0.4% a year  Sharpe -0.03  t, phases -0.03  deepest loss 19.0%  EV   +879 $, without its average   +973 $
+                    2023–2026     net  +18.8% a year  Sharpe +1.52  t, phases +2.87  deepest loss 19.5%  EV +13516 $, without its average  +1156 $
+                    all           net  +13.1% a year  Sharpe +1.05  t, phases +2.26  deepest loss 19.5%  EV  +8146 $, without its average  +1378 $
+                    by year, %: 2021 +12.5  2022 -13.1  2023 +11.2  2024 +12.9  2025 +18.9  2026 +23.5
+
+GATES OF ADDENDUM AT: 1 t ≥ 3 over a hundred years PASS | 2 an evaluation worth more than always held, whole and in each half FAIL | 3 beside the funding book, four runs FAIL

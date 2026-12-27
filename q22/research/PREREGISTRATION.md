@@ -4420,3 +4420,48 @@ Compared with SHARES on the same days (from the 210th on). SPY's own average in 
 **All pass:** the pair becomes a second frozen candidate, judged on new days by AN's rule. **2 passes, 3 fails:** SHARES takes the filter. **2 fails:** the filter is dropped and SHARES stays as in AS.
 **Reported:** each decade, days in the market, 2008, 2020 and 2022.
 **Expectation stated beforehand.** Gate 1 passes. Gate 2 is a coin toss, more likely lost in the second half (Zakamulin). Gate 3 fails: the funding book lost in 2022 too, and the filter cannot help that.
+
+### Measured next, without a gate (written before computing it): is it only America?
+
+US shares are the winner of the last century, and I chose them knowing it. The same library has the daily returns of European, Japanese and Asian (without Japan) shares since July 1990, in dollars.
+The same book, nothing changed, no lows known. Expected: Asia and Europe positive but weaker than America on the same days, Japan close to zero.
+Also: how sure is the EV of $3,192 when only one century has been seen, and what did the SPY contract do at weekends, when New York is closed.
+
+### Result of Addendum AT (run once, 2026-12-27; `q22 shares-above`, `results/shares_above_AT.{txt,json}`)
+
+**Gate 1 PASS, gates 2 and 3 FAIL. The filter is dropped, SHARES stays as in AS.**
+
+| | Above the average only | Always held (same days) |
+|---|---|---|
+| Hundred years: net a year, t (phases), deepest loss | +5.9%, **4.81**, 36% | +5.2%, 3.48, 102% |
+| EV of an evaluation (without its average) | +$3,237 (+$1,079) | +$3,128 (+$1,440) |
+| EV to 1976 | +$4,799 | +$3,995 |
+| **EV from 1977** | **+$1,822** | **+$2,156** |
+| 1974 / 2008 / 2022, % of the balance | 0.0 / −3.0 / −9.3 | −25.0 / −18.9 / −14.8 |
+
+* In the market on 73% of days. Better in 6 decades of 10 (all five up to 1976, and 1977–86), worse in the last four.
+* Beside the funding book: 2021-07–2022 −2.6 / −0.4 / −2.0 / −0.4% a year; t in 2023–26 2.59 to 2.87, lower than with shares always held.
+* **Independent check:** own filter and path in Python, 2·10⁻¹⁶ a day, the same 82 stops.
+
+**Is it only America?** (closes only, July 1990 to October 2026)
+
+| | Net a year | t, phases | EV | Without its average |
+|---|---|---|---|---|
+| America | +5.9% | 3.21 | +$2,882 | +$647 |
+| Europe | +4.0% | 1.90 | +$2,742 | +$1,235 |
+| Asia without Japan | +4.3% | 1.62 | +$2,871 | +$1,685 |
+| **Japan** | **−0.8%** | **−0.42** | **+$816** | **+$1,027** |
+
+As expected. **Nothing guarantees that the next 36 years of America look like America and not like Japan.**
+**How sure is $3,192?** The century redrawn 200 times: $1,921 to $4,476 (90%). The part owed to the shares: $703 to $3,014, above zero in 99.5%.
+**At weekends** (33 of them): the SPY contract fell 0.2 to 0.3% under Friday's close in the middle case, 1.4% at worst (5 June 2026). Its worst day from 00:00 UTC was −5.1% (5 November 2026), a day New York was open.
+
+**5 whys.**
+1. *Why does the filter fail?* Since 1977 an evaluation is worth $334 less with it.
+2. *Why, when it avoided 2002 and 2008?* It buys back late, and each of the last four decades paid less for it.
+3. *Why don't the avoided losses make up for that?* An evaluation dies at −10% whether the year ends at −15% or at −50%. The filter protects from what the contract already limits to $579.
+4. *Why did it pay before 1977?* Falls lasted for years (1929–32, 1973–74) and killed several evaluations in a row.
+5. *Root cause:* **in this contract a bad year has a fixed price. What counts is being there in the good ones, often enough and from more than one source.**
+
+**Where the search stands.** The sources this account can trade in size have all been tested: shares (pass), crypto trend, momentum, funding, new supply, flow, ten rankings, trend on metals, oil and indices, arbitrage in five forms. Gold has no documented premium; bonds and currencies trade too little there.
+By the goal's own definition (expected payouts above expected fees, on real data, under the firm's rules) **shares meet it over a hundred years, and shares with the funding book over July 2021 to November 2026: +$8,737 to +$9,357 per $579 evaluation, against +$1,449 to +$1,600 without their average.** The pair is not proven: it lost in 2022 and its t is 2.3 to 2.4.
