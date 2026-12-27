@@ -3199,3 +3199,32 @@ data can settle: whether the firm credits funding to a demo account.
 
 **Expectation stated beforehand:** coverage 85–95%, so gate 1 is uncertain; R between 0.8 and 1.0, because traders
 who arbitrage funding keep the exchanges close; no difference in price.
+
+### Addendum AE — amendment 1 (2026-12-27, written after seeing file names and sizes only; no Bybit price, volume or funding rate had been read)
+
+**Tardis is dropped.** It answered that the account had "reached its data transfer limit", to be retried after 20
+days. Its files were not downloaded.
+
+**Better source found:** `rogerdehe/klines-bybit` on Hugging Face (MIT licence): full history of Bybit's USDT
+perpetuals, delisted ones included, daily and hourly candles of 700 contracts and funding rates of 707. **The
+test therefore uses every day instead of 47.** It is one person's upload, so it is checked against sources
+that do not depend on it:
+* *prices:* random contract-days rebuilt from the trades in Bybit's own archive;
+* *funding:* random contract-hours of an independent recording of Bybit's live ticker (`pjpjq/bybit-oi-ws-data*`).
+
+**The danger is the same as in AD:** the upload has 700 contracts, Bybit's archive names 1,185. What is missing may be
+what died. Bybit's own calendar says which contract traded on which day, so nothing can vanish silently. Where
+the contract traded and the upload has no data, two bounds are run: (i) Binance's price and funding stand in,
+(ii) the coin is forbidden. **A gate must hold under both, and under both market-cap bounds: four runs.**
+
+**Book on Bybit:** AD's rule and σ*, on coins that AD allows **and** that have a Bybit contract which traded on each
+of the last seven days and the next one (Bybit's calendar) **and** a 30-day median volume ≥ $5M on Bybit too
+(the contract does not say whose volume counts, so the stricter reading is used). Result of each position:
+**Bybit's daily close, Bybit's hourly prices, Bybit's funding rates.** Costs unchanged. The signal remains
+Binance's funding of the past 7 days. NEW and ALL as in AD.
+
+**Changes to the parts:** part 2 (R) uses all days of 2023–26 on AD's positions that exist on both exchanges, its
+lower bound from 10,000 block resamples (mean block 20 days). Part 3 uses Bybit's own rates, so no factor R is
+applied. The four gates keep their wording.
+
+**Reported, no gate:** the same book with Bybit's own funding as the signal.
