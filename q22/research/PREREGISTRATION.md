@@ -4178,3 +4178,28 @@ Everything else is frozen: 0.75% a day, 1.9×, 0.10% on everything traded (going
 **What a pass would not mean.** I had seen the quarters, then the table above, before writing this: these days cannot confirm the rule, only show what it costs and whether it is worth judging on new days. No December day has been read.
 
 **Expectation, stated beforehand:** L = 30 keeps the result of 2023–26 with fewer days in the market (t for phases around 2.5), loses part of it to going in and out, and improves 2021–22 a little; L = 365 has a higher t than AJ's in 2023–26 thanks to one long pause. Gate 1 fails for both, gate 2 passes for at least one.
+
+### Result of Addendum AP (run once, 2026-12-27; `q22 follow`, `results/follow_AP.{txt,json}`)
+
+**Gates: 30 days: 1 FAIL, 2 PASS, 3 FAIL. 365 days: 1 FAIL, 2 FAIL, 3 FAIL. Neither becomes a second candidate; the forward test keeps its single book.**
+
+| 2023–26, t allowing for phases | run 1 | run 2 | run 3 | run 4 |
+|---|---|---|---|---|
+| always held | 2.01 | 2.01 | 2.02 | 2.05 |
+| after a good month | 3.11 | 3.72 | **2.60** | 3.54 |
+| after a good year | 3.36 | 2.43 | 3.38 | 2.46 |
+| **before 2023, net a year** (from 2021-07-31): always held | −1.7% | +2.9% | −1.4% | +2.9% |
+| after a good month | +1.0% | **−6.6%** | +1.8% | **−6.6%** |
+| after a good year (from 2022-07-01; always held −19 to −33%) | −18.3% | −27.2% | −17.3% | −27.2% |
+
+* What an evaluation is worth above the same book without its average (2023–26, blocks of 90 days): always held +$11,486 / +13,203 / +11,843 / +13,620; after a good month **+$18,387 / +22,690 / +13,654 / +21,696**; after a good year +15,660 / +12,114 / +16,663 / +12,570. The deepest loss of 2023–26 falls from 40–43% to 10–14% (month) and 10–17% (year).
+* **Checked:** a separate Python program gives the eight books within 5·10⁻⁸ a day, and the same t.
+* **Expectation:** right on gate 1 (fails for both) and gate 2 (passes for one); wrong on two points: the month's t was higher than I said (2.6–3.7, I said 2.5), and before 2023 it is worse in two runs, not "a little better".
+
+**5 whys.**
+1. *Why does the monthly rule fail?* Before 2023 it loses 6.6% a year in two runs out of four, where the book always held makes 2.9%; and 2023–26 is under 3 in the third run.
+2. *Why does it look so good in 2023–26 then?* Because of 2023–24 only: the days it stays out had lost 21 to 28% there. In 2025–26 the days it stays out had **gained** 3.5 to 20.7%.
+3. *Why only there?* The link of one month's result with the next is +0.24 to +0.31 in 2023–24, but +0.01 to +0.04 in 2021–22 and −0.06 to −0.09 in 2025–26. The papers say the same: in crypto, only the premia of size and volatility follow themselves (Fieberg et al. 2023), and carry is neither.
+4. *Why did I want to follow the phases at all?* Because the book makes one long bet: five and a half years hold two or three phases, whatever the number of days.
+5. *Why does it make one long bet?* Funding is a slow signal: the same coins stay crowded for weeks, and what they do next depends on one crowd.
+   **Root cause: too few independent bets.** A rule about phases cannot be judged on two phases; no more rules will be put on this book. What is missing beside it is a source made of **many short bets that do not depend on one another**, each large enough to pay for its two trades.

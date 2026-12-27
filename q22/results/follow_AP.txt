@@ -1,0 +1,96 @@
+Addendum AP — the funding book of Addendum AJ, held only when its last results on paper add up to more than zero
+
+═══ run 1: unknown market cap forbidden, hole in the upload filled with Binance ═══
+
+held after 30 good days on paper; from 2021-07-31
+   before 2023  net   +1.0% a year (always held -1.7), Sharpe +0.10 (-0.11), t +0.11 (-0.13), allowing for phases +0.12 (-0.13), variance ratio 90 d 1.18 (1.18), costs 5.1% (7.5), deepest loss 14.3% (24.5) | in the market 44% of days
+   2023–2026    net  +22.9% a year (always held +20.7), Sharpe +1.91 (+1.40), t +3.79 (+2.77), allowing for phases +3.11 (+2.01), variance ratio 90 d 1.55 (2.05), costs 7.1% (8.2), deepest loss 11.3% (42.1) | in the market 63% of days
+   2023–2024    net  +14.9% a year (always held +2.3), Sharpe +1.41 (+0.15), t +2.00 (+0.22), allowing for phases +1.51 (+0.15), variance ratio 90 d 1.36 (2.19), costs 6.0% (8.8), deepest loss 11.3% (42.1) | in the market 47% of days
+   2025–2026    net  +31.4% a year (always held +39.9), Sharpe +2.35 (+2.70), t +3.26 (+3.74), allowing for phases +3.49 (+4.90), variance ratio 90 d 0.99 (0.66), costs 8.2% (7.5), deepest loss 8.8% (10.7) | in the market 79% of days
+   all its days net  +17.1% a year (always held +14.7), Sharpe +1.46 (+0.99), t +3.37 (+2.29), allowing for phases +2.85 (+1.78), variance ratio 90 d 1.49 (1.75), costs 6.6% (8.0), deepest loss 14.3% (53.5) | in the market 58% of days
+   an evaluation, 2023–2026: +19268 $ in blocks of 90 days, +881 $ without the average: difference +18387 $ (always held +14643, +3157, +11486) | blocks of 20 days +18437 $ (+11780) | real history +24809 $ (+17209)
+
+held after 365 good days on paper; from 2022-07-01
+   before 2023  net  -18.3% a year (always held -18.9), Sharpe -1.77 (-1.27), t -1.26 (-0.90), allowing for phases -1.97 (-1.39), variance ratio 90 d 0.53 (0.93), costs 8.7% (9.8), deepest loss 9.7% (14.2) | in the market 43% of days
+   2023–2026    net  +20.9% a year (always held +20.7), Sharpe +1.99 (+1.40), t +3.94 (+2.77), allowing for phases +3.36 (+2.01), variance ratio 90 d 1.43 (2.05), costs 3.9% (8.2), deepest loss 10.7% (42.1) | in the market 51% of days
+   2023–2024    net   +2.7% a year (always held +2.3), Sharpe +1.19 (+0.15), t +1.68 (+0.22), allowing for phases +1.07 (+0.15), variance ratio 90 d 0.84 (2.19), costs 0.4% (8.8), deepest loss 1.4% (42.1) | in the market 5% of days
+   2025–2026    net  +39.9% a year (always held +39.9), Sharpe +2.70 (+2.70), t +3.74 (+3.74), allowing for phases +4.90 (+4.90), variance ratio 90 d 0.66 (0.66), costs 7.5% (7.5), deepest loss 10.7% (10.7) | in the market 100% of days
+   all its days net  +16.4% a year (always held +16.2), Sharpe +1.56 (+1.09), t +3.29 (+2.30), allowing for phases +2.63 (+1.74), variance ratio 90 d 1.51 (1.83), costs 4.4% (8.3), deepest loss 10.7% (43.3) | in the market 50% of days
+   an evaluation, 2023–2026: +16748 $ in blocks of 90 days, +1088 $ without the average: difference +15660 $ (always held +14643, +3157, +11486) | blocks of 20 days +16401 $ (+11780) | real history +16024 $ (+17209)
+
+   by quarter, %:     21Q3   21Q4   22Q1   22Q2   22Q3   22Q4   23Q1   23Q2   23Q3   23Q4   24Q1   24Q2   24Q3   24Q4   25Q1   25Q2   25Q3   25Q4   26Q1   26Q2   26Q3
+   always held        +5.4  +10.3   -3.1   -4.2   -3.7   -5.9   +4.3   -4.3   -7.7   -1.1  -16.5   -2.3  +14.3  +17.9  +14.3   +0.1   +9.1   +4.0  +19.6  +16.3   +2.1
+   good month         +1.7   +6.6   +0.7   -6.9   +0.1   -0.9   +4.5   +1.6   -2.6   +1.6   +0.0   -2.9  +12.3  +15.4  +12.4   -0.1   +8.5   +6.8  +15.1  +14.4   -4.7
+   good year          +0.0   +0.0   +0.0   -0.1   -8.1   -1.1   +0.0   +0.0   +0.0   +0.0   +0.0   +0.0   +0.0   +5.4  +14.3   +0.1   +9.1   +4.0  +19.6  +16.3   +2.1
+
+═══ run 2: unknown market cap forbidden, hole in the upload forbidden (to 2026-07-14) ═══
+
+held after 30 good days on paper; from 2021-07-31
+   before 2023  net   -6.6% a year (always held +2.9), Sharpe -0.56 (+0.19), t -0.67 (+0.23), allowing for phases -0.70 (+0.21), variance ratio 90 d 1.24 (1.37), costs 6.0% (5.6), deepest loss 21.1% (22.5) | in the market 57% of days
+   2023–2026    net  +26.0% a year (always held +22.2), Sharpe +2.13 (+1.51), t +4.00 (+2.85), allowing for phases +3.72 (+2.01), variance ratio 90 d 1.15 (2.18), costs 6.8% (7.4), deepest loss 10.2% (40.4) | in the market 67% of days
+   2023–2024    net  +18.2% a year (always held +8.3), Sharpe +1.59 (+0.55), t +2.25 (+0.79), allowing for phases +2.00 (+0.51), variance ratio 90 d 1.18 (2.62), costs 6.2% (7.4), deepest loss 10.2% (40.4) | in the market 55% of days
+   2025–2026    net  +36.2% a year (always held +40.4), Sharpe +2.75 (+2.82), t +3.40 (+3.49), allowing for phases +4.25 (+4.63), variance ratio 90 d 0.74 (0.70), costs 7.6% (7.5), deepest loss 6.0% (9.5) | in the market 82% of days
+   all its days net  +16.7% a year (always held +16.7), Sharpe +1.38 (+1.12), t +3.06 (+2.50), allowing for phases +2.62 (+1.91), variance ratio 90 d 1.44 (1.86), costs 6.6% (6.9), deepest loss 21.1% (40.4) | in the market 64% of days
+   an evaluation, 2023–2026: +23914 $ in blocks of 90 days, +1223 $ without the average: difference +22690 $ (always held +16609, +3406, +13203) | blocks of 20 days +23033 $ (+13158) | real history +19379 $ (+8629)
+
+held after 365 good days on paper; from 2022-07-01
+   before 2023  net  -27.2% a year (always held -32.5), Sharpe -2.17 (-2.29), t -1.54 (-1.62), allowing for phases -1.81 (-1.79), variance ratio 90 d 1.62 (1.70), costs 5.2% (6.5), deepest loss 16.7% (22.5) | in the market 67% of days
+   2023–2026    net  +18.6% a year (always held +22.2), Sharpe +1.54 (+1.51), t +2.90 (+2.85), allowing for phases +2.43 (+2.01), variance ratio 90 d 1.54 (2.18), costs 5.6% (7.4), deepest loss 17.1% (40.4) | in the market 67% of days
+   2023–2024    net   +1.8% a year (always held +8.3), Sharpe +0.18 (+0.55), t +0.26 (+0.79), allowing for phases +0.23 (+0.51), variance ratio 90 d 1.45 (2.62), costs 4.2% (7.4), deepest loss 17.1% (40.4) | in the market 42% of days
+   2025–2026    net  +40.4% a year (always held +40.4), Sharpe +2.82 (+2.82), t +3.50 (+3.49), allowing for phases +4.63 (+4.63), variance ratio 90 d 0.70 (0.70), costs 7.5% (7.5), deepest loss 9.5% (9.5) | in the market 100% of days
+   all its days net  +12.8% a year (always held +15.4), Sharpe +1.06 (+1.05), t +2.13 (+2.11), allowing for phases +1.66 (+1.46), variance ratio 90 d 1.78 (2.32), costs 5.5% (7.3), deepest loss 17.1% (40.4) | in the market 67% of days
+   an evaluation, 2023–2026: +14060 $ in blocks of 90 days, +1945 $ without the average: difference +12114 $ (always held +16609, +3406, +13203) | blocks of 20 days +12814 $ (+13158) | real history +7673 $ (+8629)
+
+   by quarter, %:     21Q3   21Q4   22Q1   22Q2   22Q3   22Q4   23Q1   23Q2   23Q3   23Q4   24Q1   24Q2   24Q3   24Q4   25Q1   25Q2   25Q3   25Q4   26Q1   26Q2
+   always held        +5.1   +5.4   +5.6   +6.8   +0.2  -16.6  +13.0   +8.1   -8.1   -1.8  -19.1   -3.2  +15.4  +12.2  +14.8   +2.0   +7.4   +2.6  +19.4  +16.3
+   good month         -0.7   +6.3   -1.1   -6.8   -4.0   -3.1  +13.6   +7.6   -4.8   -0.2   +0.0   +0.0  +15.5   +4.8  +14.8   +2.6   +3.1   +6.2  +15.1  +14.3
+   good year          +0.0   +0.0   +0.0   -0.1   -0.6  -13.1   +7.2   +8.4   -5.1   -3.6   -3.8   +0.0   +0.0   +0.6  +14.8   +2.0   +7.4   +2.6  +19.4  +16.3
+
+═══ run 3: unknown market cap allowed, hole in the upload filled with Binance ═══
+
+held after 30 good days on paper; from 2021-07-31
+   before 2023  net   +1.8% a year (always held -1.4), Sharpe +0.16 (-0.10), t +0.20 (-0.11), allowing for phases +0.20 (-0.11), variance ratio 90 d 1.21 (1.18), costs 4.9% (7.5), deepest loss 13.8% (24.1) | in the market 44% of days
+   2023–2026    net  +20.4% a year (always held +21.3), Sharpe +1.72 (+1.44), t +3.41 (+2.86), allowing for phases +2.60 (+2.02), variance ratio 90 d 1.78 (2.17), costs 7.3% (8.0), deepest loss 14.2% (43.2) | in the market 63% of days
+   2023–2024    net  +13.2% a year (always held +2.2), Sharpe +1.25 (+0.15), t +1.78 (+0.21), allowing for phases +1.28 (+0.14), variance ratio 90 d 1.47 (2.26), costs 6.4% (8.5), deepest loss 14.2% (43.2) | in the market 47% of days
+   2025–2026    net  +28.0% a year (always held +41.2), Sharpe +2.14 (+2.81), t +2.96 (+3.89), allowing for phases +2.76 (+5.01), variance ratio 90 d 1.33 (0.70), costs 8.2% (7.5), deepest loss 11.9% (9.7) | in the market 79% of days
+   all its days net  +15.5% a year (always held +15.2), Sharpe +1.33 (+1.03), t +3.08 (+2.37), allowing for phases +2.48 (+1.81), variance ratio 90 d 1.65 (1.84), costs 6.7% (7.9), deepest loss 14.2% (53.8) | in the market 58% of days
+   an evaluation, 2023–2026: +14696 $ in blocks of 90 days, +1042 $ without the average: difference +13654 $ (always held +15333, +3490, +11843) | blocks of 20 days +14849 $ (+12309) | real history +21432 $ (+17609)
+
+held after 365 good days on paper; from 2022-07-01
+   before 2023  net  -17.3% a year (always held -18.8), Sharpe -1.56 (-1.28), t -1.11 (-0.91), allowing for phases -2.18 (-1.33), variance ratio 90 d 0.26 (1.06), costs 9.6% (9.7), deepest loss 9.9% (14.3) | in the market 47% of days
+   2023–2026    net  +21.4% a year (always held +21.3), Sharpe +2.06 (+1.44), t +4.09 (+2.86), allowing for phases +3.38 (+2.02), variance ratio 90 d 1.53 (2.17), costs 3.8% (8.0), deepest loss 9.7% (43.2) | in the market 51% of days
+   2023–2024    net   +2.4% a year (always held +2.2), Sharpe +1.57 (+0.15), t +2.22 (+0.21), allowing for phases +1.08 (+0.14), variance ratio 90 d 1.34 (2.26), costs 0.2% (8.5), deepest loss 0.9% (43.2) | in the market 4% of days
+   2025–2026    net  +41.2% a year (always held +41.2), Sharpe +2.81 (+2.81), t +3.89 (+3.89), allowing for phases +5.01 (+5.01), variance ratio 90 d 0.70 (0.70), costs 7.5% (7.5), deepest loss 9.7% (9.7) | in the market 100% of days
+   all its days net  +17.0% a year (always held +16.7), Sharpe +1.62 (+1.13), t +3.41 (+2.38), allowing for phases +2.70 (+1.76), variance ratio 90 d 1.56 (1.95), costs 4.4% (8.2), deepest loss 9.9% (44.0) | in the market 50% of days
+   an evaluation, 2023–2026: +17961 $ in blocks of 90 days, +1298 $ without the average: difference +16663 $ (always held +15333, +3490, +11843) | blocks of 20 days +17176 $ (+12309) | real history +18205 $ (+17609)
+
+   by quarter, %:     21Q3   21Q4   22Q1   22Q2   22Q3   22Q4   23Q1   23Q2   23Q3   23Q4   24Q1   24Q2   24Q3   24Q4   25Q1   25Q2   25Q3   25Q4   26Q1   26Q2   26Q3
+   always held        +5.4  +10.3   -3.1   -3.9   -3.4   -6.0   +3.9   -4.3   -6.0   -1.9  -17.4   -3.0  +14.1  +19.1  +13.5   +1.8   +8.5   +4.1  +21.7  +16.5   +1.8
+   good month         +1.7   +6.6   +0.7   -7.3   +0.9   -0.3   +4.4   +1.0   -3.8   +2.9   +0.0   -5.3  +12.0  +15.3  +11.9   -0.2   +7.1   +4.8  +19.3  +11.0   -7.9
+   good year          +0.0   +0.0   +0.0   -0.1   -6.3   -2.4   +0.0   +0.0   +0.0   +0.0   +0.0   +0.0   +0.0   +4.7  +13.5   +1.8   +8.5   +4.1  +21.7  +16.5   +1.8
+
+═══ run 4: unknown market cap allowed, hole in the upload forbidden (to 2026-07-14) ═══
+
+held after 30 good days on paper; from 2021-07-31
+   before 2023  net   -6.6% a year (always held +2.9), Sharpe -0.56 (+0.19), t -0.67 (+0.23), allowing for phases -0.70 (+0.21), variance ratio 90 d 1.24 (1.37), costs 6.0% (5.6), deepest loss 21.1% (22.5) | in the market 57% of days
+   2023–2026    net  +25.5% a year (always held +22.6), Sharpe +2.06 (+1.54), t +3.87 (+2.89), allowing for phases +3.54 (+2.05), variance ratio 90 d 1.19 (2.15), costs 7.2% (7.4), deepest loss 11.5% (39.5) | in the market 67% of days
+   2023–2024    net  +17.3% a year (always held +8.7), Sharpe +1.49 (+0.58), t +2.12 (+0.82), allowing for phases +1.88 (+0.54), variance ratio 90 d 1.16 (2.54), costs 6.5% (7.4), deepest loss 11.5% (39.5) | in the market 55% of days
+   2025–2026    net  +36.2% a year (always held +40.7), Sharpe +2.70 (+2.84), t +3.34 (+3.51), allowing for phases +4.03 (+4.51), variance ratio 90 d 0.82 (0.76), costs 8.1% (7.4), deepest loss 7.0% (9.6) | in the market 82% of days
+   all its days net  +16.3% a year (always held +16.9), Sharpe +1.33 (+1.14), t +2.96 (+2.54), allowing for phases +2.53 (+1.94), variance ratio 90 d 1.45 (1.85), costs 6.8% (6.9), deepest loss 21.1% (39.5) | in the market 64% of days
+   an evaluation, 2023–2026: +23064 $ in blocks of 90 days, +1368 $ without the average: difference +21696 $ (always held +17018, +3398, +13620) | blocks of 20 days +22140 $ (+13517) | real history +17144 $ (+9524)
+
+held after 365 good days on paper; from 2022-07-01
+   before 2023  net  -27.2% a year (always held -32.5), Sharpe -2.17 (-2.29), t -1.54 (-1.62), allowing for phases -1.81 (-1.79), variance ratio 90 d 1.62 (1.70), costs 5.2% (6.5), deepest loss 16.7% (22.5) | in the market 67% of days
+   2023–2026    net  +19.0% a year (always held +22.6), Sharpe +1.58 (+1.54), t +2.96 (+2.89), allowing for phases +2.46 (+2.05), variance ratio 90 d 1.58 (2.15), costs 5.6% (7.4), deepest loss 16.5% (39.5) | in the market 67% of days
+   2023–2024    net   +2.2% a year (always held +8.7), Sharpe +0.23 (+0.58), t +0.32 (+0.82), allowing for phases +0.28 (+0.54), variance ratio 90 d 1.45 (2.54), costs 4.2% (7.4), deepest loss 16.5% (39.5) | in the market 42% of days
+   2025–2026    net  +40.9% a year (always held +40.7), Sharpe +2.85 (+2.84), t +3.52 (+3.51), allowing for phases +4.57 (+4.51), variance ratio 90 d 0.74 (0.76), costs 7.4% (7.4), deepest loss 9.6% (9.6) | in the market 100% of days
+   all its days net  +13.2% a year (always held +15.7), Sharpe +1.09 (+1.07), t +2.19 (+2.15), allowing for phases +1.69 (+1.49), variance ratio 90 d 1.82 (2.30), costs 5.5% (7.3), deepest loss 16.8% (39.5) | in the market 67% of days
+   an evaluation, 2023–2026: +14559 $ in blocks of 90 days, +1989 $ without the average: difference +12570 $ (always held +17018, +3398, +13620) | blocks of 20 days +13214 $ (+13517) | real history +7430 $ (+9524)
+
+   by quarter, %:     21Q3   21Q4   22Q1   22Q2   22Q3   22Q4   23Q1   23Q2   23Q3   23Q4   24Q1   24Q2   24Q3   24Q4   25Q1   25Q2   25Q3   25Q4   26Q1   26Q2
+   always held        +5.1   +5.4   +5.6   +6.8   +0.2  -16.6  +13.0   +8.1   -8.1   -1.8  -19.1   -2.2  +14.9  +12.5  +14.8   +1.7   +6.7   +3.7  +19.7  +16.3
+   good month         -0.7   +6.3   -1.1   -6.8   -4.0   -3.1  +13.6   +7.6   -4.8   -0.2   +0.0   -1.3  +14.3   +5.3  +14.8   +2.9   +1.6   +5.3  +17.2  +14.3
+   good year          +0.0   +0.0   +0.0   -0.1   -0.6  -13.1   +7.2   +8.4   -5.1   -3.6   -3.8   +0.0   +0.0   +1.4  +14.8   +2.0   +6.7   +3.7  +19.7  +16.3
+
+GATES OF ADDENDUM AP, 30 days (four runs): 1 the owner's bar, phases allowed for FAIL | 2 useful to the account PASS | 3 second candidate of the forward test FAIL
+GATES OF ADDENDUM AP, 365 days (four runs): 1 the owner's bar, phases allowed for FAIL | 2 useful to the account FAIL | 3 second candidate of the forward test FAIL
