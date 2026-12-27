@@ -3075,3 +3075,33 @@ Already seen: XAU longs paid 12% a year.
 * **Hours:** 7,833 contract-months; the monthly files miss 133 contract-days, all found in the daily files.
 * **Funding credit:** what the book owes is always paid in full; only what it is due is multiplied by 1, ½ or 0.
 * The refactoring left AC's output identical, byte for byte.
+
+### Addendum AD — first result VOID, and correction 1 (2026-12-27, written before the corrected data were fetched or used)
+
+**First run (kept in `results/carry_book_AD_first.*`): all four gates passed, and I do not accept it.** NEW:
+net Sharpe +1.49 in 2023–26 (t 2.95); ALL: +1.85 (t 3.67), bias-corrected EV +$18,607. The registered
+survivorship check broke it: with market caps ignored, ALL falls from +1.85 to +0.95, and 2025–26 from +2.60
+to +0.84.
+
+**Why.** Two different things were mixed in "no verified market cap":
+
+| Coins that may be held (volume ≥ $5M) | ALL, net Sharpe 2023–26 | 2025–26 | NEW, 2023–26 |
+|---|---|---|---|
+| Known cap ≥ $100M (as registered) | +1.85 | +2.60 | +1.49 |
+| Known cap ≥ $100M **or unknown** | **+1.18** | +1.60 | +0.97 |
+| Everything | +0.95 | +0.84 | +0.69 |
+
+The step from the third line to the second is the contract's own rule, applied with what was known that day:
+legitimate. **The step from the second to the first is not:** whether Coin Metrics covers a coin today depends
+on what became of it. About two thirds of the improvement was a look into the future.
+
+**Correction 1.** The missing values are fetched from a second public source, CoinCodex (price, volume and
+market cap of listed and dead coins), with the same price check (within 10% of Binance's close). Then the same
+four gates are evaluated, unchanged. **This result replaces the first one whichever way it goes.** Coin-days
+still unknown stay forbidden as registered, and the opposite bound (allowed) is reported next to it; if the
+two bounds disagree on a gate, the gate counts as failed.
+
+**Fragility tests, named now:**
+(a) *one day late:* every trade is made a full day after its signal;
+(b) *without the best coins:* the ten coins that earned the most in 2023–26 are removed and the book is rebuilt;
+(c) *squeezes:* the worst day of the book, and the worst single coin, measured against the 5% daily limit.
