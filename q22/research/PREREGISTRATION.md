@@ -4148,3 +4148,33 @@ Premia in stocks are: 0.52% a month on average after a year of gains, 0.02% afte
 * Value of an evaluation started on each fifth day, on the real days that follow (at most 365 of them), by state on the day it starts.
 * **This cannot be a test.** I have already seen the quarters above, and a state that lasts a year changes a handful of times in five years. It can only say whether the documented rule fits: it would then be a rule of prudence for the day one buys an evaluation, not evidence for the book.
 * **Expectation:** better after a good year and after a good month, with fewer than ten changes of state for the year, and a t under 3 for both.
+
+**Measured (2026-12-27; first run, the third run in brackets):**
+
+| State before the day | days | average result a year | changes of state | difference, t allowing for phases | an evaluation bought in that state, followed for 365 real days |
+|---|---|---|---|---|---|
+| after a good year (365 days) | 813 | **+33.9%** (+34.9) | 18 | +2.30 (+2.36) | 89 starts: +$12,756, paid 82% |
+| after a bad year | 801 | −1.8% (−1.8) | | | 161 starts: +$5,346, paid 34% |
+| after a good month (30 days) | 1,126 | **+33.1%** (+30.4) | 90 | +3.80 (+2.57) | 162 starts: +$7,967, paid 54% |
+| after a bad month | 823 | −10.4% (−5.3) | | | 155 starts: +$4,311, paid 26% |
+
+The documented rule fits. For the year there is in truth one long bad stretch (2022-10 to 2024-11) and one long good one (since 2024-12), which proves nothing. For the month, two books that are almost the same give 3.8 and 2.6: the figure is fragile. Expectation: right on the direction and on the small number of real changes for the
+year (18, most of them of one day around zero), wrong on the first run's month (3.8, above 3).
+
+## Addendum AP — the funding book held only after it has done well on paper (written 2026-12-27, before the results of such a book were computed)
+
+**Why.** AO's root cause: the phases belong to the premium, so they can only be followed. In a prop firm's evaluation, waiting is free (no time limit; one small trade closed every 30 days keeps the account), while the bad stretches are what kills evaluations.
+
+**Rule.** The paper book is AJ's, always held, with its costs. After every close, the account holds exactly the same positions if the sum of the last **L** daily results on paper is above zero, and nothing otherwise. **Two values, both from the papers above: L = 30 days (one month) and L = 365 days (one year).** Nothing is held until L results exist.
+Everything else is frozen: 0.75% a day, 1.9×, 0.10% on everything traded (going in and out included), stop at −3%.
+
+**Measured in the four runs**, against AJ's book on the same days: result, share of days in the market, t for independent days and allowing for phases, variance ratio, by period and by quarter; value of an evaluation (blocks of 20 and 90 days, with and without the average; real history).
+
+**Gates, for each L.**
+1. *The owner's bar:* t allowing for phases ≥ 3.0 in 2023–26 and a net result above zero before 2023, in the four runs.
+2. *Useful to the account:* in the four runs, 2023–26, an evaluation is worth more than with the book always held, after taking away what the same book is worth without its average (blocks of 90 days).
+3. If a value of L passes gate 2 and has a higher phase-proof t than the book always held in both periods in the four runs, it becomes a **second candidate** of the forward test (Addendum AN), and the 5% of error is shared between the two.
+
+**What a pass would not mean.** I had seen the quarters, then the table above, before writing this: these days cannot confirm the rule, only show what it costs and whether it is worth judging on new days. No December day has been read.
+
+**Expectation, stated beforehand:** L = 30 keeps the result of 2023–26 with fewer days in the market (t for phases around 2.5), loses part of it to going in and out, and improves 2021–22 a little; L = 365 has a higher t than AJ's in 2023–26 thanks to one long pause. Gate 1 fails for both, gate 2 passes for at least one.
