@@ -15,7 +15,7 @@ pub const ETFS: [(&str, usize); 7] = [("GLD", 0), ("SLV", 0), ("USO", 1), ("BNO"
 pub const GOLD: [&str; 3] = ["XAUUSDT", "PAXGUSDT", "XAUTUSDT"];
 pub const TOP: usize = 50;
 const MIN_AGE: u32 = 90;
-const MIN_VOLUME: f64 = 5e6;
+pub const MIN_VOLUME: f64 = 5e6;
 
 /// One USDT perpetual on the daily grid of `crypto_trend::idx`.
 pub struct Perp {

@@ -3973,3 +3973,6 @@ He, Manela & Ross (https://arxiv.org/abs/2212.06888): rates of different exchang
 **Not measurable here:** an exchange that fails or freezes withdrawals (FTX, OKX in Y), one leg closed by force while the other stays, money tied up on both sides.
 
 **Expectation stated beforehand:** all six fail; win rate 35 to 45%, average trade below zero after costs; break-even cuts the average loss **and** the win rate, and does not improve the average trade.
+
+**Implementation notes (before the run).** `q22 funding-arb` (`funding_arb_cli.rs`), engine and five tests in `funding_arb.rs`. Closes are the last trades of each exchange at 00:00 UTC; a payment made at 00:00 belongs to the day that ends. A pair is held only while both closes, both rates and at least
+15 of the last 30 daily volumes on Bybit are known; if a figure is missing the next day, the pair is closed at its last known result. The first day in the book is 2021-06-30 (first result 2021-07-01). Gone, reversed and break-even exits are counted.

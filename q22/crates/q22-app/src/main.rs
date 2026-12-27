@@ -11,6 +11,7 @@ mod backtest;
 mod dashboard;
 mod datafiles;
 mod flow_cli;
+mod funding_arb_cli;
 mod contract_cli;
 mod crypto_cli;
 mod crypto_fetch;
@@ -383,6 +384,13 @@ enum Cmd {
         #[arg(long, default_value = "marketcap_filled.csv")]
         caps: String,
         #[arg(long, default_value = "results/flow_AK.json")]
+        out: PathBuf,
+    },
+    /// Addendum AM: funding arbitrage between two exchanges (the same perpetual on Binance and Bybit), with and without break-even.
+    FundingArb {
+        #[arg(long, default_value = "data/crypto")]
+        data: PathBuf,
+        #[arg(long, default_value = "results/funding_arb_AM.json")]
         out: PathBuf,
     },
     /// Addendum AL: ten documented rankings from daily public figures (momentum, size, volume, volatility, best day, skewness,
@@ -2698,6 +2706,7 @@ async fn main() -> Result<()> {
         Cmd::FetchBybit { out } => bybit_fetch::run(&out).await?,
         Cmd::FetchFlow { out } => perp_fetch::flow(&out).await?,
         Cmd::Flow { data, caps, out } => tokio::task::spawn_blocking(move || flow_cli::run(&data, &caps, &out)).await??,
+        Cmd::FundingArb { data, out } => tokio::task::spawn_blocking(move || funding_arb_cli::run(&data, &out)).await??,
         Cmd::Rankings { data, caps, out } => tokio::task::spawn_blocking(move || rankings_cli::run(&data, &caps, &out)).await??,
         Cmd::FetchZone { out } => zone_cli::fetch(&out).await?,
         Cmd::Zone { data, caps, out } => tokio::task::spawn_blocking(move || zone_cli::run(&data, &caps, &out)).await??,
