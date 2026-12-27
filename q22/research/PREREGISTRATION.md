@@ -3228,3 +3228,22 @@ lower bound from 10,000 block resamples (mean block 20 days). Part 3 uses Bybit'
 applied. The four gates keep their wording.
 
 **Reported, no gate:** the same book with Bybit's own funding as the signal.
+
+### Addendum AE — implementation notes (2026-12-27, after the download, before any AE return, ratio or result was computed)
+
+* **The upload is not free of survivorship.** The book used 366 contracts since 2020; 364 names exist on Bybit, and
+  **87 of them are not in the upload**, mostly dead ones (LUNA, FTT, SRM, EOS, MATIC, BNX, TON …), although its card
+  says "incl. delisted". Bybit's calendar kept them visible: 116,574 of 432,471 contract-days have no price or no
+  funding rate in the upload. They are the "holes" of the two registered bounds.
+* **Its funding rates stop between 14 and 16 July 2026** (its prices do not). **Deviation:** the bound that forbids
+  the holes is evaluated to 2026-07-14, since after that every coin would be forbidden. In the other bound, the
+  last 4½ months use Bybit's prices with Binance's funding.
+* **Names:** nine contracts are called differently on Bybit. 2,605 contract-days were refused by the price check;
+  97,067 were accepted by name alone, because the upload has no price to compare.
+* **Upload against Bybit's own trades:** 140 random contract-days, the same close every time (largest gap 0.0 bp);
+  volume ratio 1.00 (5%–95%: 0.96–1.03).
+* **Upload against the independent recording:** only 19 random payments could be matched (12 contracts, March to June
+  2026; the recording is sparse, and its July part is private). Median gap 0.02 bp, largest 0.09 bp,
+  correlation 0.9992.
+* The volume rule on Bybit needs 15 known days out of 30. Without them, the coin must have traded on Bybit on all 30 days,
+  and Binance's volume decides.

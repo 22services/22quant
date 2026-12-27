@@ -14,10 +14,10 @@ pub const TRADFI: [&str; 7] = ["XAUUSDT", "XAGUSDT", "CLUSDT", "BZUSDT", "SPYUSD
 const ROOT: &str = "data/futures/um/monthly";
 
 #[derive(Clone)]
-struct Archive(reqwest::Client);
+pub struct Archive(pub reqwest::Client);
 
 impl Archive {
-    async fn get(&self, u: &str) -> Result<Vec<u8>> {
+    pub async fn get(&self, u: &str) -> Result<Vec<u8>> {
         let mut wait = 1;
         loop {
             match self.0.get(u).send().await {

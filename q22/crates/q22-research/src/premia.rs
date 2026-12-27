@@ -37,6 +37,10 @@ pub struct Perp {
     pub fund: Vec<f64>,
     /// (high, low, close) of each hour, as multiples of the previous day's close
     pub hours: HashMap<usize, Box<[[f32; 3]; 24]>>,
+    /// funding used to rank the contract when it is not `fund` (Addendum AE: another exchange's)
+    pub signal: Option<Vec<f64>>,
+    /// false = not to be held on the exchange where the account trades (Addendum AE)
+    pub venue: Option<Vec<bool>>,
 }
 
 /// The coin behind a contract: `1000SHIBUSDT` → `SHIB`.
@@ -76,7 +80,7 @@ pub fn load(daily: &Path, spot: &Path) -> Result<Vec<Perp>> {
         .into_iter()
         .map(|(sym, r)| {
             let n = last + 1;
-            let mut x = Perp { c: vec![f64::NAN; n], age: vec![0; n], qv30: vec![0.0; n], spot: vec![false; n], cap: vec![f64::NAN; n], allowed: vec![true; n], fund: vec![f64::NAN; n], hours: HashMap::new(), base: base_of(&sym, &bases).unwrap_or_default(), sym };
+            let mut x = Perp { c: vec![f64::NAN; n], age: vec![0; n], qv30: vec![0.0; n], spot: vec![false; n], cap: vec![f64::NAN; n], allowed: vec![true; n], fund: vec![f64::NAN; n], hours: HashMap::new(), signal: None, venue: None, base: base_of(&sym, &bases).unwrap_or_default(), sym };
             let mut qv = vec![0.0; n];
             let (mut first, mut prev): (usize, Option<(usize, f64)>) = (0, None);
             for &(t, c, q) in &r {
@@ -163,8 +167,10 @@ pub fn allow(p: &mut [Perp], rule: CapRule) {
             .qv30
             .iter()
             .zip(&x.cap)
-            .map(|(v, c)| {
+            .enumerate()
+            .map(|(t, (v, c))| {
                 *v >= MIN_VOLUME
+                    && x.venue.as_ref().is_none_or(|v| v[t])
                     && match rule {
                         CapRule::Known => *c >= MIN_CAP,
                         CapRule::KnownOrUnknown => c.is_nan() || *c >= MIN_CAP,
@@ -173,6 +179,69 @@ pub fn allow(p: &mut [Perp], rule: CapRule) {
             })
             .collect();
     }
+}
+
+/// Addendum AE: a contract's twin on Bybit, by day, prices in Binance's units.
+#[derive(Clone, Default)]
+pub struct Twin {
+    /// it traded that day (Bybit's own calendar)
+    pub on: Vec<bool>,
+    /// NaN where the uploaded history has nothing
+    pub c: Vec<f64>,
+    pub volume: Vec<f64>,
+    pub rate: Vec<f64>,
+}
+
+/// `sym,date,bybit,close,quote_volume,rate`: one row for every day a contract traded on Bybit.
+pub fn load_twins(path: &Path, p: &[Perp]) -> Result<Vec<Twin>> {
+    let at: HashMap<&str, usize> = p.iter().enumerate().map(|(i, x)| (x.sym.as_str(), i)).collect();
+    let n = p[0].c.len();
+    let mut out = vec![Twin { on: vec![false; n], c: vec![f64::NAN; n], volume: vec![f64::NAN; n], rate: vec![f64::NAN; n] }; p.len()];
+    for l in std::fs::read_to_string(path).with_context(|| format!("{} (run `q22 fetch-bybit`)", path.display()))?.lines().skip(1) {
+        let r: Vec<&str> = l.split(',').collect();
+        let (Some(&i), t) = (at.get(r[0]), idx(r[1].parse()?)) else { continue };
+        if t < n {
+            let v = |k: usize| r[k].parse().unwrap_or(f64::NAN);
+            let x = &mut out[i];
+            (x.on[t], x.c[t], x.volume[t], x.rate[t]) = (true, v(3), v(4), v(5));
+        }
+    }
+    Ok(out)
+}
+
+/// The contracts with Bybit's closes, hours and funding instead of Binance's (which stand in where the uploaded
+/// history has a hole), still ranked on Binance's funding. Returns the days on which each may be held: it traded on
+/// Bybit the last seven days and the next one, at ≥ $5M a day; the second mask also forbids the holes.
+pub fn on_bybit(p: &mut [Perp], tw: &[Twin], hours: &Path) -> Result<[Vec<Vec<bool>>; 2]> {
+    let n = p[0].c.len();
+    let (mut all, mut known) = (vec![], vec![]);
+    for (x, y) in p.iter_mut().zip(tw) {
+        let ok: Vec<bool> = (0..n)
+            .map(|t| {
+                t >= 29 && (t - 6..=(t + 1).min(n - 1)).all(|u| y.on[u]) && {
+                    let mut v: Vec<f64> = y.volume[t - 29..=t].iter().copied().filter(|v| v.is_finite()).collect();
+                    // no volume known: Binance's alone decides
+                    if v.len() >= 15 { median(&mut v) >= MIN_VOLUME } else { (t - 29..=t).all(|u| y.on[u]) }
+                }
+            })
+            .collect();
+        known.push((0..n).map(|t| ok[t] && y.c[t].is_finite() && y.rate[t].is_finite()).collect());
+        all.push(ok);
+        x.signal = Some(x.fund.clone());
+        for t in 0..n {
+            if y.c[t].is_finite() {
+                x.c[t] = y.c[t];
+            }
+            if y.rate[t].is_finite() {
+                x.fund[t] = y.rate[t];
+            }
+        }
+    }
+    // hours relative to Bybit's previous close; a day keeps Binance's where Bybit's previous close is unknown
+    let theirs: Vec<Vec<f64>> = p.iter_mut().zip(tw).map(|(x, y)| std::mem::replace(&mut x.c, y.c.clone())).collect();
+    load_hours(hours, p)?;
+    p.iter_mut().zip(theirs).for_each(|(x, c)| x.c = c);
+    Ok([all, known])
 }
 
 /// What each contract added to a book at volatility `sigma`, before trading costs, over `days`.
@@ -376,7 +445,7 @@ pub enum Score {
 fn score(p: &Perp, s: Score, t: usize) -> f64 {
     match s {
         Score::Momentum => p.c[t - 1] / p.c[t - 7] - 1.0,
-        Score::Carry => -p.fund[t - 6..=t].iter().sum::<f64>(),
+        Score::Carry => -p.signal.as_ref().unwrap_or(&p.fund)[t - 6..=t].iter().sum::<f64>(),
     }
 }
 
@@ -644,7 +713,7 @@ mod tests {
                 let g = 1.0 + i as f64 * 0.001;
                 let c: Vec<f64> = (0..n).map(|t| g.powi(t)).collect();
                 let hours = (1..n as usize).map(|t| (t, Box::new([[g as f32, 1.0, g as f32]; 24]))).collect();
-                Perp { sym: format!("C{i}USDT"), c, age: (1..=n as u32).collect(), qv30: vec![1e9; n as usize], spot: vec![true; n as usize], base: format!("C{i}"), cap: vec![1e9; n as usize], allowed: vec![true; n as usize], fund: vec![i as f64 * 1e-4; n as usize], hours }
+                Perp { sym: format!("C{i}USDT"), c, age: (1..=n as u32).collect(), qv30: vec![1e9; n as usize], spot: vec![true; n as usize], base: format!("C{i}"), cap: vec![1e9; n as usize], allowed: vec![true; n as usize], fund: vec![i as f64 * 1e-4; n as usize], hours, signal: None, venue: None }
             })
             .collect();
         World { perps, members: vec![(0..12).collect(); n as usize], trend: vec![], etfs: vec![], tbill: vec![0.04; n as usize] }
@@ -710,6 +779,38 @@ mod tests {
         assert!((v[0].net - (s.r[25] - 0.001)).abs() < 1e-6, "{} {}", v[0].net, s.r[25]);
         assert!(v[0].worst < 0.0 && v[0].worst > -0.01, "shorts at their highs while longs are at theirs: {}", v[0].worst);
         assert!((v[1].gross - 1.0).abs() < 0.02 && v[1].cost == 0.0);
+    }
+
+    #[test]
+    fn bybit_prices_pay_and_binance_funding_ranks() {
+        let mut w = world();
+        let n = w.perps[0].c.len();
+        let before = cross_section(&w, &w.members, Score::Carry, None);
+        // on Bybit every close is 1% higher from day 30 on, and the funding is reversed
+        let tw: Vec<Twin> = (0..w.perps.len())
+            .map(|i| Twin { on: vec![true; n], c: (0..n).map(|t| w.perps[i].c[t] * if t >= 30 { 1.01 } else { 1.0 }).collect(), volume: vec![if i == 1 { 1e6 } else { 1e9 }; n], rate: w.perps[i].fund.iter().map(|f| -f).collect() })
+            .collect();
+        let old: Vec<f64> = w.perps[0].fund.clone();
+        let f = std::env::temp_dir().join("q22_bybit_hours_test.csv");
+        std::fs::write(&f, "sym,ts,high,low,close\n").unwrap();
+        let [all, known] = on_bybit(&mut w.perps, &tw, &f).unwrap();
+        assert_eq!(w.perps[0].signal.as_ref().unwrap(), &old);
+        assert_eq!(w.perps[0].fund[35], -old[35]);
+        assert!(all[0][35] && known[0][35] && !all[1][35], "too little volume on Bybit");
+        let after = cross_section(&w, &w.members, Score::Carry, None);
+        assert_eq!(before.w[35], after.w[35], "same ranking");
+        let jump: f64 = after.w[29].iter().map(|&(i, x)| x * (w.perps[i].c[30] / w.perps[i].c[29] - 1.0 + old_fund(&w, i, 30))).sum();
+        assert!((after.r[30] - jump).abs() < 1e-12);
+        // a coin about to leave Bybit, or absent from the upload, is not held
+        let mut gone = tw.clone();
+        gone[0].on[36] = false;
+        gone[2].rate[35] = f64::NAN;
+        let mut w = world();
+        let [all, known] = on_bybit(&mut w.perps, &gone, &f).unwrap();
+        assert!(all[0][34] && !all[0][35] && all[2][35] && !known[2][35]);
+    }
+    fn old_fund(w: &World, i: usize, t: usize) -> f64 {
+        w.perps[i].signal.as_ref().unwrap()[t]
     }
 
     #[test]

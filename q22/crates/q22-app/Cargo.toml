@@ -29,6 +29,9 @@ futures.workspace = true
 rand.workspace = true
 reqwest.workspace = true
 zip = { version = "2", default-features = false, features = ["deflate"] }
+bytes = "1"
+# Bybit history of Addendum AE (zstd-compressed Parquet)
+parquet = { version = "60", default-features = false, features = ["zstd"] }
 
 [features]
 default = ["rithmic"]

@@ -13,29 +13,40 @@ use serde_json::{json, Value};
 
 use crate::premia_cli::{boot, corr, cut, d, f, line, sharpe, Win, H};
 
-const FIRM: Firm = HYRO_2STEP_100K;
-const RISK: Plan = Plan { sigma: 0.0075, cap: 1.9, ..PLAN };
+pub const FIRM: Firm = HYRO_2STEP_100K;
+pub const RISK: Plan = Plan { sigma: 0.0075, cap: 1.9, ..PLAN };
 
 fn gross(v: &[Day]) -> Vec<Day> {
     v.iter().map(|x| Day { net: x.net + x.cost, ..*x }).collect()
 }
 
-struct Data {
-    wins: [Win; 5],
-    years: [Win; 7],
-    a0: NaiveDate,
-    z: NaiveDate,
+pub struct Data {
+    pub wins: [Win; 5],
+    pub years: [Win; 7],
+    pub a0: NaiveDate,
+    pub z: NaiveDate,
 }
 
-struct Tested {
-    book: Vec<Day>,
-    sleeve: Sleeve,
+pub struct Tested {
+    pub book: Vec<Day>,
+    pub sleeve: Sleeve,
     stops: u32,
     random: Vec<Vec<Day>>,
     from: NaiveDate,
 }
 
 impl Data {
+    /// The periods of the addendum, up to `z`.
+    pub fn new(z: NaiveDate) -> Data {
+        let a0 = d(2020, 7, 1);
+        Data {
+            a0,
+            z,
+            wins: [("2020-07–2022", a0, d(2022, 12, 31)), ("2023–2026", d(2023, 1, 1), z), ("2023–2024", d(2023, 1, 1), d(2024, 12, 31)), ("2025–2026", d(2025, 1, 1), z), ("after 2023-08-01", d(2023, 8, 1), z)],
+            years: [("2020", a0, d(2020, 12, 31)), ("2021", d(2021, 1, 1), d(2021, 12, 31)), ("2022", d(2022, 1, 1), d(2022, 12, 31)), ("2023", d(2023, 1, 1), d(2023, 12, 31)), ("2024", d(2024, 1, 1), d(2024, 12, 31)), ("2025", d(2025, 1, 1), d(2025, 12, 31)), ("2026", d(2026, 1, 1), z)],
+        }
+    }
+
     fn book(&self, w: &World, members: &[Vec<usize>], books: usize, seed: u64) -> Tested {
         let sleeve = pm::cross_section(w, members, Score::Carry, None);
         let from = ct::date(sleeve.k.iter().position(|k| *k > 0.0).unwrap_or(0) + 1).max(self.a0);
@@ -77,7 +88,7 @@ impl Data {
     }
 
     /// The four gates of the addendum on one version of the low-cap rule.
-    fn evaluate(&self, o: &mut String, w: &World, label: &str, books: usize, seed: u64) -> Result<(Value, [bool; 4], Tested, Tested)> {
+    pub fn evaluate(&self, o: &mut String, w: &World, label: &str, books: usize, seed: u64) -> Result<(Value, [bool; 4], Tested, Tested)> {
         let n = w.members.len();
         let (u_all, u_new) = pm::allowed_universe(&w.perps);
         let (all, new) = (pm::daily_members(&u_all, n), pm::daily_members(&u_new, n));
@@ -157,7 +168,7 @@ impl Data {
 }
 
 /// net and gross Sharpe against the random books: (book, share beaten, their mean, their 95%)
-fn against(t: &Tested, x: &Win) -> [(f64, f64, f64, f64); 2] {
+pub fn against(t: &Tested, x: &Win) -> [(f64, f64, f64, f64); 2] {
     [false, true].map(|g| {
         let s = |v: &[Day]| sharpe(&if g { gross(&cut(v, x)) } else { cut(v, x) });
         let mut v: Vec<f64> = t.random.iter().map(|b| s(b)).collect();
@@ -169,12 +180,7 @@ fn against(t: &Tested, x: &Win) -> [(f64, f64, f64, f64); 2] {
 
 pub fn run(dir: &Path, caps: &str, out: &Path) -> Result<()> {
     let (a0, z) = (d(2020, 7, 1), d(2026, 11, 30));
-    let dt = Data {
-        a0,
-        z,
-        wins: [("2020-07–2022", a0, d(2022, 12, 31)), ("2023–2026", d(2023, 1, 1), z), ("2023–2024", d(2023, 1, 1), d(2024, 12, 31)), ("2025–2026", d(2025, 1, 1), z), ("after 2023-08-01", d(2023, 8, 1), z)],
-        years: [("2020", a0, d(2020, 12, 31)), ("2021", d(2021, 1, 1), d(2021, 12, 31)), ("2022", d(2022, 1, 1), d(2022, 12, 31)), ("2023", d(2023, 1, 1), d(2023, 12, 31)), ("2024", d(2024, 1, 1), d(2024, 12, 31)), ("2025", d(2025, 1, 1), d(2025, 12, 31)), ("2026", d(2026, 1, 1), z)],
-    };
+    let dt = Data::new(z);
     let mut perps: Vec<Perp> = pm::load(&dir.join("perp_daily.csv"), &dir.join("binance_daily.csv"))?;
     pm::load_caps(&dir.join(caps), &mut perps)?;
     for x in ["", "_wide"] {
