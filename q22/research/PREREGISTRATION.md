@@ -3624,3 +3624,18 @@ the real order book allows.
 **Expectation stated beforehand:** MARKET 0.08%, PATIENT 0.05% (0.02% of fee and 0.03% of bad luck in being filled), charged
 0.065%. AF's costs from 8.2% to about 5.3% a year, t from 2.73 to about 3.1 in the first run, 2021–22 slightly above zero. Gate 1
 likely, gate 2 about even odds.
+
+### Addendum AI — implementation notes (written before the run)
+
+* `q22 patience` → `results/patience_AI.{txt,json}`; the rules of the two orders are in `q22-research/src/patience.rs`, with a test for
+  each sentence of the registration. The orders come from the simulator itself (`premia::simulate_with`), so they are the
+  book's own.
+* Drawn with replacement; an order drawn twice counts twice, and all orders of a day are grouped when the error is computed.
+* Bybit's files run **backwards until the end of 2021** (last trade first): these are read whole and turned round; the others are
+  read until 01:06:05 only.
+* Reference price: Bybit's daily close of the history of AE, in the contract's own unit. Price step: the smallest gap between
+  two prices seen in the 66 minutes. If nobody has traded before 00:01, the waiting order starts one step from the close.
+* The four books are charged with the figure of 2023–26 everywhere, except in the check of 2021-07–2022, which uses that period's
+  own figure. "Costs doubled" doubles the new figure. The four extra 5% trades per phase that the contract requires keep
+  paying 0.10%.
+* Reported without a gate: results by side, year and volume of the coin.

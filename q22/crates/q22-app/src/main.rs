@@ -17,6 +17,7 @@ mod bybit_fetch;
 mod carry_book_cli;
 mod carry_bybit_cli;
 mod issuance_cli;
+mod patience_cli;
 mod perp_fetch;
 mod premia_cli;
 mod trend_cli_aa;
@@ -365,6 +366,16 @@ enum Cmd {
     /// Bybit's calendar of contracts and their prices, volume and funding (Addendum AE)
     FetchBybit {
         #[arg(long, default_value = "data/crypto")]
+        out: PathBuf,
+    },
+    /// Addendum AI: what the trades of the funding book really cost on Bybit, at once or by waiting (from the public record
+    /// of every trade), and the book at that cost.
+    Patience {
+        #[arg(long, default_value = "data/crypto")]
+        data: PathBuf,
+        #[arg(long, default_value = "marketcap_filled.csv")]
+        caps: String,
+        #[arg(long, default_value = "results/patience_AI.json")]
         out: PathBuf,
     },
     /// Addendum AH: coins whose supply grew most over a year against those whose supply did not, alone and with the
@@ -2644,6 +2655,7 @@ async fn main() -> Result<()> {
         Cmd::FetchPerps { out, wide } => if wide { perp_fetch::wide(&out).await? } else { perp_fetch::run(&out).await? },
         Cmd::FetchMarketCaps { out, fill } => if fill { perp_fetch::fill_caps(&out).await? } else { perp_fetch::market_caps(&out).await? },
         Cmd::FetchBybit { out } => bybit_fetch::run(&out).await?,
+        Cmd::Patience { data, caps, out } => patience_cli::run(data, caps, out).await?,
         Cmd::Issuance { data, caps, out } => tokio::task::spawn_blocking(move || issuance_cli::run(&data, &caps, &out)).await??,
         Cmd::CarryBook { data, caps, bybit, by_risk, until_median, out } => {
             let name = match (bybit, by_risk, until_median) {

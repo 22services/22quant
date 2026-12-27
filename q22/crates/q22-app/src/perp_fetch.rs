@@ -34,6 +34,27 @@ impl Archive {
             wait *= 2;
         }
     }
+    /// Bytes `from..=to` of a file, empty when it ends before `from`.
+    pub async fn range(&self, u: &str, from: usize, to: usize) -> Result<Vec<u8>> {
+        let mut wait = 1;
+        loop {
+            match self.0.get(u).header("Range", format!("bytes={from}-{to}")).send().await {
+                Ok(r) if r.status().as_u16() == 416 => return Ok(vec![]),
+                Ok(r) if r.status().as_u16() == 206 => {
+                    if let Ok(b) = r.bytes().await {
+                        return Ok(b.to_vec());
+                    }
+                }
+                Ok(r) if matches!(r.status().as_u16(), 200 | 401 | 403 | 404 | 451) => return Err(anyhow!("{u}: {}", r.status())),
+                _ => {}
+            }
+            if wait > 32 {
+                return Err(anyhow!("{u}: gave up"));
+            }
+            tokio::time::sleep(Duration::from_secs(wait)).await;
+            wait *= 2;
+        }
+    }
     async fn list(&self, prefix: String, tag: &str) -> Result<Vec<String>> {
         let (mut names, mut marker) = (vec![], String::new());
         loop {

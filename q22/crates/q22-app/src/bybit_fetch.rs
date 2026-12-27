@@ -16,14 +16,14 @@ use q22_research::premia::{self, CapRule};
 
 use crate::perp_fetch::Archive;
 
-const CALENDAR: &str = "https://public.bybit.com/trading/";
+pub const CALENDAR: &str = "https://public.bybit.com/trading/";
 const HISTORY: &str = "https://huggingface.co/datasets/rogerdehe/klines-bybit/resolve/main/";
 const TREE: &str = "https://huggingface.co/api/datasets/rogerdehe/klines-bybit/tree/main/";
 /// tickers that differ by more than a multiple of 10; the price decides whether they are right
 const RENAMED: [(&str, &str); 9] = [("BEAMX", "BEAM"), ("BROCCOLI714", "BROCCOLI"), ("LAYER", "SOLAYER"), ("NEIRO", "NEIROCTO"), ("TST", "TSTBSC"), ("牛来", "NIULAI"), ("PUMP", "PUMPFUN"), ("PUMP", "PUMPBTC"), ("DODOX", "DODO")];
 
 /// Every name Bybit may give to Binance's contract, with (price on Bybit) / (price on Binance).
-fn names(sym: &str) -> Vec<(String, f64)> {
+pub fn names(sym: &str) -> Vec<(String, f64)> {
     let s = sym.trim_end_matches("USDT");
     let (coin, unit) = [("1000000", 1e6), ("1000", 1e3), ("1M", 1e6)].iter().find_map(|(p, m)| Some((s.strip_prefix(p).filter(|c| !c.is_empty())?, *m))).unwrap_or((s, 1.0));
     let mut coins = vec![coin.to_string()];

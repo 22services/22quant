@@ -72,6 +72,7 @@ THE ACCOUNT, book ALL, HyroTrader Two-Step $100K, 579 $
    (b) bootstrap, 2023–2024                                 funded  76%  paid  70%  (5.3 payouts)  received  12650 $  EV +12071 $ | median days: funded 219, first payout 268
    (b) bootstrap, 2025–2026                                 funded 100%  paid 100%  (17.0 payouts)  received  45485 $  EV +44906 $ | median days: funded 134, first payout 169
    (b) bootstrap, after 2023-08-01                          funded  97%  paid  96%  (12.9 payouts)  received  32282 $  EV +31703 $ | median days: funded 164, first payout 201
+       bootstrap of the whole history, from 2020-07-01      funded  80%  paid  75%  (6.6 payouts)  received  16446 $  EV +15867 $ | median days: funded 174, first payout 216
        bootstrap of 2023 alone                              funded  37%  paid  29%  (1.2 payouts)  received   2598 $  EV  +2019 $ | median days: funded 264, first payout 313
        bootstrap of 2024 alone                              funded  98%  paid  97%  (13.1 payouts)  received  32460 $  EV +31881 $ | median days: funded 168, first payout 207
        bootstrap of 2025 alone                              funded 100%  paid 100%  (19.1 payouts)  received  52068 $  EV +51489 $ | median days: funded 126, first payout 158
@@ -171,6 +172,7 @@ THE ACCOUNT, book ALL, HyroTrader Two-Step $100K, 579 $
    (b) bootstrap, 2023–2024                                 funded  76%  paid  69%  (5.1 payouts)  received  12298 $  EV +11719 $ | median days: funded 223, first payout 270
    (b) bootstrap, 2025–2026                                 funded 100%  paid 100%  (17.7 payouts)  received  47800 $  EV +47221 $ | median days: funded 129, first payout 165
    (b) bootstrap, after 2023-08-01                          funded  97%  paid  96%  (13.2 payouts)  received  33331 $  EV +32752 $ | median days: funded 161, first payout 199
+       bootstrap of the whole history, from 2020-07-01      funded  81%  paid  75%  (6.8 payouts)  received  16862 $  EV +16283 $ | median days: funded 174, first payout 216
        bootstrap of 2023 alone                              funded  41%  paid  33%  (1.4 payouts)  received   2955 $  EV  +2376 $ | median days: funded 264, first payout 312
        bootstrap of 2024 alone                              funded  96%  paid  94%  (11.8 payouts)  received  29252 $  EV +28673 $ | median days: funded 174, first payout 214
        bootstrap of 2025 alone                              funded 100%  paid 100%  (19.3 payouts)  received  52890 $  EV +52311 $ | median days: funded 125, first payout 158

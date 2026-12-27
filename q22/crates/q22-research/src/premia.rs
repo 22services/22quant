@@ -648,6 +648,11 @@ pub fn other_trend(world: &World, dir: Option<&[Vec<i8>]>) -> Sleeve {
 
 /// Each sleeve at a daily volatility of `plan.sigma / √parts`; positions in units of the initial balance.
 pub fn simulate(world: &World, sleeves: &[&Sleeve], parts: f64, plan: &crate::contract_book::Plan, from: NaiveDate, to: NaiveDate) -> (Vec<crate::crypto_trend::Day>, u32) {
+    simulate_with(world, sleeves, parts, plan, from, to, &mut |_, _, _, _| {})
+}
+
+/// `simulate`, telling `trade` each order given at a day's close: (day, market, position before, position after).
+pub fn simulate_with(world: &World, sleeves: &[&Sleeve], parts: f64, plan: &crate::contract_book::Plan, from: NaiveDate, to: NaiveDate, trade: &mut dyn FnMut(usize, usize, f64, f64)) -> (Vec<crate::crypto_trend::Day>, u32) {
     let (np, ne) = (world.perps.len(), world.etfs.len());
     let (from, to) = (idx(from), idx(to));
     let mut q = vec![0.0f64; np + ne];
@@ -727,6 +732,7 @@ pub fn simulate(world: &World, sleeves: &[&Sleeve], parts: f64, plan: &crate::co
             let open = if i >= np { world.etfs[i - np].c[t].is_finite() } else { true };
             if open && (q[i] * tg < 0.0 || (q[i] == 0.0) != (tg == 0.0) || (q[i] - tg).abs() > 0.2 * tg.abs()) {
                 cost += plan.cost * (tg - q[i]).abs();
+                trade(t, i, q[i], tg);
                 q[i] = tg;
             }
             if q[i] != 0.0 {

@@ -53,6 +53,8 @@ pub struct Data {
     pub years: [Win; 7],
     pub a0: NaiveDate,
     pub z: NaiveDate,
+    /// risk, stop and trading costs of the account
+    pub plan: Plan,
 }
 
 pub struct Tested {
@@ -91,6 +93,7 @@ impl Data {
         Data {
             a0,
             z,
+            plan: RISK,
             wins: [("2020-07–2022", a0, d(2022, 12, 31)), ("2023–2026", d(2023, 1, 1), z), ("2023–2024", d(2023, 1, 1), d(2024, 12, 31)), ("2025–2026", d(2025, 1, 1), z), ("after 2023-08-01", d(2023, 8, 1), z)],
             years: [("2020", a0, d(2020, 12, 31)), ("2021", d(2021, 1, 1), d(2021, 12, 31)), ("2022", d(2022, 1, 1), d(2022, 12, 31)), ("2023", d(2023, 1, 1), d(2023, 12, 31)), ("2024", d(2024, 1, 1), d(2024, 12, 31)), ("2025", d(2025, 1, 1), d(2025, 12, 31)), ("2026", d(2026, 1, 1), z)],
         }
@@ -99,7 +102,7 @@ impl Data {
     /// The strategies `scores` at equal risk in one account, from the first day all of them are sized, and random books:
     /// the same machine, each strategy given the scores of other coins.
     pub fn book(&self, w: &World, members: &[Vec<usize>], scores: &[Score], books: usize, seed: u64) -> Tested {
-        let run = |s: &[Sleeve], from| pm::simulate(w, &s.iter().collect::<Vec<_>>(), s.len() as f64, &RISK, from, self.z);
+        let run = |s: &[Sleeve], from| pm::simulate(w, &s.iter().collect::<Vec<_>>(), s.len() as f64, &self.plan, from, self.z);
         let sleeves: Vec<Sleeve> = scores.iter().map(|&s| pm::cross_section(w, members, s, None)).collect();
         let from = ct::date(sleeves.iter().map(|s| s.k.iter().position(|k| *k > 0.0).unwrap_or(0) + 1).max().unwrap()).max(self.a0);
         let (book, stops) = run(&sleeves, from);
@@ -121,7 +124,7 @@ impl Data {
     pub fn without_memory(&self, w: &mut World) -> f64 {
         let leave = std::mem::replace(&mut w.leave, pm::ENTER);
         let m = pm::daily_members(&pm::allowed_universe(&w.perps).0, w.members.len());
-        let b = pm::simulate(w, &[&pm::cross_section(w, &m, Score::Carry, None)], 1.0, &RISK, self.a0, self.z).0;
+        let b = pm::simulate(w, &[&pm::cross_section(w, &m, Score::Carry, None)], 1.0, &self.plan, self.a0, self.z).0;
         w.leave = leave;
         sharpe(&cut(&b, &self.wins[1]))
     }
@@ -139,7 +142,7 @@ impl Data {
         for s in &t.sleeves {
             writeln!(o, "   raw book (50% long, 50% short), % a year: {}", self.years.iter().filter(|x| x.2 > t.from).map(|y| {
                 let p = pm::parts(w, s, ct::idx(y.1.max(t.from))..=ct::idx(y.2));
-                format!("{} funding {:+.1} price {:+.1} costs −{:.1}; ", y.0, 36500.0 * p[0], 36500.0 * p[1], 36500.0 * p[2] * RISK.cost)
+                format!("{} funding {:+.1} price {:+.1} costs −{:.1}; ", y.0, 36500.0 * p[0], 36500.0 * p[1], 36500.0 * p[2] * self.plan.cost)
             }).collect::<String>())?;
         }
         for x in self.wins.iter().filter(|x| x.2 > t.from) {
@@ -179,7 +182,7 @@ impl Data {
         self.table(o, w, what.skill.0, &t_new, &mut tj)?;
         self.table(o, w, what.account.0, &t_all, &mut tj)?;
         let test = &self.wins[1];
-        let old = pm::simulate(w, &[&pm::cross_section(w, if what.new_coins { &w.members } else { &all }, Score::Carry, None)], 1.0, &RISK, self.a0, self.z).0;
+        let old = pm::simulate(w, &[&pm::cross_section(w, if what.new_coins { &w.members } else { &all }, Score::Carry, None)], 1.0, &self.plan, self.a0, self.z).0;
         let name = |x: &'static str| x.split(' ').next().unwrap();
         writeln!(o, "\n   correlation 2023–2026: {0} with {1} {2:+.2}, {0} with {3} {4:+.2}", name(what.skill.0), name(what.account.0), corr(&cut(&t_new.book, test), &cut(&t_all.book, test)), if what.new_coins { "the 50 coins of Addendum AC" } else { "the funding book alone" }, corr(&cut(&t_new.book, test), &cut(&old, test)))?;
 
@@ -211,18 +214,18 @@ impl Data {
 
         writeln!(o, "\nPRUDENCE, bootstrap on 2023–2026")?;
         let go = |plan: &Plan, firm: &Firm| boot(&cut(&t_all.again(w, plan, self.a0.max(t_all.from), self.z), test), firm, 54);
-        let double = Plan { cost: 2.0 * RISK.cost, stop_cost: 2.0 * RISK.stop_cost, ..RISK };
+        let double = Plan { cost: 2.0 * self.plan.cost, stop_cost: 2.0 * self.plan.stop_cost, ..self.plan };
         let pr = [
             put(o, "costs doubled".into(), go(&double, &Firm { cost: 0.002, ..FIRM }))?,
-            put(o, "the 10% floor trails the best balance".into(), go(&RISK, &Firm { trailing: true, ..FIRM }))?,
-            put(o, "daily limit measured from the day's high".into(), go(&RISK, &Firm { daily_from_high: true, ..FIRM }))?,
+            put(o, "the 10% floor trails the best balance".into(), go(&self.plan, &Firm { trailing: true, ..FIRM }))?,
+            put(o, "daily limit measured from the day's high".into(), go(&self.plan, &Firm { daily_from_high: true, ..FIRM }))?,
         ];
         put(o, "all three together".into(), go(&double, &Firm { cost: 0.002, trailing: true, daily_from_high: true, ..FIRM }))?;
-        put(o, "only one payout is ever received".into(), go(&RISK, &Firm { one_payout: true, ..FIRM }))?;
+        put(o, "only one payout is ever received".into(), go(&self.plan, &Firm { one_payout: true, ..FIRM }))?;
         for c in [0.5, 0.0] {
-            put(o, format!("the firm credits {:.0}% of the funding due", 100.0 * c), go(&Plan { credit: c, ..RISK }, &FIRM))?;
+            put(o, format!("the firm credits {:.0}% of the funding due", 100.0 * c), go(&Plan { credit: c, ..self.plan }, &FIRM))?;
         }
-        put(o, "One-Step $100K, 749 $ (10%, 8% floor, 4% daily)".into(), go(&RISK, &Firm { fee: 749.0, stages: 1, target: [0.10, 0.0], max_loss: 0.08, daily: 0.04, min_days: 3, ..FIRM }))?;
+        put(o, "One-Step $100K, 749 $ (10%, 8% floor, 4% daily)".into(), go(&self.plan, &Firm { fee: 749.0, stages: 1, target: [0.10, 0.0], max_loss: 0.08, daily: 0.04, min_days: 3, ..FIRM }))?;
 
         let g = against(&t_new, test);
         let gates = [
