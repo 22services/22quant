@@ -4113,3 +4113,6 @@ the model is right for everybody. What counts is the difference between the two 
 This is the 33rd crypto test and these days have been read many times: a pass on gate 2 would be a reason to judge the hedged book on new days, not a proof.
 
 **Expectation, stated beforehand:** the book is short of the altcoin market (correlation by quarter around −0.5), hedging takes away part of the phases and part of the profit; gates 2 and 3 fail.
+
+**Implementation notes (before the run).** `q22 even-betas` (`betas_cli.rs`); `market`, `beta`, `even_betas` in `premia.rs`, `newey_west_t`, `variance_ratio` in `phases.rs`, all with tests. Prices are the book's (Bybit's, Binance's in the holes). Quarters count when they have more than 80 days. The betas are recomputed after
+every close, so the sides are resized a little every day; the 20% band of the frozen book decides what is traded.

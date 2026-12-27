@@ -21,6 +21,7 @@ pub mod funding_arb;
 pub mod leadlag;
 pub mod pair;
 pub mod patience;
+pub mod phases;
 pub mod premia;
 pub mod prop;
 pub mod sim;

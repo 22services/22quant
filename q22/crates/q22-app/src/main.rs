@@ -6,6 +6,7 @@
 //!   q22 run      -c cfg               paper / replay / live trading + dashboard
 //!   q22 serve    --reports dir        dashboard for backtest reports only
 
+mod betas_cli;
 mod appcfg;
 mod backtest;
 mod dashboard;
@@ -385,6 +386,15 @@ enum Cmd {
         #[arg(long, default_value = "marketcap_filled.csv")]
         caps: String,
         #[arg(long, default_value = "results/flow_AK.json")]
+        out: PathBuf,
+    },
+    /// Addendum AO: the funding book of Addendum AJ and the same book with equal betas on both sides, by phases of the market.
+    EvenBetas {
+        #[arg(long, default_value = "data/crypto")]
+        data: PathBuf,
+        #[arg(long, default_value = "marketcap_filled.csv")]
+        caps: String,
+        #[arg(long, default_value = "results/betas_AO.json")]
         out: PathBuf,
     },
     /// Addendum AN data: every file the frozen funding book needs, to the end of the last month (about ten minutes).
@@ -2750,6 +2760,7 @@ async fn main() -> Result<()> {
         Cmd::FetchBybit { out } => bybit_fetch::run(&out).await?,
         Cmd::FetchFlow { out } => perp_fetch::flow(&out).await?,
         Cmd::Flow { data, caps, out } => tokio::task::spawn_blocking(move || flow_cli::run(&data, &caps, &out)).await??,
+        Cmd::EvenBetas { data, caps, out } => tokio::task::spawn_blocking(move || betas_cli::run(&data, &caps, &out)).await??,
         Cmd::FetchForward { out, now } => forward_cli::fetch(&out, now).await?,
         Cmd::Forward { data, caps, from, to, frozen, out } => tokio::task::spawn_blocking(move || forward_cli::run(&data, &caps, from, to, &frozen, &out)).await??,
         Cmd::Positions { data, caps, balance, day, out } => tokio::task::spawn_blocking(move || forward_cli::positions(&data, &caps, balance, day, &out)).await??,

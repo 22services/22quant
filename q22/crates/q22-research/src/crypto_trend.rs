@@ -469,13 +469,18 @@ pub fn resample(n: usize, len: usize, block: usize, rng: &mut Rng) -> Vec<usize>
 
 /// (b) `paths` attempts on resampled days.
 pub fn bootstrap(days: &[Day], f: &Firm, horizon: usize, paths: usize, seed: u64) -> Vec<Attempt> {
+    bootstrap_blocks(days, f, horizon, paths, seed, 20)
+}
+
+/// The same, drawing `block` days in a row on average.
+pub fn bootstrap_blocks(days: &[Day], f: &Firm, horizon: usize, paths: usize, seed: u64, block: usize) -> Vec<Attempt> {
     let per = paths.div_ceil(4);
     std::thread::scope(|s| {
         let h: Vec<_> = (0..4u64)
             .map(|w| {
                 s.spawn(move || {
                     let mut rng = Rng(seed.wrapping_mul(0x9E37_79B9_7F4A_7C15) ^ (w + 1));
-                    (0..per).map(|_| attempt(resample(days.len(), horizon, 20, &mut rng).iter().map(|&i| &days[i]), f)).collect::<Vec<_>>()
+                    (0..per).map(|_| attempt(resample(days.len(), horizon, block, &mut rng).iter().map(|&i| &days[i]), f)).collect::<Vec<_>>()
                 })
             })
             .collect();

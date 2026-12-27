@@ -767,6 +767,52 @@ pub fn cross_section_late(world: &World, members: &[Vec<usize>], s: Score, swap:
     Sleeve::new(world, w)
 }
 
+/// The altcoin market: average daily return of the contracts that could be held at the close of the day before (NaN with fewer than ten).
+pub fn market(world: &World, members: &[Vec<usize>]) -> Vec<f64> {
+    let mut out = vec![f64::NAN; members.len()];
+    for t in 1..members.len() {
+        let v: Vec<f64> = members[t - 1].iter().map(|&i| &world.perps[i]).filter(|p| p.allowed[t - 1]).map(|p| p.c[t] / p.c[t - 1] - 1.0).filter(|r| r.is_finite()).collect();
+        if v.len() >= 10 {
+            out[t] = v.iter().sum::<f64>() / v.len() as f64;
+        }
+    }
+    out
+}
+
+/// Slope of a contract's daily returns on the market's over the 60 days that end at `t` (1 with fewer than 40 of them), brought
+/// towards 1 as in Frazzini & Pedersen (2014).
+pub fn beta(p: &Perp, market: &[f64], t: usize) -> f64 {
+    let x: Vec<(f64, f64)> = (t.saturating_sub(59).max(1)..=t).filter(|&u| p.age[u] > 1).map(|u| (market[u], p.c[u] / p.c[u - 1] - 1.0)).filter(|x| x.0.is_finite() && x.1.is_finite()).collect();
+    if x.len() < 40 {
+        return 1.0;
+    }
+    let n = x.len() as f64;
+    let (a, b) = (x.iter().map(|x| x.0).sum::<f64>() / n, x.iter().map(|x| x.1).sum::<f64>() / n);
+    let slope = x.iter().map(|x| (x.0 - a) * (x.1 - b)).sum::<f64>() / x.iter().map(|x| (x.0 - a).powi(2)).sum::<f64>();
+    0.6 * slope + 0.4
+}
+
+/// Addendum AO: the same book, each side multiplied so that both have the same beta and the total size does not change.
+pub fn even_betas(world: &World, members: &[Vec<usize>], s: &Sleeve) -> Sleeve {
+    let m = market(world, members);
+    let w = (0..s.w.len())
+        .map(|t| {
+            let (mut size, mut b) = ([0.0; 2], [0.0; 2]);
+            for &(i, x) in &s.w[t] {
+                let k = (x < 0.0) as usize;
+                size[k] += x.abs();
+                b[k] += x.abs() * beta(&world.perps[i], &m, t);
+            }
+            if !(b[0] > 0.0 && b[1] > 0.0) {
+                return s.w[t].clone();
+            }
+            let c = (size[0] + size[1]) / (size[0] / b[0] + size[1] / b[1]);
+            s.w[t].iter().map(|&(i, x)| (i, x * c / b[(x < 0.0) as usize])).collect()
+        })
+        .collect();
+    Sleeve::new(world, w)
+}
+
 /// S1: BTC and ETH at equal risk. `dir`: directions of a control book.
 pub fn crypto_trend(world: &World, dir: Option<&[Vec<i8>]>) -> Sleeve {
     let n = world.members.len();
@@ -1018,6 +1064,32 @@ mod tests {
         assert!(p.c[90].is_nan() && p.spot[70] && !p.spot[71]);
         assert_eq!((p.qv30[110], p.qv30[129]), (0.0, 9e6));
         std::fs::remove_dir_all(dir).unwrap();
+    }
+
+    #[test]
+    fn both_sides_get_the_same_beta() {
+        // contract i moves 0.5 + 0.1 × i times as much as a market that goes up and down
+        let n = 80;
+        let mut w = world();
+        w.members = vec![(0..12).collect(); n];
+        for (i, p) in w.perps.iter_mut().enumerate() {
+            let b = 0.5 + 0.1 * i as f64;
+            let mut c = vec![1.0];
+            (1..n).for_each(|t| c.push(c[t - 1] * (1.0 + b * if t % 2 == 0 { 0.02 } else { -0.018 })));
+            (p.c, p.age, p.allowed, p.fund, p.signal) = (c, (1..=n as u32).collect(), vec![true; n], vec![0.0; n], None);
+        }
+        let m = market(&w, &w.members);
+        assert!(m[0].is_nan() && (m[2] - 1.05 * 0.02).abs() < 1e-12);
+        // slope b / 1.05, then 0.6 × slope + 0.4; too short a history: 1
+        assert!((beta(&w.perps[3], &m, 70) - (0.6 * 0.8 / 1.05 + 0.4)).abs() < 1e-9 && beta(&w.perps[3], &m, 39) == 1.0);
+        // four calm contracts bought, four nervous ones sold
+        let s = Sleeve::new(&w, vec![(0..4).map(|i| (i, 0.125)).chain((8..12).map(|i| (i, -0.125))).collect(); n]);
+        let e = even_betas(&w, &w.members, &s);
+        let side = |x: &[(usize, f64)], k: f64| x.iter().filter(|y| y.1 * k > 0.0).map(|y| y.1.abs() * beta(&w.perps[y.0], &m, 70)).sum::<f64>();
+        assert!(side(&s.w[70], -1.0) > 1.3 * side(&s.w[70], 1.0));
+        assert!((side(&e.w[70], -1.0) - side(&e.w[70], 1.0)).abs() < 1e-12 && (e.w[70].iter().map(|x| x.1.abs()).sum::<f64>() - 1.0).abs() < 1e-12);
+        // contracts of a side keep their proportions, and nothing changes while betas are unknown
+        assert!((e.w[70][0].1 - e.w[70][3].1).abs() < 1e-12 && e.w[30] == s.w[30]);
     }
 
     #[test]
