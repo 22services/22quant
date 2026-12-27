@@ -181,3 +181,70 @@ pub fn run(dir: &Path, shares: &Path, caps: &str, out: &Path) -> Result<()> {
     println!("written {}", out.display());
     Ok(())
 }
+
+/// `q22 shares-above` (Addendum AT): the same shares, held only above their ten-month average.
+pub fn above(dir: &Path, shares: &Path, caps: &str, out: &Path) -> Result<()> {
+    let (mut o, mut js) = (String::new(), serde_json::Map::new());
+    let rows = load(&shares.join("us_market.csv"), &shares.join("sp500_range.csv"))?;
+    let (above, stops) = hold(&rows, Size::Above, &RISK, PREMIUM, false);
+    let (from, to) = (above[0].date, above[above.len() - 1].date);
+    let always = cut(&hold(&rows, Size::Risk, &RISK, PREMIUM, false).0, &("", from, to));
+    let days_in = |v: &[Day]| 100.0 * v.iter().filter(|x| x.gross > 0.0).count() as f64 / v.len() as f64;
+    writeln!(o, "Addendum AT — US shares held only above their average of 210 trading days, against always; {from} → {to}; {stops} stops")?;
+    writeln!(o, "\n                            ABOVE THE AVERAGE                                                  ALWAYS HELD")?;
+    writeln!(o, "                    in   net/yr Sharpe phases      EV  no average  deepest |  net/yr Sharpe phases      EV  no average  deepest")?;
+    let mut table = |name: &str, a: NaiveDate, b: NaiveDate| -> Result<[f64; 3]> {
+        let w: Win = ("", a, b);
+        let mut r = vec![];
+        for v in [cut(&above, &w), cut(&always, &w)] {
+            r.push((sums(&v), f(&worth(&v, &FIRM), "ev"), f(&worth(&flat(&v), &FIRM), "ev"), days_in(&v)));
+        }
+        let one = |x: &([f64; 6], f64, f64, f64)| format!("{:>+6.1}%  {:>+5.2}  {:>+5.2}  {:>+6.0} $  {:>+6.0} $  {:>5.0}%", x.0[0], x.0[2], x.0[4], x.1, x.2, x.0[5]);
+        writeln!(o, "   {name:<14} {:>3.0}%  {} | {}", r[0].3, one(&r[0]), one(&r[1]))?;
+        js.insert(name.into(), json!(r.iter().map(|x| json!({"sums": x.0, "ev": x.1, "ev_without_average": x.2, "days_in": x.3})).collect::<Vec<_>>()));
+        Ok([r[0].0[4], r[0].1, r[1].1])
+    };
+    let whole = table("hundred years", from, to)?;
+    let halves = [table("to 1976", from, d(1976, 12, 31))?, table("from 1977", d(1977, 1, 1), to)?];
+    for k in 0..10 {
+        let y = 1927 + 10 * k;
+        table(&format!("{y}–{}", y + 9), d(y, 1, 1).max(from), d(y + 9, 12, 31))?;
+    }
+    writeln!(o, "\n   bad years for shares, result of the account, %: {}", [1929, 1930, 1931, 1937, 1973, 1974, 2000, 2001, 2002, 2008, 2020, 2022].map(|y| {
+        let s = |v: &[Day]| 100.0 * v.iter().filter(|x| x.date.year() == y).map(|x| x.net).sum::<f64>();
+        format!("{y} {:+.1} ({:+.1})", s(&above), s(&always))
+    }).join(", "))?;
+    js.insert("daily".into(), json!(above.iter().map(|x| json!([x.date.to_string(), x.net, x.worst, x.gross])).collect::<Vec<_>>()));
+    let mut g = [whole[0] >= 3.0, [whole, halves[0], halves[1]].iter().all(|x| x[1] > x[2]), true];
+    each_run(dir, caps, |r| {
+        writeln!(o, "\n═══ BESIDE THE FUNDING BOOK, {} ═══", r.label)?;
+        let spy = ETFS.iter().position(|e| e.0 == "SPY").unwrap();
+        let (a, b) = (pm::held_above(&r.w, spy), pm::held(&r.w, spy));
+        let play = |s: &[&Sleeve]| pm::simulate(&r.w, s, s.len() as f64, &RISK, r.start, r.z).0;
+        let books = [("funding", play(&[&r.plain])), ("with shares", play(&[&r.plain, &b])), ("with the filter", play(&[&r.plain, &a]))];
+        let wins: [Win; 3] = [("2021-07–2022", r.start, d(2022, 12, 31)), ("2023–2026", d(2023, 1, 1), r.z), ("all", r.start, r.z)];
+        let mut t = vec![];
+        for (name, b) in &books {
+            let mut row = [0.0; 3];
+            for (i, x) in wins.iter().enumerate() {
+                let c = cut(b, x);
+                let s = sums(&c);
+                writeln!(o, "   {:<16} {:<13} net {:>+6.1}% a year  Sharpe {:>+5.2}  t, phases {:>+5.2}  deepest loss {:>4.1}%  EV {:>+6.0} $, without its average {:>+6.0} $", if i == 0 { name } else { "" }, x.0, s[0], s[2], s[4], s[5], ev(&c, LAG), ev(&flat(&c), LAG))?;
+                row[i] = if i == 0 { s[0] } else { s[4] };
+            }
+            t.push(row);
+            writeln!(o, "   {:<16} by year, %: {}", "", (2021..=2026).map(|y| format!("{y} {:+.1}", 100.0 * b.iter().filter(|x| x.date.year() == y).map(|x| x.net).sum::<f64>())).collect::<Vec<_>>().join("  "))?;
+        }
+        g[2] &= t[2][0] > 0.0 && t[2][1] >= 3.0 && t[2][2] > t[0][2];
+        js.insert(format!("run{}", r.k + 1), json!({"funding": t[0], "with_shares": t[1], "with_filter": t[2], "daily": books[2].1.iter().map(|x| json!([x.date.to_string(), x.net])).collect::<Vec<_>>()}));
+        Ok(())
+    })?;
+    let say = |x: bool| if x { "PASS" } else { "FAIL" };
+    writeln!(o, "\nGATES OF ADDENDUM AT: 1 t ≥ 3 over a hundred years {} | 2 an evaluation worth more than always held, whole and in each half {} | 3 beside the funding book, four runs {}", say(g[0]), say(g[1]), say(g[2]))?;
+    js.insert("gates".into(), json!(g));
+    print!("{o}");
+    std::fs::write(out.with_extension("txt"), &o)?;
+    std::fs::write(out, serde_json::to_string(&js)?)?;
+    println!("written {}", out.display());
+    Ok(())
+}

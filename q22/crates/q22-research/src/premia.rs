@@ -863,6 +863,24 @@ pub fn held(world: &World, etf: usize) -> Sleeve {
     Sleeve { w: vec![vec![(world.perps.len() + etf, 1.0)]; v.len()], r: vec![0.0; v.len()], k: v.iter().map(|v| if *v > 0.0 { 1.0 / v } else { 0.0 }).collect() }
 }
 
+/// Addendum AT: the same, but nothing while the ETF closes under its average of ten months.
+pub fn held_above(world: &World, etf: usize) -> Sleeve {
+    let mut s = held(world, etf);
+    let c = &world.etfs[etf].c;
+    let days: Vec<usize> = (0..c.len()).filter(|&t| c[t].is_finite()).collect();
+    let up = crate::shares::above_average(&days.iter().map(|&t| c[t]).collect::<Vec<_>>());
+    let mut k = 0;
+    for t in 0..c.len() {
+        while k < days.len() && days[k] <= t {
+            k += 1;
+        }
+        if k == 0 || up[k - 1] != Some(true) {
+            s.w[t].clear();
+        }
+    }
+    s
+}
+
 /// Each sleeve at a daily volatility of `plan.sigma / √parts`; positions in units of the initial balance.
 pub fn simulate(world: &World, sleeves: &[&Sleeve], parts: f64, plan: &crate::contract_book::Plan, from: NaiveDate, to: NaiveDate) -> (Vec<crate::crypto_trend::Day>, u32) {
     simulate_with(world, sleeves, parts, plan, from, to, &mut |_, _, _, _| {})

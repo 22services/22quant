@@ -4402,3 +4402,21 @@ This is the 36th test on the crypto days (gate 3 only).
 5. *Root cause:* **a payment for risk stops exactly when risk is feared, and an account that dies at −10% cannot wait for it to come back.** For shares, a hundred years say whether stepping aside in time works.
 
 **Next (Addendum AT):** the oldest documented way of stepping aside: hold shares only above their ten-month average.
+
+## Addendum AT — shares only above their ten-month average (written 2026-12-27, before any result of it was computed)
+
+**Why.** AS's root cause: a payment for risk stops when risk is feared, and an account that dies at −10% cannot wait. A hundred years can say whether stepping aside works.
+**Documented for:** Faber 2007 (ten-month average, US shares since 1900: about the same return, much smaller falls, https://link.springer.com/article/10.1057/jam.2014.25 for the follow-up study); Hurst, Ooi & Pedersen 2017 (trend following gained in 8 of the 10 worst crises of a century, https://www.aqr.com/insights/research/journal-article/a-century-of-evidence-on-trend-following-investing).
+**Documented against:** Zakamulin 2015 (https://papers.ssrn.com/abstract=2677212): no significant advantage over holding in the second half of the sample; better in falling markets, false signals in all of them.
+
+**The rule.** SHARES exactly as in AS, but no position while the market, dividends included, closes under its average of the last 210 trading days (the filter of Addendum K, nothing chosen here). Bought again at the first close above it. When out for a month, the firm's "one closed trade every 30 days" costs 0.01%: ignored.
+Compared with SHARES on the same days (from the 210th on). SPY's own average in the four runs.
+
+**Gates.**
+1. **The premium:** t ≥ 3.0 over the hundred years, phases allowed for.
+2. **The account:** an evaluation worth more than with SHARES always held, over the hundred years **and in each half** (to 1976, from 1977).
+3. **Beside the funding book, four runs:** no loss in 2021-07–2022, t ≥ 3.0 in 2023–26 and above the funding book's over the whole period, phases allowed for.
+
+**All pass:** the pair becomes a second frozen candidate, judged on new days by AN's rule. **2 passes, 3 fails:** SHARES takes the filter. **2 fails:** the filter is dropped and SHARES stays as in AS.
+**Reported:** each decade, days in the market, 2008, 2020 and 2022.
+**Expectation stated beforehand.** Gate 1 passes. Gate 2 is a coin toss, more likely lost in the second half (Zakamulin). Gate 3 fails: the funding book lost in 2022 too, and the filter cannot help that.

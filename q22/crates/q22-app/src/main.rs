@@ -415,6 +415,17 @@ enum Cmd {
         #[arg(long, default_value = "results/shares_AS.json")]
         out: PathBuf,
     },
+    /// Addendum AT: the same shares held only above their ten-month average.
+    SharesAbove {
+        #[arg(long, default_value = "data/crypto")]
+        data: PathBuf,
+        #[arg(long, default_value = "data/shares")]
+        shares: PathBuf,
+        #[arg(long, default_value = "marketcap_filled.csv")]
+        caps: String,
+        #[arg(long, default_value = "results/shares_above_AT.json")]
+        out: PathBuf,
+    },
     /// Addendum AQ: arbitrage inside one account, pairs of coins with and without break-even.
     CoinPairs {
         #[arg(long, default_value = "data/crypto")]
@@ -2796,6 +2807,7 @@ async fn main() -> Result<()> {
         Cmd::FetchBybit { out } => bybit_fetch::run(&out).await?,
         Cmd::FetchFlow { out } => perp_fetch::flow(&out).await?,
         Cmd::FetchShares { out } => shares_cli::fetch(&out).await?,
+        Cmd::SharesAbove { data, shares, caps, out } => tokio::task::spawn_blocking(move || shares_cli::above(&data, &shares, &caps, &out)).await??,
         Cmd::Shares { data, shares, caps, out } => tokio::task::spawn_blocking(move || shares_cli::run(&data, &shares, &caps, &out)).await??,
         Cmd::Flow { data, caps, out } => tokio::task::spawn_blocking(move || flow_cli::run(&data, &caps, &out)).await??,
         Cmd::EvenBetas { data, caps, out } => tokio::task::spawn_blocking(move || betas_cli::run(&data, &caps, &out)).await??,

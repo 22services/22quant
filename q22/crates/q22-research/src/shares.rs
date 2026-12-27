@@ -21,6 +21,16 @@ pub struct Row {
     pub low: f64,
     /// RiskMetrics volatility of a trading day, known at the close
     pub vol: f64,
+    /// the market closed above its average of `AVERAGE` trading days (Addendum AT); unknown before
+    pub up: Option<bool>,
+}
+
+/// Ten months of trading days (Faber 2007; Addendum K).
+pub const AVERAGE: usize = 210;
+
+/// Is each price above the average of the last `AVERAGE` ones, itself included?
+pub fn above_average(c: &[f64]) -> Vec<Option<bool>> {
+    (0..c.len()).map(|k| (k + 1 >= AVERAGE).then(|| c[k] > c[k + 1 - AVERAGE..=k].iter().sum::<f64>() / AVERAGE as f64)).collect()
 }
 
 /// `market`: `date,excess,rf` in % (Kenneth French's library). `range`: `date,low,close` of the S&P 500, days with a real low only.
@@ -44,13 +54,14 @@ pub fn load(market: &Path, range: &Path) -> Result<Vec<Row>> {
     let mut c = 1.0;
     let index: Vec<f64> = days.iter().map(|d| { c *= 1.0 + d.1; c }).collect();
     let vol = riskmetrics(&index, &(1..=days.len() as u32).collect::<Vec<_>>());
+    let up = above_average(&index);
     let mut out: Vec<Row> = Vec::with_capacity(days.len() * 3 / 2);
     for (k, &(date, total, excess)) in days.iter().enumerate() {
         while let Some(r) = out.last().copied().filter(|r| r.date + Duration::days(1) < date) {
             out.push(Row { date: r.date + Duration::days(1), open: false, total: 0.0, excess: 0.0, low: 0.0, ..r });
         }
         let low = lows.get(&date).copied().unwrap_or(0.0).min(total).min(0.0);
-        out.push(Row { date, open: true, total, excess, low, vol: vol[k] });
+        out.push(Row { date, open: true, total, excess, low, vol: vol[k], up: up[k] });
     }
     Ok(out)
 }
@@ -61,13 +72,15 @@ pub enum Size {
     Risk,
     /// always the same share of the balance
     Fixed(f64),
+    /// `Risk` while the market is above its average, nothing below it; starts when the average is known
+    Above,
 }
 
 /// Always long; positions in units of the initial balance. `premium`: what a long pays a year above the T-bill. `credit`: a stopped day
 /// costs exactly the stop; without it, the stop or the whole loss of the day, whichever is larger. Also counts the days stopped.
 pub fn hold(rows: &[Row], size: Size, plan: &Plan, premium: f64, credit: bool) -> (Vec<Day>, u32) {
     let (mut q, mut setup, mut stops) = (0.0f64, 0.0, 0u32);
-    let from = rows.iter().position(|r| r.vol > 0.0).unwrap_or(rows.len());
+    let from = rows.iter().position(|r| r.vol > 0.0 && (size != Size::Above || r.up.is_some())).unwrap_or(rows.len());
     let mut out = Vec::with_capacity(rows.len() - from);
     for (k, r) in rows[from..].iter().enumerate() {
         let fund = q * premium / 365.0;
@@ -83,8 +96,9 @@ pub fn hold(rows: &[Row], size: Size, plan: &Plan, premium: f64, credit: bool) -
             let target = match size {
                 Size::Risk => (plan.sigma / r.vol).min(plan.cap),
                 Size::Fixed(x) => x,
+                Size::Above => if r.up == Some(true) { (plan.sigma / r.vol).min(plan.cap) } else { 0.0 },
             };
-            if q == 0.0 || (q - target).abs() > 0.2 * target {
+            if (q == 0.0) != (target == 0.0) || (q - target).abs() > 0.2 * target {
                 cost += plan.cost * (target - q).abs();
                 q = target;
             }
@@ -105,7 +119,7 @@ mod tests {
     use crate::contract_book::PLAN;
 
     fn row(day: i64, open: bool, total: f64, low: f64) -> Row {
-        Row { date: NaiveDate::from_ymd_opt(2000, 1, 1).unwrap() + Duration::days(day), open, total, excess: total, low, vol: 0.01 }
+        Row { date: NaiveDate::from_ymd_opt(2000, 1, 1).unwrap() + Duration::days(day), open, total, excess: total, low, vol: 0.01, up: Some(true) }
     }
 
     #[test]
@@ -132,6 +146,22 @@ mod tests {
         assert!(n == 1 && (a[0].net - (-0.20 - 0.002 - 0.001 - 0.001)).abs() < 1e-12 && (a[0].worst + 0.22).abs() < 1e-12, "{:?}", a[0]);
         assert!((b[0].net - (-0.03 - 0.004)).abs() < 1e-12 && (b[0].worst + 0.032).abs() < 1e-12);
         assert!((a[1].net - 0.02).abs() < 1e-12 && a[1].net == b[1].net);
+    }
+
+    #[test]
+    fn nothing_is_held_below_the_average() {
+        let c: Vec<f64> = (0..300).map(|k| if k < 250 { 100.0 + k as f64 } else { 200.0 }).collect();
+        let up = above_average(&c);
+        // at 250 the last 210 prices average (41 … 249) + 200: 243.9, far above 200
+        assert!(up[AVERAGE - 2].is_none() && up[AVERAGE - 1] == Some(true) && up[249] == Some(true) && up[250] == Some(false));
+        let mut rows = [row(0, true, 0.0, 0.0), row(1, true, 0.01, 0.0), row(2, true, -0.05, -0.05), row(3, true, 0.02, 0.0)];
+        (rows[0].up, rows[1].up) = (None, Some(true));
+        (rows[2].up, rows[3].up) = (Some(false), Some(true));
+        let plan = Plan { sigma: 0.0075, stop: 1.0, ..PLAN };
+        let v = hold(&rows, Size::Above, &plan, 0.0, false).0;
+        // bought on the first day with an average, sold after the fall, bought again
+        assert!(v.len() == 2 && (v[0].net - (-0.05 * 0.75 - 0.00075 - 0.001 * 0.75 * 0.95)).abs() < 1e-12 && v[0].gross == 0.0, "{:?}", v[0]);
+        assert!((v[1].net + 0.00075).abs() < 1e-12 && v[1].gross == 0.75);
     }
 
     #[test]
