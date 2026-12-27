@@ -4045,8 +4045,8 @@ A rule that adds the new days to the past and asks for t ≥ 3.0 was rejected: i
 
 ### Correction of Addendum AN (2026-12-27, still before any December 2026 rate, signal, position or result of the book was read)
 
-**How the error showed.** Tried as an example from 2023-12-01, the rule above said DEAD on 2024-02-29, just before the book's best years. On the first of each month from 2021-07 to 2025-11, 53 real starts, it says dead 28 times, proven 21 times, open 4 times: dead for all but one start from 2021-11 to 2024-02
-(and all 28), proven for every start from 2024-03 on. A rule whose verdict depends on the month it starts is measuring phases, not the book.
+**How the error showed.** Tried as an example from 2023-12-01, the rule above said DEAD on 2024-02-29, just before the book's best years. On the first of each month from 2021-07 to 2025-11, 53 real starts, it says dead 28 times (every start from 2021-11 to 2024-02), proven 21 times (every start from 2024-03 on), open 4 times.
+A rule whose verdict depends on the month it starts is measuring phases, not the book.
 
 **What was wrong: it takes the days for independent.** My simulation used blocks of 10 days. The book moves in phases of months. Variance of its results over q days ÷ q × variance of a day (1 = independent days; in brackets, what shuffled days reach 5% of the time):
 
@@ -4087,3 +4087,29 @@ Error with phases of 180 days: 6%; with independent days: 0.7%. **Even a book as
 
 The expected value stays positive, and that says less than it seems: **with long phases, even a book without any edge has a positive expected value on paper**, since the fee caps the loss while a lucky phase is paid several times. The firm's terms (S2.9) exclude strategies that live on this, and no firm can stay in business if
 the model is right for everybody. What counts is the difference between the two columns, and it rests on ten good quarters.
+
+## Addendum AO — are the phases of the funding book those of the altcoin market? The same book with equal betas on both sides (written 2026-12-27, before the book's link with the market was measured or any of its results was computed)
+
+**5 whys of Addendum AN.**
+1. *Why is the evidence only t = 2?* The profit comes in phases: ten quarters lost 45%, the next ten won 108%.
+2. *Why would a book with as many dollars bought as sold move in phases?* Equal dollars cancel the market only if both sides follow it equally.
+3. *Why would they not?* The coins with the highest funding are those that leveraged buyers crowd into: they should rise more in a rally and fall more in a slump. The book sells them. And weights in 1/volatility put much of a side in BTC or ETH whenever they are in it, which move less than the others.
+4. *Why does it matter?* If so, the good phase since July 2024 is partly a fall of altcoins that the book was short of, not the payment I thought I was measuring. For carry in general, bad stretches coincide with market-wide episodes (Koijen, Moskowitz, Pedersen & Vrugt, https://www.nber.org/papers/w19325).
+5. *Why was it not seen?* No addendum measured the book's link with the altcoin market.
+   **Root cause to test: an unhedged market exposure.**
+
+**The remedy, one variant.** Frazzini & Pedersen (*Betting against beta*, https://www.nber.org/papers/w16601): bring both sides to the same beta.
+* Market: the equal-weighted daily return of the contracts the book may hold (chosen the day before).
+* Beta of a contract: slope of its daily returns on the market's over the last 60 days (at least 40 known, otherwise 1), shrunk as in the paper: 0.6 × slope + 0.4.
+* After every close, the long side and the short side of AJ's book are each multiplied by a constant such that their betas are equal and the total size is unchanged. Nothing else moves: same coins, same tranches, 0.75% a day, 1.9×, costs, stop.
+
+**Measured in AJ's four runs**, original and hedged: result by period and by quarter; Sharpe; t for independent days, and **t allowing for phases (Newey–West, 90 days)**; variance ratio over 90 days; correlation with the altcoin market and with BTC, by day and by quarter; value of an evaluation.
+
+**Gates.**
+1. *The cause:* in the four runs, 2023–26, the variance ratio over 90 days falls to 1.5 or less (it is 2.05).
+2. *The owner's bar:* t allowing for phases ≥ 3.0 in 2023–26, and a net result above zero in 2021-07–2022, in the four runs.
+3. *Which book is judged on future days:* the hedged one takes the place of AJ's in Addendum AN only if gate 1 passes and its phase-proof t is higher in both periods in the four runs. No December day has been read, so the clock loses nothing.
+
+This is the 33rd crypto test and these days have been read many times: a pass on gate 2 would be a reason to judge the hedged book on new days, not a proof.
+
+**Expectation, stated beforehand:** the book is short of the altcoin market (correlation by quarter around −0.5), hedging takes away part of the phases and part of the profit; gates 2 and 3 fail.
