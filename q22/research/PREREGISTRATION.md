@@ -3692,3 +3692,49 @@ in both directions of time.
 5. *Root cause:* **the readable past of these coins is used up.** Every book since AC has the same first line, "listed for at least 90
    days". The only past that no test has read is what this line throws away: the first months of each contract.
 → Addendum AJ. The funding book itself is frozen as it is; from here only days that do not exist yet can judge it.
+
+## Addendum AJ — the funding book under the whole low-cap clause (written 2026-12-27, before any return of the corrected book was computed; only Bybit's notices had been read, and listings counted)
+
+**The idea that AI's root cause pointed to, refused before any test.** The only unread past is the first 90 days of each contract, and
+there is a documented effect there: the median token loses 30% over holding periods of 1 to 24 months after its first listing
+(Momtaz 2021, *The Pricing and Performance of Cryptocurrency*, https://www.paulmomtaz.com/other-publications/2020-02-23_5-cryptocurrency/).
+Against it: overpricing of this kind disappears once short selling is possible (Garfinkel, Hsiao & Hu, *Disagreement and returns: the case of
+cryptocurrencies*, https://www.biz.uiowa.edu/faculty/jgarfinkel/pubs/crypto_divop.pdf). The contract closes the question. Clause S2.A5
+(https://www.hyrotrader.com/challenge-terms/): an asset is low-cap if **any one** of three things is true: market cap below $100M; typical
+24-hour volume between $0.5M and $5M; or it is "listed in the Innovation Zone (**newly listed coins**)". All low-cap assets together may not
+exceed 5% of the initial balance, leverage included. A book of new listings cannot be traded there. No return was read.
+
+**What this uncovered in the funding book.** Of the three tests of that clause, AD to AI apply two. Bybit has an Innovation Zone **for
+perpetual contracts** since 2024-09-10 (https://announcements.bybit.com/en/article/bybit-launches-innovation-zone-for-high-risk-perpetual-trading-blte678d983426a5664/),
+where the taker fee is **0.11% instead of 0.055%** (https://www.bybit.com/en/help-center/article/FAQ-Perpetual-Trading-Innovation-Zone), and a contract can
+stay there long after its 90th day: VVV, USELESS, XDC and ten others left it on 2026-10-20 only. AF may therefore have held contracts
+that the firm counts as low-cap, a breach that can end the funded phase, and paid half their fee.
+
+**Audit of the rest of the contract** (funded agreement, Schedules 1 and 2, read again in full). Daily limit from the equity at 00:00 UTC, floor of 10%,
+40% of the target per day, 4 counted days per phase, 5% per payout, 80% split, 2× notional and 25% of margin (funded phase only; the book
+stays below 1.9× always), one closed trade every 30 days, hedging inside one account: modelled since AA. No martingale: position size does
+not depend on past results. Also read: automation is allowed for one's own strategy (S2.5); "strategies whose expected value depends
+on the Trader bearing no downside" are prohibited (S2.9), so the positive EV of books **without** an edge, measured since AB, is not a plan.
+The Innovation Zone is the only clause that was missing.
+
+**The zone, day by day.** From the site's own sitemap, all 717 English notices about perpetual contracts since 2024-09-01. A contract is in the zone
+from the day it is listed there, or moved there, until the day it moves to the main board, as each notice says. Checks already made on the
+notices alone: 238 contracts have been in the zone; 43 of the 44 exits have their entry; the 13 contracts promoted in October 2026 were all in
+the zone before. The one exit without an entry (AVAAI) is taken as in the zone since its first day.
+
+**One change to AF, imposed by the contract:** a contract in the zone at the close of day *t* is not allowed that day. It cannot enter, and is closed if
+held. Same four runs on Bybit, 0.10% per trade, 1,000 random books, everything else unchanged. **Whatever the result, this version
+replaces AF**, because it is the only one the contract allows.
+
+**Gates.**
+1. **The account:** AD's four gates (skill on NEW, goal, prudence, not just the contract) in all four runs.
+2. **The owner's bar:** net t ≥ 3.0 in 2023–26 and net above zero in 2021-07–2022, in all four runs.
+
+**If 1 fails:** the claim of a positive expected value under the firm's rules is withdrawn. **If 1 holds and 2 fails:** AF's status is unchanged
+(positive expected value, not proven), and this version is the one that is frozen for the test on days that do not exist yet.
+
+**Reported without a gate:** contract-days removed; what the zone's contracts had earned inside AF; the result since 2024-09-10; and the strictest
+reading of "newly listed coins": every contract that has been on Bybit for less than 365 days forbidden.
+
+**Expectation stated beforehand:** 5 to 10% of the contract-days since September 2024 disappear; Sharpe of the first run from +1.38 to
++1.2–1.3 (t 2.4 to 2.6); gate 1 passes three times out of four; gate 2 fails.
