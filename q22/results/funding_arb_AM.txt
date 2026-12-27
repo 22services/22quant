@@ -1,0 +1,202 @@
+Addendum AM — the same perpetual on Binance and Bybit, sold where funding is high, bought where it is low; to 2026-07-14
+360 contracts; 20 places of 1/20 of the capital on each side; T-bills subtracted; dollars on 20000 $
+
+════ costs 0.065% of every trade, 0.26% per round trip ════
+
+gap of 1 day, no break-even
+   2021-07–2022  above T-bills  -5.15% a year (t  -4.8) | net  -3.82% = funding +8.78 price -0.85 costs −11.75 |  -764 $ a year | 13.4 pairs open, worst day -0.62% |  1350 trades of 5 days: 21% win, average win +0.59%, loss -0.28%, trade -0.094%, worst -13.4%
+   2023–2026     above T-bills  -8.43% a year (t -13.8) | net  -3.91% = funding +9.27 price -0.53 costs −12.66 |  -782 $ a year | 17.3 pairs open, worst day -0.55% |  3454 trades of 7 days: 23% win, average win +0.57%, loss -0.27%, trade -0.077%, worst -9.9%
+   2023–2024     above T-bills  -4.98% a year (t  -8.2) | net  +0.02% = funding +8.84 price -0.03 costs −8.79 |     4 $ a year | 16.7 pairs open, worst day -0.42% |  1354 trades of 9 days: 27% win, average win +0.59%, loss -0.22%, trade -0.008%, worst -7.6%
+   2025–2026     above T-bills -12.94% a year (t -11.4) | net  -9.04% = funding +9.85 price -1.18 costs −17.71 | -1808 $ a year | 18.1 pairs open, worst day -0.55% |  2100 trades of 5 days: 21% win, average win +0.56%, loss -0.30%, trade -0.121%, worst -9.9%
+   2021          above T-bills  +5.77% a year (t  +3.1) | net  +5.81% = funding +14.83 price -0.36 costs −8.66 |  1162 $ a year | 11.6 pairs open, worst day -0.21% |   330 trades of 6 days: 31% win, average win +1.09%, loss -0.24%, trade +0.174%, worst -0.8%
+   2022          above T-bills -10.65% a year (t  -8.8) | net  -8.67% = funding +5.73 price -1.09 costs −13.31 | -1735 $ a year | 14.3 pairs open, worst day -0.62% |  1020 trades of 5 days: 18% win, average win +0.30%, loss -0.29%, trade -0.181%, worst -13.4%
+   2023          above T-bills  -7.39% a year (t  -9.0) | net  -2.35% = funding +6.62 price -0.65 costs −8.33 |  -471 $ a year | 14.8 pairs open, worst day -0.42% |   641 trades of 8 days: 24% win, average win +0.44%, loss -0.24%, trade -0.077%, worst -7.6%
+   2024          above T-bills  -2.57% a year (t  -2.9) | net  +2.39% = funding +11.04 price +0.59 costs −9.24 |   477 $ a year | 18.6 pairs open, worst day -0.09% |   713 trades of 9 days: 29% win, average win +0.70%, loss -0.21%, trade +0.054%, worst -0.9%
+   2025          above T-bills -11.39% a year (t  -9.1) | net  -7.34% = funding +10.40 price -1.02 costs −16.72 | -1467 $ a year | 19.4 pairs open, worst day -0.45% |  1286 trades of 6 days: 23% win, average win +0.54%, loss -0.29%, trade -0.096%, worst -6.4%
+   2026          above T-bills -15.83% a year (t  -7.0) | net -12.23% = funding +8.82 price -1.48 costs −19.56 | -2445 $ a year | 15.7 pairs open, worst day -0.55% |   814 trades of 4 days: 17% win, average win +0.59%, loss -0.32%, trade -0.160%, worst -9.9%
+   closed because: gap reversed 4510, contract gone or without data 282, break-even 0, end 12 | gate FAIL
+   three worst pairs: SOLUSDT 2022-11-09…2022-11-11 funding +1.7% price -14.8%; ZKUSDT 2026-01-31…2026-02-01 funding -4.4% price -5.2%; SOLUSDT 2022-11-08…2022-11-09 funding -4.0% price -4.7%
+   three best: TRBUSDT 2023-12-29…2024-03-19 funding +11.3% price +0.7%; TRBUSDT 2023-10-20…2023-11-17 funding +11.5% price -0.6%; BARDUSDT 2026-03-19…2026-03-26 funding +7.7% price +1.0%
+
+gap of 1 day, break-even
+   2021-07–2022  above T-bills  -5.48% a year (t  -5.1) | net  -4.16% = funding +8.75 price -0.93 costs −11.98 |  -831 $ a year | 13.2 pairs open, worst day -0.62% |  1376 trades of 5 days: 20% win, average win +0.59%, loss -0.28%, trade -0.099%, worst -13.4%
+   2023–2026     above T-bills  -8.66% a year (t -14.8) | net  -4.14% = funding +9.24 price -0.64 costs −12.75 |  -829 $ a year | 17.3 pairs open, worst day -0.55% |  3478 trades of 7 days: 22% win, average win +0.56%, loss -0.27%, trade -0.081%, worst -9.9%
+   2023–2024     above T-bills  -5.10% a year (t  -9.4) | net  -0.10% = funding +8.78 price -0.05 costs −8.83 |   -21 $ a year | 16.7 pairs open, worst day -0.16% |  1361 trades of 9 days: 26% win, average win +0.57%, loss -0.22%, trade -0.012%, worst -1.6%
+   2025–2026     above T-bills -13.31% a year (t -11.9) | net  -9.42% = funding +9.84 price -1.40 costs −17.85 | -1883 $ a year | 18.1 pairs open, worst day -0.55% |  2117 trades of 5 days: 20% win, average win +0.56%, loss -0.30%, trade -0.125%, worst -9.9%
+   2021          above T-bills  +5.62% a year (t  +3.0) | net  +5.66% = funding +14.83 price -0.37 costs −8.79 |  1132 $ a year | 11.5 pairs open, worst day -0.21% |   335 trades of 6 days: 30% win, average win +1.10%, loss -0.24%, trade +0.167%, worst -0.8%
+   2022          above T-bills -11.08% a year (t  -9.3) | net  -9.11% = funding +5.69 price -1.21 costs −13.59 | -1821 $ a year | 14.1 pairs open, worst day -0.62% |  1041 trades of 5 days: 17% win, average win +0.30%, loss -0.28%, trade -0.184%, worst -13.4%
+   2023          above T-bills  -7.13% a year (t -10.0) | net  -2.09% = funding +6.65 price -0.38 costs −8.36 |  -418 $ a year | 14.7 pairs open, worst day -0.16% |   643 trades of 8 days: 23% win, average win +0.44%, loss -0.22%, trade -0.072%, worst -1.6%
+   2024          above T-bills  -3.08% a year (t  -3.8) | net  +1.88% = funding +10.91 price +0.28 costs −9.31 |   375 $ a year | 18.6 pairs open, worst day -0.09% |   718 trades of 9 days: 28% win, average win +0.67%, loss -0.21%, trade +0.040%, worst -0.9%
+   2025          above T-bills -11.62% a year (t  -9.2) | net  -7.57% = funding +10.35 price -1.05 costs −16.86 | -1514 $ a year | 19.4 pairs open, worst day -0.45% |  1297 trades of 6 days: 22% win, average win +0.54%, loss -0.28%, trade -0.099%, worst -6.4%
+   2026          above T-bills -16.48% a year (t  -7.6) | net -12.87% = funding +8.90 price -2.06 costs −19.71 | -2574 $ a year | 15.7 pairs open, worst day -0.55% |   820 trades of 4 days: 16% win, average win +0.59%, loss -0.32%, trade -0.167%, worst -9.9%
+   closed because: gap reversed 4507, contract gone or without data 279, break-even 56, end 12 | gate FAIL
+   three worst pairs: SOLUSDT 2022-11-09…2022-11-11 funding +1.7% price -14.8%; ZKUSDT 2026-01-31…2026-02-01 funding -4.4% price -5.2%; SOLUSDT 2022-11-08…2022-11-09 funding -4.0% price -4.7%
+   three best: TRBUSDT 2023-10-20…2023-11-17 funding +11.5% price -0.6%; BARDUSDT 2026-03-19…2026-03-26 funding +7.7% price +1.0%; COTIUSDT 2024-03-03…2024-04-10 funding +7.9% price +0.1%
+
+gap of 3 days, no break-even
+   2021-07–2022  above T-bills  +2.21% a year (t  +2.5) | net  +3.54% = funding +8.48 price -0.66 costs −4.27 |   708 $ a year | 11.9 pairs open, worst day -0.59% |   486 trades of 12 days: 38% win, average win +0.98%, loss -0.31%, trade +0.187%, worst -14.3%
+   2023–2026     above T-bills  -3.24% a year (t  -5.9) | net  +1.28% = funding +7.86 price -0.87 costs −5.71 |   256 $ a year | 15.4 pairs open, worst day -0.38% |  1562 trades of 13 days: 38% win, average win +0.78%, loss -0.36%, trade +0.068%, worst -8.1%
+   2023–2024     above T-bills  -1.49% a year (t  -2.9) | net  +3.51% = funding +7.79 price -0.28 costs −3.99 |   702 $ a year | 14.4 pairs open, worst day -0.38% |   614 trades of 17 days: 44% win, average win +0.80%, loss -0.25%, trade +0.209%, worst -8.1%
+   2025–2026     above T-bills  -5.52% a year (t  -5.2) | net  -1.63% = funding +7.96 price -1.64 costs −7.95 |  -326 $ a year | 16.8 pairs open, worst day -0.34% |   948 trades of 11 days: 33% win, average win +0.76%, loss -0.42%, trade -0.023%, worst -6.6%
+   2021          above T-bills +10.36% a year (t  +5.9) | net +10.40% = funding +14.28 price -0.21 costs −3.67 |  2080 $ a year | 11.6 pairs open, worst day -0.12% |   139 trades of 14 days: 46% win, average win +1.90%, loss -0.28%, trade +0.725%, worst -0.8%
+   2022          above T-bills  -1.89% a year (t  -2.1) | net  +0.09% = funding +5.55 price -0.89 costs −4.58 |    17 $ a year | 12.0 pairs open, worst day -0.59% |   347 trades of 12 days: 35% win, average win +0.51%, loss -0.32%, trade -0.029%, worst -14.3%
+   2023          above T-bills  -4.17% a year (t  -6.1) | net  +0.87% = funding +5.40 price -0.81 costs −3.72 |   174 $ a year | 12.4 pairs open, worst day -0.38% |   285 trades of 16 days: 42% win, average win +0.58%, loss -0.31%, trade +0.065%, worst -8.1%
+   2024          above T-bills  +1.19% a year (t  +1.6) | net  +6.14% = funding +10.16 price +0.24 costs −4.27 |  1228 $ a year | 16.3 pairs open, worst day -0.09% |   329 trades of 17 days: 46% win, average win +0.97%, loss -0.20%, trade +0.334%, worst -1.0%
+   2025          above T-bills  -4.40% a year (t  -3.6) | net  -0.35% = funding +8.99 price -1.23 costs −8.11 |   -70 $ a year | 19.1 pairs open, worst day -0.33% |   626 trades of 12 days: 37% win, average win +0.75%, loss -0.39%, trade +0.029%, worst -6.6%
+   2026          above T-bills  -7.63% a year (t  -3.9) | net  -4.02% = funding +6.03 price -2.40 costs −7.65 |  -805 $ a year | 12.6 pairs open, worst day -0.34% |   322 trades of 8 days: 27% win, average win +0.80%, loss -0.46%, trade -0.124%, worst -5.4%
+   closed because: gap reversed 1812, contract gone or without data 230, break-even 0, end 6 | gate FAIL
+   three worst pairs: SOLUSDT 2022-11-09…2022-11-13 funding +1.2% price -15.3%; TRBUSDT 2023-09-13…2023-09-15 funding -3.5% price -4.4%; 0GUSDT 2025-10-31…2025-11-03 funding -3.7% price -2.6%
+   three best: TRBUSDT 2023-12-29…2024-03-20 funding +11.3% price +0.8%; TRBUSDT 2023-10-21…2023-11-22 funding +11.3% price -0.5%; LINKUSDT 2021-08-08…2021-11-15 funding +9.0% price -0.0%
+
+gap of 3 days, break-even
+   2021-07–2022  above T-bills  +1.88% a year (t  +2.2) | net  +3.21% = funding +8.41 price -0.78 costs −4.41 |   642 $ a year | 11.7 pairs open, worst day -0.59% |   503 trades of 12 days: 35% win, average win +1.01%, loss -0.30%, trade +0.163%, worst -14.3%
+   2023–2026     above T-bills  -3.46% a year (t  -6.5) | net  +1.05% = funding +7.74 price -0.94 costs −5.75 |   211 $ a year | 15.3 pairs open, worst day -0.38% |  1573 trades of 13 days: 36% win, average win +0.77%, loss -0.35%, trade +0.057%, worst -8.1%
+   2023–2024     above T-bills  -1.83% a year (t  -3.7) | net  +3.17% = funding +7.64 price -0.43 costs −4.04 |   634 $ a year | 14.3 pairs open, worst day -0.38% |   621 trades of 16 days: 42% win, average win +0.77%, loss -0.25%, trade +0.182%, worst -8.1%
+   2025–2026     above T-bills  -5.60% a year (t  -5.4) | net  -1.71% = funding +7.87 price -1.60 costs −7.98 |  -341 $ a year | 16.7 pairs open, worst day -0.34% |   952 trades of 11 days: 32% win, average win +0.76%, loss -0.40%, trade -0.025%, worst -6.6%
+   2021          above T-bills +10.22% a year (t  +5.8) | net +10.26% = funding +14.23 price -0.24 costs −3.73 |  2053 $ a year | 11.5 pairs open, worst day -0.12% |   141 trades of 14 days: 45% win, average win +1.89%, loss -0.28%, trade +0.705%, worst -0.8%
+   2022          above T-bills  -2.32% a year (t  -2.6) | net  -0.34% = funding +5.47 price -1.05 costs −4.76 |   -68 $ a year | 11.8 pairs open, worst day -0.59% |   362 trades of 11 days: 31% win, average win +0.52%, loss -0.30%, trade -0.048%, worst -14.3%
+   2023          above T-bills  -4.32% a year (t  -6.3) | net  +0.71% = funding +5.33 price -0.81 costs −3.81 |   142 $ a year | 12.3 pairs open, worst day -0.38% |   291 trades of 16 days: 39% win, average win +0.58%, loss -0.30%, trade +0.046%, worst -8.1%
+   2024          above T-bills  +0.67% a year (t  +1.0) | net  +5.62% = funding +9.95 price -0.05 costs −4.28 |  1124 $ a year | 16.3 pairs open, worst day -0.09% |   330 trades of 17 days: 45% win, average win +0.92%, loss -0.20%, trade +0.302%, worst -1.0%
+   2025          above T-bills  -4.45% a year (t  -3.6) | net  -0.40% = funding +8.96 price -1.18 costs −8.17 |   -79 $ a year | 19.0 pairs open, worst day -0.33% |   631 trades of 12 days: 36% win, average win +0.75%, loss -0.37%, trade +0.028%, worst -6.6%
+   2026          above T-bills  -7.76% a year (t  -4.2) | net  -4.16% = funding +5.83 price -2.37 costs −7.63 |  -832 $ a year | 12.5 pairs open, worst day -0.34% |   321 trades of 8 days: 26% win, average win +0.77%, loss -0.45%, trade -0.129%, worst -5.4%
+   closed because: gap reversed 1781, contract gone or without data 228, break-even 61, end 6 | gate FAIL
+   three worst pairs: SOLUSDT 2022-11-09…2022-11-13 funding +1.2% price -15.3%; TRBUSDT 2023-09-13…2023-09-15 funding -3.5% price -4.4%; 0GUSDT 2025-10-31…2025-11-03 funding -3.7% price -2.6%
+   three best: TRBUSDT 2023-10-21…2023-11-22 funding +11.3% price -0.5%; LINKUSDT 2021-08-08…2021-11-15 funding +9.0% price -0.0%; 0GUSDT 2025-11-03…2025-11-15 funding +9.7% price -0.7%
+
+gap of 7 days, no break-even
+   2021-07–2022  above T-bills  +3.55% a year (t  +4.3) | net  +4.88% = funding +7.59 price -0.69 costs −2.03 |   976 $ a year | 10.8 pairs open, worst day -0.55% |   227 trades of 24 days: 52% win, average win +1.51%, loss -0.45%, trade +0.581%, worst -15.6%
+   2023–2026     above T-bills  -1.20% a year (t  -2.4) | net  +3.32% = funding +6.89 price -0.65 costs −2.93 |   665 $ a year | 13.5 pairs open, worst day -0.39% |   804 trades of 22 days: 48% win, average win +1.17%, loss -0.48%, trade +0.311%, worst -6.8%
+   2023–2024     above T-bills  -0.93% a year (t  -1.8) | net  +4.07% = funding +6.35 price -0.16 costs −2.13 |   813 $ a year | 11.9 pairs open, worst day -0.39% |   326 trades of 26 days: 52% win, average win +1.15%, loss -0.34%, trade +0.441%, worst -6.8%
+   2025–2026     above T-bills  -1.55% a year (t  -1.6) | net  +2.35% = funding +7.60 price -1.28 costs −3.97 |   470 $ a year | 15.5 pairs open, worst day -0.29% |   478 trades of 20 days: 45% win, average win +1.18%, loss -0.56%, trade +0.222%, worst -6.3%
+   2021          above T-bills +11.77% a year (t  +6.9) | net +11.81% = funding +13.64 price -0.24 costs −1.60 |  2362 $ a year | 11.3 pairs open, worst day -0.11% |    59 trades of 32 days: 71% win, average win +2.78%, loss -0.31%, trade +1.889%, worst -0.9%
+   2022          above T-bills  -0.59% a year (t  -0.7) | net  +1.39% = funding +4.54 price -0.91 costs −2.24 |   277 $ a year | 10.5 pairs open, worst day -0.55% |   168 trades of 21 days: 46% win, average win +0.82%, loss -0.47%, trade +0.122%, worst -15.6%
+   2023          above T-bills  -3.73% a year (t  -5.7) | net  +1.31% = funding +4.04 price -0.87 costs −1.86 |   262 $ a year |  9.7 pairs open, worst day -0.39% |   141 trades of 24 days: 47% win, average win +0.85%, loss -0.46%, trade +0.155%, worst -6.8%
+   2024          above T-bills  +1.86% a year (t  +2.5) | net  +6.82% = funding +8.65 price +0.56 costs −2.39 |  1363 $ a year | 14.1 pairs open, worst day -0.08% |   185 trades of 27 days: 57% win, average win +1.34%, loss -0.23%, trade +0.659%, worst -1.2%
+   2025          above T-bills  -0.57% a year (t  -0.5) | net  +3.48% = funding +8.82 price -1.12 costs −4.22 |   696 $ a year | 18.2 pairs open, worst day -0.27% |   327 trades of 22 days: 46% win, average win +1.14%, loss -0.51%, trade +0.261%, worst -6.3%
+   2026          above T-bills  -3.37% a year (t  -2.0) | net  +0.24% = funding +5.33 price -1.59 costs −3.50 |    47 $ a year | 10.3 pairs open, worst day -0.29% |   151 trades of 16 days: 42% win, average win +1.27%, loss -0.67%, trade +0.138%, worst -5.9%
+   closed because: gap reversed 805, contract gone or without data 221, break-even 0, end 5 | gate FAIL
+   three worst pairs: SOLUSDT 2022-11-09…2022-11-17 funding +0.0% price -15.4%; TRBUSDT 2023-09-08…2023-09-15 funding -3.2% price -3.4%; 0GUSDT 2025-10-28…2025-11-03 funding -3.4% price -2.6%
+   three best: TRBUSDT 2023-12-30…2024-06-25 funding +12.3% price +0.9%; TRBUSDT 2023-10-22…2023-12-04 funding +11.3% price -0.6%; LAUSDT 2025-09-30…2025-11-23 funding +10.1% price +0.3%
+
+gap of 7 days, break-even
+   2021-07–2022  above T-bills  +3.26% a year (t  +3.9) | net  +4.59% = funding +7.46 price -0.76 costs −2.11 |   918 $ a year | 10.2 pairs open, worst day -0.55% |   237 trades of 22 days: 44% win, average win +1.66%, loss -0.38%, trade +0.524%, worst -15.6%
+   2023–2026     above T-bills  -1.34% a year (t  -2.9) | net  +3.17% = funding +6.80 price -0.66 costs −2.97 |   635 $ a year | 13.3 pairs open, worst day -0.39% |   816 trades of 22 days: 44% win, average win +1.19%, loss -0.43%, trade +0.292%, worst -6.8%
+   2023–2024     above T-bills  -0.94% a year (t  -2.1) | net  +4.06% = funding +6.30 price -0.09 costs −2.16 |   811 $ a year | 11.8 pairs open, worst day -0.39% |   331 trades of 25 days: 49% win, average win +1.17%, loss -0.28%, trade +0.431%, worst -6.8%
+   2025–2026     above T-bills  -1.87% a year (t  -2.1) | net  +2.02% = funding +7.46 price -1.41 costs −4.03 |   405 $ a year | 15.3 pairs open, worst day -0.29% |   485 trades of 19 days: 41% win, average win +1.22%, loss -0.52%, trade +0.197%, worst -6.3%
+   2021          above T-bills +11.77% a year (t  +6.7) | net +11.81% = funding +13.71 price -0.25 costs −1.65 |  2362 $ a year | 11.2 pairs open, worst day -0.12% |    61 trades of 31 days: 69% win, average win +2.78%, loss -0.28%, trade +1.828%, worst -0.9%
+   2022          above T-bills  -1.03% a year (t  -1.3) | net  +0.95% = funding +4.31 price -1.01 costs −2.35 |   190 $ a year |  9.7 pairs open, worst day -0.55% |   176 trades of 19 days: 36% win, average win +0.91%, loss -0.39%, trade +0.072%, worst -15.6%
+   2023          above T-bills  -3.43% a year (t  -5.8) | net  +1.61% = funding +3.94 price -0.44 costs −1.90 |   322 $ a year |  9.4 pairs open, worst day -0.39% |   144 trades of 23 days: 40% win, average win +0.94%, loss -0.33%, trade +0.180%, worst -6.8%
+   2024          above T-bills  +1.54% a year (t  +2.3) | net  +6.49% = funding +8.65 price +0.27 costs −2.42 |  1299 $ a year | 14.1 pairs open, worst day -0.08% |   187 trades of 27 days: 56% win, average win +1.29%, loss -0.23%, trade +0.624%, worst -1.2%
+   2025          above T-bills  -0.88% a year (t  -0.8) | net  +3.17% = funding +8.73 price -1.26 costs −4.30 |   634 $ a year | 18.1 pairs open, worst day -0.27% |   334 trades of 21 days: 43% win, average win +1.19%, loss -0.47%, trade +0.236%, worst -6.3%
+   2026          above T-bills  -3.72% a year (t  -2.4) | net  -0.12% = funding +5.08 price -1.68 costs −3.52 |   -24 $ a year | 10.0 pairs open, worst day -0.29% |   151 trades of 15 days: 38% win, average win +1.30%, loss -0.63%, trade +0.111%, worst -5.9%
+   closed because: gap reversed 766, contract gone or without data 209, break-even 73, end 5 | gate FAIL
+   three worst pairs: SOLUSDT 2022-11-09…2022-11-17 funding +0.0% price -15.4%; TRBUSDT 2023-09-08…2023-09-15 funding -3.2% price -3.4%; 0GUSDT 2025-10-28…2025-11-03 funding -3.4% price -2.6%
+   three best: TRBUSDT 2023-10-22…2023-12-04 funding +11.3% price -0.6%; LAUSDT 2025-09-30…2025-11-23 funding +10.1% price +0.3%; TRBUSDT 2024-01-01…2024-06-25 funding +9.2% price +0.0%
+
+════ costs 0.100% of every trade, 0.40% per round trip ════
+
+gap of 1 day, no break-even
+   2021-07–2022  above T-bills  -5.92% a year (t  -5.5) | net  -4.59% = funding +7.99 price -0.81 costs −11.77 |  -918 $ a year |  9.9 pairs open, worst day -0.64% |   879 trades of 6 days: 19% win, average win +0.79%, loss -0.39%, trade -0.170%, worst -13.6%
+   2023–2026     above T-bills -10.17% a year (t -16.4) | net  -5.66% = funding +8.35 price -0.52 costs −13.48 | -1131 $ a year | 13.1 pairs open, worst day -0.64% |  2391 trades of 7 days: 21% win, average win +0.71%, loss -0.39%, trade -0.163%, worst -7.7%
+   2023–2024     above T-bills  -5.93% a year (t -10.2) | net  -0.94% = funding +7.77 price -0.14 costs −8.57 |  -187 $ a year | 12.3 pairs open, worst day -0.40% |   855 trades of 10 days: 25% win, average win +0.77%, loss -0.33%, trade -0.055%, worst -7.7%
+   2025–2026     above T-bills -15.71% a year (t -13.5) | net -11.82% = funding +9.10 price -1.02 costs −19.90 | -2363 $ a year | 14.3 pairs open, worst day -0.64% |  1536 trades of 6 days: 19% win, average win +0.66%, loss -0.42%, trade -0.222%, worst -6.6%
+   2021          above T-bills  +2.69% a year (t  +1.4) | net  +2.74% = funding +14.43 price -0.37 costs −11.33 |   547 $ a year | 10.6 pairs open, worst day -0.30% |   281 trades of 7 days: 30% win, average win +1.17%, loss -0.36%, trade +0.097%, worst -0.9%
+   2022          above T-bills -10.26% a year (t  -8.5) | net  -8.28% = funding +4.74 price -1.03 costs −12.00 | -1656 $ a year |  9.6 pairs open, worst day -0.64% |   598 trades of 5 days: 14% win, average win +0.40%, loss -0.41%, trade -0.296%, worst -13.6%
+   2023          above T-bills  -7.74% a year (t -10.3) | net  -2.70% = funding +5.44 price -0.71 costs −7.43 |  -541 $ a year | 10.1 pairs open, worst day -0.40% |   368 trades of 10 days: 21% win, average win +0.59%, loss -0.35%, trade -0.149%, worst -7.7%
+   2024          above T-bills  -4.13% a year (t  -4.7) | net  +0.83% = funding +10.09 price +0.44 costs −9.70 |   166 $ a year | 14.5 pairs open, worst day -0.10% |   487 trades of 10 days: 27% win, average win +0.88%, loss -0.31%, trade +0.015%, worst -1.1%
+   2025          above T-bills -16.58% a year (t -12.0) | net -12.53% = funding +9.89 price -1.02 costs −21.40 | -2507 $ a year | 16.9 pairs open, worst day -0.64% |  1074 trades of 6 days: 19% win, average win +0.62%, loss -0.40%, trade -0.213%, worst -6.6%
+   2026          above T-bills -14.08% a year (t  -6.6) | net -10.48% = funding +7.63 price -1.02 costs −17.09 | -2096 $ a year |  9.3 pairs open, worst day -0.39% |   462 trades of 4 days: 19% win, average win +0.73%, loss -0.47%, trade -0.243%, worst -4.4%
+   closed because: gap reversed 3059, contract gone or without data 208, break-even 0, end 3 | gate FAIL
+   three worst pairs: SOLUSDT 2022-11-09…2022-11-11 funding +1.7% price -14.8%; SOLUSDT 2022-11-08…2022-11-09 funding -4.0% price -4.7%; TRBUSDT 2023-09-12…2023-09-15 funding -2.9% price -4.4%
+   three best: TRBUSDT 2023-12-29…2024-03-19 funding +11.3% price +0.7%; TRBUSDT 2023-10-20…2023-11-17 funding +11.5% price -0.6%; BARDUSDT 2026-03-19…2026-03-26 funding +7.7% price +1.0%
+
+gap of 1 day, break-even
+   2021-07–2022  above T-bills  -6.12% a year (t  -5.7) | net  -4.79% = funding +7.95 price -0.86 costs −11.89 |  -958 $ a year |  9.8 pairs open, worst day -0.64% |   888 trades of 6 days: 18% win, average win +0.80%, loss -0.39%, trade -0.172%, worst -13.6%
+   2023–2026     above T-bills -10.33% a year (t -17.3) | net  -5.81% = funding +8.29 price -0.59 costs −13.50 | -1162 $ a year | 13.1 pairs open, worst day -0.64% |  2394 trades of 7 days: 20% win, average win +0.69%, loss -0.39%, trade -0.168%, worst -6.6%
+   2023–2024     above T-bills  -6.02% a year (t -11.6) | net  -1.03% = funding +7.73 price -0.15 costs −8.60 |  -205 $ a year | 12.3 pairs open, worst day -0.15% |   858 trades of 10 days: 24% win, average win +0.74%, loss -0.32%, trade -0.064%, worst -1.7%
+   2025–2026     above T-bills -15.95% a year (t -13.8) | net -12.05% = funding +9.02 price -1.17 costs −19.90 | -2410 $ a year | 14.2 pairs open, worst day -0.64% |  1536 trades of 5 days: 18% win, average win +0.65%, loss -0.42%, trade -0.226%, worst -6.6%
+   2021          above T-bills  +2.70% a year (t  +1.3) | net  +2.74% = funding +14.48 price -0.37 costs −11.37 |   549 $ a year | 10.6 pairs open, worst day -0.30% |   282 trades of 7 days: 29% win, average win +1.19%, loss -0.36%, trade +0.097%, worst -0.9%
+   2022          above T-bills -10.57% a year (t  -8.9) | net  -8.59% = funding +4.67 price -1.11 costs −12.15 | -1718 $ a year |  9.4 pairs open, worst day -0.64% |   606 trades of 5 days: 13% win, average win +0.39%, loss -0.40%, trade -0.297%, worst -13.6%
+   2023          above T-bills  -7.50% a year (t -11.7) | net  -2.46% = funding +5.46 price -0.44 costs −7.48 |  -492 $ a year | 10.1 pairs open, worst day -0.15% |   370 trades of 10 days: 20% win, average win +0.57%, loss -0.33%, trade -0.144%, worst -1.7%
+   2024          above T-bills  -4.55% a year (t  -5.6) | net  +0.41% = funding +9.99 price +0.14 costs −9.72 |    81 $ a year | 14.5 pairs open, worst day -0.10% |   488 trades of 10 days: 27% win, average win +0.83%, loss -0.31%, trade -0.003%, worst -1.1%
+   2025          above T-bills -16.69% a year (t -12.1) | net -12.63% = funding +9.86 price -1.04 costs −21.46 | -2527 $ a year | 16.9 pairs open, worst day -0.64% |  1077 trades of 6 days: 18% win, average win +0.63%, loss -0.40%, trade -0.214%, worst -6.6%
+   2026          above T-bills -14.56% a year (t  -6.9) | net -10.96% = funding +7.43 price -1.41 costs −16.98 | -2191 $ a year |  9.3 pairs open, worst day -0.39% |   459 trades of 4 days: 18% win, average win +0.68%, loss -0.46%, trade -0.256%, worst -4.4%
+   closed because: gap reversed 3043, contract gone or without data 208, break-even 28, end 3 | gate FAIL
+   three worst pairs: SOLUSDT 2022-11-09…2022-11-11 funding +1.7% price -14.8%; SOLUSDT 2022-11-08…2022-11-09 funding -4.0% price -4.7%; 0GUSDT 2025-10-30…2025-11-03 funding -3.7% price -2.5%
+   three best: TRBUSDT 2023-10-20…2023-11-17 funding +11.5% price -0.6%; BARDUSDT 2026-03-19…2026-03-26 funding +7.7% price +1.0%; COTIUSDT 2024-03-03…2024-04-10 funding +7.9% price +0.1%
+
+gap of 3 days, no break-even
+   2021-07–2022  above T-bills  +1.03% a year (t  +1.2) | net  +2.35% = funding +7.30 price -0.90 costs −4.04 |   471 $ a year |  8.1 pairs open, worst day -0.58% |   299 trades of 14 days: 37% win, average win +1.35%, loss -0.47%, trade +0.201%, worst -14.5%
+   2023–2026     above T-bills  -4.74% a year (t  -8.9) | net  -0.22% = funding +6.56 price -0.95 costs −5.83 |   -44 $ a year | 10.4 pairs open, worst day -0.39% |  1037 trades of 13 days: 33% win, average win +1.00%, loss -0.51%, trade -0.005%, worst -8.3%
+   2023–2024     above T-bills  -2.66% a year (t  -5.5) | net  +2.33% = funding +6.40 price -0.36 costs −3.70 |   467 $ a year |  9.5 pairs open, worst day -0.39% |   367 trades of 18 days: 40% win, average win +1.09%, loss -0.38%, trade +0.210%, worst -8.3%
+   2025–2026     above T-bills  -7.45% a year (t  -7.1) | net  -3.56% = funding +6.78 price -1.73 costs −8.61 |  -711 $ a year | 11.7 pairs open, worst day -0.36% |   670 trades of 11 days: 30% win, average win +0.93%, loss -0.57%, trade -0.123%, worst -6.6%
+   2021          above T-bills  +9.25% a year (t  +5.3) | net  +9.29% = funding +13.91 price -0.39 costs −4.23 |  1858 $ a year | 10.1 pairs open, worst day -0.14% |   105 trades of 17 days: 51% win, average win +2.06%, loss -0.41%, trade +0.861%, worst -0.9%
+   2022          above T-bills  -3.12% a year (t  -3.9) | net  -1.14% = funding +3.97 price -1.16 costs −3.95 |  -229 $ a year |  7.1 pairs open, worst day -0.58% |   194 trades of 12 days: 29% win, average win +0.66%, loss -0.49%, trade -0.157%, worst -14.5%
+   2023          above T-bills  -5.32% a year (t  -8.7) | net  -0.28% = funding +3.79 price -0.85 costs −3.23 |   -56 $ a year |  6.8 pairs open, worst day -0.39% |   157 trades of 16 days: 29% win, average win +0.89%, loss -0.43%, trade -0.042%, worst -8.3%
+   2024          above T-bills  -0.02% a year (t  -0.0) | net  +4.94% = funding +8.99 price +0.13 costs −4.18 |   988 $ a year | 12.2 pairs open, worst day -0.13% |   210 trades of 20 days: 48% win, average win +1.17%, loss -0.32%, trade +0.398%, worst -1.1%
+   2025          above T-bills  -6.72% a year (t  -5.5) | net  -2.67% = funding +8.01 price -1.23 costs −9.45 |  -534 $ a year | 14.5 pairs open, worst day -0.36% |   478 trades of 12 days: 31% win, average win +0.92%, loss -0.50%, trade -0.060%, worst -6.6%
+   2026          above T-bills  -8.82% a year (t  -4.6) | net  -5.22% = funding +4.49 price -2.67 costs −7.04 | -1044 $ a year |  6.4 pairs open, worst day -0.34% |   192 trades of 7 days: 27% win, average win +0.96%, loss -0.73%, trade -0.278%, worst -5.5%
+   closed because: gap reversed 1167, contract gone or without data 166, break-even 0, end 3 | gate FAIL
+   three worst pairs: SOLUSDT 2022-11-09…2022-11-13 funding +1.2% price -15.3%; TRBUSDT 2023-09-13…2023-09-15 funding -3.5% price -4.4%; 0GUSDT 2025-10-30…2025-11-03 funding -3.7% price -2.5%
+   three best: TRBUSDT 2023-12-29…2024-03-20 funding +11.3% price +0.8%; TRBUSDT 2023-10-21…2023-11-22 funding +11.3% price -0.5%; 0GUSDT 2025-11-03…2025-11-15 funding +9.7% price -0.7%
+
+gap of 3 days, break-even
+   2021-07–2022  above T-bills  +0.61% a year (t  +0.7) | net  +1.94% = funding +7.04 price -0.95 costs −4.16 |   388 $ a year |  7.8 pairs open, worst day -0.58% |   308 trades of 13 days: 31% win, average win +1.45%, loss -0.43%, trade +0.160%, worst -14.5%
+   2023–2026     above T-bills  -4.94% a year (t  -9.6) | net  -0.42% = funding +6.43 price -1.03 costs −5.82 |   -85 $ a year | 10.3 pairs open, worst day -0.39% |  1035 trades of 13 days: 32% win, average win +0.99%, loss -0.49%, trade -0.020%, worst -8.3%
+   2023–2024     above T-bills  -2.97% a year (t  -6.5) | net  +2.03% = funding +6.30 price -0.53 costs −3.74 |   406 $ a year |  9.3 pairs open, worst day -0.39% |   370 trades of 17 days: 38% win, average win +1.06%, loss -0.37%, trade +0.171%, worst -8.3%
+   2025–2026     above T-bills  -7.52% a year (t  -7.4) | net  -3.63% = funding +6.61 price -1.69 costs −8.54 |  -726 $ a year | 11.5 pairs open, worst day -0.36% |   665 trades of 11 days: 29% win, average win +0.93%, loss -0.55%, trade -0.127%, worst -6.6%
+   2021          above T-bills  +9.17% a year (t  +5.3) | net  +9.21% = funding +13.88 price -0.41 costs −4.26 |  1842 $ a year | 10.0 pairs open, worst day -0.15% |   106 trades of 16 days: 49% win, average win +2.12%, loss -0.39%, trade +0.845%, worst -0.9%
+   2022          above T-bills  -3.70% a year (t  -4.7) | net  -1.72% = funding +3.60 price -1.22 costs −4.10 |  -344 $ a year |  6.7 pairs open, worst day -0.58% |   202 trades of 11 days: 22% win, average win +0.67%, loss -0.45%, trade -0.199%, worst -14.5%
+   2023          above T-bills  -5.45% a year (t  -8.9) | net  -0.42% = funding +3.75 price -0.91 costs −3.26 |   -83 $ a year |  6.5 pairs open, worst day -0.39% |   158 trades of 15 days: 25% win, average win +0.95%, loss -0.42%, trade -0.075%, worst -8.3%
+   2024          above T-bills  -0.48% a year (t  -0.7) | net  +4.47% = funding +8.84 price -0.15 costs −4.22 |   894 $ a year | 12.1 pairs open, worst day -0.13% |   212 trades of 19 days: 47% win, average win +1.11%, loss -0.32%, trade +0.354%, worst -1.1%
+   2025          above T-bills  -6.85% a year (t  -5.6) | net  -2.80% = funding +7.86 price -1.27 costs −9.39 |  -559 $ a year | 14.3 pairs open, worst day -0.36% |   475 trades of 12 days: 30% win, average win +0.94%, loss -0.49%, trade -0.066%, worst -6.6%
+   2026          above T-bills  -8.79% a year (t  -4.9) | net  -5.18% = funding +4.26 price -2.48 costs −6.96 | -1037 $ a year |  6.3 pairs open, worst day -0.31% |   190 trades of 7 days: 26% win, average win +0.93%, loss -0.70%, trade -0.279%, worst -5.5%
+   closed because: gap reversed 1136, contract gone or without data 158, break-even 46, end 3 | gate FAIL
+   three worst pairs: SOLUSDT 2022-11-09…2022-11-13 funding +1.2% price -15.3%; TRBUSDT 2023-09-13…2023-09-15 funding -3.5% price -4.4%; 0GUSDT 2025-10-30…2025-11-03 funding -3.7% price -2.5%
+   three best: TRBUSDT 2023-10-21…2023-11-22 funding +11.3% price -0.5%; 0GUSDT 2025-11-03…2025-11-15 funding +9.7% price -0.7%; LINKUSDT 2021-08-12…2021-11-15 funding +8.8% price -0.2%
+
+gap of 7 days, no break-even
+   2021-07–2022  above T-bills  +2.40% a year (t  +3.0) | net  +3.72% = funding +6.28 price -0.76 costs −1.80 |   745 $ a year |  7.1 pairs open, worst day -0.56% |   131 trades of 28 days: 56% win, average win +1.95%, loss -0.68%, trade +0.807%, worst -15.7%
+   2023–2026     above T-bills  -2.80% a year (t  -5.9) | net  +1.72% = funding +5.48 price -0.76 costs −3.00 |   344 $ a year |  8.6 pairs open, worst day -0.39% |   535 trades of 21 days: 45% win, average win +1.35%, loss -0.68%, trade +0.239%, worst -7.0%
+   2023–2024     above T-bills  -2.12% a year (t  -4.3) | net  +2.87% = funding +5.03 price -0.23 costs −1.93 |   574 $ a year |  7.4 pairs open, worst day -0.39% |   189 trades of 27 days: 56% win, average win +1.34%, loss -0.57%, trade +0.499%, worst -7.0%
+   2025–2026     above T-bills  -3.68% a year (t  -4.1) | net  +0.22% = funding +6.06 price -1.45 costs −4.40 |    43 $ a year | 10.2 pairs open, worst day -0.29% |   346 trades of 18 days: 40% win, average win +1.36%, loss -0.73%, trade +0.097%, worst -6.5%
+   2021          above T-bills +10.35% a year (t  +6.1) | net +10.39% = funding +12.86 price -0.29 costs −2.18 |  2077 $ a year | 10.1 pairs open, worst day -0.10% |    53 trades of 33 days: 72% win, average win +2.81%, loss -0.38%, trade +1.911%, worst -1.1%
+   2022          above T-bills  -1.61% a year (t  -2.1) | net  +0.36% = funding +2.96 price -0.99 costs −1.60 |    73 $ a year |  5.6 pairs open, worst day -0.56% |    78 trades of 25 days: 46% win, average win +1.05%, loss -0.79%, trade +0.057%, worst -15.7%
+   2023          above T-bills  -4.83% a year (t  -8.0) | net  +0.21% = funding +2.53 price -0.76 costs −1.56 |    42 $ a year |  4.5 pairs open, worst day -0.39% |    72 trades of 20 days: 38% win, average win +1.15%, loss -0.72%, trade -0.021%, worst -7.0%
+   2024          above T-bills  +0.57% a year (t  +0.8) | net  +5.53% = funding +7.52 price +0.31 costs −2.30 |  1105 $ a year | 10.3 pairs open, worst day -0.07% |   117 trades of 30 days: 68% win, average win +1.40%, loss -0.40%, trade +0.819%, worst -1.2%
+   2025          above T-bills  -2.87% a year (t  -2.7) | net  +1.18% = funding +7.18 price -1.28 costs −4.72 |   236 $ a year | 12.7 pairs open, worst day -0.28% |   240 trades of 21 days: 40% win, average win +1.32%, loss -0.65%, trade +0.150%, worst -6.5%
+   2026          above T-bills  -5.19% a year (t  -3.3) | net  -1.59% = funding +3.98 price -1.76 costs −3.80 |  -317 $ a year |  5.6 pairs open, worst day -0.29% |   106 trades of 12 days: 38% win, average win +1.44%, loss -0.91%, trade -0.023%, worst -6.0%
+   closed because: gap reversed 509, contract gone or without data 155, break-even 0, end 2 | gate FAIL
+   three worst pairs: SOLUSDT 2022-11-09…2022-11-17 funding +0.0% price -15.4%; TRBUSDT 2023-09-08…2023-09-15 funding -3.2% price -3.4%; 0GUSDT 2025-10-29…2025-11-03 funding -3.5% price -2.6%
+   three best: TRBUSDT 2023-12-30…2024-06-25 funding +12.3% price +0.9%; TRBUSDT 2023-10-23…2023-12-04 funding +10.3% price +0.2%; LAUSDT 2025-09-30…2025-11-23 funding +10.1% price +0.3%
+
+gap of 7 days, break-even
+   2021-07–2022  above T-bills  +2.19% a year (t  +2.8) | net  +3.52% = funding +6.19 price -0.83 costs −1.85 |   704 $ a year |  6.8 pairs open, worst day -0.56% |   136 trades of 27 days: 49% win, average win +2.16%, loss -0.57%, trade +0.753%, worst -15.7%
+   2023–2026     above T-bills  -2.90% a year (t  -6.3) | net  +1.62% = funding +5.38 price -0.75 costs −3.01 |   324 $ a year |  8.5 pairs open, worst day -0.39% |   535 trades of 21 days: 43% win, average win +1.35%, loss -0.65%, trade +0.221%, worst -7.0%
+   2023–2024     above T-bills  -2.16% a year (t  -4.4) | net  +2.84% = funding +5.00 price -0.24 costs −1.92 |   568 $ a year |  7.3 pairs open, worst day -0.39% |   187 trades of 26 days: 54% win, average win +1.36%, loss -0.55%, trade +0.482%, worst -7.0%
+   2025–2026     above T-bills  -3.86% a year (t  -4.5) | net  +0.03% = funding +5.89 price -1.43 costs −4.43 |     7 $ a year | 10.1 pairs open, worst day -0.28% |   348 trades of 18 days: 38% win, average win +1.35%, loss -0.68%, trade +0.080%, worst -6.5%
+   2021          above T-bills +10.35% a year (t  +6.1) | net +10.39% = funding +12.86 price -0.29 costs −2.18 |  2078 $ a year | 10.1 pairs open, worst day -0.10% |    53 trades of 33 days: 72% win, average win +2.81%, loss -0.38%, trade +1.911%, worst -1.1%
+   2022          above T-bills  -1.92% a year (t  -2.6) | net  +0.06% = funding +2.83 price -1.10 costs −1.68 |    12 $ a year |  5.2 pairs open, worst day -0.56% |    83 trades of 23 days: 34% win, average win +1.26%, loss -0.62%, trade +0.013%, worst -15.7%
+   2023          above T-bills  -4.90% a year (t  -8.2) | net  +0.14% = funding +2.47 price -0.79 costs −1.54 |    28 $ a year |  4.2 pairs open, worst day -0.39% |    70 trades of 18 days: 31% win, average win +1.22%, loss -0.68%, trade -0.081%, worst -7.0%
+   2024          above T-bills  +0.57% a year (t  +0.8) | net  +5.53% = funding +7.52 price +0.31 costs −2.30 |  1105 $ a year | 10.3 pairs open, worst day -0.07% |   117 trades of 30 days: 68% win, average win +1.40%, loss -0.40%, trade +0.819%, worst -1.2%
+   2025          above T-bills  -3.21% a year (t  -3.0) | net  +0.84% = funding +6.94 price -1.32 costs −4.78 |   169 $ a year | 12.5 pairs open, worst day -0.28% |   243 trades of 20 days: 39% win, average win +1.30%, loss -0.62%, trade +0.121%, worst -6.5%
+   2026          above T-bills  -5.09% a year (t  -3.6) | net  -1.48% = funding +3.91 price -1.63 costs −3.76 |  -297 $ a year |  5.5 pairs open, worst day -0.22% |   105 trades of 12 days: 35% win, average win +1.47%, loss -0.82%, trade -0.013%, worst -6.0%
+   closed because: gap reversed 480, contract gone or without data 149, break-even 40, end 2 | gate FAIL
+   three worst pairs: SOLUSDT 2022-11-09…2022-11-17 funding +0.0% price -15.4%; TRBUSDT 2023-09-08…2023-09-15 funding -3.2% price -3.4%; 0GUSDT 2025-10-29…2025-11-03 funding -3.5% price -2.6%
+   three best: TRBUSDT 2023-12-30…2024-06-25 funding +12.3% price +0.9%; TRBUSDT 2023-10-23…2023-12-04 funding +10.3% price +0.2%; LAUSDT 2025-09-30…2025-11-23 funding +10.1% price +0.3%
+
+SUMMARY 2023-01-01–2026-07-14
+   0.065% | gap of 1 day, no break-even    | above T-bills  -8.43% a year (t -13.8) | 23% win, win +0.57%, loss -0.27%, average trade -0.077%
+   0.065% | gap of 1 day, break-even       | above T-bills  -8.66% a year (t -14.8) | 22% win, win +0.56%, loss -0.27%, average trade -0.081%
+   0.065% | gap of 3 days, no break-even   | above T-bills  -3.24% a year (t  -5.9) | 38% win, win +0.78%, loss -0.36%, average trade +0.068%
+   0.065% | gap of 3 days, break-even      | above T-bills  -3.46% a year (t  -6.5) | 36% win, win +0.77%, loss -0.35%, average trade +0.057%
+   0.065% | gap of 7 days, no break-even   | above T-bills  -1.20% a year (t  -2.4) | 48% win, win +1.17%, loss -0.48%, average trade +0.311%
+   0.065% | gap of 7 days, break-even      | above T-bills  -1.34% a year (t  -2.9) | 44% win, win +1.19%, loss -0.43%, average trade +0.292%
+   0.100% | gap of 1 day, no break-even    | above T-bills -10.17% a year (t -16.4) | 21% win, win +0.71%, loss -0.39%, average trade -0.163%
+   0.100% | gap of 1 day, break-even       | above T-bills -10.33% a year (t -17.3) | 20% win, win +0.69%, loss -0.39%, average trade -0.168%
+   0.100% | gap of 3 days, no break-even   | above T-bills  -4.74% a year (t  -8.9) | 33% win, win +1.00%, loss -0.51%, average trade -0.005%
+   0.100% | gap of 3 days, break-even      | above T-bills  -4.94% a year (t  -9.6) | 32% win, win +0.99%, loss -0.49%, average trade -0.020%
+   0.100% | gap of 7 days, no break-even   | above T-bills  -2.80% a year (t  -5.9) | 45% win, win +1.35%, loss -0.68%, average trade +0.239%
+   0.100% | gap of 7 days, break-even      | above T-bills  -2.90% a year (t  -6.3) | 43% win, win +1.35%, loss -0.65%, average trade +0.221%
+
+GATE OF ADDENDUM AM (t ≥ 3.0 and both halves above T-bills, at 0.065%): FAIL FAIL FAIL FAIL FAIL FAIL

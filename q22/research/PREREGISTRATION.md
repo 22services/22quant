@@ -3976,3 +3976,34 @@ He, Manela & Ross (https://arxiv.org/abs/2212.06888): rates of different exchang
 
 **Implementation notes (before the run).** `q22 funding-arb` (`funding_arb_cli.rs`), engine and five tests in `funding_arb.rs`. Closes are the last trades of each exchange at 00:00 UTC; a payment made at 00:00 belongs to the day that ends. A pair is held only while both closes, both rates and at least
 15 of the last 30 daily volumes on Bybit are known; if a figure is missing the next day, the pair is closed at its last known result. The first day in the book is 2021-06-30 (first result 2021-07-01). Gone, reversed and break-even exits are counted.
+
+**Result (run once, 2026-12-27, `results/funding_arb_AM.txt`): all six variants FAIL.** 2023-01-01–2026-07-14, costs 0.26% per round trip:
+
+| Gap averaged over | Break-even | above T-bills a year (t) | net a year = funding + price − costs | trades | win rate | average win / loss | **average trade** |
+|---|---|---|---|---|---|---|---|
+| 1 day | no | −8.43% (−13.8) | −3.91% = 9.27 − 0.53 − 12.66 | 3,454 | 23% | +0.57 / −0.27% | **−0.077%** |
+| 1 day | yes | −8.66% (−14.8) | −4.14% | 3,478 | 22% | +0.56 / −0.27% | **−0.081%** |
+| 3 days | no | −3.24% (−5.9) | +1.28% = 7.86 − 0.87 − 5.71 | 1,562 | 38% | +0.78 / −0.36% | **+0.068%** |
+| 3 days | yes | −3.46% (−6.5) | +1.05% | 1,573 | 36% | +0.77 / −0.35% | **+0.057%** |
+| 7 days | no | −1.20% (−2.4) | **+3.32%** = 6.89 − 0.65 − 2.93 | 804 | 48% | +1.17 / −0.48% | **+0.311%** |
+| 7 days | yes | −1.34% (−2.9) | +3.17% | 816 | 44% | +1.19 / −0.43% | **+0.292%** |
+
+* **It is a real arbitrage, and it pays less than a T-bill.** The 7-day variant earns +3.32% a year before the comparison (t +6.7): **$665 a year on $20,000**, where T-bills paid 4.5%. By year, above T-bills: 2021 (half) **+11.8%**, 2022 −0.6%, 2023 −3.7%, 2024 +1.9%, 2025 −0.6%, 2026 −3.4%
+  (net in 2026: +0.24%, $47 a year).
+* **Break-even makes the average trade worse in 12 of 12 cases** (three windows, two cost levels, 2021-07–2022 and 2023–26): the average loss shrinks (0.48 → 0.43%), the win rate too (48 → 44%), and the average trade goes from +0.311 to +0.292%.
+* **At 0.10% per trade** the 7-day variant is 2.8% a year below T-bills.
+* **It is not free of risk.** Worst pair: SOL, 9–17 November 2022 (FTX), **−15.6%**. At midnight on 10 November SOL stood at $11.70 on Binance and $10.61 on Bybit; both exchanges' own archives show the gap, which lasted about ten hours.
+* Amounts are at most 2× the capital (1.35× on average). Doubling them would double +3.32%, and also the +0.24% of 2026 and the losses above; nothing here measures an exchange that fails or a leg closed by force.
+
+**Checked:** a separate Python program, written from the registration, gives the 12 daily series within 5·10⁻¹⁰, the same trades and averages.
+**Expectation:** right on the gate and on break-even; wrong on the average trade, which I expected below zero (it is above zero with 3 and 7 days, but too small).
+
+**5 whys.**
+1. *Why do all six fail?* The best one collects 6.9% a year, leaves 3.6% in costs and price gaps, and T-bills paid 4.5% for doing nothing.
+2. *Why is the gap so small?* Because it is watched: 11.8% above T-bills in 2021, below them in four of the five years since.
+3. *Why not react faster?* A one-day gap collects more (9.3%) but reverses within days, and trading it costs 12.7%.
+4. *Why does break-even not help?* It closes a pair when the price gap has widened, which is when the pair has most to regain. It turns some large losses into small ones and as many winners into nothing.
+5. *Why can arbitrage not reach the owner's goal, even when it works?* Its profit is a percentage of **money tied up** on two exchanges. A prop account has no money to tie up: it lends a **loss limit**, on one exchange, and forbids the second leg.
+   **Root cause: a prop account pays for carrying a risk well; arbitrage is the art of carrying none.** What suits it is a premium earned for a risk, sized to the loss limit: the funding book, still the only candidate, still unproven.
+
+→ Next: the rule that will judge the funding book on days nobody has seen, written before the first of them is read.
