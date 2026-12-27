@@ -11,6 +11,7 @@ mod backtest;
 mod dashboard;
 mod datafiles;
 mod flow_cli;
+mod forward_cli;
 mod funding_arb_cli;
 mod contract_cli;
 mod crypto_cli;
@@ -384,6 +385,44 @@ enum Cmd {
         #[arg(long, default_value = "marketcap_filled.csv")]
         caps: String,
         #[arg(long, default_value = "results/flow_AK.json")]
+        out: PathBuf,
+    },
+    /// Addendum AN data: every file the frozen funding book needs, to the end of the last month (about ten minutes).
+    FetchForward {
+        #[arg(long, default_value = "data/crypto_new")]
+        out: PathBuf,
+        /// up to yesterday: the current month's funding is rebuilt from the premium index (for `positions`, not for the verdict)
+        #[arg(long)]
+        now: bool,
+    },
+    /// Addendum AN: the frozen funding book judged on days that no test has seen, by the rule registered on 2026-12-27.
+    Forward {
+        #[arg(long, default_value = "data/crypto_new")]
+        data: PathBuf,
+        #[arg(long, default_value = "marketcap_filled.csv")]
+        caps: String,
+        #[arg(long, default_value = "2026-12-01")]
+        from: chrono::NaiveDate,
+        #[arg(long)]
+        to: Option<chrono::NaiveDate>,
+        /// the results of the frozen book, to check that it is still the same
+        #[arg(long, default_value = "results/zone_AJ.json")]
+        frozen: PathBuf,
+        #[arg(long, default_value = "results/forward_AN.json")]
+        out: PathBuf,
+    },
+    /// Addendum AN: what the funding book holds after the last close, for an account of a given size (not proven: see `forward`).
+    Positions {
+        #[arg(long, default_value = "data/crypto_new")]
+        data: PathBuf,
+        #[arg(long, default_value = "marketcap_filled.csv")]
+        caps: String,
+        /// initial balance of the account, in dollars
+        #[arg(long, default_value_t = 100_000.0)]
+        balance: f64,
+        #[arg(long)]
+        day: Option<chrono::NaiveDate>,
+        #[arg(long, default_value = "positions.csv")]
         out: PathBuf,
     },
     /// Addendum AM: funding arbitrage between two exchanges (the same perpetual on Binance and Bybit), with and without break-even.
@@ -2701,11 +2740,19 @@ async fn main() -> Result<()> {
             }
         }
         Cmd::CryptoTrend { data, out } => tokio::task::spawn_blocking(move || trend_cli_aa::run(&data, &out)).await??,
-        Cmd::FetchPerps { out, wide } => if wide { perp_fetch::wide(&out).await? } else { perp_fetch::run(&out).await? },
+        Cmd::FetchPerps { out, wide } => if wide {
+            perp_fetch::wide(&out).await?
+        } else {
+            perp_fetch::run(&out, false).await?;
+            perp_fetch::etfs(&out).await?
+        },
         Cmd::FetchMarketCaps { out, fill } => if fill { perp_fetch::fill_caps(&out).await? } else { perp_fetch::market_caps(&out).await? },
         Cmd::FetchBybit { out } => bybit_fetch::run(&out).await?,
         Cmd::FetchFlow { out } => perp_fetch::flow(&out).await?,
         Cmd::Flow { data, caps, out } => tokio::task::spawn_blocking(move || flow_cli::run(&data, &caps, &out)).await??,
+        Cmd::FetchForward { out, now } => forward_cli::fetch(&out, now).await?,
+        Cmd::Forward { data, caps, from, to, frozen, out } => tokio::task::spawn_blocking(move || forward_cli::run(&data, &caps, from, to, &frozen, &out)).await??,
+        Cmd::Positions { data, caps, balance, day, out } => tokio::task::spawn_blocking(move || forward_cli::positions(&data, &caps, balance, day, &out)).await??,
         Cmd::FundingArb { data, out } => tokio::task::spawn_blocking(move || funding_arb_cli::run(&data, &out)).await??,
         Cmd::Rankings { data, caps, out } => tokio::task::spawn_blocking(move || rankings_cli::run(&data, &caps, &out)).await??,
         Cmd::FetchZone { out } => zone_cli::fetch(&out).await?,

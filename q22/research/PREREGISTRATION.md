@@ -3695,6 +3695,8 @@ in both directions of time.
 
 ## Addendum AJ — the funding book under the whole low-cap clause (written 2026-12-27, before any return of the corrected book was computed; only Bybit's notices had been read, and listings counted)
 
+> **Corrected on 2026-12-27 (Addendum AN): the t values below take the days for independent. The book moves in phases of months; allowing for them, t is about 2.0, not 2.8.**
+
 **The idea that AI's root cause pointed to, refused before any test.** The only unread past is the first 90 days of each contract, and
 there is a documented effect there: the median token loses 30% over holding periods of 1 to 24 months after its first listing
 (Momtaz 2021, *The Pricing and Performance of Cryptocurrency*, https://www.paulmomtaz.com/other-publications/2020-02-23_5-cryptocurrency/).
@@ -4040,3 +4042,48 @@ A rule that adds the new days to the past and asks for t ≥ 3.0 was rejected: i
 **Tool:** `q22 forward`. It first recomputes 2020–26 and shows that the book is still AJ's, then judges the new days. The same function can be run from an older date (`--from`), as an example, not as evidence.
 
 **Expectation stated beforehand:** returns fall by 26 to 58% outside the sample that made them known (McLean & Pontiff 2016, https://doi.org/10.1111/jofi.12365), and this book was chosen after about twenty other tests. I expect a true Sharpe near 0.7: about one chance in four of a proof, one in eight of a death, and otherwise an open question.
+
+### Correction of Addendum AN (2026-12-27, still before any December 2026 rate, signal, position or result of the book was read)
+
+**How the error showed.** Tried as an example from 2023-12-01, the rule above said DEAD on 2024-02-29, just before the book's best years. On the first of each month from 2021-07 to 2025-11, 53 real starts, it says dead 28 times, proven 21 times, open 4 times: dead for all but one start from 2021-11 to 2024-02
+(and all 28), proven for every start from 2024-03 on. A rule whose verdict depends on the month it starts is measuring phases, not the book.
+
+**What was wrong: it takes the days for independent.** My simulation used blocks of 10 days. The book moves in phases of months. Variance of its results over q days ÷ q × variance of a day (1 = independent days; in brackets, what shuffled days reach 5% of the time):
+
+| | 10 days | 30 | 60 | 90 | 180 |
+|---|---|---|---|---|---|
+| 2021-07–2026-11 | 1.10 (1.12) | 1.21 (1.25) | **1.46** (1.38) | **1.73** (1.51) | **2.74** (1.75) |
+| 2023–2026-11 | 1.09 (1.13) | **1.28** (1.27) | **1.66** (1.41) | **2.05** (1.50) | **3.39** (1.81) |
+
+By quarter, % of the balance: 2021 Q3 +5, +10 | 2022 −3, −4, −4, −6 | 2023 +4, −4, −8, −1 | 2024 −17, −2, **+14, +18** | 2025 **+14**, 0, **+9, +4** | 2026 **+20, +16, +2, +11** (two months). A quarter resembles the next (correlation +0.46). **Ten quarters lost 45% in all, then ten won 108%.**
+It is documented for carry: its bad and its good stretches ("drawdowns" and "expansions") last (Koijen, Moskowitz, Pedersen & Vrugt, https://www.nber.org/papers/w19325).
+
+**What it changes, first for Addendum AJ.** Its t of 2.77 to 2.89 (2023–26) took the days for independent. Allowing for the phases (Newey & West, lag of 90 days) it is **2.01 to 2.05**; with whole quarters 1.73 (15 quarters), and 1.57 since 2021 (21 quarters). A useless book of the same shape reaches 2.77 in 2.9% of cases,
+not 0.28%. "Just under the bar" was too kind: **the evidence is about t = 2.** The same holds for every t given for this book since Addendum AD.
+
+**And for the rule.** With phases of 90 days it would call a useless book proven in **17 to 19%** of cases, not 5%.
+
+**The corrected rule.** Same book, same data, same looks (month ends from 2027-02-28 to 2029-11-30), same first event:
+* **PROVEN** if t ≥ **2.75** × (1095/n)^¼ (5.14 on day 90, 4.31 on day 182, 3.62 on day 365, 3.04 on day 731, 2.75 at the end);
+* **DEAD** if t ≤ **−2.0**; otherwise **OPEN**; still open on 2029-11-30: not proven, dropped.
+
+| The book's true Sharpe (phases of 90 days) | proven (median day) | dead |
+|---|---|---|
+| 0 (no edge) | **5%** (821) | 34% |
+| 0.7 | 24% (762) | 19% |
+| 1.0 | 35% (701) | 13% |
+| 1.4 (as measured) | 51% (640) | 8% |
+| 2.0 | 76% (548) | 3% |
+
+Error with phases of 180 days: 6%; with independent days: 0.7%. **Even a book as good as this one looked has one chance in two of being proven in three years.**
+
+**What an evaluation is worth when the phases are kept** ($579, contract of Addendum AA, plug-in values, 2023–26; a separate Python program that gives +$12,044 where Rust gives +$12,058 with the usual blocks of 20 days):
+
+| Blocks | the book | the same book with its average removed | EV above zero in resampled histories |
+|---|---|---|---|
+| 20 days | +$12,044 | +$1,619 | 100% |
+| 90 days | +$14,513 | **+$3,253** | 99% (90% range +$2,184 … +$32,581) |
+| 180 days | +$16,440 | +$3,660 | 100% |
+
+The expected value stays positive, and that says less than it seems: **with long phases, even a book without any edge has a positive expected value on paper**, since the fee caps the loss while a lucky phase is paid several times. The firm's terms (S2.9) exclude strategies that live on this, and no firm can stay in business if
+the model is right for everybody. What counts is the difference between the two columns, and it rests on ten good quarters.

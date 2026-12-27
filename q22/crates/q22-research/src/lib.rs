@@ -16,6 +16,7 @@ pub mod cycle_smt;
 pub mod cycles;
 pub mod edges;
 pub mod factory;
+pub mod forward;
 pub mod funding_arb;
 pub mod leadlag;
 pub mod pair;

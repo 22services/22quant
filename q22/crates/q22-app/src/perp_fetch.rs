@@ -1,7 +1,7 @@
 //! `q22 fetch-perps`: data of Addendum AC. Binance's public archive of USDT perpetuals (daily candles of
 //! every contract, hourly candles and funding of those that enter the universe) and seven ETFs.
 
-use std::collections::{BTreeMap, BTreeSet, HashSet};
+use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet};
 use std::path::Path;
 use std::time::Duration;
 
@@ -102,7 +102,13 @@ fn ms_date(ms: i64) -> NaiveDate {
     chrono::DateTime::from_timestamp_millis(ms).unwrap().date_naive()
 }
 
-pub async fn run(out: &Path) -> Result<()> {
+/// The last day of the daily candles.
+fn end_of(perps: &[premia::Perp]) -> NaiveDate {
+    q22_research::crypto_trend::date(perps[0].c.len() - 1)
+}
+
+/// `now`: also the days since the last monthly file, up to yesterday.
+pub async fn run(out: &Path, now: bool) -> Result<()> {
     let a = Archive(reqwest::Client::builder().user_agent("q22-research/1.0").timeout(Duration::from_secs(60)).build()?);
     let t0 = std::time::Instant::now();
     // 1. every contract, daily
@@ -134,13 +140,32 @@ pub async fn run(out: &Path) -> Result<()> {
         })
         .await?;
     println!("  {} days missing from the monthly files, {filled} found in the daily ones", holes.len());
+    if now {
+        let end = rows.keys().map(|k| k.1).max().context("no candle")?;
+        let live: Vec<String> = rows.keys().filter(|k| k.1 == end).map(|k| k.0.clone()).collect();
+        let days: Vec<NaiveDate> = end.iter_days().skip(1).take_while(|d| *d < chrono::Utc::now().date_naive()).collect();
+        let files = live.iter().flat_map(|s| days.iter().map(|d| (s.clone(), one(s, *d, "1d"))).collect::<Vec<_>>()).collect();
+        let mut count: BTreeMap<NaiveDate, usize> = BTreeMap::new();
+        a.each_found(files, |s, x| {
+            if let Some(Ok(t)) = x.first().map(|t| t.parse::<i64>()) {
+                *count.entry(ms_date(t)).or_default() += 1;
+                rows.insert((s.to_string(), ms_date(t)), format!("{},{},{},{},{}", x[1], x[2], x[3], x[4], x[7]));
+            }
+        })
+        .await?;
+        // a day is published during the next morning: one that nine contracts out of ten do not have yet is left out
+        let whole = days.iter().take_while(|d| count.get(d).is_some_and(|n| 10 * n >= 9 * live.len())).last().copied().unwrap_or(end);
+        rows.retain(|k, _| k.1 <= whole);
+        println!("  {} contracts still trading; days added after {end}: up to {whole}", live.len());
+    }
     let body: String = rows.iter().map(|((s, d), r)| format!("{s},{d},{r}\n")).collect();
     std::fs::write(out.join("perp_daily.csv"), format!("sym,date,open,high,low,close,quote_volume\n{body}"))?;
     println!("✓ {} contracts, {n} files, {} daily candles ({:.0} s)", syms.len(), rows.len(), t0.elapsed().as_secs_f64());
 
     // 2. who enters the universe, and when (the month chosen for and the following one, for positions still held)
     let perps = premia::load(&out.join("perp_daily.csv"), &out.join("binance_daily.csv"))?;
-    let mut need: BTreeSet<(String, String)> = ["BTCUSDT", "ETHUSDT"].iter().flat_map(|s| (2020..=2026).flat_map(move |y| (1..=12).map(move |m| (s.to_string(), format!("{y}-{m:02}"))))).collect();
+    let year = end_of(&perps).year();
+    let mut need: BTreeSet<(String, String)> = ["BTCUSDT", "ETHUSDT"].iter().flat_map(|s| (2020..=year).flat_map(move |y| (1..=12).map(move |m| (s.to_string(), format!("{y}-{m:02}"))))).collect();
     for (t, m) in premia::universe(&perps) {
         let d = q22_research::crypto_trend::date(t + 1);
         for k in 0..2 {
@@ -194,8 +219,11 @@ pub async fn run(out: &Path) -> Result<()> {
     let body: String = fund.iter().map(|((s, d), r)| format!("{s},{d},{r:.8}\n")).collect();
     std::fs::write(out.join("perp_funding.csv"), format!("sym,date,rate\n{body}"))?;
     println!("✓ {n} files, {} contract-days of funding ({:.0} s)", fund.len(), t0.elapsed().as_secs_f64());
+    Ok(())
+}
 
-    // 4. the ETFs behind the firm's gold, silver, oil and index perpetuals
+/// The ETFs behind the firm's gold, silver, oil and index perpetuals (Addendum AC).
+pub async fn etfs(out: &Path) -> Result<()> {
     let http = reqwest::Client::builder().user_agent("Mozilla/5.0").build()?;
     let mut csv = String::from("sym,date,open,high,low,close,adjclose\n");
     for t in premia::ETFS.iter().map(|x| x.0) {
@@ -269,7 +297,9 @@ pub async fn market_caps(out: &Path) -> Result<()> {
     let json = |b: Vec<u8>| -> Result<serde_json::Value> { Ok(serde_json::from_slice(&b)?) };
     let cat = json(a.get(&format!("{api}/catalog-v2/asset-metrics?metrics=CapMrktEstUSD&page_size=10000")).await?)?;
     let ids: Vec<String> = cat["data"].as_array().into_iter().flatten().filter_map(|x| x["asset"].as_str().map(str::to_string)).collect();
-    let bases: BTreeSet<String> = premia::load(&out.join("perp_daily.csv"), &out.join("binance_daily.csv"))?.into_iter().map(|p| p.base).filter(|b| !b.is_empty()).collect();
+    let perps = premia::load(&out.join("perp_daily.csv"), &out.join("binance_daily.csv"))?;
+    let end = end_of(&perps);
+    let bases: BTreeSet<String> = perps.into_iter().map(|p| p.base).filter(|b| !b.is_empty()).collect();
     // asset id → coins it could be, with the number of units in one Binance unit
     let mut who: BTreeMap<String, Vec<(String, f64)>> = BTreeMap::new();
     for b in &bases {
@@ -293,7 +323,7 @@ pub async fn market_caps(out: &Path) -> Result<()> {
         .map(|c| {
             let a = a.clone();
             async move {
-                let mut url = format!("{api}/timeseries/asset-metrics?assets={c}&metrics=CapMrktEstUSD,PriceUSD&frequency=1d&start_time=2019-12-01&end_time=2026-11-30&page_size=10000");
+                let mut url = format!("{api}/timeseries/asset-metrics?assets={c}&metrics=CapMrktEstUSD,PriceUSD&frequency=1d&start_time=2019-12-01&end_time={end}&page_size=10000");
                 let mut v = vec![];
                 loop {
                     let j: serde_json::Value = serde_json::from_slice(&a.get(&url).await?)?;
@@ -357,7 +387,8 @@ pub async fn fill_caps(out: &Path) -> Result<()> {
         m
     };
     let count = |m: &BTreeMap<String, BTreeSet<NaiveDate>>| m.values().map(|v| v.len()).sum::<usize>();
-    let want = holes(&load(&file)?);
+    let perps = load(&file)?;
+    let (want, end) = (holes(&perps), end_of(&perps) + chrono::Duration::days(1));
     println!("  {} coins miss a market cap on {} coin-days", want.len(), count(&want));
     let mut close: std::collections::HashMap<(String, NaiveDate), f64> = Default::default();
     for l in std::fs::read_to_string(out.join("binance_daily.csv"))?.lines().skip(1) {
@@ -453,7 +484,7 @@ pub async fn fill_caps(out: &Path) -> Result<()> {
     println!("✓ CoinCodex: {requests} requests, {} coins matched, {} coin-days, {wrong} rejected by the price check; {} coin-days still unknown", hit.iter().map(|h| &h.0).collect::<BTreeSet<_>>().len(), add.len(), count(&left));
 
     // CoinPaprika: free history of the last 365 days
-    let year = NaiveDate::from_ymd_opt(2025, 12, 29).unwrap();
+    let year = chrono::Utc::now().date_naive() - chrono::Duration::days(363);
     let j: serde_json::Value = serde_json::from_slice(&a.get("https://api.coinpaprika.com/v1/coins").await?)?;
     let mut ids: std::collections::HashMap<String, Vec<String>> = Default::default();
     for x in j.as_array().into_iter().flatten() {
@@ -466,7 +497,7 @@ pub async fn fill_caps(out: &Path) -> Result<()> {
     let got: Vec<(String, f64, serde_json::Value)> = futures::stream::iter(jobs)
         .map(|(b, i, m)| {
             let a = a.clone();
-            async move { (b, m, a.get(&format!("https://api.coinpaprika.com/v1/tickers/{i}/historical?start={year}&end=2026-12-01&interval=1d&limit=1000")).await.ok().and_then(|z| serde_json::from_slice(&z).ok()).unwrap_or_default()) }
+            async move { (b, m, a.get(&format!("https://api.coinpaprika.com/v1/tickers/{i}/historical?start={year}&end={end}&interval=1d&limit=1000")).await.ok().and_then(|z| serde_json::from_slice(&z).ok()).unwrap_or_default()) }
         })
         .buffer_unordered(4)
         .collect()
@@ -497,7 +528,8 @@ pub async fn wide(out: &Path) -> Result<()> {
     let mut perps = premia::load(&out.join("perp_daily.csv"), &out.join("binance_daily.csv"))?;
     premia::load_caps(&out.join("marketcap.csv"), &mut perps)?;
     let (all, new) = premia::allowed_universe(&perps);
-    for y in 2020..=2026 {
+    let last = end_of(&perps).year();
+    for y in 2020..=last {
         let of = |u: &BTreeMap<usize, Vec<usize>>| { let v: Vec<usize> = u.iter().filter(|(t, _)| q22_research::crypto_trend::date(**t).year() == y).map(|x| x.1.len()).collect(); v.iter().sum::<usize>() as f64 / v.len().max(1) as f64 };
         println!("  {y}: {:.0} contracts allowed on average, {:.0} of them new", of(&all), of(&new));
     }
@@ -524,7 +556,7 @@ pub async fn wide(out: &Path) -> Result<()> {
         }
     }
     for s in premia::GOLD {
-        need.extend((2025..=2026).flat_map(|y| (1..=12).map(move |m| (s.to_string(), format!("{y}-{m:02}")))));
+        need.extend((2025..=last).flat_map(|y| (1..=12).map(move |m| (s.to_string(), format!("{y}-{m:02}")))));
     }
     // contract-days that trade, in a needed month, without hours yet
     let missing: Vec<(String, NaiveDate)> = perps
@@ -580,4 +612,78 @@ pub async fn wide(out: &Path) -> Result<()> {
     std::fs::write(out.join("perp_funding_wide.csv"), format!("sym,date,rate\n{body}"))?;
     println!("✓ {n} files, funding of {} more contracts, {} contract-days ({:.0} s)", who.len(), fund.len(), t0.elapsed().as_secs_f64());
     Ok(())
+}
+
+/// A funding payment rebuilt from the premium index of its interval, as Binance computes it (https://www.binance.com/en/support/faq/360033525031
+/// and the notice of 2025-09-18): the average, each moment weighing as much as the time since the last payment, brought towards 0.01% by
+/// 0.05% at most, in proportion to the length of the interval. `x`: (open + close) / 2 of the five-minute candles, in order.
+pub fn rebuilt(x: &[f64], interest: f64) -> f64 {
+    let w = |k: usize| k as f64 + 0.5;
+    let p = x.iter().enumerate().map(|(k, x)| w(k) * x).sum::<f64>() / (0..x.len()).map(w).sum::<f64>();
+    (p + (interest - p).clamp(-0.0005, 0.0005)) * x.len() as f64 / 96.0
+}
+
+/// The funding of the days that Binance's monthly files do not have yet, rebuilt from its daily premium-index files.
+pub async fn funding_now(out: &Path) -> Result<()> {
+    let a = Archive(reqwest::Client::builder().user_agent("q22-research/1.0").timeout(Duration::from_secs(60)).build()?);
+    let t0 = std::time::Instant::now();
+    let perps = premia::load(&out.join("perp_daily.csv"), &out.join("binance_daily.csv"))?;
+    let (known, end) = (published(out)?, end_of(&perps));
+    let (from, to) = (q22_research::crypto_trend::idx(known), q22_research::crypto_trend::idx(end));
+    let who: Vec<&premia::Perp> = perps.iter().filter(|p| (from..=to).any(|t| p.spot[t] && p.age[t] >= 60 && p.qv30[t] >= premia::MIN_VOLUME)).collect();
+    let mut every: HashMap<String, (i64, usize)> = HashMap::new();
+    let files = who.iter().map(|p| (p.sym.clone(), format!("{ROOT}/fundingRate/{0}/{0}-fundingRate-{1}-{2:02}.zip", p.sym, known.year(), known.month()))).collect();
+    a.each_found(files, |s, x| {
+        if let (Some(Ok(t)), Some(Ok(h))) = (x.first().map(|t| t.parse::<i64>()), x.get(1).map(|h| h.parse::<usize>())) {
+            let e = every.entry(s.to_string()).or_insert((t, h));
+            *e = (*e).max((t, h));
+        }
+    })
+    .await?;
+    let days: Vec<NaiveDate> = known.iter_days().skip(1).take_while(|d| *d <= end).collect();
+    let files = who.iter().filter(|p| every.contains_key(&p.sym)).flat_map(|p| days.iter().map(|d| (p.sym.clone(), format!("data/futures/um/daily/premiumIndexKlines/{0}/5m/{0}-5m-{d}.zip", p.sym))).collect::<Vec<_>>()).collect();
+    let mut x: BTreeMap<(String, NaiveDate), BTreeMap<i64, f64>> = BTreeMap::new();
+    let n = a
+        .each_found(files, |s, r| {
+            if let (Some(Ok(t)), Some(Ok(o)), Some(Ok(c))) = (r.first().map(|t| t.parse::<i64>()), r.get(1).map(|v| v.parse::<f64>()), r.get(4).map(|v| v.parse::<f64>())) {
+                x.entry((s.to_string(), ms_date(t))).or_default().insert(t, (o + c) / 2.0);
+            }
+        })
+        .await?;
+    let mut body = String::from("sym,date,rate\n");
+    let mut k = 0;
+    for ((s, d), v) in x.iter().filter(|x| x.1.len() >= 280) {
+        let v: Vec<f64> = v.values().copied().collect();
+        let rate: f64 = v.chunks(12 * every[s].1).map(|c| rebuilt(c, if s == "BNBUSDT" { 0.0 } else { 0.0001 })).sum();
+        body += &format!("{s},{d},{rate:.8}\n");
+        k += 1;
+    }
+    std::fs::write(out.join(NOW), body)?;
+    println!("✓ {} contracts, {n} files, {k} contract-days of funding rebuilt after {known} ({:.0} s)", who.len(), t0.elapsed().as_secs_f64());
+    Ok(())
+}
+
+/// The file of `funding_now`.
+pub const NOW: &str = "perp_funding_now.csv";
+
+/// The last day whose funding Binance has published.
+pub fn published(dir: &Path) -> Result<NaiveDate> {
+    let s = std::fs::read_to_string(dir.join("perp_funding.csv")).context("perp_funding.csv (run `q22 fetch-perps`)")?;
+    s.lines().filter_map(|l| l.strip_prefix("BTCUSDT,")?.split(',').next()?.parse().ok()).max().context("no funding of BTCUSDT")
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_payment_rebuilt() {
+        // eight hours at a premium of 0: the interest alone
+        assert!((rebuilt(&[0.0; 96], 1e-4) - 1e-4).abs() < 1e-15);
+        // a premium of 0.2% leaves 0.15% every eight hours, half of it every four
+        assert!((rebuilt(&[0.002; 96], 1e-4) - 0.0015).abs() < 1e-15 && (rebuilt(&[0.002; 48], 1e-4) - 0.00075).abs() < 1e-15);
+        // the last hours weigh the most: 0 then 0.4% in equal parts average 0.3%
+        let v: Vec<f64> = (0..96).map(|k| if k < 48 { 0.0 } else { 0.004 }).collect();
+        assert!((rebuilt(&v, 1e-4) - 0.0025).abs() < 1e-9);
+    }
 }

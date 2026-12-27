@@ -15,3 +15,5 @@
 /data/databento/
 !/reports/oos_P3_*.json
 /data/crypto/
+/data/crypto_new/
+/positions.csv

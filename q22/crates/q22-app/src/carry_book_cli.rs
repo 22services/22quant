@@ -262,6 +262,11 @@ pub fn load_perps(dir: &Path, caps: &str) -> Result<Vec<Perp>> {
         pm::load_funding(&dir.join(format!("perp_funding{x}.csv")), &mut p)?;
         pm::load_hours(&dir.join(format!("perp_1h{x}.csv")), &mut p)?;
     }
+    // the current month, when it was asked for (`q22 fetch-forward --now`)
+    let now = dir.join(crate::perp_fetch::NOW);
+    if now.exists() {
+        pm::load_funding(&now, &mut p)?;
+    }
     Ok(p)
 }
 

@@ -808,7 +808,7 @@ pub fn simulate_with(world: &World, sleeves: &[&Sleeve], parts: f64, plan: &crat
     let mut q = vec![0.0f64; np + ne];
     let mut live: Vec<usize> = vec![];
     let mut target = vec![0.0f64; np + ne];
-    let (mut out, mut setup, mut stops) = (Vec::with_capacity(to - from + 1), 0.0, 0u32);
+    let (mut out, mut setup, mut stops) = (Vec::with_capacity(to + 1 - from), 0.0, 0u32);
     for t in from - 1..=to {
         let (mut gain, mut fund, mut cost, mut worst, mut drop) = (0.0, 0.0, 0.0, 0.0f64, 0.0f64);
         if t >= from {
