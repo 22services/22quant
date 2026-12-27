@@ -3113,3 +3113,89 @@ two bounds disagree on a gate, the gate counts as failed.
   **5,184 coin-days of 39 coins are still unknown** (TON 685, LINA 681, PHB 544, RONIN 309 …).
 * Every asset with the coin's ticker was tried, and the price check (10%) picked the right one.
 * Both bounds are run in full: unknown = forbidden (base), unknown = allowed. A gate must hold under both.
+
+### Addendum AD — corrected result (2026-12-27), `q22 carry-book` → `results/carry_book_AD.{txt,json}`
+
+**All four gates pass, under both bounds.** It replaces the void run. The owner's own statistical gate (t ≥ 3.0
+in *both* periods) is **not** met.
+
+| Net of costs | 2020-07–2022 | 2023–2026 | 2023–24 | 2025–26 |
+|---|---|---|---|---|
+| NEW, unknown caps forbidden: Sharpe (t) | +0.69 (0.9) | **+1.38 (2.7)** | +1.02 (1.5) | +1.74 (2.4) |
+| NEW, unknown caps allowed | +0.75 (1.0) | +1.38 (2.7) | +1.03 | +1.74 |
+| ALL, unknown caps forbidden | +1.28 (2.0) | **+1.69 (3.3)** | +1.01 (1.4) | +2.38 (3.3) |
+| ALL, unknown caps allowed | +1.33 (2.1) | +1.62 (3.2) | +0.95 (1.3) | +2.29 (3.2) |
+
+* **Gate 1, skill on coins no test had used:** NEW beats 100% of 1,000 random books in 2023–26, after and before
+  costs, and 97.5% / 99.8% of them in the two halves. Its correlation with AC's 50 coins is +0.09.
+* **Year by year, ALL, net:** 2020 +35.7% (half year, annualised), 2021 +34.4%, **2022 −3.1%, 2023 +3.8%**,
+  2024 +24.4%, 2025 +41.4%, 2026 +26.0%. Two weak years in a row.
+* **Gate 2, the account** (ALL, one evaluation at $579): real history +$22,501; bootstrap 2023–24 +$7,169, 2025–26
+  +$32,691, after 2023-08 +$22,764. Bootstrap 2023–26: funded 82%, paid 77%; median 183 days to funded, 224 to
+  the first payout.
+* **Gate 3, prudence:** costs doubled +$7,625; trailing floor +$12,771; daily limit from the high +$16,387; all
+  three +$5,438; a single payout ever +$1,668.
+* **Gate 4:** bias-corrected EV +$16,935 against +$934 for books with no edge.
+* **Where it comes from, 2023–26:** funding +17.4% a year, price about +14.7%, costs −8.2%.
+* **If the firm does not credit funding, the edge is gone:** 50% credited +$6,228; **0% credited +$1,209, about
+  what a book with no edge gets.**
+
+**Fragility:** one day late +1.47 (NEW +1.30); without its ten best coins +0.86 and EV +$6,482; worst open loss of
+a day −3.17% of the balance against a limit of 5%; worst single coin −2.32% (WAVES, +57% in a day). Market caps
+ignored: +0.95, EV +$5,491.
+
+**Checks.** A separate Python program finds the same daily results to 5·10⁻⁸, both bounds, same stop days. 150
+random contract-months of the original files (4,403 days of funding, 4,548 daily candles, 86,256 hours) match the
+data without a difference. On 202 coin-days that have both sources, CoinCodex and Coin Metrics agree (median ratio
+1.00) and put 3% of them on different sides of $100M.
+
+**Against my expectation:** I had written "NEW about 0.5, ALL around 0.8". Both are twice that. A result better
+than expected deserves more suspicion, not less.
+
+**The contract's trading days (S1.A4):** a day counts only if a trade worth ≥ 5% of the balance is closed after a
+move of ≥ 1%. The book's positions are about 1.7% each, so **it never makes one by itself**: four separate trades
+of 5% are needed in each phase. The simulator already charges their costs; their own result (about ±0.1% of the
+balance each) is left out.
+
+**5 whys — why is this not yet a reason to pay the fee?**
+1. *Why not?* The test uses Binance's contracts; the account trades on Bybit.
+2. *Why does it matter?* Most of the gain is funding, and each exchange sets its own.
+3. *Why is Bybit's funding not in the test?* Its API refuses this location, and I stopped there.
+4. *Why stop there?* I had taken the API for the only source.
+5. *Root cause:* **a source I had not looked for.** Bybit openly publishes an archive of the days on which each
+   contract traded, dead ones included, and Tardis.dev serves the first day of every month free of charge.
+→ Addendum AE.
+
+## Addendum AE — the same book on Bybit, where the account trades (written 2026-12-27, before any Bybit funding rate, price or contract calendar was read; only the names of the folders and the sizes of 14 files had been seen)
+
+**Question.** Does book ALL of Addendum AD earn on Bybit what it earns on Binance?
+
+**Data.**
+* *Calendar:* https://public.bybit.com/trading/, one file per contract and day. It says which contracts existed on
+  which day. Names are matched to Binance's (1000X, X1000, renamed tickers) and accepted only if the price agrees
+  within 3% on the sample days.
+* *Sample:* Tardis.dev's free files (`derivative_ticker`), the first day of each month from 2023-01 to 2026-11:
+  47 days fixed by the calendar, not by me. For every position ALL held that day: Bybit's funding between
+  00:00 and 24:00 UTC (the last rate shown before each payment) and the price at both ends.
+
+**Part 1, coverage:** share of ALL's positions, by weight, with a Bybit contract trading that day, 2023–26.
+
+**Part 2, income:** on the 47 days and the positions that exist on both, R = funding earned at Bybit's rates /
+funding earned at Binance's, for the same positions. Its 5% lower bound comes from resampling the 47 days 10,000
+times. Also: the difference in the book's price result between the two exchanges.
+
+**Part 3, the account again:** AD's rule, only on coins with a Bybit contract that traded on each of the last
+seven days and the next one (delistings are announced). The signal is still Binance's funding, which anyone can
+read. Funding received is multiplied by min(1, lower bound of R); funding owed is paid in full.
+
+**Gates.**
+1. Coverage ≥ 90%.
+2. Lower bound of R ≥ 0.75.
+3. The price result on Bybit is not significantly worse (t of the daily difference > −2).
+4. The four gates of AD hold again in part 3, under both market-cap bounds.
+
+**If all hold,** the goal is met on history on the exchange the account really uses. One thing then remains that no
+data can settle: whether the firm credits funding to a demo account.
+
+**Expectation stated beforehand:** coverage 85–95%, so gate 1 is uncertain; R between 0.8 and 1.0, because traders
+who arbitrage funding keep the exchanges close; no difference in price.
