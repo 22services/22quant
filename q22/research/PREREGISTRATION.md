@@ -4318,3 +4318,29 @@ same). Selling gold against gold to reach the target without risk is what this s
    **Root cause: arbitrage pays for being cheap and fast; we are neither. A prop account pays for carrying a risk.**
 
 **The search for arbitrage ends here**: across exchanges (Y), spot against perpetual (Z), funding across exchanges (AM), pairs of coins (AQ), the same thing twice (AR). Break-even made the average trade worse in 12 cases out of 12 in AM and 4 out of 4 here; in AQ it moved it by hundredths of a percent, up in 2023–26 and down in 2021–22. No rule passed its gate thanks to it.
+
+## Addendum AS — the oldest premium: US shares, held at constant risk in the account that lets them be held, alone and next to the funding book (written 2026-12-27, before any return, funding rate of a share contract on Bybit, or value of an evaluation was computed for it)
+
+**Why.** AR's root cause: a prop account pays for carrying a risk. The best documented payment for a risk is that of shares, and this file never offered it to a prop account, because Lucid and Topstep want everything closed each evening (Addendum K: "the ETF legs … need a personal account").
+**HyroTrader does not:** overnight and weekend positions are allowed, and SPY, QQQ, gold, silver and oil are on its list as USDT perpetuals ("SPY for the S&P 500 … plus more than 60 other ETFs"). AC tested them with a trend rule, long and short. Never simply held.
+
+**Documented.** Harvey, Hoyle, Korgaonkar, Rattray, Sargaison & Van Hemert 2018 (https://people.duke.edu/~charvey/Research/Published_Papers/P135_The_impact_of.pdf): US shares since 1926, Sharpe 0.40 held as they are, **0.48 to 0.51 at constant risk**. Moreira & Muir 2017 (JF) say the same. Stocks against bills over 125 years and many countries:
+UBS Global Investment Returns Yearbook (https://www.jbs.cam.ac.uk/2025/report-stocks-have-far-outperformed-over-the-past-125-years/).
+**Gold is left out:** its long-run real return is close to zero and lower after a high real price (Erb & Harvey 2013, https://www.nber.org/papers/w18706). It is no documented premium, and I know that it rose a lot in 2023–26. **Bonds are left out:** TLTUSDT trades 0.09 M$ a day on Bybit. SPYUSDT trades 7.6 M$ on a weekday (median of 90 days; 21 M$ in December), QQQUSDT 25 M$.
+
+**The book SHARES.** Always long the US market. Position = wanted risk ÷ RiskMetrics volatility (λ 0.94), at most 1.9× the balance; traded when it is 20% away from its target; out for the day at −3%; 0.75% of risk a day; 0.10% per trade (0.20% on a stop). The settings of AJ, nothing chosen here.
+**What a long pays:** the T-bill rate **+ 1% a year** (AC's rule; the return used counts dividends, because a fair funding rate is the bill rate minus the dividend).
+
+**Data.** Return of the whole US market above bills, daily, 1926-07-01 to 2026-10-30 (Kenneth French's library). Lows and highs of the day: S&P 500 since 1962 (Yahoo); before, only the close is known. With the funding book: SPY's own prices, 2021-07 to 2026-11, in the same simulation (AC's engine), Bybit's prices and funding, AJ's four runs. BOTH = half of the variance each (AC, AH, AK).
+
+**Gates.**
+1. **The premium, after the contract's costs:** t ≥ 3.0 over the hundred years, phases allowed for (Newey–West, 90 days).
+2. **The account:** an evaluation ($579, contract of AA, blocks of 90 days) is worth more than its fee, and more than with the same book without its average, over the hundred years **and in at least 8 of the 10 decades** (1927–36 … 2017–26).
+3. **Together:** in the four runs the t of BOTH, phases allowed for, is above the funding book's over 2021-07 to 2026-11, above 3.0 in 2023–26, and BOTH does not lose in 2021-07–2022.
+
+**1 and 2 pass:** SHARES is the first source in this file with that much evidence behind it. **3 passes as well:** BOTH becomes a second frozen candidate, judged on new days by AN's rule, with its own clock. **3 fails on the 3.0 only:** BOTH is followed without replacing the funding book. **1 or 2 fails:** dropped.
+
+**Reported without a gate:** what SPYUSDT and QQQUSDT longs really paid (Binance to November 2026, Bybit to mid-July 2026), against the rule above, and how well the contract follows the ETF; financing at +3% and +5%; every decade; 1987-10-19 and the other worst days; the same without constant risk (1× the market); one payout only; QQQ instead of SPY in BOTH; gold added.
+
+**Expectation stated beforehand.** Everybody knows that US shares rose, so gate 1 is no discovery: Sharpe 0.40 to 0.45 after costs, t about 4. Gate 2 is the question: about +$1,500 to +$2,000 against about +$900 without an average, 8 decades of 10 uncertain (1929–32, the 1970s). Gate 3: t higher in the four runs, but below 3.0 in 2023–26 or a loss in 2022, when shares and the funding book fell together.
+This is the 36th test on the crypto days (gate 3 only).
