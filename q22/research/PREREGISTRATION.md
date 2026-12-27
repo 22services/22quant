@@ -3530,3 +3530,42 @@ with AF 0 to 0.3; BOTH +1.4 to +1.9. Gate 1 likely, gate 3 less than even odds b
 * The account report of AD to AH is one function (`Data::evaluate`), which now also prints the bootstrap of the whole
   history of a book. That line is reported, it is no gate.
 * Reported without a gate: everything one day late; the supply known only 30 days late; ISSUE without its ten best coins.
+
+### Addendum AH — result (2026-12-27), `q22 issuance` → `results/issuance_AH.{txt,json}`
+
+**Gates 1, 3 and 4 fail, gate 2 passes. By the registered rule: new supply is not a source here, and it is dropped.** I had
+written that gate 1 was likely; it was not even close in the first run.
+
+| Run | ISSUE alone, net Sharpe 2023–26 (t); 2023–24, 2025–26 | Better than … of 1,000 random books | AF alone → BOTH, net Sharpe (t) | EV of BOTH, bias-corrected (no edge) |
+|---|---|---|---|---|
+| Bybit 1 | +0.29 (0.6); **−0.35**, +0.96 | **77%** (before costs 71%) | +1.38 (2.73) → **+1.28** (2.53) | +$11,108 (+$1,300) |
+| Bybit 2 | +0.69 (1.3); +0.11, +1.52 | **92%** (90%) | +1.51 (2.84) → **+1.49** (2.81) | +$12,882 (+$2,061) |
+| Binance | **−0.18** (−0.4); −1.11, +0.76 | **44%** (42%) | +2.30 (4.55) → **+1.45** (2.86) | +$11,201 (+$2,162) |
+
+ISSUE by year, first Bybit run, net % of the balance: 2022 +22, 2023 **−21**, 2024 +10, 2025 +21, 2026 +7. After 2024-06-01, once
+the "low float" warning was public: +0.89 (t 1.4), +1.48 (t 2.2), Binance +0.47 (t 0.7). Correlation with the funding book:
++0.09 to +0.15. Without its ten best coins: −0.43, +0.21, −0.57. Account, BOTH, first run: whole history from 2021-08-31 EV
++$7,608; 2023 alone −$545.
+
+**A tempting number, and why it is not used.** With the supply known only 30 days *late*, ISSUE does better (+0.75 and +1.06)
+and BOTH reaches t 3.3 and 3.5, above the owner's bar. This line was registered as reported, not as a gate. A signal that
+improves by 0.4 when it gets a month older shows how large its noise is, not a better signal; choosing it now would be
+choosing the winner after the race.
+
+**Checks.** The separate Python program (signal rebuilt from the two raw files) agrees to 5·10⁻⁸ in the three runs, same stops.
+The AF line inside this report reproduces AF's own Sharpes in the three runs.
+
+**5 whys**
+1. *Why is the pair no better than AF alone?* New supply adds less return than it takes away by halving AF's share.
+2. *Why does it earn so little?* Its sign changes from year to year, and ten coins of 2023–26 make all of it.
+3. *Why does it depend on so few coins and years?* The signal moves once a year and only 22 to 83 coins can be ranked: the same
+   names stay for months. Five years of it are about five looks at the question; the stock papers have thousands of companies
+   over decades.
+4. *Is it at least a hidden, known bet?* In part: "long Bitcoin, short the average coin" explains 31% and 38% of its daily
+   variation in 2023–26 (52% and 56% in 2025). It is not simply "old against young": rank correlation with age −0.29, with market cap
+   0.00. For AF the same regression explains 5% and 7% only: the market is **not** what keeps AF's t below 3, and hedging it
+   would not help.
+5. *Root cause:* **AG and AH are the two ends of one trade-off.** A fast signal pays its profit away in costs; a slow one gives too
+   few independent bets to be told from luck. With the coins this contract allows, another ranking of the same coins cannot
+   escape it. What can still change is the *price of a bet*: every result since AD charges 0.10% per trade, a market order.
+→ Measure what the same trades cost when they are done patiently, on Bybit's own trades. Addendum AI.

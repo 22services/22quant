@@ -25,6 +25,11 @@ NEW (coins no test has used), from 2021-03-03 — stopped on 12 days of 2099
    2026              net  +12.4%  daily volatility 0.82%  Sharpe +0.80  t +0.76  (before costs +1.15)  max drawdown 13.0%  worst open  -4.2% | positions  95%, funding -23.0%, costs  5.3%
    whole history     Sharpe +1.16, t +2.77; average 60 positions, largest sum 1.96×
    raw book (50% long, 50% short), % a year: 2021 funding +9.4 price +5.5 costs −5.1; 2022 funding +10.4 price +3.5 costs −4.7; 2023 funding +5.2 price -2.9 costs −5.6; 2024 funding +6.7 price +26.7 costs −5.1; 2025 funding +17.6 price +22.8 costs −4.8; 2026 funding +21.2 price -9.5 costs −4.7; 
+   where it comes from, 2020-07–2022      funding  +9.4% a year − costs  5.9% = left of the payment  +3.5% (t +5.7); price moves  +6.8% (t +0.6)
+   where it comes from, 2023–2026         funding +16.3% a year − costs  8.1% = left of the payment  +8.2% (t +11.9); price moves +12.0% (t +1.6)
+   where it comes from, 2023–2024         funding  +9.8% a year − costs  9.6% = left of the payment  +0.2% (t +0.3); price moves +14.4% (t +1.5)
+   where it comes from, 2025–2026         funding +23.1% a year − costs  6.5% = left of the payment +16.6% (t +14.0); price moves  +9.4% (t +0.9)
+   where it comes from, after 2023-08-01  funding +18.0% a year − costs  7.7% = left of the payment +10.3% (t +13.4); price moves +14.0% (t +1.8)
    against 1000 random books, 2020-07–2022      after costs +0.69, better than  92.3% (mean -0.27, 95%: +0.82) | before costs +1.09, better than  91.5% (mean +0.18, 95%: +1.28)
    against 1000 random books, 2023–2026         after costs +1.38, better than 100.0% (mean -0.43, 95%: +0.36) | before costs +1.95, better than 100.0% (mean +0.20, 95%: +0.99)
    against 1000 random books, 2023–2024         after costs +1.02, better than  97.5% (mean -0.36, 95%: +0.83) | before costs +1.71, better than  97.0% (mean +0.37, 95%: +1.56)
@@ -46,6 +51,11 @@ ALL (every allowed coin), from 2020-07-01 — stopped on 9 days of 2344
    2026              net  +26.0%  daily volatility 0.76%  Sharpe +1.78  t +1.70  (before costs +2.26)  max drawdown  6.8%  worst open  -2.8% | positions 145%, funding -24.4%, costs  6.9%
    whole history     Sharpe +1.52, t +3.85; average 91 positions, largest sum 1.98×
    raw book (50% long, 50% short), % a year: 2020 funding +17.8 price +24.2 costs −4.5; 2021 funding +14.8 price +40.4 costs −4.4; 2022 funding +11.4 price -7.3 costs −4.2; 2023 funding +6.6 price -1.6 costs −4.7; 2024 funding +6.4 price +20.8 costs −4.8; 2025 funding +14.7 price +14.5 costs −4.5; 2026 funding +16.1 price +4.8 costs −4.4; 
+   where it comes from, 2020-07–2022      funding +13.9% a year − costs  6.2% = left of the payment  +7.7% (t +12.4); price moves +12.0% (t +1.3)
+   where it comes from, 2023–2026         funding +17.4% a year − costs  8.2% = left of the payment  +9.3% (t +16.2); price moves +14.6% (t +2.1)
+   where it comes from, 2023–2024         funding +11.1% a year − costs  8.8% = left of the payment  +2.2% (t +4.3); price moves +11.8% (t +1.2)
+   where it comes from, 2025–2026         funding +24.0% a year − costs  7.4% = left of the payment +16.6% (t +17.3); price moves +17.5% (t +1.7)
+   where it comes from, after 2023-08-01  funding +18.8% a year − costs  8.0% = left of the payment +10.8% (t +17.0); price moves +17.1% (t +2.2)
    against 1000 random books, 2020-07–2022      after costs +1.28, better than  98.7% (mean -0.10, 95%: +0.87) | before costs +1.70, better than  98.5% (mean +0.36, 95%: +1.33)
    against 1000 random books, 2023–2026         after costs +1.69, better than 100.0% (mean -0.24, 95%: +0.60) | before costs +2.27, better than 100.0% (mean +0.44, 95%: +1.27)
    against 1000 random books, 2023–2024         after costs +1.01, better than  97.8% (mean -0.27, 95%: +0.73) | before costs +1.65, better than  97.1% (mean +0.45, 95%: +1.45)
@@ -61,6 +71,7 @@ THE ACCOUNT, book ALL, HyroTrader Two-Step $100K, 579 $
    (b) bootstrap, 2023–2024                                 funded  58%  paid  51%  (3.1 payouts)  received   7748 $  EV  +7169 $ | median days: funded 202, first payout 248
    (b) bootstrap, 2025–2026                                 funded  97%  paid  96%  (13.3 payouts)  received  33270 $  EV +32691 $ | median days: funded 160, first payout 197
    (b) bootstrap, after 2023-08-01                          funded  90%  paid  88%  (9.5 payouts)  received  23343 $  EV +22764 $ | median days: funded 180, first payout 219
+       bootstrap of the whole history, from 2020-07-01      funded  75%  paid  69%  (5.5 payouts)  received  13932 $  EV +13353 $ | median days: funded 182, first payout 221
        bootstrap of 2023 alone                              funded  36%  paid  28%  (1.2 payouts)  received   2603 $  EV  +2024 $ | median days: funded 219, first payout 267
        bootstrap of 2024 alone                              funded  87%  paid  84%  (7.8 payouts)  received  19022 $  EV +18443 $ | median days: funded 207, first payout 251
        bootstrap of 2025 alone                              funded  99%  paid  98%  (15.9 payouts)  received  41781 $  EV +41202 $ | median days: funded 142, first payout 177
@@ -114,6 +125,11 @@ NEW (coins no test has used), from 2021-03-03 — stopped on 12 days of 2099
    2026              net  +14.4%  daily volatility 0.81%  Sharpe +0.93  t +0.89  (before costs +1.29)  max drawdown 12.4%  worst open  -3.7% | positions  95%, funding -22.8%, costs  5.4%
    whole history     Sharpe +1.17, t +2.82; average 61 positions, largest sum 1.97×
    raw book (50% long, 50% short), % a year: 2021 funding +9.2 price +6.7 costs −5.2; 2022 funding +10.5 price +3.7 costs −4.7; 2023 funding +5.2 price -2.7 costs −5.6; 2024 funding +6.7 price +27.1 costs −5.1; 2025 funding +18.3 price +20.9 costs −4.8; 2026 funding +21.1 price -5.5 costs −4.7; 
+   where it comes from, 2020-07–2022      funding  +9.5% a year − costs  6.0% = left of the payment  +3.5% (t +5.8); price moves  +7.7% (t +0.7)
+   where it comes from, 2023–2026         funding +16.5% a year − costs  8.1% = left of the payment  +8.4% (t +12.0); price moves +11.8% (t +1.6)
+   where it comes from, 2023–2024         funding  +9.8% a year − costs  9.6% = left of the payment  +0.2% (t +0.3); price moves +14.5% (t +1.5)
+   where it comes from, 2025–2026         funding +23.5% a year − costs  6.5% = left of the payment +17.0% (t +14.1); price moves  +9.0% (t +0.8)
+   where it comes from, after 2023-08-01  funding +18.3% a year − costs  7.7% = left of the payment +10.6% (t +13.5); price moves +14.3% (t +1.8)
    against 1000 random books, 2020-07–2022      after costs +0.75, better than  92.7% (mean -0.30, 95%: +0.86) | before costs +1.16, better than  92.0% (mean +0.16, 95%: +1.32)
    against 1000 random books, 2023–2026         after costs +1.38, better than 100.0% (mean -0.43, 95%: +0.43) | before costs +1.95, better than 100.0% (mean +0.21, 95%: +1.07)
    against 1000 random books, 2023–2024         after costs +1.03, better than  98.0% (mean -0.38, 95%: +0.76) | before costs +1.71, better than  97.9% (mean +0.36, 95%: +1.51)
@@ -135,6 +151,11 @@ ALL (every allowed coin), from 2020-07-01 — stopped on 12 days of 2344
    2026              net  +30.5%  daily volatility 0.77%  Sharpe +2.08  t +1.99  (before costs +2.55)  max drawdown  5.5%  worst open  -2.8% | positions 145%, funding -24.3%, costs  7.0%
    whole history     Sharpe +1.50, t +3.80; average 92 positions, largest sum 1.98×
    raw book (50% long, 50% short), % a year: 2020 funding +17.8 price +24.2 costs −4.5; 2021 funding +14.7 price +40.7 costs −4.4; 2022 funding +11.4 price -6.5 costs −4.2; 2023 funding +6.5 price -2.1 costs −4.7; 2024 funding +6.5 price +21.0 costs −4.8; 2025 funding +15.2 price +14.5 costs −4.5; 2026 funding +16.0 price +6.7 costs −4.4; 
+   where it comes from, 2020-07–2022      funding +13.9% a year − costs  6.4% = left of the payment  +7.5% (t +11.5); price moves +13.1% (t +1.4)
+   where it comes from, 2023–2026         funding +17.5% a year − costs  8.4% = left of the payment  +9.1% (t +15.0); price moves +14.0% (t +2.0)
+   where it comes from, 2023–2024         funding +11.0% a year − costs  8.8% = left of the payment  +2.2% (t +4.2); price moves +11.0% (t +1.1)
+   where it comes from, 2025–2026         funding +24.3% a year − costs  8.0% = left of the payment +16.3% (t +15.6); price moves +17.2% (t +1.6)
+   where it comes from, after 2023-08-01  funding +18.9% a year − costs  8.3% = left of the payment +10.6% (t +15.7); price moves +16.4% (t +2.1)
    against 1000 random books, 2020-07–2022      after costs +1.33, better than  99.3% (mean -0.13, 95%: +0.88) | before costs +1.77, better than  99.1% (mean +0.33, 95%: +1.35)
    against 1000 random books, 2023–2026         after costs +1.62, better than 100.0% (mean -0.26, 95%: +0.60) | before costs +2.22, better than 100.0% (mean +0.41, 95%: +1.27)
    against 1000 random books, 2023–2024         after costs +0.95, better than  97.6% (mean -0.31, 95%: +0.77) | before costs +1.59, better than  97.1% (mean +0.41, 95%: +1.49)
@@ -150,6 +171,7 @@ THE ACCOUNT, book ALL, HyroTrader Two-Step $100K, 579 $
    (b) bootstrap, 2023–2024                                 funded  58%  paid  51%  (3.1 payouts)  received   7509 $  EV  +6930 $ | median days: funded 217, first payout 263
    (b) bootstrap, 2025–2026                                 funded  97%  paid  96%  (12.7 payouts)  received  32268 $  EV +31689 $ | median days: funded 158, first payout 199
    (b) bootstrap, after 2023-08-01                          funded  90%  paid  87%  (9.2 payouts)  received  22481 $  EV +21902 $ | median days: funded 186, first payout 227
+       bootstrap of the whole history, from 2020-07-01      funded  76%  paid  69%  (5.6 payouts)  received  14113 $  EV +13534 $ | median days: funded 186, first payout 224
        bootstrap of 2023 alone                              funded  34%  paid  26%  (1.0 payouts)  received   2240 $  EV  +1661 $ | median days: funded 235, first payout 287
        bootstrap of 2024 alone                              funded  87%  paid  84%  (7.5 payouts)  received  18294 $  EV +17715 $ | median days: funded 214, first payout 259
        bootstrap of 2025 alone                              funded  96%  paid  94%  (12.6 payouts)  received  33414 $  EV +32835 $ | median days: funded 152, first payout 191
