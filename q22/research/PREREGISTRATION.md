@@ -3569,3 +3569,58 @@ The AF line inside this report reproduces AF's own Sharpes in the three runs.
    few independent bets to be told from luck. With the coins this contract allows, another ranking of the same coins cannot
    escape it. What can still change is the *price of a bet*: every result since AD charges 0.10% per trade, a market order.
 → Measure what the same trades cost when they are done patiently, on Bybit's own trades. Addendum AI.
+
+## Addendum AI — what the funding book's trades really cost, patiently (written 2026-12-27, before any fill or cost was computed; only the format of three Bybit trade files and the number and size of the book's trades had been seen)
+
+**Why.** AH's root cause: another ranking of the same coins cannot escape the trade-off between costs and proof. The price of a
+trade can still be wrong. Every result since AD charges **0.10%** of the traded amount: Bybit's taker fee (0.055%) plus 0.045%
+that I assumed for the spread and slippage. It was meant to be prudent; it was never measured.
+
+**What is documented, for and against.**
+* For: Frazzini, Israel & Moskowitz (2018), *Trading Costs* (https://papers.ssrn.com/abstract=3229719): 1.7 trillion dollars of
+  real trades by one manager cost about a tenth of what earlier studies assumed, because the orders wait and provide
+  liquidity.
+* **Against:** Albers, Cucuringu, Howison & Shestopaloff (2025), *The Market Maker's Dilemma* (https://arxiv.org/abs/2502.18625):
+  232,897 real waiting orders on Binance's Bitcoin perpetual. The easier an order is filled, the worse the price moves
+  afterwards. Part of the fee saved comes back as a loss.
+* Bybit's fees for a waiting order and a market order: 0.020% and 0.055% (HyroTrader's own page gives the same).
+
+**Data.** Bybit's public record of every trade (https://public.bybit.com/trading/): time, price, size, and who was the
+impatient side. Files start at 00:00 UTC, which is when the book trades.
+
+**Sample.** The trades of AF's book, ALL, first Bybit run (53,200 trades since 2021-07; median $400–$950 on a $100K account, 95%
+below $2,500, so they move no price). Drawn at random in proportion to their size, with a fixed seed: **4,000 from 2023-01-01 to
+2026-11-29, and 2,000 from 2021-07-01 to 2022-12-31.** Trades on days when Bybit's close is not in the upload cannot be measured:
+they are counted and left out. Closing trades of the 3% stop are not in the sample: they keep their 0.20%.
+
+**Two ways to trade, fixed now, no other will be tried.** Both start at 00:01:00 UTC (one minute to compute and send). Cost =
+(price obtained ÷ the 00:00 close that the backtest uses − 1), signed, plus the fee. Whatever the price does while the order
+waits is therefore counted.
+* **MARKET**: the price of the first trade made by an impatient trader on our side after 00:01:00, fee 0.055%.
+* **PATIENT**: a waiting order at the best price on our side (deduced from the last trade: its price if the seller was impatient
+  and we buy, one tick below if the buyer was). Every minute it moves towards the market if the market has gone, never away. The new
+  price counts one second later. **It is filled only when somebody trades at a strictly worse price than ours**, which cannot
+  happen in a real order book before ours is filled. Fee 0.020%. Not filled at 01:01:00: a market order, fee 0.055%.
+* Nobody trades on our side within five minutes: the last price plus 0.05%, and the fee.
+
+**What the book is then charged:** the *upper end of the 95% interval* of the PATIENT cost, one figure for each of the two
+periods (errors grouped by day).
+
+**Gates.**
+1. **Patience pays**: in 2023–26 PATIENT costs less than MARKET, t ≥ 3 (same trades, grouped by day), and the figure charged is
+   below 0.10% in both periods.
+2. **The owner's bar**: with these costs, AF's book ALL has net t ≥ 3.0 in 2023–26 **and** net above zero in 2021-07–2022, in all four
+   Bybit runs.
+3. **The account**: the gates AF already passes (skill on the coins of NEW, expected value, prudence) still pass, in all four runs.
+
+**If all three hold:** the bar is met on past data, on the exchange, coins, prices, funding, rules and trading costs of the account.
+**If 1 fails:** 0.10% was right and nothing changes. **If only 2 fails:** better, still not proven, and the past cannot say more:
+the only honest judge left is new data.
+
+**What this cannot prove.** It is the same history as AF: a lower cost raises t without a single new observation. It is at least
+the eighteenth crypto test. How the firm's demo engine fills a waiting order is unknown; the rule above is the strictest one
+the real order book allows.
+
+**Expectation stated beforehand:** MARKET 0.08%, PATIENT 0.05% (0.02% of fee and 0.03% of bad luck in being filled), charged
+0.065%. AF's costs from 8.2% to about 5.3% a year, t from 2.73 to about 3.1 in the first run, 2021–22 slightly above zero. Gate 1
+likely, gate 2 about even odds.
