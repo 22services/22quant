@@ -30,7 +30,7 @@ fn ranks(a: &[f64], b: &[f64]) -> f64 {
     c / v
 }
 
-pub fn run(dir: &Path, caps: &str, out: &Path) -> Result<()> {
+pub fn run(dir: &Path, caps: &str, by_risk: bool, out: &Path) -> Result<()> {
     let z = d(2026, 11, 30);
     // the upload's funding stops between 14 and 16 July 2026: the bound that forbids its holes ends there
     let z_known = d(2026, 7, 14);
@@ -48,9 +48,15 @@ pub fn run(dir: &Path, caps: &str, out: &Path) -> Result<()> {
     let twins: Vec<Twin> = pm::load_twins(&dir.join("bybit_daily.csv"), &perps)?;
     let coins = ct::load(&dir.join("binance_daily.csv"), d(2026, 12, 26))?;
     let n = perps[0].c.len();
-    let world = |p: Vec<Perp>| World::new(p, &["BTC", "ETH"].map(|b| coins.iter().find(|c| c.base == b).unwrap()), vec![], vec![0.0; n]);
+    let world = |p: Vec<Perp>| {
+        let w = World::new(p, &["BTC", "ETH"].map(|b| coins.iter().find(|c| c.base == b).unwrap()), vec![], vec![0.0; n]);
+        if by_risk { w.by_risk() } else { w }
+    };
     let mut o = String::new();
     let mut js = serde_json::Map::new();
+    if by_risk {
+        writeln!(o, "Addendum AF — weights in inverse proportion to volatility")?;
+    }
     writeln!(o, "Addendum AE — the carry book on Bybit, σ* {:.2}% a day, costs {:.0} bp, market caps from {caps}", 100.0 * RISK.sigma, 1e4 * RISK.cost)?;
 
     // AD's own positions, valued on both exchanges

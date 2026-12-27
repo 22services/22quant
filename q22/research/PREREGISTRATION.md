@@ -3331,3 +3331,13 @@ with equal weights. 2023–26 contains no LUNA, so an improvement there is a fai
 **If 1 and 2 hold but 3 fails:** positive expected value, not proven. **If 1 fails:** the goal is not met.
 
 **Expectation stated beforehand:** Sharpe on Bybit +1.1 to +1.3; gate 2 likely, gate 1 even odds, gate 3 unlikely.
+
+### Addendum AF — implementation notes (written before the run)
+
+* `q22 carry-book --by-risk [--bybit]`. The only change is `premia::long_short_by`: inside each half, weight ∝ 1/σ of
+  the coin on the day the position is chosen. The selection (highest and lowest 30% of funding), the 7 daily tranches,
+  the 0.75% daily risk target, the 1.9× cap, the 3% daily stop and the costs are the same code as AD and AE.
+* σ: RiskMetrics, λ = 0.94, started on the first 30 returns after a listing. A missing daily price is skipped and does
+  not erase σ. A coin whose σ is unknown gets the average weight of its side.
+* The random books used for "skill" and "no edge" go through the same function, so they are weighted by risk too:
+  only the signal differs between them and the book tested.

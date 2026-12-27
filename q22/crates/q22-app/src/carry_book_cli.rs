@@ -178,7 +178,7 @@ pub fn against(t: &Tested, x: &Win) -> [(f64, f64, f64, f64); 2] {
     })
 }
 
-pub fn run(dir: &Path, caps: &str, out: &Path) -> Result<()> {
+pub fn run(dir: &Path, caps: &str, by_risk: bool, out: &Path) -> Result<()> {
     let (a0, z) = (d(2020, 7, 1), d(2026, 11, 30));
     let dt = Data::new(z);
     let mut perps: Vec<Perp> = pm::load(&dir.join("perp_daily.csv"), &dir.join("binance_daily.csv"))?;
@@ -194,10 +194,14 @@ pub fn run(dir: &Path, caps: &str, out: &Path) -> Result<()> {
         if let Some(r) = rule {
             pm::allow(&mut perps, r);
         }
-        World::new(perps, &[get("BTC"), get("ETH")], vec![], vec![0.0; n])
+        let w = World::new(perps, &[get("BTC"), get("ETH")], vec![], vec![0.0; n]);
+        if by_risk { w.by_risk() } else { w }
     };
     let mut o = String::new();
     let mut js = serde_json::Map::new();
+    if by_risk {
+        writeln!(o, "Addendum AF — weights in inverse proportion to volatility")?;
+    }
     writeln!(o, "Addendum AD — cross-sectional carry on the coins the contract allows, σ* {:.2}% a day, costs {:.0} bp, market caps from {caps}", 100.0 * RISK.sigma, 1e4 * RISK.cost)?;
 
     let w = world(perps, Some(CapRule::Known));

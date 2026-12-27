@@ -379,6 +379,8 @@ pub struct World {
     pub etfs: Vec<Etf>,
     /// 13-week T-bill, a year
     pub tbill: Vec<f64>,
+    /// daily volatility of every contract: weights are then proportional to its inverse (Addendum AF)
+    pub risk: Option<Vec<Vec<f64>>>,
 }
 
 impl World {
@@ -389,7 +391,12 @@ impl World {
             .iter()
             .map(|c| (perps.iter().position(|p| p.sym == format!("{}USDT", c.base)).unwrap(), ls_direction(&c.c, &c.age), crate::contract_book::riskmetrics(&c.c, &c.age)))
             .collect();
-        World { perps, members, trend, etfs, tbill }
+        World { perps, members, trend, etfs, tbill, risk: None }
+    }
+    /// The same world, weighting each coin by the inverse of its volatility.
+    pub fn by_risk(mut self) -> World {
+        self.risk = Some(self.perps.iter().map(|p| volatility(&p.c, &p.age)).collect());
+        self
     }
     /// financing of a position in an ETF perpetual, per day and unit held (positive = paid)
     fn finance(&self, long: bool, t: usize) -> f64 {
@@ -449,6 +456,48 @@ fn score(p: &Perp, s: Score, t: usize) -> f64 {
     }
 }
 
+/// RiskMetrics volatility (λ = 0.94, started on the first 30 returns); a day without a price is skipped.
+pub fn volatility(c: &[f64], age: &[u32]) -> Vec<f64> {
+    let mut out = vec![f64::NAN; c.len()];
+    let mut var = f64::NAN;
+    for t in 1..c.len() {
+        if age[t] == 1 {
+            var = f64::NAN;
+        }
+        if age[t] < 31 {
+            continue;
+        }
+        let r = c[t] / c[t - 1] - 1.0;
+        if !var.is_finite() {
+            let v: Vec<f64> = (t - 29..=t).map(|k| c[k] / c[k - 1] - 1.0).filter(|r| r.is_finite()).collect();
+            if v.len() >= 20 {
+                var = v.iter().map(|r| r * r).sum::<f64>() / v.len() as f64;
+            }
+        } else if r.is_finite() {
+            var = 0.94 * var + 0.06 * r * r;
+        }
+        out[t] = var.sqrt();
+    }
+    out
+}
+
+/// Long the highest 30% of the scores, short the lowest 30%, half of the book on each side: equal weights, or in
+/// inverse proportion to `vol` (a coin without one gets the average weight of its side).
+pub fn long_short_by(v: Vec<(f64, usize)>, vol: impl Fn(usize) -> f64) -> Vec<(usize, f64)> {
+    let mut x = long_short(v);
+    for side in [1.0, -1.0] {
+        let known: Vec<f64> = x.iter().filter(|y| y.1 * side > 0.0).map(|y| 1.0 / vol(y.0)).filter(|k| k.is_finite()).collect();
+        if known.is_empty() {
+            continue;
+        }
+        let mean = known.iter().sum::<f64>() / known.len() as f64;
+        let of = |i: usize| Some(1.0 / vol(i)).filter(|k| k.is_finite()).unwrap_or(mean);
+        let sum: f64 = x.iter().filter(|y| y.1 * side > 0.0).map(|y| of(y.0)).sum();
+        x.iter_mut().filter(|y| y.1 * side > 0.0).for_each(|y| y.1 = side * 0.5 * of(y.0) / sum);
+    }
+    x
+}
+
 /// Long the highest 30% of the scores, short the lowest 30%, half of the book on each side.
 pub fn long_short(mut v: Vec<(f64, usize)>) -> Vec<(usize, f64)> {
     v.retain(|x| x.0.is_finite());
@@ -479,7 +528,10 @@ pub fn cross_section_late(world: &World, members: &[Vec<usize>], s: Score, swap:
             .filter(|&&i| open(i, t))
             .map(|&i| (score(&world.perps[swap.map_or(i, |m| m[t].get(&i).copied().unwrap_or(i))], s, t), i))
             .collect();
-        tr[t + lag] = long_short(v);
+        tr[t + lag] = match &world.risk {
+            Some(r) => long_short_by(v, |i| r[i][t]),
+            None => long_short(v),
+        };
     }
     let w = (0..n)
         .map(|t| {
@@ -716,7 +768,7 @@ mod tests {
                 Perp { sym: format!("C{i}USDT"), c, age: (1..=n as u32).collect(), qv30: vec![1e9; n as usize], spot: vec![true; n as usize], base: format!("C{i}"), cap: vec![1e9; n as usize], allowed: vec![true; n as usize], fund: vec![i as f64 * 1e-4; n as usize], hours, signal: None, venue: None }
             })
             .collect();
-        World { perps, members: vec![(0..12).collect(); n as usize], trend: vec![], etfs: vec![], tbill: vec![0.04; n as usize] }
+        World { perps, members: vec![(0..12).collect(); n as usize], trend: vec![], etfs: vec![], tbill: vec![0.04; n as usize], risk: None }
     }
 
     #[test]
@@ -811,6 +863,34 @@ mod tests {
     }
     fn old_fund(w: &World, i: usize, t: usize) -> f64 {
         w.perps[i].signal.as_ref().unwrap()[t]
+    }
+
+    #[test]
+    fn weights_by_risk() {
+        // ten coins: 3 long, 3 short; the calm one gets the larger share
+        let v: Vec<(f64, usize)> = (0..10).map(|i| (-(i as f64), i)).collect();
+        let vol = |i: usize| if i == 0 { 0.02 } else if i == 9 { f64::NAN } else { 0.04 };
+        let x: HashMap<usize, f64> = long_short_by(v.clone(), vol).into_iter().collect();
+        assert_eq!(x.len(), 6);
+        assert!((x[&0] - 0.25).abs() < 1e-12 && (x[&1] - 0.125).abs() < 1e-12 && (x[&2] - 0.125).abs() < 1e-12);
+        // without a volatility: the average weight of its side
+        assert!([7, 8, 9].iter().all(|i| (x[i] + 0.5 / 3.0).abs() < 1e-12));
+        let eq: HashMap<usize, f64> = long_short_by(v.clone(), |_| 0.03).into_iter().collect();
+        assert!(long_short(v).iter().all(|(i, w)| (eq[i] - w).abs() < 1e-12));
+    }
+
+    #[test]
+    fn volatility_skips_holes_and_restarts_with_a_new_listing() {
+        let n = 80;
+        let mut c: Vec<f64> = (0..n).map(|t| if t % 2 == 0 { 1.0 } else { 1.01 }).collect();
+        let mut age: Vec<u32> = (1..=n as u32).collect();
+        let v = volatility(&c, &age);
+        assert!(v[29].is_nan() && (v[30] - 0.01).abs() < 2e-4 && (v[79] - 0.01).abs() < 2e-4);
+        c[50] = f64::NAN;
+        let h = volatility(&c, &age);
+        assert!((50..80).all(|t| (h[t] - 0.01).abs() < 2e-4), "a missing price does not erase the volatility");
+        (40..n).for_each(|t| age[t] = (t - 39) as u32);
+        assert!(volatility(&c, &age)[41..70].iter().all(|x| x.is_nan()));
     }
 
     #[test]
