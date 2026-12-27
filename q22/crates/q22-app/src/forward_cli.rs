@@ -189,7 +189,7 @@ pub fn positions(dir: &Path, caps: &str, balance: f64, day: Option<NaiveDate>, o
         writeln!(csv, "{name},{side},{:.2},{:.8},{px},{rate:.5}", usd.abs(), usd.abs() / px)?;
     }
     println!("   {} contracts: {:.0} $ bought, {:.0} $ sold, {:.2}× the balance (at most {:.1}×)", v.len(), long * balance, -short * balance, long - short, RISK.cap);
-    println!("   Every day after 00:00 UTC: compute again, and trade a contract only when it is more than 20% away from its new target, changes side, enters or leaves.\n   Close everything until the next 00:00 UTC when the account falls {:.0}% of the balance below its high of the day (one-step or two-step evaluation: {:.0}% ends it).", 100.0 * RISK.stop, 100.0 * FIRM.daily);
+    println!("   Every day after 00:00 UTC: compute again, and trade a contract only when it is more than 20% away from its new target, changes side, enters or leaves.\n   Close everything until the next 00:00 UTC when the account falls {:.0}% of the balance below its high of the day (the firm ends a Two-Step evaluation at {:.0}% below the equity of 00:00 UTC, a One-Step at 4%).", 100.0 * RISK.stop, 100.0 * FIRM.daily);
     println!("   NOT PROVEN: see `q22 forward` and Addendum AN.");
     std::fs::write(out, csv)?;
     println!("written {}", out.display());

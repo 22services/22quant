@@ -4203,3 +4203,37 @@ Everything else is frozen: 0.75% a day, 1.9×, 0.10% on everything traded (going
 4. *Why did I want to follow the phases at all?* Because the book makes one long bet: five and a half years hold two or three phases, whatever the number of days.
 5. *Why does it make one long bet?* Funding is a slow signal: the same coins stay crowded for weeks, and what they do next depends on one crowd.
    **Root cause: too few independent bets.** A rule about phases cannot be judged on two phases; no more rules will be put on this book. What is missing beside it is a source made of **many short bets that do not depend on one another**, each large enough to pay for its two trades.
+
+## Addendum AQ — arbitrage inside ONE account: two coins that move together, with and without break-even (written 2026-12-27, before any pair was formed or any return of one was computed)
+
+**Why.** AP's root cause: too few independent bets. And the owner asked for arbitrage, "correlation of two instruments" and break-even: between two exchanges it cannot be done on a prop account (AM), but **buying one coin and selling another in the same account can** (HyroTrader allows hedging inside one account). It has not been tested on coins.
+
+**Documented, and the sources disagree:**
+
+| Study | Market | Result after costs |
+|---|---|---|
+| Tadi & Witzany, https://arxiv.org/abs/2305.06961 | 20 Binance perpetuals, hourly, 2021-01–2023-01, 3 weeks of formation, 1 of trading | +25 to +37% a year, Sharpe 0.5 to 1.0, at 0.04% per trade |
+| Tadi & Kortchemski, https://arxiv.org/abs/2109.10662 | BitMEX, 39 weeks | Sharpe 6.6 to 7.9, but 26 to 35% of the profit is the exchange's rebate on waiting orders |
+| Fil & Kristoufek 2020, https://ieeexplore.ieee.org/document/9200323 | coins, distance method | −0.07% a month on daily prices, +11.6% on 5-minute prices; "highly sensitive" to costs |
+| Pindza & Mba 2026, https://doi.org/10.3934/QFE.2026016 | 10 Binance perpetuals, hourly, 2021–2023 | negative: average trade +0.15% before costs, −0.12% of costs, −0.18% of funding |
+| Vine 2026 (not refereed), https://bryanvine.github.io/alpha-research/paper3.html | 210 pairs that passed the test in the past | lose afterwards **even before costs** (Sharpe −0.87) |
+
+**Rule (nothing of it was chosen on this file's results).** Contracts: those the frozen book may hold (AJ, first run), Bybit's prices. Every Monday 00:00 UTC:
+* *Formation:* the last 504 hourly closes (three weeks). *Trading:* the 168 hours that follow (Tadi & Witzany). At most **20 pairs** (Gatev, Goetzmann & Rouwenhorst 2006), a contract in one pair only.
+* **Cointegration:** ln A on ln B (Engle–Granger, both directions, the stronger kept), Dickey–Fuller test with one lag on the residual, kept under −3.35 (5%) with a slope between 1/3 and 3, the most negative first. Gap = residual ÷ its deviation in formation.
+* **Distance:** the 20 pairs with the smallest sum of squared differences between prices divided by their first value; equal dollars. Gap = difference of the two logs since Monday 00:00 ÷ the deviation of the difference in formation (as in Gatev et al.).
+* **Enter** when |gap| ≥ 2: sell the dear one, buy the cheap one. **Leave** when the gap crosses zero, at the end of the week, or when a contract may no longer be traded. A decision taken at an hour's close is **carried out at the next hour's close** (one hour late: a last price that is out of date would otherwise invent a profit, Vine).
+* **Costs 0.10%** of everything traded (0.20% of the pair's size per round trip); funding of both sides, a day's funding shared over its 24 hours.
+* **With break-even:** once the result, exit costs included, has reached half of the way to the target, the pair is closed as soon as it is back to zero or below at an hourly close; it can be opened again only after |gap| < 2.
+* Size: each pair the same risk (1 ÷ its daily deviation in formation); the book at 0.75% a day (as AF), 1.9× at most.
+
+**Four variants** (cointegration, distance; with and without break-even), 2021-07-01 to 2026-11-30, AJ's first run. The three other runs only if a variant passes.
+
+**Gates.**
+1. *The owner's bar:* t allowing for phases (Newey–West, 90 days) ≥ 3.0 in 2023–26, and a net result above zero in 2021-07–2022.
+2. *Beside the funding book* (half of the risk each): t allowing for phases higher than the funding book's alone in both periods.
+
+**Reported:** by period: trades, win rate, average win, average loss, average trade, before costs, funding, hours held, exits by reason; the owner's question, trade by trade: does break-even improve the average trade? The cost at which the average trade would be zero; the same without the hour of delay; the same rules on pairs drawn at random (100 draws);
+liquid pairs against less liquid ones; value of an evaluation.
+
+**Expectation, stated beforehand:** the four variants fail. Average trade before costs between −0.1% and +0.2% of the pair's size, below zero after costs; random pairs do about as well; break-even cuts the average loss and the win rate and does not improve the average trade. This is the 35th test on these days.
