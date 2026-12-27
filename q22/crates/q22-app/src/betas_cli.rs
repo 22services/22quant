@@ -14,7 +14,7 @@ use q22_research::premia::{self as pm, CapRule, Perp, Score, Sleeve, World};
 use serde_json::{json, Value};
 
 use crate::carry_book_cli::{load_perps, Style, FIRM, RISK};
-use crate::premia_cli::{cut, d, f, Win, H};
+use crate::premia_cli::{cut, d, f, tbill, Win, H};
 
 pub const LAG: usize = 90;
 
@@ -40,24 +40,25 @@ fn link(b: &[Day], m: &[f64]) -> (f64, f64) {
 }
 
 /// One of the four runs of Addendum AJ: its world, AJ's weights, and the days it is judged on.
-struct Run {
-    k: usize,
-    w: World,
-    members: Vec<Vec<usize>>,
-    plain: Sleeve,
-    start: NaiveDate,
-    z: NaiveDate,
-    label: String,
+pub struct Run {
+    pub k: usize,
+    pub w: World,
+    pub members: Vec<Vec<usize>>,
+    pub plain: Sleeve,
+    pub start: NaiveDate,
+    pub z: NaiveDate,
+    pub label: String,
 }
 
 /// The four runs, one after the other.
-fn each_run(dir: &Path, caps: &str, mut f: impl FnMut(&Run) -> Result<()>) -> Result<()> {
+pub fn each_run(dir: &Path, caps: &str, mut f: impl FnMut(&Run) -> Result<()>) -> Result<()> {
     let mut perps = load_perps(dir, caps)?;
     let twins = pm::load_twins(&dir.join("bybit_daily.csv"), &perps)?;
     let zone = pm::load_zone(&dir.join("bybit_zone.csv"), &dir.join("bybit_daily.csv"), &perps)?;
     let n = perps[0].c.len();
     let coins = ct::load(&dir.join("binance_daily.csv"), d(2026, 12, 26))?;
     let masks = pm::on_bybit(&mut perps, &twins, &dir.join("bybit_1h.csv"))?;
+    let (etfs, tbill) = (pm::load_etfs(&dir.join("etf_daily.csv"), n)?, tbill(dir, n)?);
     for (k, (rule, hole)) in [(CapRule::Known, 0), (CapRule::Known, 1), (CapRule::KnownOrUnknown, 0), (CapRule::KnownOrUnknown, 1)].into_iter().enumerate() {
         let z = if hole == 0 { d(2026, 11, 30) } else { d(2026, 7, 14) };
         let mut p: Vec<Perp> = std::mem::take(&mut perps);
@@ -65,7 +66,7 @@ fn each_run(dir: &Path, caps: &str, mut f: impl FnMut(&Run) -> Result<()>) -> Re
             x.venue = Some((0..n).map(|t| masks[hole][i][t] && !zone[i][t]).collect());
         }
         pm::allow(&mut p, rule);
-        let w = Style { by_risk: true, until_median: false }.world(World::new(p, &["BTC", "ETH"].map(|b| coins.iter().find(|c| c.base == b).unwrap()), vec![], vec![0.0; n]));
+        let w = Style { by_risk: true, until_median: false }.world(World::new(p, &["BTC", "ETH"].map(|b| coins.iter().find(|c| c.base == b).unwrap()), etfs.clone(), tbill.clone()));
         let members = pm::daily_members(&pm::allowed_universe(&w.perps).0, n);
         let plain = pm::cross_section(&w, &members, Score::Carry, None);
         let start = ct::date(plain.k.iter().position(|k| *k > 0.0).unwrap() + 1).max(d(2020, 7, 1));

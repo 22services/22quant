@@ -45,14 +45,8 @@ pub fn corr(a: &[Day], b: &[Day]) -> f64 {
     s(a, ma, b, mb) / (s(a, ma, a, ma) * s(b, mb, b, mb)).sqrt()
 }
 
-pub fn load(dir: &Path, last: NaiveDate) -> Result<(World, std::collections::BTreeMap<String, std::collections::BTreeMap<usize, f64>>)> {
-    let mut perps = pm::load(&dir.join("perp_daily.csv"), &dir.join("binance_daily.csv"))?;
-    let funding = pm::load_funding(&dir.join("perp_funding.csv"), &mut perps)?;
-    pm::load_hours(&dir.join("perp_1h.csv"), &mut perps)?;
-    let coins = ct::load(&dir.join("binance_daily.csv"), last)?;
-    let get = |b: &str| coins.iter().find(|c| c.base == b).unwrap();
-    let n = perps[0].c.len();
-    let etfs = pm::load_etfs(&dir.join("etf_daily.csv"), n)?;
+/// 13-week T-bill, a year, on the grid of days.
+pub fn tbill(dir: &Path, n: usize) -> Result<Vec<f64>> {
     let mut tbill = vec![f64::NAN; n];
     for l in std::fs::read_to_string(dir.join("tbill_13w.csv")).context("tbill_13w.csv (run `q22 fetch-carry`)")?.lines().skip(1) {
         let (a, b) = l.split_once(',').context("bad T-bill row")?;
@@ -62,6 +56,18 @@ pub fn load(dir: &Path, last: NaiveDate) -> Result<(World, std::collections::BTr
     }
     let mut y = 0.0;
     tbill.iter_mut().for_each(|x| if x.is_finite() { y = *x } else { *x = y });
+    Ok(tbill)
+}
+
+pub fn load(dir: &Path, last: NaiveDate) -> Result<(World, std::collections::BTreeMap<String, std::collections::BTreeMap<usize, f64>>)> {
+    let mut perps = pm::load(&dir.join("perp_daily.csv"), &dir.join("binance_daily.csv"))?;
+    let funding = pm::load_funding(&dir.join("perp_funding.csv"), &mut perps)?;
+    pm::load_hours(&dir.join("perp_1h.csv"), &mut perps)?;
+    let coins = ct::load(&dir.join("binance_daily.csv"), last)?;
+    let get = |b: &str| coins.iter().find(|c| c.base == b).unwrap();
+    let n = perps[0].c.len();
+    let etfs = pm::load_etfs(&dir.join("etf_daily.csv"), n)?;
+    let tbill = tbill(dir, n)?;
     Ok((World::new(perps, &[get("BTC"), get("ETH")], etfs, tbill), funding))
 }
 

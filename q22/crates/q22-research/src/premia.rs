@@ -451,6 +451,7 @@ pub fn load_hours(path: &Path, p: &mut [Perp]) -> Result<usize> {
     Ok(n)
 }
 
+#[derive(Clone)]
 pub struct Etf {
     /// adjusted close on trading days, NaN otherwise
     pub c: Vec<f64>,
@@ -854,6 +855,12 @@ pub fn other_trend(world: &World, dir: Option<&[Vec<i8>]>) -> Sleeve {
         })
         .collect();
     Sleeve::new(world, w)
+}
+
+/// Addendum AS: an ETF always held; its risk is that of a trading day.
+pub fn held(world: &World, etf: usize) -> Sleeve {
+    let v = &world.etfs[etf].vol;
+    Sleeve { w: vec![vec![(world.perps.len() + etf, 1.0)]; v.len()], r: vec![0.0; v.len()], k: v.iter().map(|v| if *v > 0.0 { 1.0 / v } else { 0.0 }).collect() }
 }
 
 /// Each sleeve at a daily volatility of `plan.sigma / √parts`; positions in units of the initial balance.

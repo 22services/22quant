@@ -16,4 +16,5 @@
 !/reports/oos_P3_*.json
 /data/crypto/
 /data/crypto_new/
+/data/shares/
 /positions.csv

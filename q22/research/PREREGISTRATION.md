@@ -4344,3 +4344,10 @@ UBS Global Investment Returns Yearbook (https://www.jbs.cam.ac.uk/2025/report-st
 
 **Expectation stated beforehand.** Everybody knows that US shares rose, so gate 1 is no discovery: Sharpe 0.40 to 0.45 after costs, t about 4. Gate 2 is the question: about +$1,500 to +$2,000 against about +$900 without an average, 8 decades of 10 uncertain (1929–32, the 1970s). Gate 3: t higher in the four runs, but below 3.0 in 2023–26 or a loss in 2022, when shares and the funding book fell together.
 This is the 36th test on the crypto days (gate 3 only).
+
+**Notes on the implementation (written before the run).**
+* The account lives on calendar days (30-day payout clock, 3 days between phases). A day without trading brings no return and still costs the 1% a year.
+* 0.75% is the risk of a *trading* day, alone and in BOTH (÷ √2 there).
+* **The stop gets no credit on the hundred years:** a day whose low is 3% under its start costs 3% or the day's whole loss, whichever is larger, plus 0.20%, and the low counts in full against the firm's 5% and 10%. Before 1962 the close stands for the low. The position is taken again at that close.
+* An evaluation: 730 days drawn in blocks of 90, 20,000 times for the hundred years and each decade; both conditions of gate 2 are asked of each decade, with its own average removed.
+* BOTH: AC's engine as it is, SPY's adjusted prices, the T-bill of `tbill_13w.csv`. "Loses in 2021-07–2022" = net result of the period below zero.

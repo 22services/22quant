@@ -30,6 +30,7 @@ mod trend_cli_aa;
 mod zone_cli;
 mod lab;
 mod runner;
+mod shares_cli;
 
 use std::path::PathBuf;
 use std::sync::Arc;
@@ -396,6 +397,22 @@ enum Cmd {
         #[arg(long, default_value = "marketcap_filled.csv")]
         caps: String,
         #[arg(long, default_value = "results/betas_AO.json")]
+        out: PathBuf,
+    },
+    /// Addendum AS data: the daily return of all US shares and the T-bill since 1926, and the lows of the S&P 500 since 1962.
+    FetchShares {
+        #[arg(long, default_value = "data/shares")]
+        out: PathBuf,
+    },
+    /// Addendum AS: US shares held at constant risk in the prop account, a hundred years alone, then beside the funding book.
+    Shares {
+        #[arg(long, default_value = "data/crypto")]
+        data: PathBuf,
+        #[arg(long, default_value = "data/shares")]
+        shares: PathBuf,
+        #[arg(long, default_value = "marketcap_filled.csv")]
+        caps: String,
+        #[arg(long, default_value = "results/shares_AS.json")]
         out: PathBuf,
     },
     /// Addendum AQ: arbitrage inside one account, pairs of coins with and without break-even.
@@ -2778,6 +2795,8 @@ async fn main() -> Result<()> {
         Cmd::FetchMarketCaps { out, fill } => if fill { perp_fetch::fill_caps(&out).await? } else { perp_fetch::market_caps(&out).await? },
         Cmd::FetchBybit { out } => bybit_fetch::run(&out).await?,
         Cmd::FetchFlow { out } => perp_fetch::flow(&out).await?,
+        Cmd::FetchShares { out } => shares_cli::fetch(&out).await?,
+        Cmd::Shares { data, shares, caps, out } => tokio::task::spawn_blocking(move || shares_cli::run(&data, &shares, &caps, &out)).await??,
         Cmd::Flow { data, caps, out } => tokio::task::spawn_blocking(move || flow_cli::run(&data, &caps, &out)).await??,
         Cmd::EvenBetas { data, caps, out } => tokio::task::spawn_blocking(move || betas_cli::run(&data, &caps, &out)).await??,
         Cmd::CoinPairs { data, caps, out } => tokio::task::spawn_blocking(move || coin_pairs_cli::run(&data, &caps, &out)).await??,

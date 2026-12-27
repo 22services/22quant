@@ -25,6 +25,7 @@ pub mod patience;
 pub mod phases;
 pub mod premia;
 pub mod prop;
+pub mod shares;
 pub mod sim;
 pub mod spread;
 pub mod smt;
