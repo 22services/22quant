@@ -3825,3 +3825,37 @@ followed beside it on the days to come. This is at least the 21st test on crypto
 **Reported without a gate:** every trade one day late; the flow in dollars, alone and with funding; 7-day momentum on the same coins; FLOW without its ten best coins.
 
 **Expectation stated beforehand:** gate 1 passes one time in five, all four one time in ten. FLOW's net Sharpe in 2023–26 near +0.3, and BOTH below the funding book alone.
+
+### Result of Addendum AK (2026-12-27; `q22 fetch-flow`, `q22 flow`, `results/flow_AK.{txt,json}`)
+
+**Gate 1 FAIL, gate 2 PASS, gate 3 FAIL, gate 4 FAIL. Net taker flow is dropped. The funding book stays alone.**
+
+| Run | FLOW alone, 2023–26 | since 2024 | random books beaten, after / before costs | profit before costs 2023–26 | of which standing positions | BOTH, 2023–26 | funding alone |
+|---|---|---|---|---|---|---|---|
+| 1 | Sharpe +0.27, t 0.54 | +0.46 | 97.8% / 94.7% | +57% | **+60%** | +1.29, t 2.55 | +1.40, t 2.77 |
+| 2 | +0.74, t 1.39 | +0.75 | 98.2% / 97.1% | +70% | **+63%** | +1.37, t 2.58 | +1.51, t 2.85 |
+| 3 | +0.31, t 0.62 | +0.48 | 97.9% / 95.5% | +58% | **+60%** | +1.33, t 2.62 | +1.44, t 2.86 |
+| 4 | +0.73, t 1.38 | +0.74 | 98.4% / 95.9% | +70% | **+63%** | +1.39, t 2.62 | +1.54, t 2.89 |
+
+* **The condition on standing positions did its work.** It alone decides runs 2 and 4; runs 1 and 3 fail without it (net below zero in 2023–24). FLOW was long BTC, SOL, TRX, ETH and BNB and short XRP, SHIB and
+  PEPE nearly all the time, and that alone earned everything. **Changes in flow, which is what both studies say predicts returns, earned −3 to +7% in 3.9 years**, for 8% a year of costs. Without its ten best coins its Sharpe is −0.26 to −0.54.
+* **Nothing is left beside the funding book.** Regressed on it, FLOW keeps −0.1 to +4.5% a year in 2023–26 (t −0.02 to +0.58).
+* **The account with BOTH** passes its gates (EV bias-corrected +9,847 to +11,717 $ against +412 to +1,612 $ without an edge), but less well than the funding book alone (+11,428 to +12,572 $).
+* **Not a gate, and not a way back in:** over the whole history BOTH is smoother (t 2.69 to 2.91 against 2.30 to 2.60; largest loss 31 to 34% against 39 to 54%). That comes from FLOW's +22 to +26% a year in 2021-07–2022, half of which is inside the sample
+  in which the effect was discovered.
+* **Reported:** flow in dollars, the thesis's strongest signal: Sharpe −0.51 to −0.72 in 2023–26. 7-day momentum on the same coins: −0.63 to −0.75. Every trade one day late costs BOTH 0.07 to 0.18 of Sharpe.
+* **New about the funding book itself:** only 20 to 22% of its profit before costs in 2023–26 comes from standing positions. It is not a bet on a few coins.
+
+**Checked:** a separate Python program, written from the registration, gives FLOW, BOTH and the funding book within 6·10⁻⁸ a day in the four runs, the same stops (19/20/20/20 and 14 each) and the same shares of standing positions. 60 monthly
+files drawn at random from Binance's archive agree with the flow file to half a cent. Expectation: right (FLOW near +0.3 in the two long runs, BOTH below the funding book).
+
+**5 whys.**
+1. *Why does FLOW fail?* All its profit in 2023–26 comes from who it always held, none from what the signal said.
+2. *Why did two studies find the opposite?* Their samples end in June 2022 and in 2023. On my data the signal still earned a Sharpe of +1.5 to +1.9 in 2021-07–2022, and −0.10 to +0.36 in 2023–24. Published effects fade: on
+   stocks, returns are 26% lower out of sample and 58% lower after publication (McLean & Pontiff 2016, https://doi.org/10.1111/jofi.12365).
+3. *Why do they fade so completely here?* The volume bought by takers is a public column of every candle, and 50 to 100 large coins can be traded at 0.1% by anyone. Nobody is obliged to go on paying for that information.
+4. *Why did trend, momentum, new supply and flow all end the same way?* They are all **forecasts** from public figures. The funding rate is something else: the price that the crowded side **pays**, by contract, to stay in its position.
+5. *Why did I look for a second forecast, then?* Because each time I picked "what predicts returns" instead of "what somebody has to pay for". **Root cause: the only source that lasted is a payment for taking the other side of a crowd; a second one must also
+   be paid by someone, by contract or by need, for a risk other than the funding book's.**
+
+→ The candidates of that kind that a crypto account can reach: insurance (option sellers are paid for volatility) and forced sellers at known dates (unlocks of insiders' tokens). Before any test: does the contract allow them, is the payment documented, and can the data be reached?
