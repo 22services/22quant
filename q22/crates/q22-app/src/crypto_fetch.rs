@@ -246,3 +246,132 @@ pub async fn fetch_carry(out: &Path, to: i64) -> Result<()> {
     println!("✓ funding {} hours, perp {} hours, T-bill {} days", fund.len(), perp.len(), csv.lines().count() - 1);
     Ok(())
 }
+
+/// Addendum AA: daily candles of every USDT pair Binance ever listed, delisted ones included.
+pub async fn fetch_daily(out: &Path, last: chrono::NaiveDate) -> Result<()> {
+    std::fs::create_dir_all(out)?;
+    let http = reqwest::Client::builder().user_agent("q22-research/1.0").timeout(Duration::from_secs(60)).build()?;
+    let api = "https://data-api.binance.vision/api/v3";
+    let info: Value = http.get(format!("{api}/exchangeInfo")).send().await?.error_for_status()?.json().await?;
+    let syms: Vec<(String, String)> = info["symbols"].as_array().into_iter().flatten().filter(|s| s["quoteAsset"] == "USDT").filter_map(|s| Some((s["symbol"].as_str()?.to_string(), s["baseAsset"].as_str()?.to_string()))).collect();
+    // 20 requests a second at weight 2 is 40% of the published limit
+    let tick = std::sync::Arc::new(tokio::sync::Mutex::new(tokio::time::interval(Duration::from_millis(50))));
+    let end = last.and_hms_opt(23, 59, 59).unwrap().and_utc().timestamp_millis();
+    let mut st = futures::stream::iter(syms.iter().cloned())
+        .map(|(sym, base)| {
+            let (http, tick) = (http.clone(), tick.clone());
+            async move {
+                let (mut rows, mut from) = (String::new(), 0i64);
+                loop {
+                    let u = format!("{api}/klines?symbol={sym}&interval=1d&limit=1000&startTime={from}&endTime={end}");
+                    let mut wait = 2;
+                    let v: Value = loop {
+                        tick.lock().await.tick().await;
+                        let r = http.get(&u).send().await;
+                        match r {
+                            Ok(r) if r.status().is_success() => break r.json().await?,
+                            Ok(r) if matches!(r.status().as_u16(), 401 | 403 | 451) => return Err(anyhow!("{sym}: refused ({})", r.status())),
+                            _ if wait > 60 => return Err(anyhow!("{sym}: gave up")),
+                            _ => tokio::time::sleep(Duration::from_secs(wait)).await,
+                        }
+                        wait *= 2;
+                    };
+                    let a = v.as_array().cloned().unwrap_or_default();
+                    for k in &a {
+                        let (Some(t), Some(q)) = (k[0].as_i64(), num(&k[7])) else { continue };
+                        let d = chrono::DateTime::from_timestamp_millis(t).unwrap().date_naive();
+                        rows.push_str(&format!("{sym},{base},{d},{},{},{},{},{q}\n", num(&k[1]).unwrap_or(0.0), num(&k[2]).unwrap_or(0.0), num(&k[3]).unwrap_or(0.0), num(&k[4]).unwrap_or(0.0)));
+                    }
+                    match a.last().and_then(|k| k[0].as_i64()) {
+                        Some(t) if a.len() == 1000 => from = t + 86_400_000,
+                        _ => return Ok((sym, rows)),
+                    }
+                }
+            }
+        })
+        .buffer_unordered(16);
+    let mut all = std::collections::BTreeMap::new();
+    while let Some(r) = st.next().await {
+        let (sym, rows) = r?;
+        all.insert(sym, rows);
+    }
+    let body: String = all.values().map(String::as_str).collect();
+    std::fs::write(out.join("binance_daily.csv"), format!("sym,base,date,open,high,low,close,quote_volume\n{body}"))?;
+    println!("✓ {} pairs ({} without a single candle), {} daily candles", all.len(), all.values().filter(|r| r.is_empty()).count(), body.lines().count());
+    Ok(())
+}
+
+/// Perpetual names that differ from the spot ticker only by a multiplier.
+fn perp_of(base: &str, listed: &std::collections::HashSet<String>) -> Vec<String> {
+    let mut v: Vec<String> = ["", "1000", "1000000", "1M"].iter().map(|m| format!("{m}{base}USDT")).filter(|s| listed.contains(s)).collect();
+    if base == "LUNA" {
+        v.push("LUNA2USDT".into()); // the coin relisted under the old ticker in May 2022
+    }
+    v
+}
+
+/// Addendum AA: Binance's public archive of perpetual funding for the coins given → `base,date,rate`.
+pub async fn fetch_funding(out: &Path, bases: &[String]) -> Result<()> {
+    let http = reqwest::Client::builder().user_agent("q22-research/1.0").timeout(Duration::from_secs(60)).build()?;
+    let root = "data/futures/um/monthly/fundingRate/";
+    let get = |u: String| {
+        let http = http.clone();
+        async move {
+            let mut wait = 1;
+            loop {
+                match http.get(&u).send().await {
+                    Ok(r) if r.status().is_success() => return Ok(r.bytes().await?),
+                    Ok(r) if matches!(r.status().as_u16(), 401 | 403 | 404 | 451) => return Err(anyhow!("{u}: {}", r.status())),
+                    _ if wait > 32 => return Err(anyhow!("{u}: gave up")),
+                    _ => tokio::time::sleep(Duration::from_secs(wait)).await,
+                }
+                wait *= 2;
+            }
+        }
+    };
+    let list = |prefix: String, tag: &'static str| async move {
+        let (mut names, mut marker) = (vec![], String::new());
+        loop {
+            let b = get(format!("https://s3-ap-northeast-1.amazonaws.com/data.binance.vision?delimiter=/&prefix={prefix}&marker={marker}")).await?;
+            let x = String::from_utf8_lossy(&b).to_string();
+            names.extend(x.split(&format!("<{tag}>")).skip(1).filter_map(|s| s.split('<').next()).map(str::to_string));
+            if !x.contains("<IsTruncated>true") {
+                return Ok::<_, anyhow::Error>(names);
+            }
+            marker = x.split("<NextMarker>").nth(1).and_then(|s| s.split('<').next()).unwrap_or_default().to_string();
+        }
+    };
+    let list = &list;
+    let listed: std::collections::HashSet<String> = list(root.into(), "Prefix").await?.iter().filter_map(|p| p.strip_prefix(root)?.strip_suffix('/').map(str::to_string)).filter(|s| !s.is_empty()).collect();
+    let pairs: Vec<(String, String)> = bases.iter().flat_map(|b| perp_of(b, &listed).into_iter().map(|p| (b.clone(), p))).collect();
+    let files: Vec<(String, String)> = futures::stream::iter(pairs.clone())
+        .map(|(b, p)| async move { list(format!("{root}{p}/"), "Key").await.map(|v| v.into_iter().filter(|k| k.ends_with(".zip")).map(|k| (b.clone(), k)).collect::<Vec<_>>()) })
+        .buffer_unordered(16)
+        .collect::<Vec<_>>()
+        .await
+        .into_iter()
+        .collect::<Result<Vec<_>>>()?
+        .concat();
+    let get = &get;
+    let mut st = futures::stream::iter(files.iter().cloned()).map(|(b, k)| async move { get(format!("https://data.binance.vision/{k}")).await.map(|z| (b, k, z)) }).buffer_unordered(32);
+    let mut day: std::collections::BTreeMap<(String, chrono::NaiveDate), f64> = Default::default();
+    while let Some(r) = st.next().await {
+        let (b, k, z) = r?;
+        let mut zip = zip::ZipArchive::new(std::io::Cursor::new(z)).with_context(|| k.clone())?;
+        let mut txt = String::new();
+        std::io::Read::read_to_string(&mut zip.by_index(0)?, &mut txt)?;
+        for l in txt.lines() {
+            let p: Vec<&str> = l.split(',').collect();
+            // calc_time (ms), interval in hours, rate; the payment at 00:00 belongs to the day that ends
+            if let (Some(Ok(t)), Some(Ok(r))) = (p.first().map(|x| x.parse::<i64>()), p.get(2).map(|x| x.parse::<f64>())) {
+                *day.entry((b.clone(), chrono::DateTime::from_timestamp_millis(t - 60_000).unwrap().date_naive())).or_default() += r;
+            }
+        }
+    }
+    let body: String = day.iter().map(|((b, d), r)| format!("{b},{d},{r:.8}\n")).collect();
+    std::fs::write(out.join("binance_funding.csv"), format!("base,date,rate\n{body}"))?;
+    let have: std::collections::HashSet<&String> = pairs.iter().map(|x| &x.0).collect();
+    println!("✓ funding: {} files, {} of {} coins have a perpetual, {} coin-days", files.len(), have.len(), bases.len(), day.len());
+    println!("  without one: {}", bases.iter().filter(|b| !have.contains(b)).cloned().collect::<Vec<_>>().join(" "));
+    Ok(())
+}

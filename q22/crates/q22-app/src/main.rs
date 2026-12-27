@@ -12,6 +12,7 @@ mod dashboard;
 mod datafiles;
 mod crypto_cli;
 mod crypto_fetch;
+mod trend_cli_aa;
 mod lab;
 mod runner;
 
@@ -320,6 +321,23 @@ enum Cmd {
         out: PathBuf,
         #[arg(long, default_value_t = 1_798_329_600)]
         to: i64,
+    },
+    /// Addendum AA data: daily candles of every Binance USDT pair ever listed, then perpetual funding.
+    FetchCryptoDaily {
+        #[arg(long, default_value = "data/crypto")]
+        out: PathBuf,
+        #[arg(long, default_value = "2026-12-26")]
+        last: chrono::NaiveDate,
+        /// only list the coins whose funding would be fetched
+        #[arg(long)]
+        list: bool,
+    },
+    /// Addendum AA: crypto trend portfolio through HyroTrader's Two-Step rules.
+    CryptoTrend {
+        #[arg(long, default_value = "data/crypto")]
+        data: PathBuf,
+        #[arg(long, default_value = "results/crypto_trend_AA.json")]
+        out: PathBuf,
     },
     /// Addendum Z: BTC funding carry between Bitfinex (spot) and Deribit (perpetual).
     Carry {
@@ -2530,6 +2548,25 @@ async fn main() -> Result<()> {
         Cmd::CryptoArb { data, out } => tokio::task::spawn_blocking(move || crypto_cli::run(&data, &out)).await??,
         Cmd::BreakEven { nq, es, out } => tokio::task::spawn_blocking(move || crypto_cli::break_even_nq(&load_pair(&nq, &es, "contract")?, &out)).await??,
         Cmd::FetchCarry { out, to } => crypto_fetch::fetch_carry(&out, to).await?,
+        Cmd::FetchCryptoDaily { out, last, list } => {
+            use q22_research::crypto_trend as ct;
+            let file = out.join("binance_daily.csv");
+            if !file.exists() {
+                crypto_fetch::fetch_daily(&out, last).await?;
+            }
+            // every coin that was among the 40 most traded at some month end
+            let coins = ct::load(&file, last)?;
+            let mut set = std::collections::BTreeSet::new();
+            for t in (ct::idx(chrono::NaiveDate::from_ymd_opt(2018, 12, 1).unwrap())..=ct::idx(last)).filter(|t| ct::month_end(*t)) {
+                set.extend(ct::pick(&coins, t, 40, false));
+            }
+            let bases: Vec<String> = set.into_iter().map(|i| coins[i].base.clone()).collect();
+            println!("{} coins after exclusions; {} were ever in the top 40: {}", coins.len(), bases.len(), bases.join(" "));
+            if !list {
+                crypto_fetch::fetch_funding(&out, &bases).await?;
+            }
+        }
+        Cmd::CryptoTrend { data, out } => tokio::task::spawn_blocking(move || trend_cli_aa::run(&data, &out)).await??,
         Cmd::Carry { data, out } => tokio::task::spawn_blocking(move || crypto_cli::carry(&data, &out)).await??,
         Cmd::FetchMarkets { out } => fetch_markets(&out).await?,
         Cmd::Trend { data, nq, out } => tokio::task::spawn_blocking(move || trend_cli(&data, &nq, &out)).await??,

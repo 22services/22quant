@@ -1,0 +1,88 @@
+Addendum AA — 722 coins, 342312 coin-days of funding; Donchian ensemble, long only; Firm { size: 100000.0, fee: 579.0, target: [0.1, 0.05], max_loss: 0.1, trailing: false, daily: 0.05, day_share: 0.4, min_days: 4, split: 0.8, pay_cap: 0.05, pay_min: 0.01, cost: 0.001 }
+
+Replication, one coin, 10 bp, no funding, to 2025-03-19 (paper: CAGR / vol / Sharpe / MDD)
+   BTC   ours   19%  15%  1.29  20%   paper 30% 17% 1.56 19% (from 2015)
+   ETH   ours   16%  14%  1.12  14%   paper 27% 16% 1.51 15% (from 2015)
+   SOL   ours   25%  14%  1.68  13%   paper 27% 14% 1.68 12% (from 2020-04)
+   AVAX  ours   22%  13%  1.57  12%   paper 22% 14% 1.49 12%
+   DOT   ours    6%  12%  0.59  19%   paper 7% 12% 0.60 17%
+   NEAR  ours   15%  13%  1.13  13%   paper 14% 13% 1.02 12%
+   UNI   ours    4%  10%  0.43  15%   paper 3% 10% 0.33 17%
+   AAVE  ours    4%  11%  0.38  12%   paper 5% 12% 0.43 11%
+   PEPE  ours   22%  14%  1.48   7%   paper 23% 14% 1.48 8%
+
+The strategy itself, k = 1, funding and 10 bp paid, % of the initial balance a year
+   P1 BTC     2019–2022 (IS)   net  +16.7%  vol 14.6%  Sharpe +1.14  t +2.29  max drawdown 25.2%  worst day  -4.5% (open   -7.5%) | position  15% in  0.8 coins, funding  3.8%, costs 0.5%
+   P1 BTC     2023–2026 (OOS)  net   +9.8%  vol 14.8%  Sharpe +0.66  t +1.32  max drawdown 18.7%  worst day  -5.4% (open  -11.9%) | position  27% in  0.9 coins, funding  2.5%, costs 0.9%
+   P1 BTC       2023–2024      net  +25.5%  vol 18.0%  Sharpe +1.42  t +2.01  max drawdown 11.6%  worst day  -4.0% (open   -7.6%) | position  33% in  1.0 coins, funding  3.9%, costs 0.9%
+   P1 BTC       2025–2026      net   -6.0%  vol 10.6%  Sharpe -0.57  t -0.80  max drawdown 17.9%  worst day  -5.4% (open  -11.9%) | position  21% in  0.8 coins, funding  1.2%, costs 0.9%
+   P1 BTC     after the paper  net   -3.6%  vol 10.2%  Sharpe -0.35  t -0.47  max drawdown 17.9%  worst day  -5.4% (open  -11.9%) | position  21% in  0.7 coins, funding  1.1%, costs 1.0%
+   P1 BTC       2019           net  +29.8%  vol 16.7%  Sharpe +1.78  t +1.78  max drawdown 10.3%  worst day  -4.5% (open   -6.6%) | position  14% in  0.8 coins, funding  1.6%, costs 0.5%
+   P1 BTC       2020           net  +42.3%  vol 17.1%  Sharpe +2.47  t +2.47  max drawdown  7.9%  worst day  -3.7% (open   -5.9%) | position  23% in  1.0 coins, funding  5.6%, costs 0.6%
+   P1 BTC       2021           net   +5.6%  vol 16.2%  Sharpe +0.35  t +0.35  max drawdown 14.3%  worst day  -3.4% (open   -7.5%) | position  16% in  0.9 coins, funding  7.8%, costs 0.4%
+   P1 BTC       2022           net  -10.9%  vol  3.9%  Sharpe -2.75  t -2.75  max drawdown 11.3%  worst day  -1.4% (open   -1.8%) | position   5% in  0.5 coins, funding  0.3%, costs 0.6%
+   P1 BTC       2023           net  +25.1%  vol 17.2%  Sharpe +1.45  t +1.45  max drawdown 10.4%  worst day  -3.6% (open   -5.0%) | position  36% in  1.0 coins, funding  3.2%, costs 1.0%
+   P1 BTC       2024           net  +25.9%  vol 18.7%  Sharpe +1.38  t +1.39  max drawdown 11.6%  worst day  -4.0% (open   -7.6%) | position  29% in  1.0 coins, funding  4.5%, costs 0.7%
+   P1 BTC       2025           net   -8.5%  vol 13.0%  Sharpe -0.65  t -0.65  max drawdown 13.1%  worst day  -5.4% (open  -11.9%) | position  28% in  0.9 coins, funding  1.8%, costs 1.0%
+   P1 BTC       2026           net   -3.4%  vol  7.3%  Sharpe -0.47  t -0.47  max drawdown  6.7%  worst day  -1.3% (open   -1.8%) | position  14% in  0.7 coins, funding  0.6%, costs 0.8%
+   P2 top 20  2019–2022 (IS)   net   +7.4%  vol  8.4%  Sharpe +0.88  t +1.77  max drawdown 11.0%  worst day  -2.5% (open   -4.6%) | position   8% in 11.4 coins, funding  2.3%, costs 0.4%
+   P2 top 20  2023–2026 (OOS)  net   +5.0%  vol  7.3%  Sharpe +0.68  t +1.37  max drawdown 10.2%  worst day  -2.8% (open   -5.2%) | position  10% in 13.7 coins, funding  0.7%, costs 0.5%
+   P2 top 20    2023–2024      net  +10.9%  vol  8.5%  Sharpe +1.28  t +1.81  max drawdown  8.8%  worst day  -2.8% (open   -5.2%) | position  12% in 15.2 coins, funding  1.2%, costs 0.5%
+   P2 top 20    2025–2026      net   -1.0%  vol  5.8%  Sharpe -0.17  t -0.24  max drawdown  7.7%  worst day  -1.5% (open   -3.3%) | position   8% in 12.2 coins, funding  0.3%, costs 0.5%
+   P2 top 20  after the paper  net   +0.3%  vol  5.8%  Sharpe +0.05  t +0.07  max drawdown  7.7%  worst day  -1.5% (open   -3.3%) | position   8% in 12.2 coins, funding  0.3%, costs 0.5%
+   P2 top 20    2019           net   +9.2%  vol  8.5%  Sharpe +1.09  t +1.09  max drawdown  6.9%  worst day  -2.3% (open   -3.2%) | position   8% in  5.5 coins, funding  0.9%, costs 0.4%
+   P2 top 20    2020           net  +14.0%  vol 10.0%  Sharpe +1.40  t +1.40  max drawdown  7.2%  worst day  -2.3% (open   -4.1%) | position  11% in 14.2 coins, funding  3.7%, costs 0.4%
+   P2 top 20    2021           net  +12.8%  vol  9.7%  Sharpe +1.32  t +1.32  max drawdown  5.2%  worst day  -2.5% (open   -4.6%) | position   8% in 15.6 coins, funding  4.5%, costs 0.3%
+   P2 top 20    2022           net   -6.5%  vol  3.6%  Sharpe -1.81  t -1.81  max drawdown  6.7%  worst day  -1.4% (open   -2.5%) | position   4% in 10.3 coins, funding  0.0%, costs 0.3%
+   P2 top 20    2023           net  +12.5%  vol  7.8%  Sharpe +1.60  t +1.60  max drawdown  7.2%  worst day  -1.9% (open   -3.6%) | position  12% in 14.9 coins, funding  0.4%, costs 0.6%
+   P2 top 20    2024           net   +9.4%  vol  9.2%  Sharpe +1.02  t +1.02  max drawdown  8.8%  worst day  -2.8% (open   -5.2%) | position  11% in 15.5 coins, funding  2.0%, costs 0.5%
+   P2 top 20    2025           net   -2.9%  vol  5.9%  Sharpe -0.49  t -0.49  max drawdown  4.9%  worst day  -1.5% (open   -3.3%) | position   8% in 13.1 coins, funding  0.3%, costs 0.4%
+   P2 top 20    2026           net   +1.0%  vol  5.7%  Sharpe +0.17  t +0.17  max drawdown  5.1%  worst day  -1.3% (open   -1.8%) | position   7% in 11.3 coins, funding  0.2%, costs 0.5%
+
+HyroTrader Two-Step $100K, 730-day attempts, bootstrap of the window's days; the choice uses the IS column only
+   P1 BTC     k 0.5  | IS: funded  56% EV   +3823 $ | OOS: funded  30% EV    +937 $ | 2023–24 EV   +7589 | 2025–26 EV    -578 | after the paper EV    -576
+   P1 BTC     k 1    | IS: funded  38% EV   +2553 $ | OOS: funded  31% EV   +1958 $ | 2023–24 EV   +4590 | 2025–26 EV    -470 | after the paper EV    -362
+   P1 BTC     k 1.5  | IS: funded  13% EV    +232 $ | OOS: funded  20% EV    +687 $ | 2023–24 EV    +910 | 2025–26 EV    -259 | after the paper EV     -71
+   P1 BTC     k 2    | IS: funded  10% EV     -82 $ | OOS: funded  19% EV    +522 $ | 2023–24 EV    +759 | 2025–26 EV    -305 | after the paper EV     -41
+   P1 BTC     k 2.5  | IS: funded   7% EV    -188 $ | OOS: funded  17% EV    +429 $ | 2023–24 EV    +536 | 2025–26 EV    -234 | after the paper EV     +25
+   P1 BTC     k 3    | IS: funded   6% EV    -327 $ | OOS: funded  15% EV    +201 $ | 2023–24 EV    +308 | 2025–26 EV    -236 | after the paper EV     -54
+   P1 BTC     k 4    | IS: funded   5% EV    -372 $ | OOS: funded  13% EV     +83 $ | 2023–24 EV    +167 | 2025–26 EV    -354 | after the paper EV     -86
+   P2 top 20  k 0.5  | IS: funded  13% EV    -305 $ | OOS: funded   7% EV    -452 $ | 2023–24 EV    +473 | 2025–26 EV    -579 | after the paper EV    -579
+   P2 top 20  k 1    | IS: funded  58% EV   +3310 $ | OOS: funded  29% EV    +764 $ | 2023–24 EV   +2724 | 2025–26 EV    -488 | after the paper EV    -417
+   P2 top 20  k 1.5  | IS: funded  21% EV    +584 $ | OOS: funded  26% EV    +823 $ | 2023–24 EV    +984 | 2025–26 EV    -124 | after the paper EV    +181
+   P2 top 20  k 2    | IS: funded  18% EV    +372 $ | OOS: funded  28% EV   +1125 $ | 2023–24 EV   +1621 | 2025–26 EV     -21 | after the paper EV    +299
+   P2 top 20  k 2.5  | IS: funded  17% EV    +223 $ | OOS: funded  22% EV    +662 $ | 2023–24 EV    +964 | 2025–26 EV    -110 | after the paper EV    +109
+   P2 top 20  k 3    | IS: funded  14% EV     +22 $ | OOS: funded  15% EV     +80 $ | 2023–24 EV    +268 | 2025–26 EV    -285 | after the paper EV    -172
+   P2 top 20  k 4    | IS: funded   9% EV    -235 $ | OOS: funded  11% EV    -183 $ | 2023–24 EV    -103 | 2025–26 EV    -451 | after the paper EV    -366
+
+Chosen on 2019–2022: P1 BTC, k = 0.5
+   (a) real history, 2019–2022 (IS)             phase 1   99%  funded   99%  paid at least once   94%  failed   16% | received    9101 $  EV   +8522 $ | median days: funded  259, first payout  397
+   (b) bootstrap, 2019–2022 (IS)                phase 1   76%  funded   56%  paid at least once   46%  failed   10% | received    4325 $  EV   +3746 $ | median days: funded  392, first payout  438
+   (c) uncertainty, 2019–2022 (IS)              EV 90% range -298 … +11881 $, median +2978 $; EV > 0 in 90% of resampled histories
+   (a) real history, 2023–2026 (OOS)            phase 1   68%  funded   51%  paid at least once   45%  failed   61% | received    2191 $  EV   +1612 $ | median days: funded  315, first payout  521
+   (b) bootstrap, 2023–2026 (OOS)               phase 1   54%  funded   30%  paid at least once   23%  failed   45% | received    1564 $  EV    +985 $ | median days: funded  416, first payout  462
+   (c) uncertainty, 2023–2026 (OOS)             EV 90% range -497 … +5744 $, median +586 $; EV > 0 in 74% of resampled histories
+   (b) bootstrap, 2023–2024                     phase 1   92%  funded   80%  paid at least once   73%  failed    7% | received    8400 $  EV   +7821 $ | median days: funded  348, first payout  401
+   (c) uncertainty, 2023–2024                   EV 90% range +326 … +25227 $, median +7655 $; EV > 0 in 97% of resampled histories
+   (b) bootstrap, 2025–2026                     phase 1    2%  funded    0%  paid at least once    0%  failed   72% | received       2 $  EV    -577 $ | median days: funded  651, first payout  626
+   (c) uncertainty, 2025–2026                   EV 90% range -579 … -320 $, median -579 $; EV > 0 in 2% of resampled histories
+   (b) bootstrap, after the paper               phase 1    4%  funded    0%  paid at least once    0%  failed   72% | received       6 $  EV    -573 $ | median days: funded  622, first payout  690
+   (c) uncertainty, after the paper             EV 90% range -579 … -335 $, median -575 $; EV > 0 in 2% of resampled histories
+
+Robustness of the chosen version, bootstrap
+   as registered, 2019–2022 (IS)                phase 1   76%  funded   56%  paid at least once   46%  failed   10% | received    4325 $  EV   +3746 $ | median days: funded  392, first payout  438
+   as registered, 2023–2026 (OOS)               phase 1   54%  funded   30%  paid at least once   23%  failed   45% | received    1564 $  EV    +985 $ | median days: funded  416, first payout  462
+   as registered, after the paper               phase 1    4%  funded    0%  paid at least once    0%  failed   72% | received       6 $  EV    -573 $ | median days: funded  622, first payout  690
+   maximum loss trails instead of static, 2019–2022 (IS) phase 1   73%  funded   54%  paid at least once   45%  failed   20% | received    4269 $  EV   +3690 $ | median days: funded  386, first payout  433
+   maximum loss trails instead of static, 2023–2026 (OOS) phase 1   53%  funded   30%  paid at least once   23%  failed   52% | received    1547 $  EV    +968 $ | median days: funded  411, first payout  458
+   maximum loss trails instead of static, after the paper phase 1    4%  funded    0%  paid at least once    0%  failed   74% | received       6 $  EV    -573 $ | median days: funded  622, first payout  690
+   costs doubled (20 bp a trade), 2019–2022 (IS) phase 1   74%  funded   54%  paid at least once   45%  failed   10% | received    4055 $  EV   +3476 $ | median days: funded  395, first payout  445
+   costs doubled (20 bp a trade), 2023–2026 (OOS) phase 1   51%  funded   28%  paid at least once   21%  failed   47% | received    1373 $  EV    +794 $ | median days: funded  416, first payout  462
+   costs doubled (20 bp a trade), after the paper phase 1    3%  funded    0%  paid at least once    0%  failed   73% | received       3 $  EV    -576 $ | median days: funded  611, first payout  679
+   one more day of delay, 2019–2022 (IS)        phase 1   73%  funded   52%  paid at least once   43%  failed   12% | received    3893 $  EV   +3314 $ | median days: funded  391, first payout  434
+   one more day of delay, 2023–2026 (OOS)       phase 1   53%  funded   30%  paid at least once   23%  failed   45% | received    1498 $  EV    +919 $ | median days: funded  418, first payout  472
+   one more day of delay, after the paper       phase 1    1%  funded    0%  paid at least once    0%  failed   72% | received       1 $  EV    -578 $ | median days: funded  665, first payout  661
+   without funding, 2019–2022 (IS)              phase 1   82%  funded   65%  paid at least once   57%  failed    6% | received    5913 $  EV   +5334 $ | median days: funded  381, first payout  424
+   without funding, 2023–2026 (OOS)             phase 1   59%  funded   36%  paid at least once   29%  failed   44% | received    2071 $  EV   +1492 $ | median days: funded  407, first payout  453
+   without funding, after the paper             phase 1    5%  funded    1%  paid at least once    0%  failed   72% | received       8 $  EV    -571 $ | median days: funded  581, first payout  645
+written results/crypto_trend_AA.json

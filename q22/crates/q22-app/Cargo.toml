@@ -28,6 +28,7 @@ tracing-subscriber.workspace = true
 futures.workspace = true
 rand.workspace = true
 reqwest.workspace = true
+zip = { version = "2", default-features = false, features = ["deflate"] }
 
 [features]
 default = ["rithmic"]

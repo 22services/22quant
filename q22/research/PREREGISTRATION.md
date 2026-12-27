@@ -2699,3 +2699,52 @@ history itself resampled 300 times; the share of resampled histories with EV > 0
 
 **Expectation stated beforehand:** Sharpe below the paper's (funding, later years); probably
 positive on 2019–24; uncertain after 2025-03.
+
+### Addendum AA — result (2026-12-27), `q22 crypto-trend` → `results/crypto_trend_AA.{txt,json}`
+
+**The engine is checked twice.**
+* Replication of the paper (Sharpe, ours / paper): SOL 1.68 / 1.68, PEPE 1.48 / 1.48, AVAX 1.57 / 1.49,
+  DOT 0.59 / 0.60, NEAR 1.13 / 1.02, UNI 0.43 / 0.33, AAVE 0.38 / 0.43. (BTC and ETH start in 2017
+  here, in 2015 in the paper.)
+* A separate Python program working from the raw files gives the same daily series: net, volatility and
+  t agree to three decimals in all three windows, for both books.
+
+**The strategy (k = 1, funding and costs paid), a year:**
+
+| Window | P1 BTC: net, Sharpe, t | P2 top 20: net, Sharpe, t |
+|---|---|---|
+| 2019–22 | +16.7%, 1.14, 2.29 | +7.4%, 0.88, 1.77 |
+| 2023–26 | +9.8%, 0.66, 1.32 | +5.0%, 0.68, 1.37 |
+| 2023–24 | +25.5%, 1.42, 2.01 | +10.9%, 1.28, 1.81 |
+| 2025–26 | **−6.0%, −0.57** | −1.0%, −0.17 |
+| after the paper (2025-03-20 →) | **−3.6%, −0.35** | +0.3%, 0.05 |
+
+**The account.** Chosen on 2019–22: P1, k = 0.5. EV per $579 evaluation:
+
+| Window | Real history (a) | Bootstrap (b) | EV > 0 in resampled histories (c) |
+|---|---|---|---|
+| 2019–22 (IS) | +$8,522 | +$3,746 | 90% |
+| 2023–26 | **+$1,612** | **+$985** | 74% |
+| 2023–24 | | +$7,821 | 97% |
+| 2025–26 | | **−$577** | 2% |
+| after the paper | | **−$573** | 2% |
+
+**Gates: 1 FAIL** (t 2.29 and 1.32, needed 3.0). **2 FAIL** (2025–26 negative). **3 FAIL.** The goal is
+not met. It is nevertheless the first book in this repository with a positive out-of-sample EV on real
+prop-firm rules, and doubling the costs or adding a day of delay changes little (+$794, +$919).
+
+**5 whys.**
+1. *Why does it fail?* In 2025–26 the attempts neither win nor finish: 0% funded.
+2. *Why not?* The book lost 6% a year, and at k = 0.5 it moves the account by only about 0.3–0.4% a day.
+3. *Why so little?* The size was chosen for its drift in 2019–22, and the paper's rule is flat or
+   small most of the time. With no drift, 730 days are not enough to reach +10% at that speed.
+4. *Why does that matter?* Because this contract pays for *movement*: the loss is capped at the fee, the
+   gain is not. Diagnostic (Gaussian days, no costs, same account): with **zero** edge, EV is −$468 at
+   0.3% a day but **+$2,238 at 1.0% a day**; with a Sharpe of −0.5 it is still about +$500 at 1%.
+   Addendum W found the same mechanism at Lucid, 30 times smaller: there the drawdown trails and the
+   fee is large compared with it.
+5. *Why did the design miss it?* It carried the paper's portfolio into the account instead of building
+   the book for the account: constant risk near 1% a day, low costs, a stop inside the daily limit.
+
+**Root cause:** the edge that survives here is in the contract, and the book did not use it.
+**Next (Addendum AB):** a book designed for the contract, with random directions as the control.
