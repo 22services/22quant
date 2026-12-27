@@ -59,24 +59,24 @@ pub async fn fetch(out: &Path) -> Result<()> {
     Ok(())
 }
 
-/// `q22 shares-today`: how much of SPY the book of Addendum AS holds after New York's last close.
-pub async fn today(balance: f64, held: Option<f64>) -> Result<()> {
+/// `q22 shares-today`: how much of SPY (or QQQ) the book of Addendum AS holds after New York's last close.
+pub async fn today(market: &str, balance: f64, held: Option<f64>) -> Result<()> {
     let to = chrono::Utc::now().timestamp();
-    let url = format!("https://query2.finance.yahoo.com/v8/finance/chart/SPY?period1={}&period2={to}&interval=1d&events=div,splits", to - 3 * 366 * 86_400);
+    let url = format!("https://query2.finance.yahoo.com/v8/finance/chart/{market}?period1={}&period2={to}&interval=1d&events=div,splits", to - 3 * 366 * 86_400);
     let v: Value = reqwest::Client::builder().user_agent("Mozilla/5.0").build()?.get(url).send().await?.error_for_status()?.json().await?;
     let r = &v["chart"]["result"][0];
-    let (times, adj) = (r["timestamp"].as_array().context("no SPY prices")?, &r["indicators"]["adjclose"][0]["adjclose"]);
+    let (times, adj) = (r["timestamp"].as_array().with_context(|| format!("no {market} prices"))?, &r["indicators"]["adjclose"][0]["adjclose"]);
     // a session that is still open has no close yet
     let open = chrono::Utc::now().with_timezone(&chrono_tz::America::New_York);
     let days: Vec<(NaiveDate, f64)> = times.iter().enumerate().filter_map(|(i, t)| Some((chrono::DateTime::from_timestamp(t.as_i64()?, 0)?.with_timezone(&chrono_tz::America::New_York).date_naive(), adj[i].as_f64()?))).filter(|x| x.0 < open.date_naive() || open.time() >= chrono::NaiveTime::from_hms_opt(16, 5, 0).unwrap()).collect();
     let c: Vec<f64> = days.iter().map(|x| x.1).collect();
-    let vol = *q22_research::contract_book::riskmetrics(&c, &(1..=c.len() as u32).collect::<Vec<_>>()).last().context("no SPY prices")?;
+    let vol = *q22_research::contract_book::riskmetrics(&c, &(1..=c.len() as u32).collect::<Vec<_>>()).last().with_context(|| format!("no {market} prices"))?;
     let of = |sigma: f64| (sigma / vol).min(RISK.cap) * balance;
     let (alone, beside) = (of(RISK.sigma), of(RISK.sigma / 2f64.sqrt()));
-    println!("SPY after the close of {}: a usual day moves {:.2}%", days[days.len() - 1].0, 100.0 * vol);
-    println!("   shares alone in the account of {balance:.0} $:      hold {alone:>8.0} $ of the SPY contract, long");
+    println!("{market} after the close of {}: a usual day moves {:.2}%", days[days.len() - 1].0, 100.0 * vol);
+    println!("   shares alone in the account of {balance:.0} $:      hold {alone:>8.0} $ of the {market} contract, long");
     println!("   with the funding book in the same account:  hold {beside:>8.0} $");
-    println!("   out for the day once the account is {:.0} $ under the day's high: SPY {:.1}% down when alone", RISK.stop * balance, 100.0 * RISK.stop * balance / alone);
+    println!("   out for the day once the account is {:.0} $ under the day's high: {market} {:.1}% down when alone", RISK.stop * balance, 100.0 * RISK.stop * balance / alone);
     if let Some(h) = held {
         println!("   you hold {h:.0} $: {}", if (h - alone).abs() > 0.2 * alone { format!("{} {:.0} $", if h < alone { "buy" } else { "sell" }, (h - alone).abs()) } else { "within 20%, no trade".into() });
     }

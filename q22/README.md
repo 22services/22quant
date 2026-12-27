@@ -40,14 +40,23 @@ dashboard using TradingView Lightweight Charts.
 >   than Topstep's monthly billing.
 > * Nothing here makes money *quickly*. Run `signals` first, then `assist`, before `auto`.
 >
-> **Crypto, tested in December 2026 (details in [§7.13](#713-crypto-arbitrage-with-and-without-break-even-addenda-y-z-am-aq-ar) and [§7.14](#714-the-funding-book-the-only-candidate-for-a-prop-account-addenda-aaap))**
+> **First strategy here to pass its tests, in a prop account that lets you hold overnight ([§7.15](#715-us-shares-held-at-constant-risk-addenda-as-at))**
+> * **US shares, always held, at constant risk.** Over a hundred years of days, under HyroTrader's rules, a
+>   $579 evaluation was worth **+$3,192 on average**, positive in each of the ten decades. t is 3.5.
+> * **The average hides many blanks:** 65 evaluations in 100 paid nothing. Since 1962 alone the value is
+>   +$1,870. About half of it comes from the contract, not from the shares. Japan's shares, on the same rule, have earned
+>   nothing since 1990.
+> * **With the funding book beside it** (July 2021 to 2026): +$8,700 to +$9,400 per evaluation, and the deepest loss
+>   falls from 40–54% to 22–28%. **Not proven:** the pair lost 14 to 20% in 2022.
+>
+> **Crypto, tested in December 2026 (details in [§7.13](#713-crypto-arbitrage-with-and-without-break-even-addenda-y-z-am-aq-ar) and [§7.14](#714-the-funding-book-a-candidate-on-trial-addenda-aaap))**
 > * **Arbitrage exists and pays less than a T-bill.** The same perpetual on two exchanges, 2023–26:
 >   +3.3% a year after costs, against 4.5% for T-bills. It needs your own money on both exchanges,
 >   and prop firms ban it across accounts.
 > * **A break-even stop makes losses smaller *and* wins rarer.** It never made price arbitrage better
 >   (worse in 26 comparisons of 30, equal in 4), made funding arbitrage worse in 12 of 12, and
 >   changed nothing on 27,246 NQ trades.
-> * **One candidate for a prop account: the funding book.** On Bybit's prices and HyroTrader's rules,
+> * **A candidate for a prop account: the funding book.** On Bybit's prices and HyroTrader's rules,
 >   a $579 evaluation was worth **+$11,400 to +$12,600** on the days of 2023–26, against +$500 to
 >   +$1,700 for the same machine without an edge.
 >   **Label: NOT PROVEN.** t is about 2 where 3 is required; ten losing quarters (−45%) came before ten
@@ -90,6 +99,8 @@ signal, every block and its reason, fills, the account buffer and the equity cur
 | `q22 fetch-markets` · `q22 trend` | Multi-market trend following (23 ETFs) with vol-target and drawdown-control overlays (Addendum I). |
 | `q22 lab [--bind 127.0.0.1:8822]` | **Strategy Lab web app** (Chrome, EN/FR): 2,160 strategies through 8 agents, kill funnel, leaderboard, finalists, prop simulation. `q22 factory` runs it headless. |
 | `q22 broker-check -c …` | Connects to the configured broker (ProjectX, Rithmic, Tradovate, Bybit) and prints the account, positions and recent bars. **Read-only.** |
+| `q22 shares-today [--balance 100000] [--held 60000] [--market SPY]` | **The shares book** (§7.15): how much SPY to hold after New York's last close, and whether to trade. |
+| `q22 fetch-shares` · `shares` · `shares-above` | A hundred years of US shares, and the tests of §7.15 (AS; with a ten-month filter, AT). |
 | `q22 fetch-forward [--now]` · `q22 forward` · `q22 positions --balance 100000` | **The funding book** (§7.14): its data (about ten minutes; `--now` goes up to yesterday), its verdict on new days, and the positions it holds after the last close. |
 | `q22 fetch-crypto` · `crypto-arb` · `break-even` | Price arbitrage between exchanges and the break-even stop (Addendum Y). |
 | `q22 fetch-carry` · `carry` · `funding-arb` | Spot against perpetual (Z); the same perpetual on Binance and Bybit (AM). |
@@ -582,7 +593,7 @@ $435 to $168 and leaves nothing to win: 18 variants, all negative after costs.
   shrink, wins become rarer, and on a gap that closes it leaves just before the payment.
 * **Root cause:** arbitrage pays for being cheap and fast. A prop account pays for carrying a risk.
 
-### 7.14 The funding book: the only candidate for a prop account (Addenda AA–AP)
+### 7.14 The funding book: a candidate on trial (Addenda AA–AP)
 
 **The idea.** On perpetual contracts, the side in the majority pays the other one every few hours: that
 is funding. The book takes the unpopular side: it buys the coins whose funding is lowest and sells those
@@ -636,6 +647,52 @@ q22 positions --data data/crypto_new --balance 100000   # …and what the book h
 
 In a running month the funding of the last days is rebuilt from Binance's premium index: the list then
 differs a little by name from the judged one, and collects 97% of the same payment (November 2026).
+
+### 7.15 US shares held at constant risk (Addenda AS, AT)
+
+**The idea.** Shares have paid more than T-bills for a century, as a reward for bearing their falls. Lucid and Topstep
+close everything each evening, so that reward was out of reach. HyroTrader allows overnight and weekend
+positions and lists SPY (the S&P 500) as a perpetual contract.
+
+**The rule.** Always long. Position = 0.75% of the balance ÷ the size of a usual day (RiskMetrics volatility), at most 1.9×
+the balance: large in calm markets, small in nervous ones. Traded when it is 20% off. Out for the day at −3%.
+Costs charged: 0.10% of every trade, and the T-bill rate + 1% a year for holding.
+
+| 1926-08 to 2026-10, 36,609 days | Net a year | t (3 required) | Value of a $579 evaluation | Same days without their average |
+|---|---|---|---|---|
+| **The rule** | **+5.3%** | **3.5** | **+$3,192** | +$1,487 |
+| Since 1962, with the real lows of each day | +2.9% | 1.7 | +$1,870 | +$1,044 |
+| On real minutes of the S&P future, 2010–26 | +6.7% | 2.6 | +$3,024 | +$337 |
+| Holding costs the T-bill + 3% / + 5% | +3.3 / +1.3% | 2.2 / 0.9 | +$2,436 / +$1,784 | +$1,467 / +$1,450 |
+| One payout and never another | | | +$325 | +$13 |
+
+* **What an evaluation did:** 41% reached the funded stage, 35% were paid at least once, after 274 days in the middle case.
+* **By decade:** from +$1,177 to +$6,283. In nine of ten the shares' own average added to it; not in 1967–76.
+* **What holding really cost** (April to November 2026, Binance): 6.6% a year *less* than the T-bill for SPY, 1.1% less for
+  QQQ. Eight months only, so the tests keep the T-bill + 1%.
+* **Elsewhere, since 1990:** Europe +4.0% a year, Asia without Japan +4.3%, **Japan −0.8%**.
+* **Holding only above the ten-month average** cuts the worst losses (2008: −3.0% instead of −18.9%), but evaluations
+  are worth less with it since 1977: +$1,822 against +$2,156. In this contract a bad year already has a fixed price, the fee.
+
+**With the funding book of §7.14 in the same account, half of the risk each** (four runs):
+
+| | Funding alone | Both |
+|---|---|---|
+| Value of an evaluation, 2021-07 to 2026 | +$8,149 to +$12,166 | +$8,737 to +$9,357 |
+| Deepest loss from a high | 40 to 54% | **22 to 28%** |
+| t over the whole period | 1.8 to 2.0 | 2.3 to 2.4 |
+| 2022 | −4 to −17% | **−14 to −20%** |
+
+The two books' days are unrelated, but both lost in 2022. The pair is therefore not adopted; the shares alone are.
+
+**What could still go wrong.** Shares can pay nothing for decades (Japan). Nearly half of the value comes from the
+contract. HyroTrader forbids "one-sided all-in bets" (S2.9) and reviews accounts by hand (S2.A6): a steady size with a stop
+is not that, but the firm decides. On Bybit, SPY's contract trades about $8M on a weekday ($21M in December 2026); under $5M the
+firm calls a market small. If it says so, QQQ trades $25M (`--market QQQ`), but its hundred years were not tested.
+
+```bash
+q22 shares-today --balance 100000 --held 60000   # after New York's close: what to hold, and whether to trade
+```
 
 ## 8. Earlier results on free data (2020–23 index CFDs, BTC)
 
@@ -729,7 +786,7 @@ changed nothing.
 
 * The funded stage: Topstep Express Funded payout rules (changed in April 2026), scaling plans,
   HyroTrader's funded-stage limits (25% margin cap, 2× notional) for the BTC trend of §8.3. The books of
-  §7.14 do go through HyroTrader's funded stage: payouts, reset, limits.
+  §7.14 and §7.15 do go through HyroTrader's funded stage: payouts, reset, limits.
 * Whether HyroTrader's simulated account credits funding (§9): unconfirmed.
 * Queue position and partial fills.
 * Real CME futures microstructure. The 2020-23 files are index CFD prices with tick volume, a
@@ -843,6 +900,18 @@ paper-trade, before risking an evaluation.
 * Lévy's arcsine law (1940), where a random walk's maximum falls in time —
   https://en.wikipedia.org/wiki/Arcsine_laws_(Wiener_process)
 
+**US shares at constant risk (section 7.15)**
+* Harvey, Hoyle, Korgaonkar, Rattray, Sargaison & Van Hemert (2018), *The Impact of Volatility Targeting*, Journal of
+  Portfolio Management — https://people.duke.edu/~charvey/Research/Published_Papers/P135_The_impact_of.pdf
+* Moreira & Muir (2017), *Volatility-Managed Portfolios*, Journal of Finance — https://doi.org/10.1111/jofi.12513
+* Dimson, Marsh & Staunton, 125 years of shares against bills (summary) —
+  https://www.jbs.cam.ac.uk/2025/report-stocks-have-far-outperformed-over-the-past-125-years/
+* Faber (2007), *A Quantitative Approach to Tactical Asset Allocation* — https://doi.org/10.3905/jwm.2007.674809; and its
+  critic, Zakamulin (2014, 2015) — https://doi.org/10.1057/jam.2014.25 · https://papers.ssrn.com/abstract=2677212
+* Hurst, Ooi & Pedersen (2017), *A Century of Evidence on Trend-Following Investing* —
+  https://www.aqr.com/insights/research/journal-article/a-century-of-evidence-on-trend-following-investing
+* Erb & Harvey (2013), *The Golden Dilemma* (why gold is not held here) — https://www.nber.org/papers/w18706
+
 **Crypto: arbitrage and funding (sections 7.13 and 7.14)**
 * Makarov & Schoar (2020), *Trading and arbitrage in cryptocurrency markets*, JFE — https://eprints.lse.ac.uk/100409
 * Crépellière, Pelster & Zeisberger, *Arbitrage in the market for cryptocurrencies* —
@@ -859,7 +928,7 @@ paper-trade, before risking an evaluation.
   https://coindesk.com/markets/2020/10/16/okex-suspends-withdrawals-says-key-holder-not-available-due-to-cooperation-with-investigation/
 * Funding of the gold contracts — https://blockworks.com/insights/ethena-gold-basis
 * Every other source is named next to the test it was used for in
-  [`research/PREREGISTRATION.md`](research/PREREGISTRATION.md), Addenda Y to AR.
+  [`research/PREREGISTRATION.md`](research/PREREGISTRATION.md), Addenda Y to AT.
 
 **Prop-firm rules (Topstep, Lucid, Apex: October 2026; HyroTrader: December 2026. Verify before you buy: firms change rules often)**
 * Topstep:
@@ -904,6 +973,8 @@ paper-trade, before risking an evaluation.
 **Data**
 * Databento GLBX.MDP3 OHLCV-1m (ES and NQ, 2010–2026; your licensed copy, not redistributed) —
   https://databento.com/datasets/GLBX.MDP3
+* US, European, Japanese and Asian shares, daily, and the T-bill: Kenneth R. French's data library —
+  https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/data_library.html · S&P 500 and SPY prices — Yahoo Finance
 * NQ 1-minute 2026 sample (MIT) — https://github.com/getdata-finance/nq-1m-ohlcv-stocks-historical-data
 * Index 5-minute 2020-23 (MIT) — https://github.com/TheSnowGuru/Stocks-Futures-Financial-Time-series-Tick-Bar-Data
 * BTC hourly — https://github.com/mouadja02/bitcoin-technical-indicators-dataset

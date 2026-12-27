@@ -417,6 +417,9 @@ enum Cmd {
     },
     /// How much of SPY the shares book of Addendum AS holds after New York's last close (prices from Yahoo; sends no order).
     SharesToday {
+        /// SPY, the market of the test, or QQQ
+        #[arg(long, default_value = "SPY")]
+        market: String,
         /// balance of the prop account, $
         #[arg(long, default_value_t = 100_000.0)]
         balance: f64,
@@ -2816,7 +2819,7 @@ async fn main() -> Result<()> {
         Cmd::FetchBybit { out } => bybit_fetch::run(&out).await?,
         Cmd::FetchFlow { out } => perp_fetch::flow(&out).await?,
         Cmd::FetchShares { out } => shares_cli::fetch(&out).await?,
-        Cmd::SharesToday { balance, held } => shares_cli::today(balance, held).await?,
+        Cmd::SharesToday { market, balance, held } => shares_cli::today(&market, balance, held).await?,
         Cmd::SharesAbove { data, shares, caps, out } => tokio::task::spawn_blocking(move || shares_cli::above(&data, &shares, &caps, &out)).await??,
         Cmd::Shares { data, shares, caps, out } => tokio::task::spawn_blocking(move || shares_cli::run(&data, &shares, &caps, &out)).await??,
         Cmd::Flow { data, caps, out } => tokio::task::spawn_blocking(move || flow_cli::run(&data, &caps, &out)).await??,
