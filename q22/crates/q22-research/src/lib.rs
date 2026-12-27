@@ -18,6 +18,7 @@ pub mod edges;
 pub mod factory;
 pub mod leadlag;
 pub mod pair;
+pub mod premia;
 pub mod prop;
 pub mod sim;
 pub mod spread;

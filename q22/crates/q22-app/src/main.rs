@@ -13,6 +13,8 @@ mod datafiles;
 mod contract_cli;
 mod crypto_cli;
 mod crypto_fetch;
+mod perp_fetch;
+mod premia_cli;
 mod trend_cli_aa;
 mod lab;
 mod runner;
@@ -338,6 +340,18 @@ enum Cmd {
         #[arg(long, default_value = "data/crypto")]
         data: PathBuf,
         #[arg(long, default_value = "results/crypto_trend_AA.json")]
+        out: PathBuf,
+    },
+    /// Addendum AC: every USDT perpetual (daily), hours and funding of the universe, seven ETFs.
+    FetchPerps {
+        #[arg(long, default_value = "data/crypto")]
+        out: PathBuf,
+    },
+    /// Addendum AC: four independent documented premia in one account, against random portfolios.
+    CryptoPremia {
+        #[arg(long, default_value = "data/crypto")]
+        data: PathBuf,
+        #[arg(long, default_value = "results/crypto_premia_AC.json")]
         out: PathBuf,
     },
     /// Addendum AB: constant-risk BTC/ETH books built for HyroTrader's contract, with random controls.
@@ -2575,6 +2589,8 @@ async fn main() -> Result<()> {
             }
         }
         Cmd::CryptoTrend { data, out } => tokio::task::spawn_blocking(move || trend_cli_aa::run(&data, &out)).await??,
+        Cmd::FetchPerps { out } => perp_fetch::run(&out).await?,
+        Cmd::CryptoPremia { data, out } => tokio::task::spawn_blocking(move || premia_cli::run(&data, &out)).await??,
         Cmd::CryptoContract { data, out } => tokio::task::spawn_blocking(move || contract_cli::run(&data, &out)).await??,
         Cmd::Carry { data, out } => tokio::task::spawn_blocking(move || crypto_cli::carry(&data, &out)).await??,
         Cmd::FetchMarkets { out } => fetch_markets(&out).await?,

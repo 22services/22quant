@@ -2934,3 +2934,20 @@ and index perpetuals.
 
 **Expectation stated beforehand:** S3 positive, S2 weak after costs, S4 around 0.3, total Sharpe 0.6–1.0;
 gate 1 needs about 0.85, so it is more likely to fail than to pass.
+
+### Addendum AC — implementation notes (2026-12-27, after the download, before any return, score or result was computed)
+
+* **Correction:** the T-bill series is Yahoo's 13-week T-bill index (^IRX), the one Addendum Z uses, not
+  the Federal Reserve's H.15 as written above.
+* **Data:** 935 contracts, 717,637 daily candles; 257 contracts enter the universe (3,151,676 hourly
+  candles); 380,847 contract-days of funding. The monthly files miss 247 contract-days (mostly
+  26–28 February and 1–2 April 2022); all 247 were found in the archive's daily files. Hourly and daily
+  extremes agree on every contract-day but one (INJ, 2023-08-16, 1.3%).
+* **Tickers used twice** (PUMP 2025-07-10, LIT 2025-12-23) and redenominations (BNX 2023-02-22) count as a
+  new listing: the 90 days start again. Rule: more than 4 days without trades, or 2–4 days and a price
+  ratio outside 1/3…3 (Addendum AA's rule).
+* **Stop fill:** the worse of the hour's close and the stop level. The ETF sleeve's hour is unknown, so a
+  stopped account keeps its loss of that day and never a gain.
+* **Unknown funding:** a long pays 0.03% a day, a short receives nothing.
+* **Random ranks:** each coin gets the score of a random partner from the same month's universe and keeps
+  it while both are members, so ranks move as slowly as the real ones.

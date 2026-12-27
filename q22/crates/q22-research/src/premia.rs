@@ -1,0 +1,617 @@
+//! Addendum AC: four documented premia in one account (crypto trend, cross-sectional momentum and carry on
+//! perpetuals, trend on gold, silver, oil and US indices), at equal risk, against random portfolios.
+
+use std::collections::{BTreeMap, HashMap, HashSet};
+use std::path::Path;
+
+use anyhow::{anyhow, Context, Result};
+use chrono::NaiveDate;
+
+use crate::crypto_trend::{date, excluded, idx, month_end};
+
+/// ETF, group
+pub const ETFS: [(&str, usize); 7] = [("GLD", 0), ("SLV", 0), ("USO", 1), ("BNO", 1), ("SPY", 2), ("QQQ", 2), ("IWM", 2)];
+pub const TOP: usize = 50;
+const MIN_AGE: u32 = 90;
+const MIN_VOLUME: f64 = 5e6;
+
+/// One USDT perpetual on the daily grid of `crypto_trend::idx`.
+pub struct Perp {
+    pub sym: String,
+    /// closes; NaN when the contract does not trade
+    pub c: Vec<f64>,
+    /// days since listing (0 = not trading)
+    pub age: Vec<u32>,
+    /// 30-day median dollar volume of the perpetual
+    pub qv30: Vec<f64>,
+    /// the coin also trades on Binance spot that day, and is neither a stablecoin nor an index
+    pub spot: Vec<bool>,
+    pub fund: Vec<f64>,
+    /// (high, low, close) of each hour, as multiples of the previous day's close
+    pub hours: HashMap<usize, Box<[[f32; 3]; 24]>>,
+}
+
+/// The coin behind a contract: `1000SHIBUSDT` → `SHIB`.
+pub fn base_of(sym: &str, spot: &HashSet<String>) -> Option<String> {
+    let b = sym.strip_suffix("USDT")?;
+    if spot.contains(b) {
+        return Some(b.to_string());
+    }
+    ["1000000", "1000", "1M"].iter().filter_map(|m| b.strip_prefix(m)).find(|b| spot.contains(*b)).map(str::to_string)
+}
+
+fn median(v: &mut [f64]) -> f64 {
+    v.sort_by(|a, b| a.total_cmp(b));
+    let n = v.len();
+    if n % 2 == 1 { v[n / 2] } else { 0.5 * (v[n / 2 - 1] + v[n / 2]) }
+}
+
+/// Daily candles of the perpetuals; `spot` is the daily spot file of Addendum AA.
+pub fn load(daily: &Path, spot: &Path) -> Result<Vec<Perp>> {
+    let read = |p: &Path| std::fs::read_to_string(p).with_context(|| format!("{} (run `q22 fetch-perps`)", p.display()));
+    let mut on_spot: HashMap<String, HashSet<usize>> = HashMap::new();
+    for l in read(spot)?.lines().skip(1) {
+        let p: Vec<&str> = l.split(',').collect();
+        on_spot.entry(p[1].to_string()).or_default().insert(idx(p[2].parse()?));
+    }
+    let bases: HashSet<String> = on_spot.keys().cloned().collect();
+    let mut rows: BTreeMap<String, Vec<(usize, f64, f64)>> = BTreeMap::new();
+    let mut last = 0;
+    for l in read(daily)?.lines().skip(1) {
+        let p: Vec<&str> = l.split(',').collect();
+        let bad = || anyhow!("bad row {l}");
+        let t = idx(p.get(1).ok_or_else(bad)?.parse::<NaiveDate>()?);
+        last = last.max(t);
+        rows.entry(p[0].to_string()).or_default().push((t, p.get(5).ok_or_else(bad)?.parse()?, p.get(6).ok_or_else(bad)?.parse()?));
+    }
+    Ok(rows
+        .into_iter()
+        .map(|(sym, r)| {
+            let n = last + 1;
+            let mut x = Perp { c: vec![f64::NAN; n], age: vec![0; n], qv30: vec![0.0; n], spot: vec![false; n], fund: vec![f64::NAN; n], hours: HashMap::new(), sym };
+            let mut qv = vec![0.0; n];
+            let (mut first, mut prev): (usize, Option<(usize, f64)>) = (0, None);
+            for &(t, c, q) in &r {
+                // a contract that no longer trades keeps printing flat candles without volume
+                if c > 0.0 && q > 0.0 {
+                    // a new listing, a ticker given to another coin, or a redenomination (rule of Addendum AA)
+                    if prev.is_none_or(|(u, y)| t - u > 4 || (t - u > 1 && !(1.0 / 3.0..=3.0).contains(&(c / y)))) {
+                        first = t;
+                    }
+                    (x.c[t], qv[t], x.age[t], prev) = (c, q, (t - first + 1) as u32, Some((t, c)));
+                }
+            }
+            for t in 29..n {
+                if x.age[t] >= 30 {
+                    x.qv30[t] = median(&mut qv[t - 29..=t].to_vec());
+                }
+            }
+            if let Some(b) = base_of(&x.sym, &bases).filter(|b| !excluded(b, &bases)) {
+                for &t in &on_spot[&b] {
+                    if t < n {
+                        x.spot[t] = true;
+                    }
+                }
+            }
+            x
+        })
+        .collect())
+}
+
+/// Month ends → the contracts of S2 and S3 from that close on.
+pub fn universe(p: &[Perp]) -> BTreeMap<usize, Vec<usize>> {
+    let n = p.iter().map(|x| x.c.len()).max().unwrap_or(0);
+    (idx(NaiveDate::from_ymd_opt(2020, 1, 31).unwrap())..n)
+        .filter(|&t| month_end(t))
+        .map(|t| {
+            let mut v: Vec<(f64, usize)> = p.iter().enumerate().filter(|(_, x)| x.age[t] >= MIN_AGE && x.spot[t] && x.qv30[t] >= MIN_VOLUME).map(|(i, x)| (x.qv30[t], i)).collect();
+            v.sort_by(|a, b| b.0.total_cmp(&a.0));
+            (t, v.into_iter().take(TOP).map(|x| x.1).collect())
+        })
+        .collect()
+}
+
+
+/// `sym,date,rate` → each contract's funding of the day (NaN where unknown). Returns the contracts without a row.
+pub fn load_funding(path: &Path, p: &mut [Perp]) -> Result<BTreeMap<String, BTreeMap<usize, f64>>> {
+    let at: HashMap<String, usize> = p.iter().enumerate().map(|(i, x)| (x.sym.clone(), i)).collect();
+    let mut all: BTreeMap<String, BTreeMap<usize, f64>> = BTreeMap::new();
+    for l in std::fs::read_to_string(path).with_context(|| path.display().to_string())?.lines().skip(1) {
+        let r: Vec<&str> = l.split(',').collect();
+        let (t, v) = (idx(r[1].parse()?), r[2].parse::<f64>()?);
+        all.entry(r[0].to_string()).or_default().insert(t, v);
+        if let Some(x) = at.get(r[0]).and_then(|&i| p[i].fund.get_mut(t)) {
+            *x = v;
+        }
+    }
+    Ok(all)
+}
+
+/// `sym,ts,high,low,close` → multiples of the previous day's close; hours without a trade repeat the last close.
+pub fn load_hours(path: &Path, p: &mut [Perp]) -> Result<usize> {
+    let at: HashMap<String, usize> = p.iter().enumerate().map(|(i, x)| (x.sym.clone(), i)).collect();
+    let base = crate::crypto_trend::day0().and_hms_opt(0, 0, 0).unwrap().and_utc().timestamp();
+    let s = std::fs::read_to_string(path).with_context(|| format!("{} (run `q22 fetch-perps`)", path.display()))?;
+    let mut n = 0;
+    for l in s.lines().skip(1) {
+        let r: Vec<&str> = l.split(',').collect();
+        let (Some(&i), ts) = (at.get(r[0]), r[1].parse::<i64>()?) else { continue };
+        let (t, h) = (((ts - base) / 86_400) as usize, ((ts - base) % 86_400 / 3600) as usize);
+        let x = &mut p[i];
+        if t == 0 || t >= x.c.len() || !(x.c[t - 1] > 0.0) {
+            continue;
+        }
+        let y = x.c[t - 1];
+        let v = |k: usize| r[k].parse::<f64>().map(|v| (v / y) as f32);
+        x.hours.entry(t).or_insert_with(|| Box::new([[f32::NAN; 3]; 24]))[h] = [v(2)?, v(3)?, v(4)?];
+        n += 1;
+    }
+    for x in p.iter_mut() {
+        for h in x.hours.values_mut() {
+            let mut last = 1.0;
+            for v in h.iter_mut() {
+                if v[2].is_finite() { last = v[2] } else { *v = [last; 3] }
+            }
+        }
+    }
+    Ok(n)
+}
+
+pub struct Etf {
+    /// adjusted close on trading days, NaN otherwise
+    pub c: Vec<f64>,
+    /// return of the day, and its extremes against the previous close
+    pub day: Vec<[f64; 3]>,
+    pub dir: Vec<i8>,
+    pub vol: Vec<f64>,
+    pub group: usize,
+}
+
+fn ls_direction(c: &[f64], age: &[u32]) -> Vec<i8> {
+    use crate::crypto_trend::ensemble;
+    let neg: Vec<f64> = c.iter().map(|p| -p).collect();
+    ensemble(c, age).iter().zip(ensemble(&neg, age)).map(|(&l, s)| (l as i8 - s as i8).signum()).collect()
+}
+
+/// `sym,date,open,high,low,close,adjclose`; signals are computed on trading days and carried over weekends.
+pub fn load_etfs(path: &Path, n: usize) -> Result<Vec<Etf>> {
+    let s = std::fs::read_to_string(path).with_context(|| path.display().to_string())?;
+    ETFS.iter()
+        .map(|&(name, group)| {
+            let mut r: Vec<(NaiveDate, f64, f64, f64)> = vec![]; // date, close, high, low, all adjusted
+            for l in s.lines().filter(|l| l.starts_with(name) && l.as_bytes()[name.len()] == b',') {
+                let p: Vec<&str> = l.split(',').collect();
+                let g = |k: usize| p[k].parse::<f64>();
+                let f = g(6)? / g(5)?;
+                r.push((p[1].parse()?, g(6)?, g(3)? * f, g(4)? * f));
+            }
+            let c: Vec<f64> = r.iter().map(|x| x.1).collect();
+            let age: Vec<u32> = (1..=c.len() as u32).collect();
+            let (d, v) = (ls_direction(&c, &age), crate::contract_book::riskmetrics(&c, &age));
+            let mut e = Etf { c: vec![f64::NAN; n], day: vec![[0.0; 3]; n], dir: vec![0; n], vol: vec![f64::NAN; n], group };
+            for k in 1..r.len() {
+                let (t, y) = ((r[k].0 - crate::crypto_trend::day0()).num_days(), r[k - 1].1);
+                if (0..n as i64).contains(&t) {
+                    let t = t as usize;
+                    (e.c[t], e.dir[t], e.vol[t]) = (r[k].1, d[k], v[k]);
+                    e.day[t] = [r[k].1 / y - 1.0, r[k].2 / y - 1.0, r[k].3 / y - 1.0];
+                }
+            }
+            for t in 1..n {
+                if !e.c[t].is_finite() {
+                    (e.dir[t], e.vol[t]) = (e.dir[t - 1], e.vol[t - 1]);
+                }
+            }
+            Ok(e)
+        })
+        .collect()
+}
+
+pub struct World {
+    pub perps: Vec<Perp>,
+    /// members of S2 and S3 after each close
+    pub members: Vec<Vec<usize>>,
+    /// BTC and ETH: contract, direction and volatility (signals from the spot history, as in AB)
+    pub trend: Vec<(usize, Vec<i8>, Vec<f64>)>,
+    pub etfs: Vec<Etf>,
+    /// 13-week T-bill, a year
+    pub tbill: Vec<f64>,
+}
+
+impl World {
+    pub fn new(perps: Vec<Perp>, coins: &[&crate::crypto_trend::Coin], etfs: Vec<Etf>, tbill: Vec<f64>) -> World {
+        let n = perps[0].c.len();
+        let mut members = vec![vec![]; n];
+        for (t, m) in universe(&perps) {
+            members[t..].iter_mut().for_each(|x| *x = m.clone());
+        }
+        let trend = coins
+            .iter()
+            .map(|c| (perps.iter().position(|p| p.sym == format!("{}USDT", c.base)).unwrap(), ls_direction(&c.c, &c.age), crate::contract_book::riskmetrics(&c.c, &c.age)))
+            .collect();
+        World { perps, members, trend, etfs, tbill }
+    }
+    /// financing of a position in an ETF perpetual, per day and unit held (positive = paid)
+    fn finance(&self, long: bool, t: usize) -> f64 {
+        (if long { self.tbill[t] + 0.01 } else { 0.01 - self.tbill[t] }) / 365.0
+    }
+}
+
+/// Raw weights after each close (instrument, weight), their daily return before trading costs, and the scale that
+/// brings them to a daily volatility of 1.
+pub struct Sleeve {
+    pub w: Vec<Vec<(usize, f64)>>,
+    pub r: Vec<f64>,
+    pub k: Vec<f64>,
+}
+
+impl Sleeve {
+    fn new(world: &World, w: Vec<Vec<(usize, f64)>>) -> Sleeve {
+        let (n, np) = (w.len(), world.perps.len());
+        let mut r = vec![0.0; n];
+        for t in 1..n {
+            r[t] = w[t - 1]
+                .iter()
+                .map(|&(i, x)| {
+                    if i >= np {
+                        return x * world.etfs[i - np].day[t][0] - x.abs() * world.finance(x > 0.0, t);
+                    }
+                    let p = &world.perps[i];
+                    if p.c[t].is_finite() { x * (p.c[t] / p.c[t - 1] - 1.0 - Some(p.fund[t]).filter(|f| f.is_finite()).unwrap_or(0.0)) } else { 0.0 }
+                })
+                .sum();
+        }
+        // RiskMetrics volatility of the sleeve's own returns, started on its first 30 days
+        let mut k = vec![0.0; n];
+        if let Some(a) = (0..n).find(|&t| !w[t].is_empty()) {
+            let mut var = f64::NAN;
+            for t in a + 30..n {
+                var = if var.is_finite() { 0.94 * var + 0.06 * r[t] * r[t] } else { (a + 1..=a + 30).map(|u| r[u] * r[u]).sum::<f64>() / 30.0 };
+                k[t] = 1.0 / var.sqrt();
+            }
+        }
+        Sleeve { w, r, k }
+    }
+}
+
+#[derive(Clone, Copy, PartialEq, Debug)]
+pub enum Score {
+    /// past 7 days without the last one, highest long
+    Momentum,
+    /// average funding of the past 7 days, lowest long
+    Carry,
+}
+
+fn score(p: &Perp, s: Score, t: usize) -> f64 {
+    match s {
+        Score::Momentum => p.c[t - 1] / p.c[t - 7] - 1.0,
+        Score::Carry => -p.fund[t - 6..=t].iter().sum::<f64>(),
+    }
+}
+
+/// Long the highest 30% of the scores, short the lowest 30%, half of the book on each side.
+pub fn long_short(mut v: Vec<(f64, usize)>) -> Vec<(usize, f64)> {
+    v.retain(|x| x.0.is_finite());
+    v.sort_by(|a, b| b.0.total_cmp(&a.0).then(a.1.cmp(&b.1)));
+    let k = (0.3 * v.len() as f64).round() as usize;
+    if v.len() < 10 {
+        return vec![];
+    }
+    let w = 0.5 / k as f64;
+    v[..k].iter().map(|x| (x.1, w)).chain(v[v.len() - k..].iter().map(|x| (x.1, -w))).collect()
+}
+
+pub const HOLD: usize = 7;
+
+/// S2 and S3. `swap` gives every coin the score of another one (control books); identity otherwise.
+pub fn cross_section(world: &World, s: Score, swap: Option<&[HashMap<usize, usize>]>) -> Sleeve {
+    let n = world.members.len();
+    let mut tr: Vec<Vec<(usize, f64)>> = vec![vec![]; n];
+    for t in HOLD..n {
+        let v = world.members[t]
+            .iter()
+            .filter(|&&i| world.perps[i].c[t].is_finite())
+            .map(|&i| (score(&world.perps[swap.map_or(i, |m| m[t].get(&i).copied().unwrap_or(i))], s, t), i))
+            .collect();
+        tr[t] = long_short(v);
+    }
+    let w = (0..n)
+        .map(|t| {
+            let mut m: BTreeMap<usize, f64> = BTreeMap::new();
+            for u in t.saturating_sub(HOLD - 1)..=t {
+                for &(i, x) in &tr[u] {
+                    if world.perps[i].c[t].is_finite() {
+                        *m.entry(i).or_default() += x / HOLD as f64;
+                    }
+                }
+            }
+            m.into_iter().filter(|x| x.1.abs() > 1e-12).collect()
+        })
+        .collect();
+    Sleeve::new(world, w)
+}
+
+/// S1: BTC and ETH at equal risk. `dir`: directions of a control book.
+pub fn crypto_trend(world: &World, dir: Option<&[Vec<i8>]>) -> Sleeve {
+    let n = world.members.len();
+    let w = (0..n)
+        .map(|t| {
+            world.trend.iter().enumerate().filter(|(_, x)| t >= 1 && world.perps[x.0].c[t].is_finite() && world.perps[x.0].c[t - 1].is_finite()).filter_map(|(k, x)| {
+                let d = dir.map_or(x.1[t], |d| d[k][t]) as f64;
+                (d != 0.0 && x.2[t] > 0.0).then(|| (x.0, d * 0.01 / 2.0 / x.2[t]))
+            }).collect()
+        })
+        .collect();
+    Sleeve::new(world, w)
+}
+
+/// S4: metals, oil and US indices, a third of the risk each.
+pub fn other_trend(world: &World, dir: Option<&[Vec<i8>]>) -> Sleeve {
+    let (n, np) = (world.members.len(), world.perps.len());
+    let size = |g: usize| ETFS.iter().filter(|e| e.1 == g).count() as f64;
+    let w = (0..n)
+        .map(|t| {
+            world.etfs.iter().enumerate().filter_map(|(k, e)| {
+                let d = dir.map_or(e.dir[t], |d| d[k][t]) as f64;
+                (d != 0.0 && e.vol[t] > 0.0).then(|| (np + k, d * 0.01 / 3.0 / size(e.group) / e.vol[t]))
+            }).collect()
+        })
+        .collect();
+    Sleeve::new(world, w)
+}
+
+/// Each sleeve at a daily volatility of `plan.sigma / √parts`; positions in units of the initial balance.
+pub fn simulate(world: &World, sleeves: &[&Sleeve], parts: f64, plan: &crate::contract_book::Plan, from: NaiveDate, to: NaiveDate) -> (Vec<crate::crypto_trend::Day>, u32) {
+    let (np, ne) = (world.perps.len(), world.etfs.len());
+    let (from, to) = (idx(from), idx(to));
+    let mut q = vec![0.0f64; np + ne];
+    let mut live: Vec<usize> = vec![];
+    let mut target = vec![0.0f64; np + ne];
+    let (mut out, mut setup, mut stops) = (Vec::with_capacity(to - from + 1), 0.0, 0u32);
+    for t in from - 1..=to {
+        let (mut gain, mut fund, mut cost, mut worst, mut drop) = (0.0, 0.0, 0.0, 0.0f64, 0.0f64);
+        if t >= from {
+            // markets that trade by day only: their worst price of the day is held against the account all day long
+            let (mut etf, mut etf_worst) = (0.0, 0.0);
+            let mut c: Vec<(f64, &[[f32; 3]; 24])> = Vec::with_capacity(live.len());
+            for &i in &live {
+                if i >= np {
+                    let e = &world.etfs[i - np];
+                    etf += q[i] * e.day[t][0];
+                    etf_worst += (q[i] * e.day[t][1]).min(q[i] * e.day[t][2]).min(0.0);
+                    fund += q[i].abs() * world.finance(q[i] > 0.0, t);
+                } else if world.perps[i].c[t].is_finite() {
+                    let f = world.perps[i].fund[t];
+                    // unknown funding: a long pays the default rate, a short receives nothing
+                    fund += q[i] * if f.is_finite() { f } else if q[i] > 0.0 { crate::crypto_trend::DEFAULT_FUNDING } else { 0.0 };
+                    if let Some(h) = world.perps[i].hours.get(&t) {
+                        c.push((q[i], h));
+                    } else {
+                        gain += q[i] * (world.perps[i].c[t] / world.perps[i].c[t - 1] - 1.0);
+                    }
+                }
+            }
+            let (mut high, mut last, mut out_at) = (0.0f64, 0.0, None);
+            for h in 0..24 {
+                let mut e = [0.0f64; 3];
+                for (x, p) in &c {
+                    for k in 0..3 {
+                        e[k] += x * (p[h][k] as f64 - 1.0);
+                    }
+                }
+                let low = e[0].min(e[1]).min(e[2]) + etf_worst;
+                worst = worst.min(low);
+                drop = drop.max(high - low);
+                last = e[2];
+                if high - low >= plan.stop {
+                    last = e[2].min(high - plan.stop);
+                    out_at = Some(h);
+                    break;
+                }
+                high = high.max(e[2]);
+            }
+            // the hour at which the ETFs moved is unknown: a stopped account keeps their loss of the day, never a gain
+            gain += last + if out_at.is_some() { etf.min(0.0) } else { etf };
+            if let Some(h) = out_at {
+                fund *= (h + 1) as f64 / 24.0;
+                cost += plan.stop_cost * live.iter().map(|&i| q[i].abs()).sum::<f64>();
+                live.iter().for_each(|&i| q[i] = 0.0);
+                worst = worst.min(gain - cost);
+                stops += 1;
+            } else {
+                for &i in &live {
+                    if i >= np {
+                        q[i] *= 1.0 + world.etfs[i - np].day[t][0];
+                    } else if world.perps[i].c[t].is_finite() {
+                        q[i] *= world.perps[i].c[t] / world.perps[i].c[t - 1];
+                    }
+                }
+            }
+        }
+        target.iter_mut().for_each(|x| *x = 0.0);
+        for s in sleeves {
+            for &(i, w) in &s.w[t] {
+                target[i] += w * s.k[t] * plan.sigma / parts.sqrt();
+            }
+        }
+        let scale = (plan.cap / target.iter().map(|x| x.abs()).sum::<f64>().max(1e-12)).min(1.0);
+        live.clear();
+        for i in 0..np + ne {
+            let tg = target[i] * scale;
+            let open = if i >= np { world.etfs[i - np].c[t].is_finite() } else { true };
+            if open && (q[i] * tg < 0.0 || (q[i] == 0.0) != (tg == 0.0) || (q[i] - tg).abs() > 0.2 * tg.abs()) {
+                cost += plan.cost * (tg - q[i]).abs();
+                q[i] = tg;
+            }
+            if q[i] != 0.0 {
+                live.push(i);
+            }
+        }
+        if t < from {
+            setup = cost;
+            continue;
+        }
+        cost += std::mem::take(&mut setup);
+        let f = fund.max(0.0);
+        out.push(crate::crypto_trend::Day { date: date(t), net: gain - fund - cost, worst: worst - f, drop: drop + f, gross: live.iter().map(|&i| q[i].abs()).sum(), coins: live.len() as u32, fund, cost });
+    }
+    (out, stops)
+}
+
+/// Control of S2 and S3: every coin gets the score of a random partner of the same month, kept as long as both
+/// are members, so the ranks move as slowly as the real ones but say nothing about the coin.
+pub fn swaps(world: &World, rng: &mut crate::crypto_trend::Rng) -> Vec<HashMap<usize, usize>> {
+    let mut m: HashMap<usize, usize> = HashMap::new();
+    let mut out: Vec<HashMap<usize, usize>> = Vec::with_capacity(world.members.len());
+    for t in 0..world.members.len() {
+        if t > 0 && world.members[t] != world.members[t - 1] {
+            let now: HashSet<usize> = world.members[t].iter().copied().collect();
+            m.retain(|a, b| now.contains(a) && now.contains(b));
+            let taken: HashSet<usize> = m.values().copied().collect();
+            let mut free: Vec<usize> = world.members[t].iter().copied().filter(|b| !taken.contains(b)).collect();
+            for i in (1..free.len()).rev() {
+                free.swap(i, rng.below(i + 1));
+            }
+            for &a in &world.members[t] {
+                if !m.contains_key(&a) {
+                    m.insert(a, free.pop().unwrap());
+                }
+            }
+        }
+        out.push(m.clone());
+    }
+    out
+}
+
+/// Control of S1 and S4: independent random directions that change as often as the real ones.
+pub fn random_dirs<'a>(real: impl Iterator<Item = &'a [i8]>, from: usize, rng: &mut crate::crypto_trend::Rng) -> Vec<Vec<i8>> {
+    real.map(|d| {
+        let p = (from..d.len()).filter(|&t| d[t] != d[t - 1]).count() as f64 / (d.len() - from) as f64;
+        let mut s = if rng.below(2) == 0 { 1i8 } else { -1 };
+        d.iter()
+            .map(|_| {
+                if (rng.below(1_000_000) as f64) < p * 1e6 {
+                    s = -s;
+                }
+                s
+            })
+            .collect()
+    })
+    .collect()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::contract_book::PLAN;
+    use crate::crypto_trend::Rng;
+
+    /// twelve contracts over 40 days; contract i gains i × 0.1% a day and pays i × 0.01% of funding
+    fn world() -> World {
+        let n = 40;
+        let perps: Vec<Perp> = (0..12)
+            .map(|i| {
+                let g = 1.0 + i as f64 * 0.001;
+                let c: Vec<f64> = (0..n).map(|t| g.powi(t)).collect();
+                let hours = (1..n as usize).map(|t| (t, Box::new([[g as f32, 1.0, g as f32]; 24]))).collect();
+                Perp { sym: format!("C{i}USDT"), c, age: (1..=n as u32).collect(), qv30: vec![1e9; n as usize], spot: vec![true; n as usize], fund: vec![i as f64 * 1e-4; n as usize], hours }
+            })
+            .collect();
+        World { perps, members: vec![(0..12).collect(); n as usize], trend: vec![], etfs: vec![], tbill: vec![0.04; n as usize] }
+    }
+
+    #[test]
+    fn contracts_map_to_coins() {
+        let s: HashSet<String> = ["BTC", "SHIB", "MOG", "1INCH"].iter().map(|x| x.to_string()).collect();
+        for (a, b) in [("BTCUSDT", Some("BTC")), ("1000SHIBUSDT", Some("SHIB")), ("1000000MOGUSDT", Some("MOG")), ("1INCHUSDT", Some("1INCH")), ("TSLAUSDT", None), ("BTCUSDC", None)] {
+            assert_eq!(base_of(a, &s).as_deref(), b);
+        }
+    }
+
+    #[test]
+    fn a_reused_ticker_is_a_new_listing() {
+        let dir = std::env::temp_dir().join(format!("q22-premia-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let day = |t: usize| date(t);
+        let row = |t: usize, c: f64, q: f64| format!("LITUSDT,{},1,1,1,{c},{q}\n", day(t));
+        // 60 days, 2 days without data, 20 days, then flat candles without volume, then another coin
+        let body: String = (0..60).map(|t| row(t, 1.0, 9e6)).chain((62..82).map(|t| row(t, 1.1, 9e6))).chain((82..100).map(|t| row(t, 1.1, 0.0))).chain((100..140).map(|t| row(t, 6.0, 9e6))).collect();
+        std::fs::write(dir.join("p.csv"), format!("h\n{body}")).unwrap();
+        std::fs::write(dir.join("s.csv"), format!("h\nLITUSDT,LIT,{},1,1,1,1,1\n", day(70))).unwrap();
+        let p = &load(&dir.join("p.csv"), &dir.join("s.csv")).unwrap()[0];
+        assert_eq!((p.age[59], p.age[60], p.age[81], p.age[90], p.age[100], p.age[139]), (60, 0, 82, 0, 1, 40));
+        assert!(p.c[90].is_nan() && p.spot[70] && !p.spot[71]);
+        assert_eq!((p.qv30[110], p.qv30[129]), (0.0, 9e6));
+        std::fs::remove_dir_all(dir).unwrap();
+    }
+
+    #[test]
+    fn best_against_worst_thirty_percent() {
+        let w = long_short((0..12).map(|i| (i as f64, i)).collect());
+        assert_eq!(w.iter().filter(|x| x.1 > 0.0).map(|x| x.0).collect::<Vec<_>>(), vec![11, 10, 9, 8]);
+        assert_eq!(w.iter().filter(|x| x.1 < 0.0).map(|x| x.0).collect::<Vec<_>>(), vec![3, 2, 1, 0]);
+        assert!((w.iter().map(|x| x.1.abs()).sum::<f64>() - 1.0).abs() < 1e-12 && w.iter().map(|x| x.1).sum::<f64>().abs() < 1e-12);
+        assert!(long_short((0..9).map(|i| (i as f64, i)).collect()).is_empty(), "too few coins to rank");
+        assert_eq!(long_short((0..12).map(|i| (if i < 3 { f64::NAN } else { i as f64 }, i)).collect()).len(), 0);
+    }
+
+    #[test]
+    fn momentum_buys_risers_and_carry_buys_low_funding() {
+        let w = world();
+        let (m, c) = (cross_section(&w, Score::Momentum, None), cross_section(&w, Score::Carry, None));
+        // the seven tranches agree here, so the book equals one tranche
+        assert!(m.w[20].iter().all(|&(i, x)| (x - if i >= 8 { 0.125 } else { -0.125 }).abs() < 1e-12 && !(4..8).contains(&i)), "{:?}", m.w[20]);
+        assert!(c.w[20].iter().all(|&(i, x)| (x - if i >= 8 { -0.125 } else { 0.125 }).abs() < 1e-12));
+        // book of the first day: one tranche of seven
+        assert!((m.w[HOLD].iter().map(|x| x.1.abs()).sum::<f64>() - 1.0 / 7.0).abs() < 1e-12);
+        // long 8..11, short 0..3: price +0.4% a day on each side's average gap of 8, funding −0.04%
+        assert!((m.r[20] - 0.5 * (0.0095 - 0.0015 - 0.00095 + 0.00015)).abs() < 1e-9, "{}", m.r[20]);
+    }
+
+    #[test]
+    fn a_simulated_day_adds_up() {
+        let w = world();
+        let mut s = cross_section(&w, Score::Momentum, None);
+        s.k.iter_mut().for_each(|k| *k = 100.0);
+        let plan = crate::contract_book::Plan { sigma: 0.01, cap: 2.0, ..PLAN };
+        let (v, stops) = simulate(&w, &[&s], 1.0, &plan, date(25), date(26));
+        assert_eq!(stops, 0);
+        // positions of 1.0× in total: opening costs 10 bp, then the raw return of the sleeve
+        assert!((v[0].net - (s.r[25] - 0.001)).abs() < 1e-6, "{} {}", v[0].net, s.r[25]);
+        assert!(v[0].worst < 0.0 && v[0].worst > -0.01, "shorts at their highs while longs are at theirs: {}", v[0].worst);
+        assert!((v[1].gross - 1.0).abs() < 0.02 && v[1].cost == 0.0);
+    }
+
+    #[test]
+    fn the_stop_is_never_filled_better_than_its_level() {
+        let mut w = world();
+        // the four longs crash 20% in hour 5 and recover fully by the end of the hour
+        for i in 8..12 {
+            let g = w.perps[i].c[1] as f32;
+            w.perps[i].hours.get_mut(&25).unwrap()[5] = [g, 0.8, g];
+        }
+        let mut s = cross_section(&w, Score::Momentum, None);
+        s.k.iter_mut().for_each(|k| *k = 100.0);
+        let plan = crate::contract_book::Plan { sigma: 0.01, cap: 2.0, ..PLAN };
+        let (v, stops) = simulate(&w, &[&s], 1.0, &plan, date(25), date(25));
+        assert_eq!(stops, 1);
+        assert!(v[0].worst < -0.09 && v[0].drop > 0.09, "{:?}", v[0]);
+        assert!(v[0].net < 0.004 - 0.03 - 0.002 + 1e-4, "{}", v[0].net);
+    }
+
+    #[test]
+    fn control_partners_are_a_permutation_that_lasts() {
+        let mut w = world();
+        let keep: Vec<usize> = (0..11).collect();
+        w.members[20..].iter_mut().for_each(|m| *m = keep.clone());
+        w.members[0] = vec![];
+        let s = swaps(&w, &mut Rng(5));
+        let mut v: Vec<usize> = s[10].values().copied().collect();
+        v.sort_unstable();
+        assert_eq!(v, (0..12).collect::<Vec<_>>());
+        let mut v: Vec<usize> = s[30].values().copied().collect();
+        v.sort_unstable();
+        assert_eq!(v, keep);
+        assert!(keep.iter().filter(|a| s[10][a] == s[30][a]).count() >= 9, "only the pairs that lost a member change");
+    }
+}
