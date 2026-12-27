@@ -4241,3 +4241,33 @@ liquid pairs against less liquid ones; value of an evaluation.
 **Implementation notes (before the run).** `q22 coin-pairs` (`coin_pairs_cli.rs`), engine and four tests in `coin_pairs.rs`. The contracts are the frozen book's members that may be held at the Sunday's close and have their 504 hourly closes (Bybit's; Binance's in the holes). Both rules measure the gap on logs. A pair is also closed at the daily close after
 which one of its contracts may no longer be held. A break-even exit is decided at an hour's close and carried out an hour later, like the others; half of the way is counted from the gap at which the pair was opened. The book's scale comes from its own past days, costs included, and applies to a whole day; the 1.9× limit uses the largest size open in the last
 30 days; the 3% daily stop is not applied, the days concerned are counted. Unknown funding: what is bought pays 0.03% a day, what is sold receives nothing.
+
+### Result of Addendum AQ (run once, 2026-12-27; `q22 coin-pairs`, `results/coin_pairs_AQ.{txt,json}`)
+
+**The four variants FAIL both gates, by far.** 282 weeks, 67 contracts to choose from on average. In % of the pair's size, both sides together; 2023–26:
+
+| | trades | win rate | average win / loss | before costs (price + funding) | costs | **average trade** | the book, a year | t, phases allowed for |
+|---|---|---|---|---|---|---|---|---|
+| cointegration | 4,966 | 58% | +2.11 / −3.49% | **−0.01%** | −0.20% | **−0.211%** | −29.3% | −4.61 |
+| with break-even | 5,537 | 54% | +1.94 / −2.68% | 0.00% | −0.20% | **−0.199%** | −31.7% | −5.31 |
+| distance | 4,440 | 58% | +1.97 / −3.16% | **−0.01%** | −0.20% | **−0.207%** | −25.5% | −3.72 |
+| with break-even | 4,853 | 53% | +1.85 / −2.52% | +0.01% | −0.20% | **−0.188%** | −27.7% | −4.00 |
+| *pairs drawn at random* (first rule; the second gives −0.240) | | | | −0.05% | −0.20% | *−0.249%* (90% of draws −0.37 to −0.09) | | |
+
+2021-07–2022: average trade −0.191, −0.255 with break-even, −0.246, −0.298 with break-even; random pairs −0.275 and −0.062 (90% of draws −0.46 to −0.06 and −0.32 to +0.20).
+
+* **More than half of the trades win, and there is nothing to win:** the gains are smaller than the losses, before costs it adds up to zero. Even free of any cost, nothing would remain (the cost at which the average trade makes nothing: between −0.05% and +0.01% of what is traded).
+* **Choosing the pairs with a test on the past does no better than drawing them.** Liquid pairs do no better than the others (−0.003 and −0.005%; +0.024 and −0.025%). Trading at once instead of an hour later adds 0.03 to 0.07%, a third of the costs at most.
+* **Break-even, once more:** the average loss falls (3.49 → 2.68%), the win rate too (58 → 54%), and the pair is free to trade again: 9 to 12% more trades, each at 0.20%. Average trade: worse in 2021–22, better by 0.01 to 0.02% in 2023–26. Week by week, the sum changes by −0.58% of a pair (t −1.25) and −0.28% (t −0.89) over the whole period: no help.
+* An evaluation is worth −$561 to −$577, that is, the fee is lost.
+
+**Checked:** a separate Python program (its own regressions, tests, choice of pairs and trades) finds the same 24,779 trades, except one opened an hour later because of a rounding; daily results within 10⁻⁷ (6·10⁻⁵ for that one).
+**Expectation:** right on the gates, on the average trade before costs, on random pairs. Wrong on one point: in 2023–26 break-even does improve the average trade, by 0.01 to 0.02%.
+
+**5 whys.**
+1. *Why do the pairs lose?* The average trade makes nothing and costs 0.20%.
+2. *Why nothing, when 58% win?* A gap that closes brings 2%, one that widens until Sunday takes 3.5%: that is what two prices without a link do.
+3. *Why no link, when the test found one?* 67 contracts make 2,211 pairs; at 5%, more than a hundred pass by luck alone every Monday, and 20 are kept. Drawing lots does as well.
+4. *Why does the gap not close by itself?* Nothing forces two different coins to be worth the same. The same coin on two exchanges, or a contract and its coin, can be delivered against each other; these two cannot.
+5. *Why not use the gaps that are forced to close?* They need money on two exchanges (Y, AM) or the coin itself (Z), which a prop account does not have.
+   **Root cause: a gap that nothing forces to close is not an arbitrage, it is two bets.** The question that remains: in ONE account, are there two contracts on **the same thing**?

@@ -1,0 +1,70 @@
+Addendum AQ — two coins of the same account, 282 weeks from 2021-07-05 to 2026-11-30; results in % of the pair's size (both sides)
+contracts that could be paired, on average: 67
+
+═══ COINTEGRATION: 17.0 pairs a week on average ═══
+
+cointegration
+   2021-07–2022   1219 trades, 58% win (+2.34 / -3.64), average -0.191% = price -0.008 funding +0.016 costs −0.199 | 73 hours | closed 41%, break-even 0%, end of week 56%, gone 3%
+                 book: -18.1% a year, Sharpe -1.21, t -1.44, allowing for phases -1.73 | 0.77× the balance | with the funding book: correlation +0.03, t -0.14 alone, -1.00 with half of the risk here
+   2023–2026      4966 trades, 58% win (+2.11 / -3.49), average -0.211% = price -0.004 funding -0.007 costs −0.200 | 71 hours | closed 43%, break-even 0%, end of week 53%, gone 3%
+                 book: -29.3% a year, Sharpe -2.06, t -4.07, allowing for phases -4.61 | 0.94× the balance | with the funding book: correlation -0.01, t +2.01 alone, -0.76 with half of the risk here
+   2023–2024      2601 trades, 58% win (+2.27 / -3.62), average -0.192% = price +0.014 funding -0.006 costs −0.201 | 72 hours | closed 43%, break-even 0%, end of week 53%, gone 4%
+                 book: -29.6% a year, Sharpe -1.99, t -2.82, allowing for phases -3.47 | 0.90× the balance | with the funding book: correlation +0.06, t +0.15 alone, -1.91 with half of the risk here
+   2025–2026      2365 trades, 59% win (+1.95 / -3.34), average -0.232% = price -0.024 funding -0.008 costs −0.200 | 70 hours | closed 44%, break-even 0%, end of week 53%, gone 3%
+                 book: -29.0% a year, Sharpe -2.13, t -2.95, allowing for phases -3.08 | 0.98× the balance | with the funding book: correlation -0.09, t +4.90 alone, +0.83 with half of the risk here
+   an evaluation, 2023–2026: -577 $ (blocks of 20 days), -575 $ (90 days); the same book without its average +641 $ | days with a fall of 3% or more: 17
+   cost of $1 traded at which the average trade makes nothing: 0.004% in 2021–22, -0.006% in 2023–26 | price, 2023–26: -0.003% on pairs that trade more than 34 M$ a day, -0.005% on the others
+   carried out at once instead of an hour later: average trade -0.121% in 2021–22, -0.186% in 2023–26 (price +0.062%, +0.022%)
+
+cointegration, break-even
+   2021-07–2022   1347 trades, 53% win (+2.12 / -2.90), average -0.255% = price -0.069 funding +0.013 costs −0.199 | 61 hours | closed 33%, break-even 18%, end of week 46%, gone 3%
+                 book: -28.2% a year, Sharpe -1.88, t -2.23, allowing for phases -2.76 | 0.74× the balance | with the funding book: correlation +0.06, t -0.14 alone, -1.48 with half of the risk here
+   2023–2026      5537 trades, 54% win (+1.94 / -2.68), average -0.199% = price +0.007 funding -0.006 costs −0.200 | 59 hours | closed 36%, break-even 18%, end of week 43%, gone 3%
+                 book: -31.7% a year, Sharpe -2.25, t -4.46, allowing for phases -5.31 | 0.92× the balance | with the funding book: correlation +0.01, t +2.01 alone, -0.96 with half of the risk here
+   2023–2024      2893 trades, 54% win (+2.05 / -2.82), average -0.194% = price +0.012 funding -0.005 costs −0.201 | 60 hours | closed 36%, break-even 18%, end of week 44%, gone 3%
+                 book: -32.1% a year, Sharpe -2.18, t -3.09, allowing for phases -3.92 | 0.88× the balance | with the funding book: correlation +0.08, t +0.15 alone, -1.95 with half of the risk here
+   2025–2026      2644 trades, 53% win (+1.82 / -2.52), average -0.205% = price +0.002 funding -0.007 costs −0.200 | 58 hours | closed 37%, break-even 18%, end of week 43%, gone 3%
+                 book: -31.4% a year, Sharpe -2.33, t -3.23, allowing for phases -3.63 | 0.97× the balance | with the funding book: correlation -0.08, t +4.90 alone, +0.69 with half of the risk here
+   an evaluation, 2023–2026: -577 $ (blocks of 20 days), -577 $ (90 days); the same book without its average +423 $ | days with a fall of 3% or more: 16
+   cost of $1 traded at which the average trade makes nothing: -0.028% in 2021–22, 0.000% in 2023–26 | price, 2023–26: +0.016% on pairs that trade more than 34 M$ a day, -0.002% on the others
+   carried out at once instead of an hour later: average trade -0.201% in 2021–22, -0.151% in 2023–26 (price -0.014%, +0.055%)
+
+pairs drawn at random (without break-even), 2021-07–2022: average trade -0.275% after costs (90% of draws -0.460 to -0.055), price -0.088% (-0.263 to +0.139)
+pairs drawn at random (without break-even), 2023–2026: average trade -0.249% after costs (90% of draws -0.368 to -0.090), price -0.040% (-0.156 to +0.113)
+
+═══ DISTANCE: 19.3 pairs a week on average ═══
+
+distance
+   2021-07–2022   1167 trades, 53% win (+2.43 / -3.26), average -0.246% = price -0.058 funding +0.011 costs −0.199 | 74 hours | closed 30%, break-even 0%, end of week 68%, gone 3%
+                 book: -23.6% a year, Sharpe -1.61, t -1.91, allowing for phases -1.65 | 0.78× the balance | with the funding book: correlation +0.02, t -0.14 alone, -1.25 with half of the risk here
+   2023–2026      4440 trades, 58% win (+1.97 / -3.16), average -0.207% = price -0.000 funding -0.006 costs −0.200 | 69 hours | closed 39%, break-even 0%, end of week 58%, gone 3%
+                 book: -25.5% a year, Sharpe -1.87, t -3.69, allowing for phases -3.72 | 0.88× the balance | with the funding book: correlation +0.04, t +2.01 alone, -0.42 with half of the risk here
+   2023–2024      2388 trades, 59% win (+2.13 / -3.35), average -0.093% = price +0.117 funding -0.010 costs −0.201 | 68 hours | closed 40%, break-even 0%, end of week 56%, gone 3%
+                 book: -15.8% a year, Sharpe -1.12, t -1.59, allowing for phases -1.81 | 0.86× the balance | with the funding book: correlation +0.08, t +0.15 alone, -0.78 with half of the risk here
+   2025–2026      2052 trades, 55% win (+1.76 / -2.95), average -0.340% = price -0.138 funding -0.003 costs −0.200 | 70 hours | closed 36%, break-even 0%, end of week 61%, gone 3%
+                 book: -35.6% a year, Sharpe -2.70, t -3.73, allowing for phases -4.11 | 0.90× the balance | with the funding book: correlation -0.01, t +4.90 alone, +0.33 with half of the risk here
+   an evaluation, 2023–2026: -561 $ (blocks of 20 days), -577 $ (90 days); the same book without its average +181 $ | days with a fall of 3% or more: 16
+   cost of $1 traded at which the average trade makes nothing: -0.024% in 2021–22, -0.003% in 2023–26 | price, 2023–26: +0.024% on pairs that trade more than 34 M$ a day, -0.025% on the others
+   carried out at once instead of an hour later: average trade -0.177% in 2021–22, -0.148% in 2023–26 (price +0.011%, +0.059%)
+
+distance, break-even
+   2021-07–2022   1250 trades, 49% win (+2.30 / -2.81), average -0.298% = price -0.107 funding +0.008 costs −0.199 | 66 hours | closed 25%, break-even 14%, end of week 58%, gone 2%
+                 book: -31.9% a year, Sharpe -2.16, t -2.57, allowing for phases -2.26 | 0.76× the balance | with the funding book: correlation +0.03, t -0.14 alone, -1.67 with half of the risk here
+   2023–2026      4853 trades, 53% win (+1.85 / -2.52), average -0.188% = price +0.018 funding -0.006 costs −0.200 | 60 hours | closed 33%, break-even 15%, end of week 50%, gone 3%
+                 book: -27.7% a year, Sharpe -2.01, t -3.99, allowing for phases -4.00 | 0.87× the balance | with the funding book: correlation +0.04, t +2.01 alone, -0.58 with half of the risk here
+   2023–2024      2604 trades, 56% win (+2.00 / -2.65), average -0.065% = price +0.146 funding -0.009 costs −0.201 | 59 hours | closed 35%, break-even 15%, end of week 47%, gone 3%
+                 book: -15.7% a year, Sharpe -1.11, t -1.57, allowing for phases -1.82 | 0.85× the balance | with the funding book: correlation +0.07, t +0.15 alone, -0.73 with half of the risk here
+   2025–2026      2249 trades, 51% win (+1.66 / -2.39), average -0.331% = price -0.130 funding -0.002 costs −0.200 | 61 hours | closed 31%, break-even 15%, end of week 52%, gone 2%
+                 book: -40.2% a year, Sharpe -3.02, t -4.18, allowing for phases -5.04 | 0.89× the balance | with the funding book: correlation +0.02, t +4.90 alone, -0.02 with half of the risk here
+   an evaluation, 2023–2026: -570 $ (blocks of 20 days), -578 $ (90 days); the same book without its average +72 $ | days with a fall of 3% or more: 15
+   cost of $1 traded at which the average trade makes nothing: -0.050% in 2021–22, 0.006% in 2023–26 | price, 2023–26: +0.061% on pairs that trade more than 34 M$ a day, -0.025% on the others
+   carried out at once instead of an hour later: average trade -0.244% in 2021–22, -0.138% in 2023–26 (price -0.054%, +0.068%)
+
+pairs drawn at random (without break-even), 2021-07–2022: average trade -0.062% after costs (90% of draws -0.320 to +0.196), price +0.117% (-0.142 to +0.375)
+pairs drawn at random (without break-even), 2023–2026: average trade -0.240% after costs (90% of draws -0.378 to -0.058), price -0.023% (-0.166 to +0.159)
+
+GATES OF ADDENDUM AQ, cointegration: 1 the owner's bar FAIL | 2 beside the funding book FAIL
+GATES OF ADDENDUM AQ, cointegration, break-even: 1 the owner's bar FAIL | 2 beside the funding book FAIL
+GATES OF ADDENDUM AQ, distance: 1 the owner's bar FAIL | 2 beside the funding book FAIL
+GATES OF ADDENDUM AQ, distance, break-even: 1 the owner's bar FAIL | 2 beside the funding book FAIL
+DOES BREAK-EVEN IMPROVE THE AVERAGE TRADE? cointegration: 2021–22 no, 2023–26 yes | distance: 2021–22 no, 2023–26 yes
