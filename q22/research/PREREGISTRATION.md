@@ -4237,3 +4237,7 @@ Everything else is frozen: 0.75% a day, 1.9×, 0.10% on everything traded (going
 liquid pairs against less liquid ones; value of an evaluation.
 
 **Expectation, stated beforehand:** the four variants fail. Average trade before costs between −0.1% and +0.2% of the pair's size, below zero after costs; random pairs do about as well; break-even cuts the average loss and the win rate and does not improve the average trade. This is the 35th test on these days.
+
+**Implementation notes (before the run).** `q22 coin-pairs` (`coin_pairs_cli.rs`), engine and four tests in `coin_pairs.rs`. The contracts are the frozen book's members that may be held at the Sunday's close and have their 504 hourly closes (Bybit's; Binance's in the holes). Both rules measure the gap on logs. A pair is also closed at the daily close after
+which one of its contracts may no longer be held. A break-even exit is decided at an hour's close and carried out an hour later, like the others; half of the way is counted from the gap at which the pair was opened. The book's scale comes from its own past days, costs included, and applies to a whole day; the 1.9× limit uses the largest size open in the last
+30 days; the 3% daily stop is not applied, the days concerned are counted. Unknown funding: what is bought pays 0.03% a day, what is sold receives nothing.

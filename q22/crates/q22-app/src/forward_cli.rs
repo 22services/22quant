@@ -43,7 +43,7 @@ pub async fn fetch(out: &Path, now: bool) -> Result<()> {
 }
 
 /// The frozen book: its world, its weights after every close, and what Bybit's own figures cover.
-fn book(dir: &Path, caps: &str) -> Result<(World, Sleeve, Vec<Twin>)> {
+pub fn book(dir: &Path, caps: &str) -> Result<(World, Sleeve, Vec<Twin>)> {
     let mut perps = load_perps(dir, caps)?;
     let twins = pm::load_twins(&dir.join("bybit_daily.csv"), &perps)?;
     let zone = pm::load_zone(&dir.join("bybit_zone.csv"), &dir.join("bybit_daily.csv"), &perps)?;

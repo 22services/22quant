@@ -16,7 +16,7 @@ use serde_json::{json, Value};
 use crate::carry_book_cli::{load_perps, Style, FIRM, RISK};
 use crate::premia_cli::{cut, d, f, Win, H};
 
-const LAG: usize = 90;
+pub const LAG: usize = 90;
 
 fn quarter(d: NaiveDate) -> String {
     format!("{} Q{}", d.year(), (d.month() - 1) / 3 + 1)
@@ -77,18 +77,18 @@ fn each_run(dir: &Path, caps: &str, mut f: impl FnMut(&Run) -> Result<()>) -> Re
     Ok(())
 }
 
-fn nets(v: &[Day]) -> Vec<f64> {
+pub fn nets(v: &[Day]) -> Vec<f64> {
     v.iter().map(|x| x.net).collect()
 }
 
 /// The same days without their average.
-fn flat(v: &[Day]) -> Vec<Day> {
+pub fn flat(v: &[Day]) -> Vec<Day> {
     let mean = nets(v).iter().sum::<f64>() / v.len() as f64;
     v.iter().map(|x| Day { net: x.net - mean, worst: x.worst - mean, ..*x }).collect()
 }
 
 /// What an evaluation is worth on resampled days.
-fn ev(v: &[Day], block: usize) -> f64 {
+pub fn ev(v: &[Day], block: usize) -> f64 {
     f(&ct::summary(&ct::bootstrap_blocks(v, &FIRM, H, 4000, 71, block), &FIRM), "ev")
 }
 

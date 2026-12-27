@@ -7,6 +7,7 @@
 //!   q22 serve    --reports dir        dashboard for backtest reports only
 
 mod betas_cli;
+mod coin_pairs_cli;
 mod appcfg;
 mod backtest;
 mod dashboard;
@@ -395,6 +396,15 @@ enum Cmd {
         #[arg(long, default_value = "marketcap_filled.csv")]
         caps: String,
         #[arg(long, default_value = "results/betas_AO.json")]
+        out: PathBuf,
+    },
+    /// Addendum AQ: arbitrage inside one account, pairs of coins with and without break-even.
+    CoinPairs {
+        #[arg(long, default_value = "data/crypto")]
+        data: PathBuf,
+        #[arg(long, default_value = "marketcap_filled.csv")]
+        caps: String,
+        #[arg(long, default_value = "results/coin_pairs_AQ.json")]
         out: PathBuf,
     },
     /// Addendum AP: the funding book held only after its last month, or its last year, was good on paper.
@@ -2770,6 +2780,7 @@ async fn main() -> Result<()> {
         Cmd::FetchFlow { out } => perp_fetch::flow(&out).await?,
         Cmd::Flow { data, caps, out } => tokio::task::spawn_blocking(move || flow_cli::run(&data, &caps, &out)).await??,
         Cmd::EvenBetas { data, caps, out } => tokio::task::spawn_blocking(move || betas_cli::run(&data, &caps, &out)).await??,
+        Cmd::CoinPairs { data, caps, out } => tokio::task::spawn_blocking(move || coin_pairs_cli::run(&data, &caps, &out)).await??,
         Cmd::Follow { data, caps, out } => tokio::task::spawn_blocking(move || betas_cli::follow(&data, &caps, &out)).await??,
         Cmd::FetchForward { out, now } => forward_cli::fetch(&out, now).await?,
         Cmd::Forward { data, caps, from, to, frozen, out } => tokio::task::spawn_blocking(move || forward_cli::run(&data, &caps, from, to, &frozen, &out)).await??,

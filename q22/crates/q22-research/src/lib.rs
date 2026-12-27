@@ -9,6 +9,7 @@
 //! [`evaluate`] applies the registered pass criteria (research/PREREGISTRATION.md §4).
 
 pub mod carry;
+pub mod coin_pairs;
 pub mod contract_book;
 pub mod crypto_arb;
 pub mod crypto_trend;
