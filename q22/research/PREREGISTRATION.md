@@ -2120,3 +2120,71 @@ are quoted in the report.
    the same public price data cannot add any.** Stacking them multiplies the chances of a lucky
    in-sample fit, not the edge. A real edge needs information that is not already in NQ/ES prices
    (order flow, options positioning, other markets) or a structural cost advantage.
+
+## Addendum W — what the prop contract is worth with no market analysis at all (written 2026-12-27, before any W result was computed)
+
+**Question (owner):** if technical, fundamental, quantitative and order-flow analysis are all
+removed, where can an edge on a prop firm come from? Without analysis there is no forecast. What
+is left is the **contract**:
+* the loss is capped at the fee;
+* payouts are 90% of profits, capped per cycle;
+* rules (trailing max loss, 40% consistency, 5 days of ≥ $150) set the shape of the payoff.
+
+**Test:** extend D-L2 (`q22 prop --synthetic`) downward.
+* A trader with no skill who still pays costs has a slightly *negative* Sharpe. For example,
+  1 MNQ round trip a day at $2 against $300 of daily σ costs about 0.11 of annual Sharpe; 4 round
+  trips cost about 0.42.
+* Rows Sharpe −0.5 and −0.25 are added to the existing 0 … 3 rows. Same seed, so the existing rows
+  reproduce exactly.
+* σ columns $100–$800; LucidFlex 50K rules; 250- and 750-session lives; 4,000 accounts per cell.
+
+**Fee sensitivity:** exact, with no simulation. The fee is paid once per evaluation and does not
+change the path, so EV(fee′) = EV($127) + ($127 − fee′). Discounts quoted by third-party pages:
+$69 (coupon, DLL on) and $63.50 (50% code).
+
+**Reported, not gated:** the region of (Sharpe, σ, fee) where EV > 0, and the real-data gap. Real
+books did $100–200 worse than Gaussian books of equal Sharpe (L, O, R), because of tails and
+intraday MAE.
+
+### Addendum W — result (2026-12-27), `q22 prop --synthetic` → `results/prop_W_synthetic.txt`
+
+The existing rows (Sharpe 0 … 3) reproduce D-L2 exactly.
+
+**EV per LucidFlex 50K evaluation at the $127 list price, 250-session life (pass rate in
+brackets):**
+
+| Annual Sharpe | σ $150/day | σ $300/day | σ $600/day |
+|---|---|---|---|
+| −0.50 (pays costs, no skill) | −$106 (9%) | −$26 (19%) | **+$23 (23%)** |
+| −0.25 | −$92 (13%) | **+$9 (23%)** | **+$67 (25%)** |
+| 0.00 (no skill, no costs) | −$67 (18%) | **+$60 (27%)** | **+$115 (28%)** |
+
+With a 750-session life: Sharpe −0.5 → +$38 at σ $600; −0.25 → +$13 at σ $300.
+
+**Fee arithmetic (exact):** at a $69 coupon price, every cell gains +$58. Examples: Sharpe −0.25 /
+σ $300 → +$67; Sharpe 0 / σ $300 → +$118. The real-data O book (−$4 at $127) → +$54.
+
+**Reading:**
+* For a Gaussian P&L, the contract is a call option on noise. The trader's downside is capped at
+  the fee, the upside is paid out, and EV *rises with variance* even at a slightly negative Sharpe.
+* That is the arithmetic behind the "maximum risk in the evaluation" advice (Q, V3).
+* It does not survive our real data at list price. Real books (L, O, R) did $100–200 worse than
+  Gaussian books of equal Sharpe, because of fat tails, volatility clustering and the intraday
+  check of the trailing limit. At λ σ $600/day the $2,000 limit is only about 3.3 daily σ.
+
+**5 whys — where a no-analysis edge on a prop firm can come from:**
+1. *Why can there be any edge without analysis?* Not from forecasting. From the contract: capped
+   loss (the fee), shared upside (payouts).
+2. *Why does that convexity have positive value?* The firm, not the trader, absorbs losses beyond
+   the fee. With enough variance the expected payouts exceed the fee even at Sharpe −0.25
+   (Gaussian).
+3. *Why does it vanish in real data?* Real P&L has fat tails and clusters. The trailing limit is
+   checked intraday, the consistency rule caps the best day, and payouts are capped per cycle.
+   These rules clip exactly the right tail that the option value needs.
+4. *Why are the rules designed that way?* The firm prices the contract so the average customer
+   loses. Industry data: about 7% of accounts reach a payout. It also bans the arbitrage that
+   would lock the option value in: hedging across accounts or firms, HFT, microscalping.
+5. *Root cause:* **without analysis, the only edge is in the contract's terms relative to its
+   price.** It is positive only where the fee is low (discounts), the rules clip the tail less, the
+   trader's costs and behaviour keep Sharpe near zero, and the firm pays. It is thin and fragile,
+   and the firm can reprice it at any time.

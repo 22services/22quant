@@ -1692,8 +1692,8 @@ fn prop_synthetic(horizon: usize) -> Result<()> {
     print!("{:>8}", "SR \\ σ$");
     for s in sigmas { print!(" {:>9}", s); }
     println!();
-    for sr in [0.0, 0.5, 1.0, 1.5, 2.0, 3.0] {
-        print!("{:>8.1}", sr);
+    for sr in [-0.5, -0.25, 0.0, 0.5, 1.0, 1.5, 2.0, 3.0] {
+        print!("{:>8.2}", sr);
         for s in sigmas {
             let (ev, pass, _) = q22_research::prop::synthetic_ev(sr, s, horizon, 4000, 7, &r);
             print!(" {:>+5.0}/{:>2.0}%", ev, 100.0 * pass);
