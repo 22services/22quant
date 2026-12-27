@@ -1,0 +1,91 @@
+Addendum AO — the funding book of Addendum AJ, and the same book with equal betas on both sides
+
+═══ run 1: unknown market cap forbidden, hole in the upload filled with Binance ═══
+
+AJ's book: of every $1.00, $0.48 bought at a beta of 0.94, $0.47 sold at a beta of 0.98 (2023–26)
+   2021-07–2022  net   -0.7% a year (funding +11.2, costs −7.4) | Sharpe -0.05, t -0.06, allowing for phases -0.06 | variance ratio 90 d 1.21 | with altcoins -0.05 by day, +0.56 by quarter; with BTC -0.05, +0.53
+   2023–2026     net  +20.7% a year (funding +9.3, costs −8.2) | Sharpe +1.40, t +2.77, allowing for phases +2.01 | variance ratio 90 d 2.05 | with altcoins -0.22 by day, -0.21 by quarter; with BTC -0.17, -0.35
+   2023–2024     net   +2.3% a year (funding +7.4, costs −8.8) | Sharpe +0.15, t +0.22, allowing for phases +0.15 | variance ratio 90 d 2.19 | with altcoins -0.23 by day, +0.10 by quarter; with BTC -0.15, +0.01
+   2025–2026     net  +39.9% a year (funding +11.2, costs −7.5) | Sharpe +2.70, t +3.74, allowing for phases +4.90 | variance ratio 90 d 0.66 | with altcoins -0.21 by day, -0.43 by quarter; with BTC -0.19, -0.69
+   an evaluation, 2023–2026: EV +11780 $ (blocks of 20 days), +14643 $ (90 days); the same book without its average +1746 $, +3157 $; deepest loss from a high 53.5%
+
+equal betas: of every $1.00, $0.48 bought at a beta of 0.94, $0.46 sold at a beta of 0.98 (2023–26)
+   2021-07–2022  net   -3.3% a year (funding +11.5, costs −7.6) | Sharpe -0.21, t -0.26, allowing for phases -0.24 | variance ratio 90 d 1.44 | with altcoins -0.04 by day, +0.56 by quarter; with BTC -0.04, +0.53
+   2023–2026     net  +19.7% a year (funding +9.7, costs −8.7) | Sharpe +1.34, t +2.66, allowing for phases +1.91 | variance ratio 90 d 2.10 | with altcoins -0.18 by day, -0.23 by quarter; with BTC -0.14, -0.39
+   2023–2024     net   +0.5% a year (funding +7.4, costs −9.2) | Sharpe +0.03, t +0.05, allowing for phases +0.03 | variance ratio 90 d 2.09 | with altcoins -0.15 by day, +0.05 by quarter; with BTC -0.09, -0.02
+   2025–2026     net  +39.8% a year (funding +12.1, costs −8.2) | Sharpe +2.72, t +3.77, allowing for phases +4.66 | variance ratio 90 d 0.78 | with altcoins -0.20 by day, -0.38 by quarter; with BTC -0.18, -0.71
+   an evaluation, 2023–2026: EV +11173 $ (blocks of 20 days), +13292 $ (90 days); the same book without its average +1766 $, +3258 $; deepest loss from a high 59.9%
+
+   by quarter, %:     21Q3   21Q4   22Q1   22Q2   22Q3   22Q4   23Q1   23Q2   23Q3   23Q4   24Q1   24Q2   24Q3   24Q4   25Q1   25Q2   25Q3   25Q4   26Q1   26Q2   26Q3
+   AJ's book          +5.4  +10.3   -3.1   -4.2   -3.7   -5.9   +4.3   -4.3   -7.7   -1.1  -16.5   -2.3  +14.3  +17.9  +14.3   +0.1   +9.1   +4.0  +19.6  +16.3   +2.1
+   equal betas        +6.1  +11.4   -3.2   -5.3   -5.0   -8.8   +1.8   -5.0   -6.4   -3.1  -16.0   -2.1  +12.4  +19.3  +11.2   +0.5   +9.0   +5.4  +18.5  +18.5   +2.4
+   altcoins          +41.1   +6.0  -12.9 -105.2  +10.6  -36.3  +58.0  -24.2  -15.0  +68.9  +47.3  -51.2   +1.6  +36.5  -61.7   +9.8  +15.0  -59.9  -27.5   -9.9  +54.0
+   whole period: t +2.30 → +2.09; allowing for phases +1.81 → +1.59; the two books' days have a correlation of +0.97
+
+═══ run 2: unknown market cap forbidden, hole in the upload forbidden (to 2026-07-14) ═══
+
+AJ's book: of every $1.00, $0.48 bought at a beta of 0.94, $0.47 sold at a beta of 0.99 (2023–26)
+   2021-07–2022  net   +4.3% a year (funding +10.3, costs −5.6) | Sharpe +0.29, t +0.36, allowing for phases +0.33 | variance ratio 90 d 1.37 | with altcoins -0.02 by day, +0.07 by quarter; with BTC -0.01, -0.02
+   2023–2026     net  +22.2% a year (funding +9.0, costs −7.4) | Sharpe +1.51, t +2.85, allowing for phases +2.01 | variance ratio 90 d 2.18 | with altcoins -0.24 by day, -0.20 by quarter; with BTC -0.20, -0.31
+   2023–2024     net   +8.3% a year (funding +7.2, costs −7.4) | Sharpe +0.55, t +0.79, allowing for phases +0.51 | variance ratio 90 d 2.62 | with altcoins -0.28 by day, +0.04 by quarter; with BTC -0.21, -0.02
+   2025–2026     net  +40.4% a year (funding +11.3, costs −7.5) | Sharpe +2.82, t +3.49, allowing for phases +4.63 | variance ratio 90 d 0.70 | with altcoins -0.20 by day, -0.22 by quarter; with BTC -0.18, -0.52
+   an evaluation, 2023–2026: EV +13158 $ (blocks of 20 days), +16609 $ (90 days); the same book without its average +1750 $, +3406 $; deepest loss from a high 40.4%
+
+equal betas: of every $1.00, $0.49 bought at a beta of 0.94, $0.46 sold at a beta of 0.99 (2023–26)
+   2021-07–2022  net   +2.8% a year (funding +10.5, costs −6.1) | Sharpe +0.18, t +0.23, allowing for phases +0.19 | variance ratio 90 d 1.86 | with altcoins +0.00 by day, +0.09 by quarter; with BTC +0.00, +0.03
+   2023–2026     net  +21.6% a year (funding +9.5, costs −7.9) | Sharpe +1.46, t +2.75, allowing for phases +1.97 | variance ratio 90 d 2.09 | with altcoins -0.17 by day, -0.18 by quarter; with BTC -0.14, -0.30
+   2023–2024     net   +7.5% a year (funding +7.3, costs −7.6) | Sharpe +0.50, t +0.71, allowing for phases +0.48 | variance ratio 90 d 2.32 | with altcoins -0.13 by day, +0.08 by quarter; with BTC -0.10, +0.02
+   2025–2026     net  +40.0% a year (funding +12.3, costs −8.2) | Sharpe +2.77, t +3.43, allowing for phases +4.15 | variance ratio 90 d 0.89 | with altcoins -0.22 by day, -0.19 by quarter; with BTC -0.18, -0.56
+   an evaluation, 2023–2026: EV +12590 $ (blocks of 20 days), +14843 $ (90 days); the same book without its average +1627 $, +3192 $; deepest loss from a high 39.4%
+
+   by quarter, %:     21Q3   21Q4   22Q1   22Q2   22Q3   22Q4   23Q1   23Q2   23Q3   23Q4   24Q1   24Q2   24Q3   24Q4   25Q1   25Q2   25Q3   25Q4   26Q1   26Q2
+   AJ's book          +5.1   +5.4   +5.6   +6.8   +0.2  -16.6  +13.0   +8.1   -8.1   -1.8  -19.1   -3.2  +15.4  +12.2  +14.8   +2.0   +7.4   +2.6  +19.4  +16.3
+   equal betas        +6.1   +6.5   +4.8   +5.6   -3.7  -15.1  +13.1   +4.9   -7.0   -2.5  -18.6   -3.0  +13.0  +15.1  +12.6   +1.8   +6.2   +3.5  +18.5  +18.5
+   altcoins          +35.0   +5.4  -18.3  -95.3  +10.7  -34.6  +60.4  -20.7  -17.2  +70.6  +45.6  -47.6   +3.7  +37.7  -65.0  +13.0  +16.4  -59.3  -27.5   -9.9
+   whole period: t +2.57 → +2.41; allowing for phases +1.96 → +1.80; the two books' days have a correlation of +0.96
+
+═══ run 3: unknown market cap allowed, hole in the upload filled with Binance ═══
+
+AJ's book: of every $1.00, $0.47 bought at a beta of 0.94, $0.47 sold at a beta of 0.98 (2023–26)
+   2021-07–2022  net   -0.5% a year (funding +11.3, costs −7.4) | Sharpe -0.03, t -0.04, allowing for phases -0.04 | variance ratio 90 d 1.21 | with altcoins -0.06 by day, +0.55 by quarter; with BTC -0.05, +0.52
+   2023–2026     net  +21.3% a year (funding +9.3, costs −8.0) | Sharpe +1.44, t +2.86, allowing for phases +2.02 | variance ratio 90 d 2.17 | with altcoins -0.21 by day, -0.23 by quarter; with BTC -0.16, -0.37
+   2023–2024     net   +2.2% a year (funding +7.3, costs −8.5) | Sharpe +0.15, t +0.21, allowing for phases +0.14 | variance ratio 90 d 2.26 | with altcoins -0.23 by day, +0.07 by quarter; with BTC -0.15, -0.02
+   2025–2026     net  +41.2% a year (funding +11.4, costs −7.5) | Sharpe +2.81, t +3.89, allowing for phases +5.01 | variance ratio 90 d 0.70 | with altcoins -0.19 by day, -0.42 by quarter; with BTC -0.18, -0.68
+   an evaluation, 2023–2026: EV +12309 $ (blocks of 20 days), +15333 $ (90 days); the same book without its average +1820 $, +3490 $; deepest loss from a high 53.8%
+
+equal betas: of every $1.00, $0.48 bought at a beta of 0.94, $0.46 sold at a beta of 0.98 (2023–26)
+   2021-07–2022  net   -1.4% a year (funding +11.6, costs −7.3) | Sharpe -0.10, t -0.12, allowing for phases -0.11 | variance ratio 90 d 1.41 | with altcoins -0.04 by day, +0.58 by quarter; with BTC -0.03, +0.55
+   2023–2026     net  +20.7% a year (funding +9.8, costs −8.6) | Sharpe +1.42, t +2.81, allowing for phases +1.97 | variance ratio 90 d 2.22 | with altcoins -0.17 by day, -0.24 by quarter; with BTC -0.13, -0.40
+   2023–2024     net   +0.4% a year (funding +7.4, costs −9.0) | Sharpe +0.03, t +0.04, allowing for phases +0.03 | variance ratio 90 d 2.19 | with altcoins -0.16 by day, +0.02 by quarter; with BTC -0.09, -0.06
+   2025–2026     net  +42.0% a year (funding +12.4, costs −8.1) | Sharpe +2.89, t +4.00, allowing for phases +5.04 | variance ratio 90 d 0.77 | with altcoins -0.18 by day, -0.35 by quarter; with BTC -0.17, -0.68
+   an evaluation, 2023–2026: EV +11910 $ (blocks of 20 days), +14772 $ (90 days); the same book without its average +1838 $, +3498 $; deepest loss from a high 58.4%
+
+   by quarter, %:     21Q3   21Q4   22Q1   22Q2   22Q3   22Q4   23Q1   23Q2   23Q3   23Q4   24Q1   24Q2   24Q3   24Q4   25Q1   25Q2   25Q3   25Q4   26Q1   26Q2   26Q3
+   AJ's book          +5.4  +10.3   -3.1   -3.9   -3.4   -6.0   +3.9   -4.3   -6.0   -1.9  -17.4   -3.0  +14.1  +19.1  +13.5   +1.8   +8.5   +4.1  +21.7  +16.5   +1.8
+   equal betas        +6.1  +11.4   -3.2   -5.1   -4.4   -6.8   +0.2   -4.8   -5.3   -2.8  -16.8   -2.7  +12.5  +20.4  +11.3   +2.7   +9.1   +5.1  +20.0  +19.0   +2.4
+   altcoins          +41.1   +6.0  -12.9 -105.1  +10.5  -36.2  +58.8  -24.2  -14.9  +68.9  +48.2  -51.1   +1.3  +36.0  -61.2   +9.2  +14.8  -59.0  -27.5   -9.1  +54.0
+   whole period: t +2.39 → +2.31; allowing for phases +1.83 → +1.72; the two books' days have a correlation of +0.97
+
+═══ run 4: unknown market cap allowed, hole in the upload forbidden (to 2026-07-14) ═══
+
+AJ's book: of every $1.00, $0.48 bought at a beta of 0.94, $0.47 sold at a beta of 0.99 (2023–26)
+   2021-07–2022  net   +4.3% a year (funding +10.3, costs −5.6) | Sharpe +0.29, t +0.36, allowing for phases +0.33 | variance ratio 90 d 1.37 | with altcoins -0.02 by day, +0.07 by quarter; with BTC -0.01, -0.02
+   2023–2026     net  +22.6% a year (funding +9.1, costs −7.4) | Sharpe +1.54, t +2.89, allowing for phases +2.05 | variance ratio 90 d 2.15 | with altcoins -0.24 by day, -0.22 by quarter; with BTC -0.20, -0.33
+   2023–2024     net   +8.7% a year (funding +7.2, costs −7.4) | Sharpe +0.58, t +0.82, allowing for phases +0.54 | variance ratio 90 d 2.54 | with altcoins -0.28 by day, +0.03 by quarter; with BTC -0.21, -0.03
+   2025–2026     net  +40.7% a year (funding +11.7, costs −7.4) | Sharpe +2.84, t +3.51, allowing for phases +4.51 | variance ratio 90 d 0.76 | with altcoins -0.20 by day, -0.28 by quarter; with BTC -0.18, -0.57
+   an evaluation, 2023–2026: EV +13517 $ (blocks of 20 days), +17018 $ (90 days); the same book without its average +1775 $, +3398 $; deepest loss from a high 39.5%
+
+equal betas: of every $1.00, $0.49 bought at a beta of 0.94, $0.46 sold at a beta of 0.99 (2023–26)
+   2021-07–2022  net   +2.8% a year (funding +10.5, costs −6.1) | Sharpe +0.18, t +0.23, allowing for phases +0.19 | variance ratio 90 d 1.86 | with altcoins +0.00 by day, +0.09 by quarter; with BTC +0.00, +0.03
+   2023–2026     net  +22.1% a year (funding +9.7, costs −7.9) | Sharpe +1.49, t +2.81, allowing for phases +2.02 | variance ratio 90 d 2.10 | with altcoins -0.17 by day, -0.17 by quarter; with BTC -0.14, -0.29
+   2023–2024     net   +7.9% a year (funding +7.3, costs −7.6) | Sharpe +0.53, t +0.74, allowing for phases +0.50 | variance ratio 90 d 2.36 | with altcoins -0.14 by day, +0.09 by quarter; with BTC -0.10, +0.03
+   2025–2026     net  +40.6% a year (funding +12.8, costs −8.1) | Sharpe +2.81, t +3.48, allowing for phases +4.37 | variance ratio 90 d 0.83 | with altcoins -0.21 by day, -0.20 by quarter; with BTC -0.19, -0.58
+   an evaluation, 2023–2026: EV +12938 $ (blocks of 20 days), +14933 $ (90 days); the same book without its average +1728 $, +3448 $; deepest loss from a high 39.4%
+
+   by quarter, %:     21Q3   21Q4   22Q1   22Q2   22Q3   22Q4   23Q1   23Q2   23Q3   23Q4   24Q1   24Q2   24Q3   24Q4   25Q1   25Q2   25Q3   25Q4   26Q1   26Q2
+   AJ's book          +5.1   +5.4   +5.6   +6.8   +0.2  -16.6  +13.0   +8.1   -8.1   -1.8  -19.1   -2.2  +14.9  +12.5  +14.8   +1.7   +6.7   +3.7  +19.7  +16.3
+   equal betas        +6.1   +6.5   +4.8   +5.6   -3.7  -15.1  +13.1   +4.9   -7.0   -2.5  -18.6   -3.0  +13.2  +15.7  +12.6   +1.9   +7.0   +4.3  +18.3  +18.0
+   altcoins          +35.0   +5.4  -18.3  -95.3  +10.7  -34.6  +60.4  -20.7  -17.2  +70.6  +45.6  -47.8   +3.8  +37.6  -65.0  +12.9  +16.4  -58.8  -27.5   -9.9
+   whole period: t +2.60 → +2.46; allowing for phases +2.00 → +1.84; the two books' days have a correlation of +0.96
+
+GATES OF ADDENDUM AO (four runs): 1 the phases go away (variance ratio ≤ 1.5) FAIL | 2 the owner's bar, phases allowed for FAIL | 3 the hedged book replaces AJ's in the forward test FAIL

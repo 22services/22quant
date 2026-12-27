@@ -4116,3 +4116,35 @@ This is the 33rd crypto test and these days have been read many times: a pass on
 
 **Implementation notes (before the run).** `q22 even-betas` (`betas_cli.rs`); `market`, `beta`, `even_betas` in `premia.rs`, `newey_west_t`, `variance_ratio` in `phases.rs`, all with tests. Prices are the book's (Bybit's, Binance's in the holes). Quarters count when they have more than 80 days. The betas are recomputed after
 every close, so the sides are resized a little every day; the 20% band of the frozen book decides what is traded.
+
+**Result (run once, 2026-12-27, `results/betas_AO.txt`): gates 1, 2 and 3 FAIL.** 2023–26, first run (the other three say the same):
+
+| | bought at a beta of | sold at a beta of | net a year | t, days independent | **t, phases allowed for** | variance ratio 90 d | 2021-07–2022 |
+|---|---|---|---|---|---|---|---|
+| AJ's book | 0.94 | 0.98 | +20.7% | 2.77 | **2.01** | 2.05 | −0.7% |
+| equal betas | 0.94 | 0.98 | +19.7% | 2.66 | **1.91** | 2.10 | −3.3% |
+
+* **My hypothesis was wrong.** The two sides already had the same beta. Evening them out changes almost nothing (the two books' days have a correlation of 0.97), and takes a little from both the result and the t.
+* The book's link with the altcoin market is weak: correlation −0.22 by day, −0.21 by quarter (BTC −0.17 and −0.35) in 2023–26.
+* **Where the good phase is:** in 2023–24 the book received 7.4% of funding a year, paid 8.8% of costs and gained 3.7% on prices; in 2025–26, 11.2%, 7.5% and **36.2%**. The payment is steady; the price part comes in phases.
+* Without compounding, positions being sized on the initial balance, the deepest loss from a high is **53.5% of the balance** (42.1% with compounding, as reported in AJ): an account that must stop at −10% goes through several evaluations in such a stretch.
+
+**Checked:** a separate Python program (its own market, betas, weights and simulation) gives both books within 5·10⁻⁸ a day in the four runs, and the same t.
+**Expectation:** right on gates 2 and 3, wrong on the cause (I expected a correlation of −0.5 by quarter and a book short of the market).
+
+**5 whys.**
+1. *Why did hedging change nothing?* There was nothing to hedge: 0.94 against 0.98.
+2. *Why did I expect a gap?* I thought of coins with a high funding as nervous ones. Weights by 1/volatility (Addendum AF) had already taken that away.
+3. *Then where do the phases come from?* From prices of crowded coins against uncrowded ones: +3.7% a year in 2023–24, +36.2% in 2025–26, while the funding hardly moved.
+4. *Can that be removed?* Not by a hedge: it is the premium itself.
+5. *Then what can be done with a premium that comes in phases?* Wait long enough (Addendum AN), or follow them.
+   **Root cause: the phases belong to the premium.**
+
+### Measured next, without a gate: is the book better after it has done well? (written before computing it)
+
+Premia in stocks are: 0.52% a month on average after a year of gains, 0.02% after a year of losses (Ehsani & Linnainmaa, *Factor momentum and the momentum factor*, https://www.nber.org/papers/w25551); after one good month too (Arnott, Clements, Kalesnik & Linnainmaa). In crypto it holds for some premia only, those of size and volatility
+(Fieberg, Liedtke, Metko & Zaremba 2023, https://ideas.repec.org/a/taf/quantf/v23y2023i12p1853-1869.html).
+* For the frozen book (first run, always held on paper): average net result of a day when the sum of the 365 days before it is above / below zero, then of the 30 days before it; number of changes of state; difference and its t allowing for phases.
+* Value of an evaluation started on each fifth day, on the real days that follow (at most 365 of them), by state on the day it starts.
+* **This cannot be a test.** I have already seen the quarters above, and a state that lasts a year changes a handful of times in five years. It can only say whether the documented rule fits: it would then be a rule of prudence for the day one buys an evaluation, not evidence for the book.
+* **Expectation:** better after a good year and after a good month, with fewer than ten changes of state for the year, and a t under 3 for both.
