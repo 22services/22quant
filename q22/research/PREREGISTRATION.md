@@ -3900,3 +3900,8 @@ at once with a bar for ten tests.
 **Reported:** Sharpe before and after costs by period, share of standing positions, what is left once regressed on the funding book. Ten useless rankings would give a best t of about 1.5.
 
 **Expectation stated beforehand:** nothing passes gate 1 (nine chances in ten). Best net t near 1.5 to 2, probably CALM or FOLLOW.
+
+**Implementation notes (before the run).** `q22 rankings` (`rankings_cli.rs`), `premia.rs`: `Ranking`, `rank`, `Score::Given`. Daily returns come from Bybit's closes (Binance's where Bybit's are unknown), dollar volume and funding signal from Binance, market caps as in AJ.
+A 30-day window needs 30 returns in a row; a coin without its score is not ranked that day. "Beyond the funding book" is the intercept of a regression of the ranking's daily net result on the funding book's.
+**Not fully blind.** Three results already published in this file bear on some of the ten: the 7-day momentum of the same coins had a net Sharpe of −0.63 to −0.75 in 2023–26 (AK), which speaks against MOM3W; the flow in dollars, whose ranking follows small and quiet coins
+(rank correlation −0.63 with volume, −0.46 with market cap), had −0.51 to −0.72 (AK), which speaks against SMALL and QUIET; the coins' own momentum of Addendum AC had −0.20. The other six are blind.

@@ -21,6 +21,7 @@ mod issuance_cli;
 mod patience_cli;
 mod perp_fetch;
 mod premia_cli;
+mod rankings_cli;
 mod trend_cli_aa;
 mod zone_cli;
 mod lab;
@@ -382,6 +383,16 @@ enum Cmd {
         #[arg(long, default_value = "marketcap_filled.csv")]
         caps: String,
         #[arg(long, default_value = "results/flow_AK.json")]
+        out: PathBuf,
+    },
+    /// Addendum AL: ten documented rankings from daily public figures (momentum, size, volume, volatility, best day, skewness,
+    /// illiquidity, one-day reversal and its opposite), alone and with the funding book, with a bar for ten tests.
+    Rankings {
+        #[arg(long, default_value = "data/crypto")]
+        data: PathBuf,
+        #[arg(long, default_value = "marketcap_filled.csv")]
+        caps: String,
+        #[arg(long, default_value = "results/rankings_AL.json")]
         out: PathBuf,
     },
     /// Addendum AJ data: which perpetual contracts were in Bybit's Innovation Zone, day by day, from Bybit's public notices.
@@ -2687,6 +2698,7 @@ async fn main() -> Result<()> {
         Cmd::FetchBybit { out } => bybit_fetch::run(&out).await?,
         Cmd::FetchFlow { out } => perp_fetch::flow(&out).await?,
         Cmd::Flow { data, caps, out } => tokio::task::spawn_blocking(move || flow_cli::run(&data, &caps, &out)).await??,
+        Cmd::Rankings { data, caps, out } => tokio::task::spawn_blocking(move || rankings_cli::run(&data, &caps, &out)).await??,
         Cmd::FetchZone { out } => zone_cli::fetch(&out).await?,
         Cmd::Zone { data, caps, out } => tokio::task::spawn_blocking(move || zone_cli::run(&data, &caps, &out)).await??,
         Cmd::Patience { data, caps, out } => patience_cli::run(data, caps, out).await?,

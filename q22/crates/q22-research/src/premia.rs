@@ -48,6 +48,10 @@ pub struct Perp {
     pub flow: Vec<f64>,
     /// the same flow in dollars, bought minus sold
     pub dollars: Vec<f64>,
+    /// dollars traded each day, NaN on a day without a candle
+    pub volume: Vec<f64>,
+    /// any other score, highest long (Addendum AL, `rank`)
+    pub given: Vec<f64>,
 }
 
 /// The coin behind a contract: `1000SHIBUSDT` → `SHIB`.
@@ -87,7 +91,7 @@ pub fn load(daily: &Path, spot: &Path) -> Result<Vec<Perp>> {
         .into_iter()
         .map(|(sym, r)| {
             let n = last + 1;
-            let mut x = Perp { c: vec![f64::NAN; n], age: vec![0; n], qv30: vec![0.0; n], spot: vec![false; n], cap: vec![f64::NAN; n], allowed: vec![true; n], fund: vec![f64::NAN; n], hours: HashMap::new(), signal: None, venue: None, growth: vec![f64::NAN; n], flow: vec![f64::NAN; n], dollars: vec![f64::NAN; n], base: base_of(&sym, &bases).unwrap_or_default(), sym };
+            let mut x = Perp { c: vec![f64::NAN; n], age: vec![0; n], qv30: vec![0.0; n], spot: vec![false; n], cap: vec![f64::NAN; n], allowed: vec![true; n], fund: vec![f64::NAN; n], hours: HashMap::new(), signal: None, venue: None, growth: vec![f64::NAN; n], flow: vec![f64::NAN; n], dollars: vec![f64::NAN; n], volume: vec![], given: vec![], base: base_of(&sym, &bases).unwrap_or_default(), sym };
             let mut qv = vec![0.0; n];
             let (mut first, mut prev): (usize, Option<(usize, f64)>) = (0, None);
             for &(t, c, q) in &r {
@@ -105,6 +109,7 @@ pub fn load(daily: &Path, spot: &Path) -> Result<Vec<Perp>> {
                     x.qv30[t] = median(&mut qv[t - 29..=t].to_vec());
                 }
             }
+            x.volume = qv.into_iter().map(|q| if q > 0.0 { q } else { f64::NAN }).collect();
             if !x.base.is_empty() && !excluded(&x.base, &bases) {
                 for &t in &on_spot[&x.base] {
                     if t < n {
@@ -587,6 +592,8 @@ pub enum Score {
     Flow,
     /// the same flow in dollars, highest long (Addendum AK, reported only)
     Dollars,
+    /// whatever `Perp::given` holds, highest long (Addendum AL)
+    Given,
 }
 
 fn score(p: &Perp, s: Score, t: usize) -> f64 {
@@ -595,8 +602,63 @@ fn score(p: &Perp, s: Score, t: usize) -> f64 {
         Score::Issuance => -p.growth[t],
         Score::Flow => p.flow[t],
         Score::Dollars => p.dollars[t],
+        Score::Given => p.given[t],
         Score::Carry => -p.signal.as_ref().unwrap_or(&p.fund)[t - 6..=t].iter().sum::<f64>(),
     }
+}
+
+/// The documented rankings of Addendum AL. Each is a score at every close, highest = long.
+#[derive(Clone, Copy, PartialEq, Debug)]
+pub enum Ranking {
+    /// highest return of the last three weeks
+    Mom3w,
+    /// smallest market cap
+    Small,
+    /// lowest dollar volume
+    Quiet,
+    /// lowest volatility over 30 days
+    Calm,
+    /// highest volatility over 30 days
+    Wild,
+    /// highest single-day return of the last 30 days
+    Max,
+    /// lowest skewness over 30 days
+    Skew,
+    /// highest Amihud ratio over 30 days
+    Illiq,
+    /// lowest return of the last day
+    Revert,
+    /// highest return of the last day
+    Follow,
+}
+
+impl Ranking {
+    pub const ALL: [Ranking; 10] = [Ranking::Mom3w, Ranking::Small, Ranking::Quiet, Ranking::Calm, Ranking::Wild, Ranking::Max, Ranking::Skew, Ranking::Illiq, Ranking::Revert, Ranking::Follow];
+}
+
+/// A ranking's score at each close; NaN when a day of its window is missing.
+pub fn rank(p: &Perp, r: Ranking) -> Vec<f64> {
+    let day = |t: usize| if t > 0 && p.age[t] >= 2 { p.c[t] / p.c[t - 1] - 1.0 } else { f64::NAN };
+    let month = |t: usize, f: &dyn Fn(&[f64]) -> f64| if t >= 30 && p.age[t] >= 31 { f(&(t - 29..=t).map(day).collect::<Vec<_>>()) } else { f64::NAN };
+    // central moment of order k
+    let moment = |v: &[f64], k: i32| {
+        let m = v.iter().sum::<f64>() / v.len() as f64;
+        v.iter().map(|x| (x - m).powi(k)).sum::<f64>() / v.len() as f64
+    };
+    let score = |t: usize| match r {
+        Ranking::Mom3w if t >= 21 && p.age[t] >= 22 => p.c[t] / p.c[t - 21] - 1.0,
+        Ranking::Mom3w => f64::NAN,
+        Ranking::Small => -p.cap[t],
+        Ranking::Quiet => -p.qv30[t],
+        Ranking::Calm => month(t, &|v| -moment(v, 2)),
+        Ranking::Wild => month(t, &|v| moment(v, 2)),
+        Ranking::Max => month(t, &|v| v.iter().fold(f64::MIN, |a, &b| if a.is_nan() || b.is_nan() { f64::NAN } else { a.max(b) })),
+        Ranking::Skew => month(t, &|v| -moment(v, 3) / moment(v, 2).powf(1.5)),
+        Ranking::Illiq => month(t, &|v| v.iter().zip(&p.volume[t - 29..=t]).map(|(r, q)| r.abs() / q).sum::<f64>() / 30.0),
+        Ranking::Revert => -day(t),
+        Ranking::Follow => day(t),
+    };
+    (0..p.c.len()).map(score).collect()
 }
 
 /// RiskMetrics volatility (λ = 0.94, started on the first 30 returns); a day without a price is skipped.
@@ -927,7 +989,7 @@ mod tests {
                 let g = 1.0 + i as f64 * 0.001;
                 let c: Vec<f64> = (0..n).map(|t| g.powi(t)).collect();
                 let hours = (1..n as usize).map(|t| (t, Box::new([[g as f32, 1.0, g as f32]; 24]))).collect();
-                Perp { sym: format!("C{i}USDT"), c, age: (1..=n as u32).collect(), qv30: vec![1e9; n as usize], spot: vec![true; n as usize], base: format!("C{i}"), cap: vec![1e9; n as usize], allowed: vec![true; n as usize], fund: vec![i as f64 * 1e-4; n as usize], hours, signal: None, venue: None, growth: vec![i as f64 * 0.1; n as usize], flow: vec![f64::NAN; n as usize], dollars: vec![f64::NAN; n as usize] }
+                Perp { sym: format!("C{i}USDT"), c, age: (1..=n as u32).collect(), qv30: vec![1e9; n as usize], spot: vec![true; n as usize], base: format!("C{i}"), cap: vec![1e9; n as usize], allowed: vec![true; n as usize], fund: vec![i as f64 * 1e-4; n as usize], hours, signal: None, venue: None, growth: vec![i as f64 * 0.1; n as usize], flow: vec![f64::NAN; n as usize], dollars: vec![f64::NAN; n as usize], volume: vec![1e9; n as usize], given: vec![] }
             })
             .collect();
         World { perps, members: vec![(0..12).collect(); n as usize], trend: vec![], etfs: vec![], tbill: vec![0.04; n as usize], risk: None, leave: ENTER }
@@ -1178,6 +1240,34 @@ mod tests {
         let (a, b) = ((12.0f64 / 8.0).ln(), (9.0f64 / 11.0).ln());
         let sd = ((a - b) * (a - b) / 4.0 * 30.0 / 29.0).sqrt();
         assert!(flow[28].is_nan() && (flow[30] - (75.0f64 / 65.0).ln() / sd).abs() < 1e-12);
+    }
+
+    #[test]
+    fn the_ten_rankings() {
+        let mut p = world().perps.remove(3);
+        let r: Vec<f64> = (0..40).map(|t| [0.01, -0.02, 0.005, 0.0][t % 4] + if t == 20 { 0.3 } else { 0.0 }).collect();
+        (1..40).for_each(|t| p.c[t] = p.c[t - 1] * (1.0 + r[t]));
+        p.volume = (0..40).map(|t| 1e6 * (t + 1) as f64).collect();
+        let at = |r: Ranking, t: usize| rank(&p, r)[t];
+        let near = |a: f64, b: f64| assert!((a - b).abs() < 1e-9 * b.abs().max(1e-9), "{a} {b}");
+        let w = &r[10..=39];
+        let m = w.iter().sum::<f64>() / 30.0;
+        let k = |n: i32| w.iter().map(|x| (x - m).powi(n)).sum::<f64>() / 30.0;
+        near(at(Ranking::Mom3w, 39), p.c[39] / p.c[18] - 1.0);
+        near(at(Ranking::Calm, 39), -k(2));
+        near(at(Ranking::Wild, 39), k(2));
+        near(at(Ranking::Max, 39), r[20]);
+        near(at(Ranking::Skew, 39), -k(3) / k(2).powf(1.5));
+        near(at(Ranking::Illiq, 39), (10..=39).map(|t| r[t].abs() / p.volume[t]).sum::<f64>() / 30.0);
+        near(at(Ranking::Follow, 39), r[39]);
+        near(at(Ranking::Revert, 38), -r[38]);
+        assert_eq!((at(Ranking::Small, 39), at(Ranking::Quiet, 39)), (-1e9, -1e9));
+        // the first return exists on the second day, so thirty of them on the 31st
+        assert!(at(Ranking::Calm, 29).is_nan() && at(Ranking::Calm, 30).is_finite() && at(Ranking::Mom3w, 20).is_nan() && at(Ranking::Mom3w, 21).is_finite());
+        p.c[25] = f64::NAN;
+        for r in [Ranking::Calm, Ranking::Max, Ranking::Skew, Ranking::Illiq] {
+            assert!(rank(&p, r)[39].is_nan(), "{r:?}");
+        }
     }
 
     #[test]
