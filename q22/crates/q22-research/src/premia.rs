@@ -381,6 +381,9 @@ pub struct World {
     pub tbill: Vec<f64>,
     /// daily volatility of every contract: weights are then proportional to its inverse (Addendum AF)
     pub risk: Option<Vec<Vec<f64>>>,
+    /// a coin stays selected until it leaves this outer share of the ranking on its side. 0.3, the share it is
+    /// chosen in: it leaves at once; 0.5: when it crosses the median (Addendum AG)
+    pub leave: f64,
 }
 
 impl World {
@@ -391,11 +394,16 @@ impl World {
             .iter()
             .map(|c| (perps.iter().position(|p| p.sym == format!("{}USDT", c.base)).unwrap(), ls_direction(&c.c, &c.age), crate::contract_book::riskmetrics(&c.c, &c.age)))
             .collect();
-        World { perps, members, trend, etfs, tbill, risk: None }
+        World { perps, members, trend, etfs, tbill, risk: None, leave: ENTER }
     }
     /// The same world, weighting each coin by the inverse of its volatility.
     pub fn by_risk(mut self) -> World {
         self.risk = Some(self.perps.iter().map(|p| volatility(&p.c, &p.age)).collect());
+        self
+    }
+    /// The same world, keeping a coin until its score crosses the median.
+    pub fn until_median(mut self) -> World {
+        self.leave = 0.5;
         self
     }
     /// financing of a position in an ETF perpetual, per day and unit held (positive = paid)
@@ -481,10 +489,34 @@ pub fn volatility(c: &[f64], age: &[u32]) -> Vec<f64> {
     out
 }
 
-/// Long the highest 30% of the scores, short the lowest 30%, half of the book on each side: equal weights, or in
-/// inverse proportion to `vol` (a coin without one gets the average weight of its side).
-pub fn long_short_by(v: Vec<(f64, usize)>, vol: impl Fn(usize) -> f64) -> Vec<(usize, f64)> {
-    let mut x = long_short(v);
+/// A coin is chosen when its score is in the outer 30%.
+pub const ENTER: f64 = 0.3;
+
+/// Long the highest 30% of the scores, short the lowest 30%, half of the book on each side, equal weights. A coin
+/// that was in `before`, the previous selection, stays on its side until it leaves the outer `leave` of the ranking.
+pub fn long_short(mut v: Vec<(f64, usize)>, leave: f64, before: &[(usize, f64)]) -> Vec<(usize, f64)> {
+    v.retain(|x| x.0.is_finite());
+    v.sort_by(|a, b| b.0.total_cmp(&a.0).then(a.1.cmp(&b.1)));
+    let n = v.len();
+    if n < 10 {
+        return vec![];
+    }
+    let k = (ENTER * n as f64).round() as usize;
+    let far = ((leave * n as f64).floor() as usize).max(k);
+    let was = |i: usize, side: f64| before.iter().any(|b| b.0 == i && b.1 * side > 0.0);
+    let side = |s: f64, near: &dyn Fn(usize) -> usize| -> Vec<(usize, f64)> {
+        let x: Vec<usize> = v.iter().enumerate().filter(|(r, x)| near(*r) < k || (near(*r) < far && was(x.1, s))).map(|(_, x)| x.1).collect();
+        let w = s * 0.5 / x.len() as f64;
+        x.into_iter().map(|i| (i, w)).collect()
+    };
+    let mut x = side(1.0, &|r| r);
+    x.extend(side(-1.0, &|r| n - 1 - r));
+    x
+}
+
+/// The same book with weights in inverse proportion to `vol` inside each side; a coin without a volatility gets the
+/// average weight of its side.
+pub fn weigh_by_risk(mut x: Vec<(usize, f64)>, vol: impl Fn(usize) -> f64) -> Vec<(usize, f64)> {
     for side in [1.0, -1.0] {
         let known: Vec<f64> = x.iter().filter(|y| y.1 * side > 0.0).map(|y| 1.0 / vol(y.0)).filter(|k| k.is_finite()).collect();
         if known.is_empty() {
@@ -496,18 +528,6 @@ pub fn long_short_by(v: Vec<(f64, usize)>, vol: impl Fn(usize) -> f64) -> Vec<(u
         x.iter_mut().filter(|y| y.1 * side > 0.0).for_each(|y| y.1 = side * 0.5 * of(y.0) / sum);
     }
     x
-}
-
-/// Long the highest 30% of the scores, short the lowest 30%, half of the book on each side.
-pub fn long_short(mut v: Vec<(f64, usize)>) -> Vec<(usize, f64)> {
-    v.retain(|x| x.0.is_finite());
-    v.sort_by(|a, b| b.0.total_cmp(&a.0).then(a.1.cmp(&b.1)));
-    let k = (0.3 * v.len() as f64).round() as usize;
-    if v.len() < 10 {
-        return vec![];
-    }
-    let w = 0.5 / k as f64;
-    v[..k].iter().map(|x| (x.1, w)).chain(v[v.len() - k..].iter().map(|x| (x.1, -w))).collect()
 }
 
 pub const HOLD: usize = 7;
@@ -528,9 +548,10 @@ pub fn cross_section_late(world: &World, members: &[Vec<usize>], s: Score, swap:
             .filter(|&&i| open(i, t))
             .map(|&i| (score(&world.perps[swap.map_or(i, |m| m[t].get(&i).copied().unwrap_or(i))], s, t), i))
             .collect();
+        let x = long_short(v, world.leave, &tr[t + lag - 1]);
         tr[t + lag] = match &world.risk {
-            Some(r) => long_short_by(v, |i| r[i][t]),
-            None => long_short(v),
+            Some(r) => weigh_by_risk(x, |i| r[i][t]),
+            None => x,
         };
     }
     let w = (0..n)
@@ -768,7 +789,7 @@ mod tests {
                 Perp { sym: format!("C{i}USDT"), c, age: (1..=n as u32).collect(), qv30: vec![1e9; n as usize], spot: vec![true; n as usize], base: format!("C{i}"), cap: vec![1e9; n as usize], allowed: vec![true; n as usize], fund: vec![i as f64 * 1e-4; n as usize], hours, signal: None, venue: None }
             })
             .collect();
-        World { perps, members: vec![(0..12).collect(); n as usize], trend: vec![], etfs: vec![], tbill: vec![0.04; n as usize], risk: None }
+        World { perps, members: vec![(0..12).collect(); n as usize], trend: vec![], etfs: vec![], tbill: vec![0.04; n as usize], risk: None, leave: ENTER }
     }
 
     #[test]
@@ -798,12 +819,12 @@ mod tests {
 
     #[test]
     fn best_against_worst_thirty_percent() {
-        let w = long_short((0..12).map(|i| (i as f64, i)).collect());
+        let w = long_short((0..12).map(|i| (i as f64, i)).collect(), ENTER, &[]);
         assert_eq!(w.iter().filter(|x| x.1 > 0.0).map(|x| x.0).collect::<Vec<_>>(), vec![11, 10, 9, 8]);
         assert_eq!(w.iter().filter(|x| x.1 < 0.0).map(|x| x.0).collect::<Vec<_>>(), vec![3, 2, 1, 0]);
         assert!((w.iter().map(|x| x.1.abs()).sum::<f64>() - 1.0).abs() < 1e-12 && w.iter().map(|x| x.1).sum::<f64>().abs() < 1e-12);
-        assert!(long_short((0..9).map(|i| (i as f64, i)).collect()).is_empty(), "too few coins to rank");
-        assert_eq!(long_short((0..12).map(|i| (if i < 3 { f64::NAN } else { i as f64 }, i)).collect()).len(), 0);
+        assert!(long_short((0..9).map(|i| (i as f64, i)).collect(), ENTER, &[]).is_empty(), "too few coins to rank");
+        assert_eq!(long_short((0..12).map(|i| (if i < 3 { f64::NAN } else { i as f64 }, i)).collect(), ENTER, &[]).len(), 0);
     }
 
     #[test]
@@ -870,13 +891,42 @@ mod tests {
         // ten coins: 3 long, 3 short; the calm one gets the larger share
         let v: Vec<(f64, usize)> = (0..10).map(|i| (-(i as f64), i)).collect();
         let vol = |i: usize| if i == 0 { 0.02 } else if i == 9 { f64::NAN } else { 0.04 };
-        let x: HashMap<usize, f64> = long_short_by(v.clone(), vol).into_iter().collect();
+        let book = long_short(v, ENTER, &[]);
+        let x: HashMap<usize, f64> = weigh_by_risk(book.clone(), vol).into_iter().collect();
         assert_eq!(x.len(), 6);
         assert!((x[&0] - 0.25).abs() < 1e-12 && (x[&1] - 0.125).abs() < 1e-12 && (x[&2] - 0.125).abs() < 1e-12);
         // without a volatility: the average weight of its side
         assert!([7, 8, 9].iter().all(|i| (x[i] + 0.5 / 3.0).abs() < 1e-12));
-        let eq: HashMap<usize, f64> = long_short_by(v.clone(), |_| 0.03).into_iter().collect();
-        assert!(long_short(v).iter().all(|(i, w)| (eq[i] - w).abs() < 1e-12));
+        let eq: HashMap<usize, f64> = weigh_by_risk(book.clone(), |_| 0.03).into_iter().collect();
+        assert!(book.iter().all(|(i, w)| (eq[i] - w).abs() < 1e-12));
+    }
+
+    #[test]
+    fn a_coin_leaves_at_the_median_only() {
+        // twenty coins, coin i at rank i: 6 long, 6 short, the median between ranks 9 and 10
+        let at = |order: &[usize]| -> Vec<(f64, usize)> { order.iter().enumerate().map(|(r, &i)| (-(r as f64), i)).collect() };
+        let id: Vec<usize> = (0..20).collect();
+        let first = long_short(at(&id), 0.5, &[]);
+        assert_eq!(first, long_short(at(&id), ENTER, &[]), "without a memory both rules agree");
+        // coin 0 falls to rank 9 (still on its side), coin 1 to rank 10 (crossed), coin 19 rises to rank 11
+        let mut o: Vec<usize> = (2..19).collect();
+        o.insert(9, 0);
+        o.insert(10, 1);
+        o.insert(11, 19);
+        let side = |x: &[(usize, f64)], s: f64| -> Vec<usize> {
+            let mut v: Vec<usize> = x.iter().filter(|y| y.1 * s > 0.0).map(|y| y.0).collect();
+            v.sort();
+            v
+        };
+        let next = long_short(at(&o), 0.5, &first);
+        assert_eq!(side(&next, 1.0), vec![0, 2, 3, 4, 5, 6, 7], "coin 0 stays, coin 1 leaves, 6 and 7 enter");
+        assert!(side(&next, -1.0).contains(&19) && !side(&next, -1.0).contains(&1));
+        assert!((next.iter().filter(|x| x.1 > 0.0).map(|x| x.1).sum::<f64>() - 0.5).abs() < 1e-12 && next.iter().map(|x| x.1).sum::<f64>().abs() < 1e-12);
+        // the old rule forgets
+        assert_eq!(side(&long_short(at(&o), ENTER, &first), 1.0), vec![2, 3, 4, 5, 6, 7]);
+        // an odd number of coins: the one in the middle belongs to nobody
+        let odd: Vec<usize> = (0..21).collect();
+        assert!(!side(&long_short(at(&odd), 0.5, &[(10, 0.1)]), 1.0).contains(&10) && !side(&long_short(at(&odd), 0.5, &[(10, -0.1)]), -1.0).contains(&10));
     }
 
     #[test]

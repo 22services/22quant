@@ -379,7 +379,12 @@ enum Cmd {
         /// weights in inverse proportion to each coin's volatility instead of equal ones (Addendum AF)
         #[arg(long)]
         by_risk: bool,
-        /// default: results/carry_book_AD.json, carry_bybit_AE.json with --bybit, carry_risk_AF*.json with --by-risk
+        /// keep a coin until its funding crosses the median instead of selling it when it leaves the outer 30%
+        /// (Addendum AG, with --by-risk)
+        #[arg(long)]
+        until_median: bool,
+        /// default: results/carry_book_AD.json, carry_bybit_AE.json with --bybit, carry_risk_AF*.json with --by-risk,
+        /// carry_patient_AG*.json with --until-median
         #[arg(long)]
         out: Option<PathBuf>,
     },
@@ -2628,10 +2633,18 @@ async fn main() -> Result<()> {
         Cmd::FetchPerps { out, wide } => if wide { perp_fetch::wide(&out).await? } else { perp_fetch::run(&out).await? },
         Cmd::FetchMarketCaps { out, fill } => if fill { perp_fetch::fill_caps(&out).await? } else { perp_fetch::market_caps(&out).await? },
         Cmd::FetchBybit { out } => bybit_fetch::run(&out).await?,
-        Cmd::CarryBook { data, caps, bybit, by_risk, out } => {
-            let name = match (bybit, by_risk) { (false, false) => "carry_book_AD", (true, false) => "carry_bybit_AE", (true, true) => "carry_risk_AF", (false, true) => "carry_risk_AF_binance" };
+        Cmd::CarryBook { data, caps, bybit, by_risk, until_median, out } => {
+            let name = match (bybit, by_risk, until_median) {
+                (false, false, false) => "carry_book_AD",
+                (true, false, false) => "carry_bybit_AE",
+                (true, true, false) => "carry_risk_AF",
+                (false, true, false) => "carry_risk_AF_binance",
+                (true, _, true) => "carry_patient_AG",
+                (false, _, true) => "carry_patient_AG_binance",
+            };
             let out = out.unwrap_or_else(|| PathBuf::from(format!("results/{name}.json")));
-            tokio::task::spawn_blocking(move || if bybit { carry_bybit_cli::run(&data, &caps, by_risk, &out) } else { carry_book_cli::run(&data, &caps, by_risk, &out) }).await??
+            let style = carry_book_cli::Style { by_risk, until_median };
+            tokio::task::spawn_blocking(move || if bybit { carry_bybit_cli::run(&data, &caps, style, &out) } else { carry_book_cli::run(&data, &caps, style, &out) }).await??
         }
         Cmd::CryptoPremia { data, out } => tokio::task::spawn_blocking(move || premia_cli::run(&data, &out)).await??,
         Cmd::CryptoContract { data, out } => tokio::task::spawn_blocking(move || contract_cli::run(&data, &out)).await??,

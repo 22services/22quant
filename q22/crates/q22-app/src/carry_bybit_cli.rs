@@ -9,7 +9,7 @@ use q22_research::crypto_trend::{self as ct, Rng};
 use q22_research::premia::{self as pm, CapRule, Perp, Score, Twin, World};
 use serde_json::{json, Value};
 
-use crate::carry_book_cli::{Data, FIRM, RISK};
+use crate::carry_book_cli::{left_of_the_payment, Data, Style, FIRM, RISK};
 use crate::premia_cli::{boot, cut, d, f, sharpe};
 
 /// Spearman correlation of two lists.
@@ -30,7 +30,7 @@ fn ranks(a: &[f64], b: &[f64]) -> f64 {
     c / v
 }
 
-pub fn run(dir: &Path, caps: &str, by_risk: bool, out: &Path) -> Result<()> {
+pub fn run(dir: &Path, caps: &str, style: Style, out: &Path) -> Result<()> {
     let z = d(2026, 11, 30);
     // the upload's funding stops between 14 and 16 July 2026: the bound that forbids its holes ends there
     let z_known = d(2026, 7, 14);
@@ -48,15 +48,10 @@ pub fn run(dir: &Path, caps: &str, by_risk: bool, out: &Path) -> Result<()> {
     let twins: Vec<Twin> = pm::load_twins(&dir.join("bybit_daily.csv"), &perps)?;
     let coins = ct::load(&dir.join("binance_daily.csv"), d(2026, 12, 26))?;
     let n = perps[0].c.len();
-    let world = |p: Vec<Perp>| {
-        let w = World::new(p, &["BTC", "ETH"].map(|b| coins.iter().find(|c| c.base == b).unwrap()), vec![], vec![0.0; n]);
-        if by_risk { w.by_risk() } else { w }
-    };
+    let world = |p: Vec<Perp>| style.world(World::new(p, &["BTC", "ETH"].map(|b| coins.iter().find(|c| c.base == b).unwrap()), vec![], vec![0.0; n]));
     let mut o = String::new();
     let mut js = serde_json::Map::new();
-    if by_risk {
-        writeln!(o, "Addendum AF — weights in inverse proportion to volatility")?;
-    }
+    o += style.title();
     writeln!(o, "Addendum AE — the carry book on Bybit, σ* {:.2}% a day, costs {:.0} bp, market caps from {caps}", 100.0 * RISK.sigma, 1e4 * RISK.cost)?;
 
     // AD's own positions, valued on both exchanges
@@ -125,15 +120,22 @@ pub fn run(dir: &Path, caps: &str, by_risk: bool, out: &Path) -> Result<()> {
     let mut perps = w.perps;
     let masks = pm::on_bybit(&mut perps, &twins, &dir.join("bybit_1h.csv"))?;
     let mut all = [true; 4];
-    let mut table = String::new();
+    let (mut table, mut ag, mut agj) = (String::new(), String::new(), vec![]);
     for (k, (rule, hole)) in [(CapRule::Known, 0), (CapRule::Known, 1), (CapRule::KnownOrUnknown, 0), (CapRule::KnownOrUnknown, 1)].into_iter().enumerate() {
         perps.iter_mut().zip(&masks[hole]).for_each(|(p, m)| p.venue = Some(m.clone()));
         pm::allow(&mut perps, rule);
-        let w = world(perps);
+        let mut w = world(perps);
         let label = format!("unknown market cap {}, hole in the upload {}", if rule == CapRule::Known { "forbidden" } else { "allowed" }, ["filled with Binance", "forbidden (to 2026-07-14)"][hole]);
         let dt = Data::new(if hole == 0 { z } else { z_known });
         let (v, g, t_all, t_new) = dt.evaluate(&mut o, &w, &label, 1000, 0x0AE1_0000 + 0x4_0000 * k as u64)?;
         (0..4).for_each(|i| all[i] &= g[i]);
+        if style.until_median {
+            let pay = [1, 2, 3].map(|x| left_of_the_payment(&cut(&t_all.book, &dt.wins[x])));
+            let (now, af) = (ct::stats(&cut(&t_all.book, &dt.wins[1])), dt.without_memory(&mut w));
+            let ok = [pay[1].0 > 0.0 && pay[2].0 > 0.0 && pay[0].1 >= 3.0, g.iter().all(|x| *x), f(&now, "sharpe") > af, f(&now, "t") >= 3.0];
+            writeln!(ag, "   {label:<75} left of the payment {:+.1}% a year (t {:+.1}), halves {:+.1}% / {:+.1}% | net Sharpe {:+.2} (t {:+.2}) against {af:+.2} without memory | {}", pay[0].0, pay[0].1, pay[1].0, pay[2].0, f(&now, "sharpe"), f(&now, "t"), ok.map(|x| if x { "PASS" } else { "FAIL" }).join(" "))?;
+            agj.push(json!({"run": label, "left_of_the_payment": pay, "sharpe": f(&now, "sharpe"), "t": f(&now, "t"), "sharpe_af": af, "ok": ok}));
+        }
         let sh = |b: &[ct::Day]| [0, 1, 2, 3].map(|x| format!("{:+.2}", sharpe(&cut(b, &dt.wins[x])))).join(" / ");
         writeln!(table, "   {label:<75} ALL {} | NEW {} | EV bias-corrected {:+.0} against {:+.0} $ | gates {}", sh(&t_all.book), sh(&t_new.book), f(&v, "bias_corrected"), f(&v, "no_edge"), g.map(|x| if x { "PASS" } else { "FAIL" }).join(" "))?;
         js.insert(format!("run{}", k + 1), v);
@@ -166,6 +168,10 @@ pub fn run(dir: &Path, caps: &str, by_risk: bool, out: &Path) -> Result<()> {
     writeln!(o, "\nSUMMARY (net Sharpe 2020-07–2022 / 2023–2026 / 2023–2024 / 2025–2026; gates skill, goal, prudence, not just the contract)\n{table}")?;
     writeln!(o, "GATES OF ADDENDUM AE: 1 coverage {} | 2 funding {} | 3 price {} | 4 AD's gates in all four runs {}", ["FAIL", "PASS"][gates[0] as usize], ["FAIL", "PASS"][gates[1] as usize], ["FAIL", "PASS"][gates[2] as usize], ["FAIL", "PASS"][gates[3] as usize])?;
     js.insert("gates".into(), json!(gates));
+    if style.until_median {
+        writeln!(o, "\nADDENDUM AG (gates: 1 left of the payment > 0 in both halves and t ≥ 3 | 2 AD's four | 3 better than AF | 4 net t ≥ 3, required of the first run only)\n{ag}")?;
+        js.insert("ag".into(), json!(agj));
+    }
     print!("{o}");
     std::fs::write(out.with_extension("txt"), &o)?;
     std::fs::write(out, serde_json::to_string(&js)?)?;

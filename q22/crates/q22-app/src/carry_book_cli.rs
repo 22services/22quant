@@ -16,6 +16,34 @@ use crate::premia_cli::{boot, corr, cut, d, f, line, sharpe, Win, H};
 pub const FIRM: Firm = HYRO_2STEP_100K;
 pub const RISK: Plan = Plan { sigma: 0.0075, cap: 1.9, ..PLAN };
 
+/// What Addenda AF and AG change in the book.
+#[derive(Clone, Copy)]
+pub struct Style {
+    pub by_risk: bool,
+    pub until_median: bool,
+}
+
+impl Style {
+    pub fn world(self, w: World) -> World {
+        let w = if self.by_risk { w.by_risk() } else { w };
+        if self.until_median { w.until_median() } else { w }
+    }
+    pub fn title(self) -> &'static str {
+        match (self.by_risk, self.until_median) {
+            (false, false) => "",
+            (true, false) => "Addendum AF — weights in inverse proportion to volatility\n",
+            (false, true) => "A coin is kept until its funding crosses the median, equal weights\n",
+            (true, true) => "Addendum AG — weights in inverse proportion to volatility, a coin is kept until its funding crosses the median\n",
+        }
+    }
+}
+
+/// Funding received minus costs, the price moves left out: (% a year, t).
+pub fn left_of_the_payment(v: &[Day]) -> (f64, f64) {
+    let s = ct::stats(&v.iter().map(|x| Day { net: -x.fund - x.cost, ..*x }).collect::<Vec<_>>());
+    (100.0 * f(&s, "mean_year"), f(&s, "t"))
+}
+
 fn gross(v: &[Day]) -> Vec<Day> {
     v.iter().map(|x| Day { net: x.net + x.cost, ..*x }).collect()
 }
@@ -65,6 +93,15 @@ impl Data {
         Tested { book, sleeve, stops, random, from }
     }
 
+    /// Net Sharpe in 2023–2026 of the book ALL when a coin leaves as soon as it is out of the 30% (Addendum AF).
+    pub fn without_memory(&self, w: &mut World) -> f64 {
+        let leave = std::mem::replace(&mut w.leave, pm::ENTER);
+        let m = pm::daily_members(&pm::allowed_universe(&w.perps).0, w.members.len());
+        let b = pm::simulate(w, &[&pm::cross_section(w, &m, Score::Carry, None)], 1.0, &RISK, self.a0, self.z).0;
+        w.leave = leave;
+        sharpe(&cut(&b, &self.wins[1]))
+    }
+
     fn table(&self, o: &mut String, w: &World, name: &str, t: &Tested, tj: &mut Vec<Value>) -> Result<()> {
         writeln!(o, "\n{name}, from {} — stopped on {} days of {}", t.from, t.stops, t.book.len())?;
         for x in self.wins.iter().chain(&self.years).filter(|x| x.2 > t.from) {
@@ -79,6 +116,14 @@ impl Data {
             let p = pm::parts(w, &t.sleeve, ct::idx(y.1.max(t.from))..=ct::idx(y.2));
             format!("{} funding {:+.1} price {:+.1} costs −{:.1}; ", y.0, 36500.0 * p[0], 36500.0 * p[1], 36500.0 * p[2] * RISK.cost)
         }).collect::<String>())?;
+        for x in self.wins.iter().filter(|x| x.2 > t.from) {
+            let v = cut(&t.book, x);
+            let (left, tl) = left_of_the_payment(&v);
+            let p = ct::stats(&v.iter().map(|x| Day { net: x.net + x.fund + x.cost, ..*x }).collect::<Vec<_>>());
+            let s = ct::stats(&v);
+            writeln!(o, "   where it comes from, {:<17} funding {:>+5.1}% a year − costs {:>4.1}% = left of the payment {left:>+5.1}% (t {tl:+.1}); price moves {:>+5.1}% (t {:+.1})", x.0, -100.0 * f(&s, "funding_year"), 100.0 * f(&s, "cost_year"), 100.0 * f(&p, "mean_year"), f(&p, "t"))?;
+            tj.push(json!({"universe": name, "window": x.0, "left_of_the_payment": [left, tl], "price_moves": [100.0 * f(&p, "mean_year"), f(&p, "t")]}));
+        }
         for x in self.wins.iter().filter(|x| x.2 > t.from) {
             let g = against(t, x);
             writeln!(o, "   against {} random books, {:<17} after costs {:>+5.2}, better than {:>5.1}% (mean {:+.2}, 95%: {:+.2}) | before costs {:>+5.2}, better than {:>5.1}% (mean {:+.2}, 95%: {:+.2})", t.random.len(), x.0, g[0].0, 100.0 * g[0].1, g[0].2, g[0].3, g[1].0, 100.0 * g[1].1, g[1].2, g[1].3)?;
@@ -178,7 +223,7 @@ pub fn against(t: &Tested, x: &Win) -> [(f64, f64, f64, f64); 2] {
     })
 }
 
-pub fn run(dir: &Path, caps: &str, by_risk: bool, out: &Path) -> Result<()> {
+pub fn run(dir: &Path, caps: &str, style: Style, out: &Path) -> Result<()> {
     let (a0, z) = (d(2020, 7, 1), d(2026, 11, 30));
     let dt = Data::new(z);
     let mut perps: Vec<Perp> = pm::load(&dir.join("perp_daily.csv"), &dir.join("binance_daily.csv"))?;
@@ -194,20 +239,21 @@ pub fn run(dir: &Path, caps: &str, by_risk: bool, out: &Path) -> Result<()> {
         if let Some(r) = rule {
             pm::allow(&mut perps, r);
         }
-        let w = World::new(perps, &[get("BTC"), get("ETH")], vec![], vec![0.0; n]);
-        if by_risk { w.by_risk() } else { w }
+        style.world(World::new(perps, &[get("BTC"), get("ETH")], vec![], vec![0.0; n]))
     };
     let mut o = String::new();
     let mut js = serde_json::Map::new();
-    if by_risk {
-        writeln!(o, "Addendum AF — weights in inverse proportion to volatility")?;
-    }
+    o += style.title();
     writeln!(o, "Addendum AD — cross-sectional carry on the coins the contract allows, σ* {:.2}% a day, costs {:.0} bp, market caps from {caps}", 100.0 * RISK.sigma, 1e4 * RISK.cost)?;
 
-    let w = world(perps, Some(CapRule::Known));
+    let mut w = world(perps, Some(CapRule::Known));
     let (a, ga, t_all, _) = dt.evaluate(&mut o, &w, "BASE: a coin without a known market cap is forbidden", 1000, 0x0AD1_0000)?;
     js.insert("base".into(), a);
     let test = &dt.wins[1];
+    let mut memory = vec![];
+    if style.until_median {
+        memory.push([sharpe(&cut(&t_all.book, test)), dt.without_memory(&mut w)]);
+    }
 
     // fragility
     let (u_all, u_new) = pm::allowed_universe(&w.perps);
@@ -257,9 +303,12 @@ pub fn run(dir: &Path, caps: &str, by_risk: bool, out: &Path) -> Result<()> {
         perps[i].allowed = k;
     }
 
-    let w = world(perps, Some(CapRule::KnownOrUnknown));
-    let (b, gb, ..) = dt.evaluate(&mut o, &w, "OTHER BOUND: a coin without a known market cap is allowed", 1000, 0x0AD5_0000)?;
+    let mut w = world(perps, Some(CapRule::KnownOrUnknown));
+    let (b, gb, t_other, _) = dt.evaluate(&mut o, &w, "OTHER BOUND: a coin without a known market cap is allowed", 1000, 0x0AD5_0000)?;
     js.insert("other_bound".into(), b);
+    if style.until_median {
+        memory.push([sharpe(&cut(&t_other.book, test)), dt.without_memory(&mut w)]);
+    }
     let w = world(w.perps, Some(CapRule::Ignore));
     let (u_all, u_new) = pm::allowed_universe(&w.perps);
     writeln!(o, "\nMARKET CAPS IGNORED (small and dead coins included; the contract forbids it)")?;
@@ -274,6 +323,10 @@ pub fn run(dir: &Path, caps: &str, by_risk: bool, out: &Path) -> Result<()> {
     let both: Vec<bool> = (0..4).map(|k| ga[k] && gb[k]).collect();
     writeln!(o, "\nFINAL (a gate must hold under both bounds): {}", both.iter().enumerate().map(|(k, b)| format!("gate {} {}  ", k + 1, if *b { "PASS" } else { "FAIL" })).collect::<String>())?;
     js.insert("gates".into(), json!(both));
+    if style.until_median {
+        writeln!(o, "AGAINST THE SAME BOOK WITHOUT MEMORY (Addendum AG, gate 3), net Sharpe 2023–2026: {}", memory.iter().map(|m| format!("{:+.2} against {:+.2} {}  ", m[0], m[1], if m[0] > m[1] { "PASS" } else { "FAIL" })).collect::<String>())?;
+        js.insert("against_af".into(), json!(memory));
+    }
 
     // the observation on gold
     writeln!(o, "\nOBSERVATION: the same gold twice, in one account (less than a year, no gate)")?;

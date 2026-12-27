@@ -3420,3 +3420,15 @@ is left is a bet on price moves.
 
 **Expectation stated beforehand:** costs from 8% to 3.5–5% a year; what is left of the payment +2% to +5%; net Sharpe on
 the first run +1.4 to +1.7; gate 1 likely, gate 4 even odds.
+
+### Addendum AG — implementation notes (written before the run)
+
+* `q22 carry-book --by-risk --until-median [--bybit]` → `results/carry_patient_AG*.{txt,json}`. One code path for AD to
+  AG: `premia::long_short` takes the share at which a coin leaves (0.30 = at once, 0.50 = at the median).
+* The memory is the previous day's selection, before the seven tranches. A coin that is no longer allowed, no longer in
+  the month's list, or without a score that day leaves at once, as before, and has to come back through the 30%.
+* The median: ⌊n/2⌋ coins on each side; if n is odd, the coin in the middle belongs to neither side.
+* "Left of the payment", per day = funding received − all costs (stops included), as booked by the simulator. "Price
+  moves" = the rest of the net result. Every report of this family now prints both.
+* The random books have the same memory: they go through the same function.
+* Gate 3 compares with AF's book recomputed inside the same run, not with a file.
