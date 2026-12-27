@@ -10,6 +10,7 @@ mod appcfg;
 mod backtest;
 mod dashboard;
 mod datafiles;
+mod flow_cli;
 mod contract_cli;
 mod crypto_cli;
 mod crypto_fetch;
@@ -367,6 +368,20 @@ enum Cmd {
     /// Bybit's calendar of contracts and their prices, volume and funding (Addendum AE)
     FetchBybit {
         #[arg(long, default_value = "data/crypto")]
+        out: PathBuf,
+    },
+    /// Addendum AK data: net taker flow of every perpetual on Binance, day by day (dollars bought minus sold by the impatient side).
+    FetchFlow {
+        #[arg(long, default_value = "data/crypto")]
+        out: PathBuf,
+    },
+    /// Addendum AK: net taker flow over seven days, alone and with the funding book of Addendum AJ in one account.
+    Flow {
+        #[arg(long, default_value = "data/crypto")]
+        data: PathBuf,
+        #[arg(long, default_value = "marketcap_filled.csv")]
+        caps: String,
+        #[arg(long, default_value = "results/flow_AK.json")]
         out: PathBuf,
     },
     /// Addendum AJ data: which perpetual contracts were in Bybit's Innovation Zone, day by day, from Bybit's public notices.
@@ -2670,6 +2685,8 @@ async fn main() -> Result<()> {
         Cmd::FetchPerps { out, wide } => if wide { perp_fetch::wide(&out).await? } else { perp_fetch::run(&out).await? },
         Cmd::FetchMarketCaps { out, fill } => if fill { perp_fetch::fill_caps(&out).await? } else { perp_fetch::market_caps(&out).await? },
         Cmd::FetchBybit { out } => bybit_fetch::run(&out).await?,
+        Cmd::FetchFlow { out } => perp_fetch::flow(&out).await?,
+        Cmd::Flow { data, caps, out } => tokio::task::spawn_blocking(move || flow_cli::run(&data, &caps, &out)).await??,
         Cmd::FetchZone { out } => zone_cli::fetch(&out).await?,
         Cmd::Zone { data, caps, out } => tokio::task::spawn_blocking(move || zone_cli::run(&data, &caps, &out)).await??,
         Cmd::Patience { data, caps, out } => patience_cli::run(data, caps, out).await?,

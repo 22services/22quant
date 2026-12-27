@@ -43,6 +43,11 @@ pub struct Perp {
     pub venue: Option<Vec<bool>>,
     /// log growth of the coin's supply over the last year, NaN when unknown (Addendum AH, `load_supply`)
     pub growth: Vec<f64>,
+    /// ln(bought / sold by the impatient side over the last 7 days) ÷ the deviation of its last 30 daily values, NaN when unknown
+    /// (Addendum AK, `load_flow`)
+    pub flow: Vec<f64>,
+    /// the same flow in dollars, bought minus sold
+    pub dollars: Vec<f64>,
 }
 
 /// The coin behind a contract: `1000SHIBUSDT` → `SHIB`.
@@ -82,7 +87,7 @@ pub fn load(daily: &Path, spot: &Path) -> Result<Vec<Perp>> {
         .into_iter()
         .map(|(sym, r)| {
             let n = last + 1;
-            let mut x = Perp { c: vec![f64::NAN; n], age: vec![0; n], qv30: vec![0.0; n], spot: vec![false; n], cap: vec![f64::NAN; n], allowed: vec![true; n], fund: vec![f64::NAN; n], hours: HashMap::new(), signal: None, venue: None, growth: vec![f64::NAN; n], base: base_of(&sym, &bases).unwrap_or_default(), sym };
+            let mut x = Perp { c: vec![f64::NAN; n], age: vec![0; n], qv30: vec![0.0; n], spot: vec![false; n], cap: vec![f64::NAN; n], allowed: vec![true; n], fund: vec![f64::NAN; n], hours: HashMap::new(), signal: None, venue: None, growth: vec![f64::NAN; n], flow: vec![f64::NAN; n], dollars: vec![f64::NAN; n], base: base_of(&sym, &bases).unwrap_or_default(), sym };
             let mut qv = vec![0.0; n];
             let (mut first, mut prev): (usize, Option<(usize, f64)>) = (0, None);
             for &(t, c, q) in &r {
@@ -191,6 +196,40 @@ pub fn load_supply(caps: &Path, spot: &Path, p: &mut [Perp]) -> Result<()> {
     for x in p.iter_mut().filter(|x| !x.base.is_empty()) {
         x.growth = g[&x.base].clone();
     }
+    Ok(())
+}
+
+/// (standardised log ratio of the last 7 days, dollars) from each day's net flow and volume in dollars; a window with an
+/// unknown day has no value.
+pub fn taker_flow(net: &[f64], volume: &[f64]) -> (Vec<f64>, Vec<f64>) {
+    let n = net.len();
+    let ratio = |net: f64, volume: f64| ((volume + net) / (volume - net)).ln();
+    let daily: Vec<f64> = (0..n).map(|t| ratio(net[t], volume[t])).collect();
+    let (mut flow, mut dollars) = (vec![f64::NAN; n], vec![f64::NAN; n]);
+    for t in 6..n {
+        dollars[t] = net[t - 6..=t].iter().sum();
+        if t >= 29 {
+            let d = &daily[t - 29..=t];
+            let m = d.iter().sum::<f64>() / 30.0;
+            flow[t] = ratio(dollars[t], volume[t - 6..=t].iter().sum()) / (d.iter().map(|x| (x - m) * (x - m)).sum::<f64>() / 29.0).sqrt();
+        }
+    }
+    (flow, dollars)
+}
+
+/// `sym,date,net,volume` of `q22 fetch-flow` (Addendum AK).
+pub fn load_flow(path: &Path, p: &mut [Perp]) -> Result<()> {
+    let n = p[0].c.len();
+    let at: HashMap<String, usize> = p.iter().enumerate().map(|(i, x)| (x.sym.clone(), i)).collect();
+    let mut raw = vec![[vec![f64::NAN; n], vec![f64::NAN; n]]; p.len()];
+    for l in std::fs::read_to_string(path).with_context(|| format!("{} (run `q22 fetch-flow`)", path.display()))?.lines().skip(1) {
+        let r: Vec<&str> = l.split(',').collect();
+        let (Some(&i), t) = (at.get(r[0]), idx(r[1].parse()?)) else { continue };
+        if t < n {
+            (raw[i][0][t], raw[i][1][t]) = (r[2].parse()?, r[3].parse()?);
+        }
+    }
+    p.iter_mut().zip(raw).for_each(|(x, r)| (x.flow, x.dollars) = taker_flow(&r[0], &r[1]));
     Ok(())
 }
 
@@ -322,6 +361,27 @@ pub fn by_contract(world: &World, s: &Sleeve, sigma: f64, days: std::ops::RangeI
         }
     }
     out
+}
+
+/// What a book at volatility `sigma` earned over `days` before trading costs, and the part of it that its standing positions
+/// earn: each contract's average weight over the days it could be held (`members`), held on every one of those days (the
+/// static part of a strategy in Koijen, Moskowitz, Pedersen & Vrugt 2018).
+pub fn standing_part(world: &World, s: &Sleeve, members: &[Vec<usize>], sigma: f64, days: std::ops::RangeInclusive<usize>) -> (f64, f64) {
+    // of every contract: sum of its weights, days, sum of its returns
+    let mut sum = vec![(0.0, 0.0, 0.0); world.perps.len()];
+    for t in days.clone() {
+        let open = members[t - 1].iter().filter(|&&i| world.perps[i].allowed[t - 1]).map(|&i| (i, 0.0));
+        let mut today: HashMap<usize, f64> = open.collect();
+        today.extend(s.w[t - 1].iter().map(|&(i, w)| (i, w * s.k[t - 1] * sigma)));
+        for (i, w) in today {
+            let p = &world.perps[i];
+            if p.c[t].is_finite() && p.c[t - 1].is_finite() {
+                let r = p.c[t] / p.c[t - 1] - 1.0 - Some(p.fund[t]).filter(|f| f.is_finite()).unwrap_or(0.0);
+                (sum[i].0, sum[i].1, sum[i].2) = (sum[i].0 + w, sum[i].1 + 1.0, sum[i].2 + r);
+            }
+        }
+    }
+    (by_contract(world, s, sigma, days).iter().sum(), sum.iter().filter(|x| x.1 > 0.0).map(|x| x.0 / x.1 * x.2).sum())
 }
 
 /// Addendum AD: month ends → every allowed contract, and those of them that Addendum AC did not use.
@@ -523,12 +583,18 @@ pub enum Score {
     Carry,
     /// growth of the supply over a year, lowest long (Addendum AH)
     Issuance,
+    /// net taker flow over 7 days as a standardised log ratio, highest long (Addendum AK)
+    Flow,
+    /// the same flow in dollars, highest long (Addendum AK, reported only)
+    Dollars,
 }
 
 fn score(p: &Perp, s: Score, t: usize) -> f64 {
     match s {
         Score::Momentum => p.c[t - 1] / p.c[t - 7] - 1.0,
         Score::Issuance => -p.growth[t],
+        Score::Flow => p.flow[t],
+        Score::Dollars => p.dollars[t],
         Score::Carry => -p.signal.as_ref().unwrap_or(&p.fund)[t - 6..=t].iter().sum::<f64>(),
     }
 }
@@ -861,7 +927,7 @@ mod tests {
                 let g = 1.0 + i as f64 * 0.001;
                 let c: Vec<f64> = (0..n).map(|t| g.powi(t)).collect();
                 let hours = (1..n as usize).map(|t| (t, Box::new([[g as f32, 1.0, g as f32]; 24]))).collect();
-                Perp { sym: format!("C{i}USDT"), c, age: (1..=n as u32).collect(), qv30: vec![1e9; n as usize], spot: vec![true; n as usize], base: format!("C{i}"), cap: vec![1e9; n as usize], allowed: vec![true; n as usize], fund: vec![i as f64 * 1e-4; n as usize], hours, signal: None, venue: None, growth: vec![i as f64 * 0.1; n as usize] }
+                Perp { sym: format!("C{i}USDT"), c, age: (1..=n as u32).collect(), qv30: vec![1e9; n as usize], spot: vec![true; n as usize], base: format!("C{i}"), cap: vec![1e9; n as usize], allowed: vec![true; n as usize], fund: vec![i as f64 * 1e-4; n as usize], hours, signal: None, venue: None, growth: vec![i as f64 * 0.1; n as usize], flow: vec![f64::NAN; n as usize], dollars: vec![f64::NAN; n as usize] }
             })
             .collect();
         World { perps, members: vec![(0..12).collect(); n as usize], trend: vec![], etfs: vec![], tbill: vec![0.04; n as usize], risk: None, leave: ENTER }
@@ -1098,6 +1164,38 @@ mod tests {
         assert!(w.perps[11].allowed[29] && !w.perps[11].allowed[30] && w.perps[10].allowed[27] && !w.perps[10].allowed[28]);
         let s = cross_section(&w, &w.members, Score::Momentum, None);
         assert!(s.w[29].iter().any(|x| x.0 == 11) && !s.w[30].iter().any(|x| x.0 == 11));
+    }
+
+    #[test]
+    fn the_flow_is_what_the_impatient_side_bought_minus_what_it_sold() {
+        // 10 M$ a day; one day of +2 M$ (6 bought, 4 sold) every other day, −1 M$ otherwise, one unknown day
+        let n = 45;
+        let mut net: Vec<f64> = (0..n).map(|t| if t % 2 == 0 { 2.0 } else { -1.0 }).collect();
+        net[36] = f64::NAN;
+        let (flow, dollars) = taker_flow(&net, &vec![10.0; n]);
+        assert!(dollars[..6].iter().all(|x| x.is_nan()) && dollars[36..43].iter().all(|x| x.is_nan()));
+        assert_eq!((dollars[6], dollars[7], dollars[43]), (4.0 * 2.0 - 3.0, 3.0 * 2.0 - 4.0, 3.0 * 2.0 - 4.0));
+        let (a, b) = ((12.0f64 / 8.0).ln(), (9.0f64 / 11.0).ln());
+        let sd = ((a - b) * (a - b) / 4.0 * 30.0 / 29.0).sqrt();
+        assert!(flow[28].is_nan() && (flow[30] - (75.0f64 / 65.0).ln() / sd).abs() < 1e-12);
+    }
+
+    #[test]
+    fn a_book_that_never_changes_is_all_standing_positions() {
+        let mut w = world();
+        let days = 10..=39usize;
+        // the second contract may be held from day 25 on only: it is still a standing position
+        w.perps[2].allowed[..25].fill(false);
+        let hold = |t: usize| if t < 25 { vec![(1, 0.5)] } else { vec![(1, 0.5), (2, -0.5)] };
+        let mut s = Sleeve { w: (0..40).map(hold).collect(), r: vec![0.0; 40], k: vec![1.0; 40] };
+        let (total, standing) = standing_part(&w, &s, &w.members, 1.0, days.clone());
+        assert!(total != 0.0 && (total - standing).abs() < 1e-12);
+        // the same contract held one day in two: half of its weight stands, the rest is timing
+        s.w.iter_mut().enumerate().for_each(|(t, x)| *x = if t % 2 == 0 { vec![(1, 1.0)] } else { vec![] });
+        let r = |t: usize| w.perps[1].c[t] / w.perps[1].c[t - 1] - 1.0 - w.perps[1].fund[t];
+        let (total, standing) = standing_part(&w, &s, &w.members, 1.0, days.clone());
+        assert!((standing - 0.5 * days.clone().map(r).sum::<f64>()).abs() < 1e-12);
+        assert!((total - days.filter(|t| (t - 1) % 2 == 0).map(r).sum::<f64>()).abs() < 1e-12);
     }
 
     #[test]

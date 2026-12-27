@@ -217,6 +217,50 @@ pub async fn run(out: &Path) -> Result<()> {
     Ok(())
 }
 
+/// `q22 fetch-flow` (Addendum AK): net taker flow of every real coin's perpetual on Binance, day by day: dollars bought minus
+/// dollars sold by the impatient side, from the daily candles (their eleventh column is what impatient buyers paid).
+pub async fn flow(out: &Path) -> Result<()> {
+    let a = Archive(reqwest::Client::builder().user_agent("q22-research/1.0").timeout(Duration::from_secs(60)).build()?);
+    let t0 = std::time::Instant::now();
+    let perps = premia::load(&out.join("perp_daily.csv"), &out.join("binance_daily.csv"))?;
+    let syms: Vec<&str> = perps.iter().filter(|p| !p.base.is_empty()).map(|p| p.sym.as_str()).collect();
+    let files = a.zips(syms.iter().map(|s| (s.to_string(), format!("{ROOT}/klines/{s}/1d/"))).collect()).await?;
+    println!("  {} contracts, {} monthly files", syms.len(), files.len());
+    let mut net: BTreeMap<(String, NaiveDate), (f64, f64)> = BTreeMap::new();
+    let mut put = |s: &str, x: &[&str]| {
+        if let Some(Ok(t)) = x.first().map(|t| t.parse::<i64>()) {
+            let v = |k: usize| x[k].parse::<f64>().unwrap_or(f64::NAN);
+            net.insert((s.to_string(), ms_date(t)), (2.0 * v(10) - v(7), v(7)));
+        }
+    };
+    let n = a.each(files, &mut put).await?;
+    // days the monthly files miss: the daily ones
+    let (mut holes, mut last) = (vec![], None::<(String, NaiveDate)>);
+    for l in std::fs::read_to_string(out.join("perp_daily.csv"))?.lines().skip(1) {
+        let r: Vec<&str> = l.split(',').take(2).collect();
+        let k = (r[0].to_string(), r[1].parse::<NaiveDate>()?);
+        if last.as_ref().is_none_or(|x| x.0 != k.0) && !syms.contains(&r[0]) {
+            continue;
+        }
+        holes.push(k.clone());
+        last = Some(k);
+    }
+    holes.retain(|k| !net.contains_key(k));
+    let files = holes.iter().map(|(s, d)| (s.clone(), format!("data/futures/um/daily/klines/{s}/1d/{s}-1d-{d}.zip"))).collect();
+    let mut put = |s: &str, x: &[&str]| {
+        if let Some(Ok(t)) = x.first().map(|t| t.parse::<i64>()) {
+            let v = |k: usize| x[k].parse::<f64>().unwrap_or(f64::NAN);
+            net.insert((s.to_string(), ms_date(t)), (2.0 * v(10) - v(7), v(7)));
+        }
+    };
+    let filled = a.each_found(files, &mut put).await?;
+    let odd = net.values().filter(|x| !(x.0.abs() <= x.1 * (1.0 + 1e-9))).count();
+    let body: String = net.iter().map(|((s, d), x)| format!("{s},{d},{:.2},{:.2}\n", x.0, x.1)).collect();
+    std::fs::write(out.join("perp_flow.csv"), format!("sym,date,net,volume\n{body}"))?;
+    println!("✓ {n} files, {} contract-days, {} days missing from the monthly files of which {filled} found; {odd} impossible values ({:.0} s)", net.len(), holes.len(), t0.elapsed().as_secs_f64());
+    Ok(())
+}
+
 /// `q22 fetch-market-caps`: Coin Metrics' community API, estimated market cap of every coin with a perpetual.
 /// A value is kept only if the same source's price that day is within 10% of Binance's close.
 pub async fn market_caps(out: &Path) -> Result<()> {
