@@ -1,0 +1,271 @@
+
+━━ Y-USDT  Binance/OKX BTC — 4192699 joint minutes; costs today: one way 22 bp, round trip 44 bp
+   year  minutes  median|gap|  99th pct   > one-way cost  > round-trip cost  break-even total fee
+   2019  522959       1.9 bp    22.1 bp         1.002%           0.4056%         221 bp
+   2020  524909       1.3 bp    90.1 bp         7.215%           4.8079%         142 bp
+   2021  524131       1.1 bp     6.5 bp         0.094%           0.0315%         127 bp
+   2022  524281       0.9 bp     4.2 bp         0.004%           0.0010%          19 bp
+   2023  525379       0.7 bp     3.4 bp         0.009%           0.0057%          45 bp
+   2024  527040       0.6 bp     2.6 bp         0.004%           0.0013%          19 bp
+   2025  525600       0.5 bp     2.1 bp         0.007%           0.0044%          29 bp
+   2026  518400       0.5 bp     2.4 bp         0.001%           0.0002%           9 bp
+   n, net bp per trade, t, win rate       |         2019–2022          |         2023–2026          |
+   one-way, entry > 1× costs              | 43594   +35.6    5.1  98% | 112   +37.2    2.2  93% | fail
+   one-way, entry > 1.5× costs            | 33556   +44.8    5.1 100% | 70   +57.8    2.2 100% | fail
+   one-way, entry > 2× costs              | 27504   +51.1    5.0 100% | 61   +63.8    2.2 100% | fail
+   round trip > 1×, M0 no stop            | 175   +13.4    2.2  59% | 16   +44.2    3.7  88% | fail
+   round trip > 1×, M1 stop 1R            | 175    -5.7   -0.8  49% | 16   +44.2    3.7  88% | fail
+   round trip > 1×, M2 stop 1R + break-even | 175   -10.1   -2.0  43% | 16   +39.7    3.0  81% | fail
+   round trip > 1.5×, M0 no stop          | 88   +38.1    3.3  70% | 9   +76.3    5.6 100% | fail
+   round trip > 1.5×, M1 stop 1R          | 88    +4.3    0.3  53% | 9   +76.3    5.6 100% | fail
+   round trip > 1.5×, M2 stop 1R + break-even | 88    -3.9   -0.4  43% | 9   +68.3    3.7  89% | fail
+   round trip > 2×, M0 no stop            | 64   +71.3    4.4  86% | 7   +91.3    7.3 100% | fail
+   round trip > 2×, M1 stop 1R            | 64   +43.1    2.2  78% | 7   +91.3    7.3 100% | fail
+   round trip > 2×, M2 stop 1R + break-even | 64   +34.1    2.7  69% | 7   +91.3    7.3 100% | fail
+   D-Y3 2019–2022 one-way > 1×                 with the OKX withdrawal freeze 43594   +35.6    5.1  98% | without it 6534   +25.8    3.6  93%
+   D-Y3 2019–2022 one-way > 1.5×               with the OKX withdrawal freeze 33556   +44.8    5.1 100% | without it 4140   +38.4    3.7  98%
+   D-Y3 2019–2022 round trip > 1.5×, no stop   with the OKX withdrawal freeze 88   +38.1    3.3  70% | without it 71   +55.7    4.3  86%
+   D-Y1 money, one-way > 1× costs, max 1 trade/hour, $10k a side capped by the minute's volume on the thinner exchange:
+      2019:   248 trades on 103 days, median size $ 10000, total $   +2467 for the year, of which the best 3 days $   +1175
+      2020:   747 trades on  77 days, median size $ 10000, total $  +22372 for the year, of which the best 3 days $   +5044
+      2021:    78 trades on  51 days, median size $ 10000, total $    +509 for the year, of which the best 3 days $    +280
+      2022:     9 trades on   8 days, median size $ 10000, total $     +40 for the year, of which the best 3 days $     +43
+      2023:    14 trades on  13 days, median size $ 10000, total $    +695 for the year, of which the best 3 days $    +407
+      2024:    12 trades on  12 days, median size $ 10000, total $    +250 for the year, of which the best 3 days $    +174
+      2025:     2 trades on   2 days, median size $ 10000, total $     +15 for the year, of which the best 3 days $     +15
+      2026:     3 trades on   3 days, median size $ 10000, total $     +67 for the year, of which the best 3 days $     +67
+   D-Y1 money, one-way > 1.5× costs, max 1 trade/hour, $10k a side capped by the minute's volume on the thinner exchange:
+      2019:   145 trades on  62 days, median size $ 10000, total $   +4101 for the year, of which the best 3 days $   +1298
+      2020:   566 trades on  55 days, median size $ 10000, total $  +22827 for the year, of which the best 3 days $   +5001
+      2021:    40 trades on  30 days, median size $ 10000, total $    +762 for the year, of which the best 3 days $    +304
+      2022:     4 trades on   4 days, median size $ 10000, total $     +94 for the year, of which the best 3 days $     +78
+      2023:     9 trades on   9 days, median size $ 10000, total $    +692 for the year, of which the best 3 days $    +407
+      2024:     8 trades on   8 days, median size $ 10000, total $    +309 for the year, of which the best 3 days $    +203
+      2025:     1 trades on   1 days, median size $ 10000, total $     +26 for the year, of which the best 3 days $     +26
+      2026:     2 trades on   2 days, median size $ 10000, total $     +58 for the year, of which the best 3 days $     +58
+   break-even alone, 0 fees, gap > 10 bp, 2019–2022, 2636 trades:
+      no stop                          win  88.1%  scratch   0.0%  avg win  +12.37  avg loss   -6.01  net +10.18 bp  vs first  +0.00 (t   0.0)
+      stop 1R                          win  77.2%  scratch   0.0%  avg win  +12.41  avg loss  -12.69  net  +6.69 bp  vs first  -3.49 (t -11.0)
+      stop 1R + break-even at +0.5R    win  71.9%  scratch   0.0%  avg win  +11.69  avg loss   -9.94  net  +5.61 bp  vs first  -4.57 (t -12.1)
+   break-even alone, 0 fees, gap > 10 bp, 2023–2026, 82 trades:
+      no stop                          win  97.6%  scratch   0.0%  avg win  +24.09  avg loss  -11.90  net +23.21 bp  vs first  +0.00 (t   0.0)
+      stop 1R                          win  90.2%  scratch   0.0%  avg win  +24.79  avg loss  -67.13  net +15.83 bp  vs first  -7.39 (t  -2.3)
+      stop 1R + break-even at +0.5R    win  84.1%  scratch   0.0%  avg win  +25.25  avg loss  -44.98  net +14.12 bp  vs first  -9.09 (t  -2.7)
+
+━━ Y-USDT-ETH Binance/OKX ETH — 4190980 joint minutes; costs today: one way 22 bp, round trip 44 bp
+   year  minutes  median|gap|  99th pct   > one-way cost  > round-trip cost  break-even total fee
+   2019  522219       2.1 bp    16.6 bp         0.733%           0.2886%         219 bp
+   2020  524171       1.5 bp    76.4 bp         5.382%           3.2829%         253 bp
+   2021  524085       1.4 bp     7.6 bp         0.089%           0.0290%         106 bp
+   2022  524156       1.1 bp     5.4 bp         0.058%           0.0416%          96 bp
+   2023  525317       0.8 bp     3.8 bp         0.011%           0.0046%          34 bp
+   2024  527039       0.6 bp     2.8 bp         0.008%           0.0030%          28 bp
+   2025  525600       0.6 bp     2.5 bp         0.018%           0.0107%         125 bp
+   2026  518393       0.5 bp     2.6 bp         0.001%           0.0002%          12 bp
+   n, net bp per trade, t, win rate       |         2019–2022          |         2023–2026          |
+   one-way, entry > 1× costs              | 32753   +31.4    4.5  97% | 200   +52.6    1.8  92% | fail
+   one-way, entry > 1.5× costs            | 24146   +41.0    4.5 100% | 127   +81.1    1.8 100% | fail
+   one-way, entry > 2× costs              | 19051   +47.8    4.3 100% | 97  +101.5    1.8 100% | fail
+   round trip > 1×, M0 no stop            | 194    +5.9    1.6  54% | 20   +58.5    3.7 100% | fail
+   round trip > 1×, M1 stop 1R            | 194   -16.8   -3.1  44% | 20   +27.8    1.1  85% | fail
+   round trip > 1×, M2 stop 1R + break-even | 194   -19.6   -3.6  40% | 20   +18.6    0.7  80% | fail
+   round trip > 1.5×, M0 no stop          | 107   +26.2    3.8  71% | 14   +87.7    4.7 100% | fail
+   round trip > 1.5×, M1 stop 1R          | 107    -2.5   -0.3  59% | 14   +48.8    1.4  86% | fail
+   round trip > 1.5×, M2 stop 1R + break-even | 107    -7.6   -0.9  51% | 14   +35.7    1.0  79% | fail
+   round trip > 2×, M0 no stop            | 69   +48.8    4.7  75% | 10  +113.2    5.3 100% | fail
+   round trip > 2×, M1 stop 1R            | 69   +12.1    0.9  64% | 10   +58.8    1.2  80% | fail
+   round trip > 2×, M2 stop 1R + break-even | 69    +5.0    0.4  58% | 10   +40.4    0.8  70% | fail
+   D-Y3 2019–2022 one-way > 1×                 with the OKX withdrawal freeze 32753   +31.4    4.5  97% | without it 5253   +29.1    3.5  88%
+   D-Y3 2019–2022 one-way > 1.5×               with the OKX withdrawal freeze 24146   +41.0    4.5 100% | without it 3166   +46.5    3.5  97%
+   D-Y3 2019–2022 round trip > 1.5×, no stop   with the OKX withdrawal freeze 107   +26.2    3.8  71% | without it 91   +33.6    4.5  78%
+   D-Y1 money, one-way > 1× costs, max 1 trade/hour, $10k a side capped by the minute's volume on the thinner exchange:
+      2019:   242 trades on 112 days, median size $ 10000, total $    +602 for the year, of which the best 3 days $   +1004
+      2020:   648 trades on  79 days, median size $ 10000, total $  +13435 for the year, of which the best 3 days $   +3964
+      2021:    72 trades on  43 days, median size $ 10000, total $    +702 for the year, of which the best 3 days $    +353
+      2022:    23 trades on  16 days, median size $ 10000, total $    +476 for the year, of which the best 3 days $    +380
+      2023:    20 trades on  19 days, median size $ 10000, total $    +871 for the year, of which the best 3 days $    +490
+      2024:    15 trades on  14 days, median size $ 10000, total $    +180 for the year, of which the best 3 days $    +109
+      2025:     8 trades on   5 days, median size $ 10000, total $    +150 for the year, of which the best 3 days $    +146
+      2026:     5 trades on   5 days, median size $ 10000, total $     +80 for the year, of which the best 3 days $     +75
+   D-Y1 money, one-way > 1.5× costs, max 1 trade/hour, $10k a side capped by the minute's volume on the thinner exchange:
+      2019:   123 trades on  59 days, median size $ 10000, total $   +2169 for the year, of which the best 3 days $   +1072
+      2020:   459 trades on  57 days, median size $ 10000, total $  +14317 for the year, of which the best 3 days $   +4323
+      2021:    35 trades on  20 days, median size $ 10000, total $    +895 for the year, of which the best 3 days $    +397
+      2022:    13 trades on   9 days, median size $ 10000, total $    +441 for the year, of which the best 3 days $    +371
+      2023:    13 trades on  13 days, median size $ 10000, total $    +871 for the year, of which the best 3 days $    +490
+      2024:     7 trades on   7 days, median size $ 10000, total $    +197 for the year, of which the best 3 days $    +109
+      2025:     4 trades on   3 days, median size $ 10000, total $    +154 for the year, of which the best 3 days $    +154
+      2026:     3 trades on   3 days, median size $ 10000, total $     +75 for the year, of which the best 3 days $     +75
+   break-even alone, 0 fees, gap > 10 bp, 2019–2022, 4460 trades:
+      no stop                          win  86.5%  scratch   0.2%  avg win  +10.13  avg loss   -5.43  net  +8.02 bp  vs first  +0.00 (t   0.0)
+      stop 1R                          win  75.9%  scratch   0.2%  avg win  +10.15  avg loss   -8.95  net  +5.56 bp  vs first  -2.47 (t -10.3)
+      stop 1R + break-even at +0.5R    win  72.3%  scratch   0.2%  avg win   +9.63  avg loss   -6.95  net  +5.04 bp  vs first  -2.98 (t -12.8)
+   break-even alone, 0 fees, gap > 10 bp, 2023–2026, 139 trades:
+      no stop                          win  97.8%  scratch   0.0%  avg win  +25.26  avg loss   -1.55  net +24.68 bp  vs first  +0.00 (t   0.0)
+      stop 1R                          win  89.2%  scratch   0.0%  avg win  +25.07  avg loss  -61.14  net +15.77 bp  vs first  -8.91 (t  -2.4)
+      stop 1R + break-even at +0.5R    win  86.3%  scratch   0.0%  avg win  +23.83  avg loss  -51.66  net +13.51 bp  vs first -11.17 (t  -2.8)
+
+━━ Y-ZERO  Bitfinex/Binance BTC — 3146261 joint minutes; costs today: one way 12 bp, round trip 24 bp
+   year  minutes  median|gap|  99th pct   > one-way cost  > round-trip cost  break-even total fee
+   2019  108128       6.9 bp    51.6 bp         2.652%           0.5974%         184 bp
+   2020  267763       4.1 bp    23.7 bp         0.488%           0.1886%         291 bp
+   2021  474061       2.8 bp    15.2 bp         0.067%           0.0122%          96 bp
+   2022  511304       1.9 bp     9.7 bp         0.011%           0.0004%          32 bp
+   2023  421086       1.4 bp     7.6 bp         0.021%           0.0059%          56 bp
+   2024  440613       1.7 bp     9.5 bp         0.023%           0.0030%          45 bp
+   2025  415446       1.9 bp     7.7 bp         0.020%           0.0046%          51 bp
+   2026  507860       0.9 bp     6.3 bp         0.121%           0.0276%          36 bp
+   n, net bp per trade, t, win rate       |         2019–2022          |         2023–2026          |   0-fee H1 (→2026-06-19)   |          0-fee H2          |
+   one-way, entry > 1× costs              | 3615   +18.3    1.4  61% | 864    +8.1    2.6  67% | 147    -3.9   -1.0  29% | 460    +4.0    1.3  70% | fail / zero-fee fail
+   one-way, entry > 1.5× costs            | 1721   +48.7    1.8  82% | 305   +25.6    3.4  89% | 39   +11.7    0.9  74% | 173   +12.4    1.7  88% | fail / zero-fee fail
+   one-way, entry > 2× costs              | 1062   +72.6    1.7  88% | 186   +36.8    3.7  94% | 24   +19.5    1.0  92% | 106   +16.9    1.7  92% | fail / zero-fee fail
+   round trip > 1×, M0 no stop            | 215    -4.6   -0.4  41% | 29    +8.9    1.3  55% | 3    -4.3   -0.8  33% | 15    -3.6   -0.9  40% | fail / zero-fee fail
+   round trip > 1×, M1 stop 1R            | 215   -21.6   -1.4  36% | 29    -3.2   -0.3  48% | 3   -45.2   -2.4   0% | 15    -5.2   -1.1  40% | fail / zero-fee fail
+   round trip > 1×, M2 stop 1R + break-even | 215   -24.1   -1.7  32% | 29    -8.2   -0.8  45% | 3   -45.2   -2.4   0% | 15    -5.2   -1.1  40% | fail / zero-fee fail
+   round trip > 1.5×, M0 no stop          | 92   +24.1    1.0  52% | 12   +40.3    3.2  83% | 1    -2.7    0.0   0% | 4    +4.1    0.7  75% | fail / zero-fee fail
+   round trip > 1.5×, M1 stop 1R          | 92    -6.0   -0.2  42% | 12   +37.3    2.7  83% | 1   -40.0    0.0   0% | 4    +4.3    0.8  75% | fail / zero-fee fail
+   round trip > 1.5×, M2 stop 1R + break-even | 92    -6.6   -0.3  39% | 12    +5.9    0.3  58% | 1   -40.0    0.0   0% | 4    +4.3    0.8  75% | fail / zero-fee fail
+   round trip > 2×, M0 no stop            | 56   +54.9    1.8  66% | 8   +68.0    5.0 100% | 1   +13.3    0.0 100% | 2   +26.1    0.0 100% | fail / zero-fee fail
+   round trip > 2×, M1 stop 1R            | 56   +14.6    0.5  54% | 8   +68.0    5.0 100% | 1   +13.3    0.0 100% | 2   +26.1    0.0 100% | fail / zero-fee fail
+   round trip > 2×, M2 stop 1R + break-even | 56   +17.3    0.6  50% | 8   +63.5    3.7  88% | 1   -22.7    0.0   0% | 2   +26.1    0.0 100% | fail / zero-fee fail
+   D-Y1 money, one-way > 1× costs, max 1 trade/hour, $10k a side capped by the minute's volume on the thinner exchange:
+      2019:   454 trades on 153 days, median size $  5252, total $   -3046 for the year, of which the best 3 days $    +330
+      2020:   200 trades on  79 days, median size $ 10000, total $    -508 for the year, of which the best 3 days $    +644
+      2021:   105 trades on  55 days, median size $ 10000, total $   -1330 for the year, of which the best 3 days $     +97
+      2022:    20 trades on  16 days, median size $ 10000, total $    -147 for the year, of which the best 3 days $     +89
+      2023:    12 trades on   9 days, median size $ 10000, total $    +375 for the year, of which the best 3 days $    +348
+      2024:    21 trades on  15 days, median size $ 10000, total $     -82 for the year, of which the best 3 days $     +24
+      2025:    16 trades on  10 days, median size $ 10000, total $     +12 for the year, of which the best 3 days $     +93
+      2026:   138 trades on  69 days, median size $ 10000, total $    -973 for the year, of which the best 3 days $     +59
+   D-Y1 money, one-way > 1.5× costs, max 1 trade/hour, $10k a side capped by the minute's volume on the thinner exchange:
+      2019:   165 trades on  73 days, median size $  8196, total $    +553 for the year, of which the best 3 days $    +425
+      2020:    70 trades on  28 days, median size $ 10000, total $   +1448 for the year, of which the best 3 days $   +1096
+      2021:    26 trades on  21 days, median size $ 10000, total $    +360 for the year, of which the best 3 days $    +347
+      2022:     6 trades on   5 days, median size $ 10000, total $    +155 for the year, of which the best 3 days $    +167
+      2023:     7 trades on   6 days, median size $ 10000, total $    +458 for the year, of which the best 3 days $    +348
+      2024:     6 trades on   5 days, median size $ 10000, total $     +35 for the year, of which the best 3 days $     +37
+      2025:     8 trades on   7 days, median size $ 10000, total $    +154 for the year, of which the best 3 days $    +110
+      2026:    37 trades on  22 days, median size $ 10000, total $     +86 for the year, of which the best 3 days $    +130
+   break-even alone, 0 fees, gap > 10 bp, 2019–2022, 36501 trades:
+      no stop                          win  71.9%  scratch   0.0%  avg win   +9.72  avg loss   -7.51  net  +4.87 bp  vs first  +0.00 (t   0.0)
+      stop 1R                          win  66.5%  scratch   0.0%  avg win   +9.75  avg loss   -7.54  net  +3.96 bp  vs first  -0.92 (t -24.0)
+      stop 1R + break-even at +0.5R    win  64.8%  scratch   0.0%  avg win   +9.55  avg loss   -7.19  net  +3.65 bp  vs first  -1.23 (t -31.1)
+   break-even alone, 0 fees, gap > 10 bp, 2023–2026, 3975 trades:
+      no stop                          win  69.7%  scratch   0.0%  avg win   +6.30  avg loss   -4.30  net  +3.09 bp  vs first  +0.00 (t   0.0)
+      stop 1R                          win  63.9%  scratch   0.0%  avg win   +6.31  avg loss   -4.65  net  +2.36 bp  vs first  -0.73 (t -11.0)
+      stop 1R + break-even at +0.5R    win  62.6%  scratch   0.0%  avg win   +6.07  avg loss   -4.44  net  +2.14 bp  vs first  -0.95 (t -12.3)
+
+━━ Y-USD1  Bitfinex/Bitstamp BTC — 4838344 joint minutes; costs today: one way 42 bp, round trip 84 bp
+   year  minutes  median|gap|  99th pct   > one-way cost  > round-trip cost  break-even total fee
+   2017  468628      36.4 bp   762.6 bp        37.113%          23.4990%         300 bp
+   2018  501548      14.3 bp   431.9 bp        26.314%          20.2086%         300 bp
+   2019  496474      40.3 bp   605.7 bp        34.688%          27.5978%         300 bp
+   2020  508823      11.4 bp    60.2 bp         0.890%           0.0737%         300 bp
+   2021  519395       4.8 bp    34.4 bp         0.132%           0.0154%         165 bp
+   2022  509181       4.8 bp    28.9 bp         0.178%           0.0672%         300 bp
+   2023  426307       6.3 bp    34.7 bp         0.205%           0.0075%         124 bp
+   2024  461870      12.5 bp    39.2 bp         0.044%           0.0022%          77 bp
+   2025  433970      11.2 bp    40.6 bp         0.045%           0.0088%         140 bp
+   2026  512148      10.8 bp    37.7 bp         0.571%           0.1103%         135 bp
+   n, net bp per trade, t, win rate       |         2019–2022          |         2023–2026          |   0-fee H1 (→2026-06-19)   |          0-fee H2          |
+   one-way, entry > 1× costs              | 164482  +175.7   10.3  96% | 4170   +21.6    2.0  88% | 108    +5.5    1.1  58% | 2810   +22.2    1.5  87% | fail / zero-fee fail
+   one-way, entry > 1.5× costs            | 132003  +216.9   11.1 100% | 1396   +49.6    1.7 100% | 19   +28.2    1.8 100% | 1151   +44.6    1.3 100% | fail / zero-fee fail
+   one-way, entry > 2× costs              | 124924  +226.7   11.8 100% | 644   +67.5    1.6 100% |      0       -      -    - | 564   +58.1    1.3 100% | fail / zero-fee fail
+   round trip > 1×, M0 no stop            | 206   -47.9   -6.0  33% | 10   +43.9    1.5  50% |      0       -      -    - | 2   -39.6  -13.9   0% | fail / zero-fee fail
+   round trip > 1×, M1 stop 1R            | 206   -63.7   -8.5  29% | 10   -66.4   -0.9  30% |      0       -      -    - | 2  -104.0   -1.5   0% | fail / zero-fee fail
+   round trip > 1×, M2 stop 1R + break-even | 206   -76.3   -9.8  25% | 10   -66.4   -0.9  30% |      0       -      -    - | 2  -104.0   -1.5   0% | fail / zero-fee fail
+   round trip > 1.5×, M0 no stop          | 143   -51.3   -3.8  29% | 7  +133.0    3.1 100% |      0       -      -    - | 1   +19.8    0.0 100% | fail / zero-fee fail
+   round trip > 1.5×, M1 stop 1R          | 143   -62.0   -4.7  27% | 7   +59.2    0.6  86% |      0       -      -    - | 1   +19.8    0.0 100% | fail / zero-fee fail
+   round trip > 1.5×, M2 stop 1R + break-even | 143   -69.0   -5.3  23% | 7   +40.9    0.4  71% |      0       -      -    - | 1  -107.8    0.0   0% | fail / zero-fee fail
+   round trip > 2×, M0 no stop            | 100   -65.0   -4.9  19% | 6  +179.3    4.6 100% |      0       -      -    - | 1   +41.9    0.0 100% | fail / zero-fee fail
+   round trip > 2×, M1 stop 1R            | 100   -88.4   -6.0  15% | 6   +93.2    0.9  83% |      0       -      -    - | 1   +41.9    0.0 100% | fail / zero-fee fail
+   round trip > 2×, M2 stop 1R + break-even | 100   -88.3   -6.3  13% | 6   +76.6    0.7  67% |      0       -      -    - | 1   -57.8    0.0   0% | fail / zero-fee fail
+   2017–18 history: one-way > 1× 283298  +179.5   13.6  97% · round trip > 1× 575    -8.1   -0.9  51%
+   D-Y1 money, one-way > 1× costs, max 1 trade/hour, $10k a side capped by the minute's volume on the thinner exchange:
+      2017:  4461 trades on 335 days, median size $  7076, total $ +279262 for the year, of which the best 3 days $  +29786
+      2018:  2833 trades on 206 days, median size $  8768, total $ +235512 for the year, of which the best 3 days $  +24216
+      2019:  3880 trades on 241 days, median size $  2253, total $ +208533 for the year, of which the best 3 days $  +20065
+      2020:   225 trades on  44 days, median size $ 10000, total $   +1262 for the year, of which the best 3 days $   +1189
+      2021:    67 trades on  38 days, median size $ 10000, total $    +873 for the year, of which the best 3 days $    +744
+      2022:    45 trades on  11 days, median size $ 10000, total $    +504 for the year, of which the best 3 days $    +684
+      2023:    30 trades on  12 days, median size $ 10000, total $    +427 for the year, of which the best 3 days $    +306
+      2024:    26 trades on  15 days, median size $ 10000, total $    +254 for the year, of which the best 3 days $    +215
+      2025:    19 trades on  10 days, median size $ 10000, total $    +195 for the year, of which the best 3 days $    +192
+      2026:   103 trades on  17 days, median size $ 10000, total $    +861 for the year, of which the best 3 days $    +927
+   D-Y1 money, one-way > 1.5× costs, max 1 trade/hour, $10k a side capped by the minute's volume on the thinner exchange:
+      2017:  3263 trades on 270 days, median size $  7230, total $ +297800 for the year, of which the best 3 days $  +28842
+      2018:  2302 trades on 147 days, median size $  6941, total $ +239436 for the year, of which the best 3 days $  +24216
+      2019:  2771 trades on 170 days, median size $  1951, total $ +208790 for the year, of which the best 3 days $  +22142
+      2020:    61 trades on  20 days, median size $ 10000, total $   +2599 for the year, of which the best 3 days $   +1802
+      2021:    30 trades on  22 days, median size $ 10000, total $   +1572 for the year, of which the best 3 days $    +798
+      2022:    15 trades on   5 days, median size $ 10000, total $   +1181 for the year, of which the best 3 days $   +1168
+      2023:     8 trades on   5 days, median size $ 10000, total $    +498 for the year, of which the best 3 days $    +405
+      2024:     2 trades on   2 days, median size $ 10000, total $    +189 for the year, of which the best 3 days $    +189
+      2025:     7 trades on   5 days, median size $ 10000, total $    +364 for the year, of which the best 3 days $    +296
+      2026:    31 trades on   8 days, median size $ 10000, total $    +997 for the year, of which the best 3 days $    +928
+   break-even alone, 0 fees, gap > 10 bp, 2019–2022, 32496 trades:
+      no stop                          win  74.3%  scratch   0.0%  avg win   +9.82  avg loss   -5.52  net  +5.87 bp  vs first  +0.00 (t   0.0)
+      stop 1R                          win  63.1%  scratch   0.0%  avg win   +9.82  avg loss   -7.04  net  +3.60 bp  vs first  -2.28 (t -40.5)
+      stop 1R + break-even at +0.5R    win  58.5%  scratch   0.0%  avg win   +8.82  avg loss   -6.09  net  +2.63 bp  vs first  -3.24 (t -53.8)
+   break-even alone, 0 fees, gap > 10 bp, 2023–2026, 4759 trades:
+      no stop                          win  71.2%  scratch   0.1%  avg win   +6.56  avg loss   -4.13  net  +3.48 bp  vs first  +0.00 (t   0.0)
+      stop 1R                          win  60.3%  scratch   0.1%  avg win   +6.71  avg loss   -5.07  net  +2.03 bp  vs first  -1.45 (t -15.5)
+      stop 1R + break-even at +0.5R    win  56.5%  scratch   0.1%  avg win   +5.24  avg loss   -3.74  net  +1.34 bp  vs first  -2.15 (t -19.4)
+
+━━ Y-USD2  Coinbase/Bitstamp BTC — 5087708 joint minutes; costs today: one way 102 bp, round trip 204 bp
+   year  minutes  median|gap|  99th pct   > one-way cost  > round-trip cost  break-even total fee
+   2017  474855      33.3 bp   466.6 bp        18.062%           7.4905%         300 bp
+   2018  504046       6.4 bp    69.1 bp         0.602%           0.2147%         300 bp
+   2019  507735       3.9 bp    16.6 bp         0.028%           0.0110%         294 bp
+   2020  518255       3.0 bp    15.5 bp         0.029%           0.0143%         300 bp
+   2021  521842       2.1 bp    12.5 bp         0.024%           0.0071%         209 bp
+   2022  511553       2.0 bp    12.1 bp         0.003%           0.0002%          70 bp
+   2023  504525       1.2 bp     8.5 bp         0.001%           0.0006%          53 bp
+   2024  509309       1.1 bp     8.1 bp         0.000%           0.0002%          34 bp
+   2025  519315       0.8 bp     5.8 bp         0.004%           0.0004%          57 bp
+   2026  516273       0.8 bp     4.2 bp         0.000%           0.0000%           0 bp
+   n, net bp per trade, t, win rate       |         2019–2022          |         2023–2026          |
+   one-way, entry > 1× costs              | 431  +121.7    2.3  87% | 30   +72.8    1.9  87% | fail
+   one-way, entry > 1.5× costs            | 249  +202.8    2.3  96% | 17  +119.8    2.6 100% | fail
+   one-way, entry > 2× costs              | 168  +269.8    2.3  99% | 6  +199.8    1.7 100% | fail
+   round trip > 1×, M0 no stop            | 22   +90.3    1.9  73% | 3  +149.3    5.2 100% | fail
+   round trip > 1×, M1 stop 1R            | 22   -58.9   -0.6  55% | 3  +149.3    5.2 100% | fail
+   round trip > 1×, M2 stop 1R + break-even | 22   -52.8   -0.8  45% | 3  +149.3    5.2 100% | fail
+   round trip > 1.5×, M0 no stop          | 11  +256.0    2.9  91% | 1  +421.8    0.0 100% | fail
+   round trip > 1.5×, M1 stop 1R          | 11   +60.7    0.4  73% | 1  +421.8    0.0 100% | fail
+   round trip > 1.5×, M2 stop 1R + break-even | 11   +20.4    0.1  64% | 1  +421.8    0.0 100% | fail
+   round trip > 2×, M0 no stop            | 8  +449.3    3.3 100% | 1  +421.8    0.0 100% | fail
+   round trip > 2×, M1 stop 1R            | 8  +449.3    3.3 100% | 1  +421.8    0.0 100% | fail
+   round trip > 2×, M2 stop 1R + break-even | 8  +272.1    1.8  75% | 1  +421.8    0.0 100% | fail
+   2017–18 history: one-way > 1× 84461  +121.3    6.8  96% · round trip > 1× 199   +12.9    0.8  53%
+   D-Y1 money, one-way > 1× costs, max 1 trade/hour, $10k a side capped by the minute's volume on the thinner exchange:
+      2017:  2440 trades on 266 days, median size $ 10000, total $ +134599 for the year, of which the best 3 days $  +26347
+      2018:   148 trades on  54 days, median size $ 10000, total $   +4827 for the year, of which the best 3 days $   +3453
+      2019:    35 trades on  29 days, median size $ 10000, total $   +1706 for the year, of which the best 3 days $   +1039
+      2020:    13 trades on   6 days, median size $ 10000, total $   +1273 for the year, of which the best 3 days $   +1356
+      2021:    13 trades on  10 days, median size $ 10000, total $     -12 for the year, of which the best 3 days $    +150
+      2022:     6 trades on   5 days, median size $ 10000, total $    -134 for the year, of which the best 3 days $      +8
+      2023:     3 trades on   3 days, median size $ 10000, total $    +242 for the year, of which the best 3 days $    +242
+      2024:     1 trades on   1 days, median size $ 10000, total $    +164 for the year, of which the best 3 days $    +164
+      2025:     1 trades on   1 days, median size $ 10000, total $     +79 for the year, of which the best 3 days $     +79
+   D-Y1 money, one-way > 1.5× costs, max 1 trade/hour, $10k a side capped by the minute's volume on the thinner exchange:
+      2017:  1407 trades on 166 days, median size $ 10000, total $ +148359 for the year, of which the best 3 days $  +26117
+      2018:    68 trades on  22 days, median size $ 10000, total $   +5596 for the year, of which the best 3 days $   +3824
+      2019:    15 trades on  15 days, median size $ 10000, total $   +1769 for the year, of which the best 3 days $    +889
+      2020:     7 trades on   3 days, median size $ 10000, total $    +437 for the year, of which the best 3 days $    +437
+      2021:     6 trades on   5 days, median size $ 10000, total $    +359 for the year, of which the best 3 days $    +361
+      2022:     3 trades on   3 days, median size $ 10000, total $     +10 for the year, of which the best 3 days $     +10
+      2023:     1 trades on   1 days, median size $ 10000, total $    +211 for the year, of which the best 3 days $    +211
+      2024:     1 trades on   1 days, median size $ 10000, total $    +164 for the year, of which the best 3 days $    +164
+      2025:     1 trades on   1 days, median size $ 10000, total $     +79 for the year, of which the best 3 days $     +79
+   break-even alone, 0 fees, gap > 10 bp, 2019–2022, 49409 trades:
+      no stop                          win  66.6%  scratch   0.0%  avg win   +8.89  avg loss   -5.98  net  +3.93 bp  vs first  +0.00 (t   0.0)
+      stop 1R                          win  63.2%  scratch   0.0%  avg win   +8.82  avg loss   -6.43  net  +3.21 bp  vs first  -0.72 (t -17.3)
+      stop 1R + break-even at +0.5R    win  61.7%  scratch   0.0%  avg win   +8.63  avg loss   -6.21  net  +2.95 bp  vs first  -0.98 (t -25.9)
+   break-even alone, 0 fees, gap > 10 bp, 2023–2026, 3912 trades:
+      no stop                          win  61.6%  scratch   0.0%  avg win   +6.05  avg loss   -3.94  net  +2.21 bp  vs first  +0.00 (t   0.0)
+      stop 1R                          win  58.6%  scratch   0.0%  avg win   +5.91  avg loss   -4.54  net  +1.59 bp  vs first  -0.62 (t  -4.3)
+      stop 1R + break-even at +0.5R    win  57.6%  scratch   0.0%  avg win   +5.79  avg loss   -4.42  net  +1.46 bp  vs first  -0.75 (t  -5.1)
+
+variants passing 2019–22 and 2023–26: 0 of 60 · passing both halves of the zero-fee era: 0 of 24
+written results/crypto_Y.json

@@ -14,4 +14,11 @@
       no break-even                    win  33.1%  scratch   0.0%  avg win  +26.42  avg loss  -15.00  net  -1.29 pts  vs first  +0.00 (t   0.0)
       break-even after +1R             win  25.5%  scratch  22.8%  avg win  +26.61  avg loss  -10.84  net  -1.30 pts  vs first  -0.01 (t  -0.1)
       break-even after +0.5R           win  17.2%  scratch  47.1%  avg win  +26.96  avg loss   -7.12  net  -1.26 pts  vs first  +0.03 (t   0.2)
+   LucidFlex 50K, one such trade a day, $300 risk, 2R target, $127 fee:
+      no break-even            2010–2018: pass    1%  ≥1 payout    0%  EV per evaluation  -127 $  | average day  -63.7 $, Sharpe -3.20  (390 attempts)
+      no break-even            2019–2026: pass   12%  ≥1 payout    4%  EV per evaluation  -102 $  | average day  -36.5 $, Sharpe -1.49  (339 attempts)
+      break-even after +1R     2010–2018: pass    1%  ≥1 payout    0%  EV per evaluation  -127 $  | average day  -63.5 $, Sharpe -3.60  (390 attempts)
+      break-even after +1R     2019–2026: pass    9%  ≥1 payout    2%  EV per evaluation  -112 $  | average day  -31.3 $, Sharpe -1.45  (339 attempts)
+      break-even after +0.5R   2010–2018: pass    1%  ≥1 payout    0%  EV per evaluation  -127 $  | average day  -69.2 $, Sharpe -4.75  (390 attempts)
+      break-even after +0.5R   2019–2026: pass   14%  ≥1 payout    4%  EV per evaluation  -104 $  | average day  -28.5 $, Sharpe -1.52  (339 attempts)
 written results/break_even_Y.json

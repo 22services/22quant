@@ -91,6 +91,16 @@ fn pair_report(dir: &Path, s: &Spec) -> Result<(String, Value)> {
         let h = |tr: Vec<ca::Trade>| cell(&ca::stats(&tr, hist.0, hist.1));
         writeln!(o, "   2017–18 history: one-way > 1× {} · round trip > 1× {}", h(ca::one_way(&j, 1.0, 1, 0)), h(ca::round_trip(&j, 1.0, 1, ca::Manage::None)))?;
     }
+    // D-Y3 (after reading 2020): OKX froze withdrawals 2020-10-16 → 11-26; those "gains" were trapped
+    let mut unfrozen = vec![];
+    if s.b.0 == ca::Ex::Okx {
+        let keep = |tr: Vec<ca::Trade>| -> Vec<ca::Trade> { tr.into_iter().filter(|t| t.ts < ca::unix(2020, 10, 16) || t.ts >= ca::unix(2020, 11, 27)).collect() };
+        for (n, tr) in [("one-way > 1×", ca::one_way(&j, 1.0, 1, 0)), ("one-way > 1.5×", ca::one_way(&j, 1.5, 1, 0)), ("round trip > 1.5×, no stop", ca::round_trip(&j, 1.5, 1, ca::Manage::None))] {
+            let (all, ok) = (ca::stats(&tr, is.0, is.1), ca::stats(&keep(tr.clone()), is.0, is.1));
+            writeln!(o, "   D-Y3 2019–2022 {n:<28} with the OKX withdrawal freeze {} | without it {}", cell(&all), cell(&ok))?;
+            unfrozen.push(json!({"variant": n, "with": all, "without": ok}));
+        }
+    }
     // registered follow-up of anything that passes: one more minute of delay, one trade per hour
     let mut checks = vec![];
     for (m, h) in &follow {
@@ -145,7 +155,7 @@ fn pair_report(dir: &Path, s: &Spec) -> Result<(String, Value)> {
         be_lines(&mut o, &format!("break-even alone, 0 fees, gap > 10 bp, {wn}, {} trades", r.len()), &["no stop", "stop 1R", "stop 1R + break-even at +0.5R"], &c, "bp")?;
         be.push(json!({"window": wn, "rows": c}));
     }
-    Ok((o, json!({"pair": s.name, "joint_minutes": j.ts.len(), "years": years, "variants": rows, "checks": checks, "money": money, "break_even": be})))
+    Ok((o, json!({"pair": s.name, "joint_minutes": j.ts.len(), "years": years, "variants": rows, "checks": checks, "without_okx_freeze": unfrozen, "money": money, "break_even": be})))
 }
 
 fn be_lines(o: &mut String, title: &str, names: &[&str; 3], c: &[Value], unit: &str) -> Result<()> {
@@ -169,6 +179,21 @@ pub fn break_even_nq(p: &q22_research::pair::Pair, out: &Path) -> Result<()> {
             let c = ca::compare(&r, cost);
             be_lines(&mut o, &format!("NQ, 15m SMT reversal, 2R target, {wn}, {} trades, {cn}", r.len()), &["no break-even", "break-even after +1R", "break-even after +0.5R"], &c, "pts")?;
             js.push(json!({"window": wn, "costs": cost, "rows": c}));
+        }
+    }
+    // part 3: one trade a day through the LucidFlex 50K rules
+    use q22_research::prop as pr;
+    use std::fmt::Write;
+    let days = q22_research::smtx::break_even_daily(p, 300.0);
+    writeln!(o, "   LucidFlex 50K, one such trade a day, $300 risk, 2R target, $127 fee:")?;
+    for (k, name) in ["no break-even", "break-even after +1R", "break-even after +0.5R"].iter().enumerate() {
+        let book: Vec<pr::Session> = days.iter().map(|(dt, v)| pr::Session { date: Some(*dt), on: v[k].0, on_mae: v[k].1, rth: 0.0 }).collect();
+        let usd: std::collections::BTreeMap<_, _> = days.iter().map(|(dt, v)| (*dt, v[k].0)).collect();
+        for (wn, a, b) in [("2010–2018", d(2010, 6, 7), d(2019, 1, 1)), ("2019–2026", d(2019, 1, 2), d(2026, 7, 10))] {
+            let e = pr::ev(&book, a, b, b, 5, 250, &pr::LUCID_FLEX_50K);
+            let sh = pr::sharpe(&usd, a, b);
+            writeln!(o, "      {name:<24} {wn}: pass {:>4.0}%  ≥1 payout {:>4.0}%  EV per evaluation {:>+5.0} $  | average day {:>+6.1} $, Sharpe {:>+5.2}  ({} attempts)", 100.0 * f(&e, "pass_rate"), 100.0 * f(&e, "any_payout"), f(&e, "ev_per_eval"), f(&sh, "mean_usd"), f(&sh, "sharpe"), e["attempts"])?;
+            js.push(json!({"prop": name, "window": wn, "ev": e, "daily": sh}));
         }
     }
     print!("{o}");

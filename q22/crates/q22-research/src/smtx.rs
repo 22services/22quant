@@ -630,6 +630,46 @@ pub fn break_even_test(p: &Pair, x: usize) -> Vec<(NaiveDate, [f64; 3])> {
     out
 }
 
+/// Addendum Y part 3: one such trade a session (first entry 09:30–15:30 ET), sized to `risk_usd` in
+/// MNQ. Per session: [(net $, worst open $)] without break-even, after +1R, after +0.5R.
+pub fn break_even_daily(p: &Pair, risk_usd: f64) -> Vec<(NaiveDate, [(f64, f64); 3])> {
+    let b = smt::bars(p, 15);
+    let a = smt::atr(&b);
+    let flat = smt::flat_index(p);
+    let no_volume = [vec![0.0; p.ts.len() + 1], vec![0.0; p.ts.len() + 1]];
+    let evs = swing_events(p, &b, &a, &no_volume, 0);
+    let mut out: Vec<(NaiveDate, [(f64, f64); 3])> = p.days.iter().map(|d| (d.date, [(0.0, 0.0); 3])).collect();
+    let mut done = vec![false; p.days.len()];
+    let x = NQ;
+    for e in &evs {
+        let (sm, atr) = (p.sm[e.entry], p.days[e.day].atr[x]);
+        let Some(cap) = flat[e.day] else { continue };
+        if done[e.day] || !(930..1290).contains(&sm) || cap <= e.entry || !atr.is_finite() {
+            continue;
+        }
+        let s = -(e.side as f64);
+        let entry = p.px[x][e.entry].o;
+        let mut stop = if s > 0.0 { e.bar_l[x] - TICK } else { e.bar_h[x] + TICK };
+        if s * (entry - stop) < 0.03 * atr {
+            stop = entry - s * 0.03 * atr;
+        }
+        let r = (entry - stop).abs();
+        let target = entry + 2.0 * (entry - stop);
+        let n = (risk_usd / (r * MULT[x])).round().clamp(1.0, 40.0);
+        let price = |res: (usize, f64)| -> (f64, f64) {
+            let (k, px) = res;
+            // worst open loss, never beyond the stop that was working
+            let worst = (e.entry..=k).map(|i| if s > 0.0 { p.px[x][i].l - entry } else { entry - p.px[x][i].h }).fold(0.0f64, f64::min).max(-r);
+            (n * MULT[x] * (s * (px - entry) - COST[x]), n * MULT[x] * (worst - COST[x]))
+        };
+        let Some(base) = path_exit(p, x, e.entry, cap, s, stop, target) else { continue };
+        let be = |q: f64| price(path_exit_be(p, x, e.entry, cap, s, stop, target, q).unwrap());
+        out[e.day].1 = [price(base), be(1.0), be(0.5)];
+        done[e.day] = true;
+    }
+    out
+}
+
 /// outcomes[((e * 2 + x) * 2 + dir) * 4 + exit]; dir 0 = REV, 1 = FOLLOW.
 pub fn outcomes(p: &Pair, evs: &[Ev], flat: &[Option<usize>]) -> Vec<Out> {
     let mut out = vec![None; evs.len() * 16];

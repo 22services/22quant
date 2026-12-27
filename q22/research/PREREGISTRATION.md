@@ -2470,3 +2470,232 @@ day, drawdown.
 **Not modelled, stated as risks:** the failure of either exchange (FTX, November 2022: withdrawals
 halted, then bankruptcy), liquidation of the short in a sharp rally if margin is not topped up,
 taxes.
+
+### Addendum Y, part 3 — does break-even help on a prop evaluation? (written 2026-12-27, before it was computed)
+
+Part 2 showed that break-even leaves the average NQ trade unchanged. A prop evaluation depends on
+the *path*, so the same average could still pass more or less often.
+* **Trader:** at most one trade a session: the first 15m SMT reversal (as in part 2) entered between
+  09:30 and 15:30 ET. 2R target, out at 16:44.
+* **Size:** MNQ contracts = max(1, round($300 / (stop distance × $2))), cap 40; $2 round trip per
+  contract.
+* **Versions:** no break-even; stop to entry after +1R; after +0.5R. Same entries.
+* **Account:** LucidFlex 50K rules as in Addendum L ($127 fee, 250-session life, a start every 5
+  sessions), with the worst open loss of each trade checked against the trailing limit.
+* **Reported:** pass rate, share with ≥ 1 payout, EV per evaluation, 2010–18 and 2019–26.
+* **Expectation stated beforehand:** no version makes a no-edge entry profitable. Break-even lowers
+  variance, and Addendum W found that lower variance lowers the value of an evaluation when there is
+  no edge, so I expect it not to help.
+
+### Addendum Y — result (2026-12-27), `q22 crypto-arb`, `q22 break-even` → `results/crypto_Y.*`, `results/break_even_Y.*`
+
+**Data checks.**
+* OKX: from 2023 (BTC) and 2021 (ETH) on, its official monthly files were used instead of the API.
+  132,983 minutes present in both are identical.
+* An independent recomputation of Y-ZERO for 2026 gives the engine's numbers exactly (507,860
+  minutes, median gap 0.91 bp, 173 trades, +12.4 bp, 88% wins).
+
+**Verdict: 0 of 60 variants pass; 0 of 24 pass the zero-fee era.** Best variant of each pair:
+
+| Pair (cost, one way) | Best variant | 2019–22: n, net bp, t | 2023–26: n, net bp, t | Gate |
+|---|---|---|---|---|
+| Binance/OKX BTC (22 bp) | one-way > 1.5× | 33,556, +44.8, 5.1 | 70, +57.8, **2.2** | fail |
+| Binance/OKX ETH (22 bp) | one-way > 1.5× | 24,146, +41.0, 4.5 | 127, +81.1, **1.8** | fail |
+| Bitfinex/Binance BTC (12 bp today) | one-way > 1.5× | 128 days, +48.7, **1.8** | +25.6, 3.4 | fail |
+| Bitfinex/Bitstamp BTC (42 bp today) | one-way > 1.5× | 132,003, +216.9, 11.1 | 1,396, +49.6, **1.7** | fail |
+| Coinbase/Bitstamp BTC (102 bp) | one-way > 1.5× | 249, +202.8, **2.3** | **17**, +119.8, 2.6 | fail |
+
+* One-way is the best case: it ignores the withdrawal fee, the transfer time and the risk that the
+  transfer is refused. Its win rate is near 100% *by construction*, because the gap is still there a
+  minute later (57.8 → 57.6 bp on Binance/OKX).
+* Round trips (4 fees, no transfer): 41 of 45 have n < 30 after 2023, or lose.
+
+**Share of minutes in which the gap exceeds the one-way cost:**
+
+| | 2019 | 2020 | 2021 | 2022 | 2023 | 2024 | 2025 | 2026 |
+|---|---|---|---|---|---|---|---|---|
+| Binance/OKX BTC | 1.00% | 7.22% (freeze) | 0.094% | 0.004% | 0.009% | 0.004% | 0.007% | 0.001% |
+| Bitfinex/Bitstamp BTC | 34.7% | 0.89% | 0.13% | 0.18% | 0.21% | 0.04% | 0.05% | 0.57% |
+| Coinbase/Bitstamp BTC | 0.03% | 0.03% | 0.02% | 0.003% | 0.001% | 0% | 0.004% | 0% |
+
+**Why the best-looking numbers are not an edge.**
+* **D-Y3.** 98% of the 2020 Binance/OKX minutes above cost lie between 2020-10-16 and 11-26: OKX had
+  frozen all withdrawals. The gap was the price of being locked in, and it closed the day
+  withdrawals reopened. One-way "profits" of that window could not be collected.
+* Without it, the BTC round trip (> 1.5× costs, no stop) gives 71 trades in 2019–22 (+55.7 bp,
+  t 4.3) and only 9 in 2023–26: the gate's n ≥ 30 fails because the trade has become extinct.
+* Since 2023 there are 20 days with a BTC gap above 33 bp between Binance and OKX, mostly 1–3
+  minutes during crashes. In 2026: two single minutes.
+
+**D-Y1, money** (one-way, at most one trade an hour, $10,000 a side, $20,000 in total), > 1.5× costs:
+
+| | 2020 | 2021 | 2022 | 2023 | 2024 | 2025 | 2026 |
+|---|---|---|---|---|---|---|---|
+| Binance/OKX BTC | $22,827 (freeze) | $762 | $94 | $692 | $309 | $26 | $58 |
+| Binance/OKX ETH | $14,317 (freeze) | $895 | $441 | $871 | $197 | $154 | $75 |
+| Bitfinex/Binance BTC (free leg since 12/2025) | $1,448 | $360 | $155 | $458 | $35 | $154 | $86 |
+
+| Bitfinex/Bitstamp BTC | $2,599 | $1,572 | $1,181 | $498 | $189 | $364 | $997 |
+| Coinbase/Bitstamp BTC | $437 | $359 | $10 | $211 | $164 | $79 | $0 |
+
+T-bills at 4.33% pay about $866 a year on the same $20,000. Only Bitfinex/Bitstamp in 2026 reaches
+that, and its three best days make $928 of the $997.
+
+**D-Y4 (added after reading those days): the remaining gaps are locked dollars again.**
+* The 2026 gaps are on 20–21 November and 4–7 December (827 minutes above 42 bp on 21 November,
+  1,018 on 5 December).
+* On 5 December Bitfinex's *own* BTC/USD price was 51 bp above its own BTC/USDT price, while its
+  BTC/USDT matched Binance within 2 bp and Coinbase matched Bitstamp within 1 bp. So a dollar held
+  at Bitfinex was worth about 0.5–0.7% less than a dollar elsewhere. I found no published reason.
+* The large 2017–19 gaps are the same thing at scale: Bitfinex customers waited weeks for dollar
+  withdrawals (CoinDesk), and Bloomberg reported bitcoin $300 dearer there. The table's "$208,790 in
+  2019" is dollars that could not be withdrawn, not income.
+
+**D-Y2, ceiling:** with *zero* fees on both legs in the zero-fee year, a gap above 10 bp leaves
++1.8 / +2.6 bp at the next trade (halves 1 / 2). Half a basis point of slippage per leg brings the
+year to about $0.
+
+**Break-even stop.**
+
+| Same entries, with and without | Win rate | Average loss | Net per trade | Difference (t) |
+|---|---|---|---|---|
+| NQ 2019–26, 12,866 trades: none | 33.1% | −15.00 pts | −1.29 pts | |
+| … stop to entry after +1R | 25.5% | −10.84 | −1.30 | −0.01 (−0.1) |
+| … stop to entry after +0.5R | 17.2% | −7.12 | −1.26 | +0.03 (0.2) |
+| NQ 2010–18, 14,380 trades: none / +1R / +0.5R | 34.5 / 25.5 / 17.4% | −4.08 / −3.06 / −2.30 | −1.08 / −1.07 / −1.10 | t 0.5 / −0.4 |
+| Bitfinex/Binance gaps, 0 fees, 36,501 trades: none → break-even | 71.9 → 64.8% | −7.51 → −7.19 bp | +4.87 → +3.65 bp | −1.23 (−31.1) |
+
+* On trades without drift it changes nothing but the shape: smaller losses, half the winners.
+* On a gap that converges it hurts: it closes trades that would have come back.
+* **Part 3, LucidFlex 50K, one trade a day, 2019–26:** pass rate 12% without, 9% (+1R), 14% (+0.5R);
+  EV −$102, −$112, −$104 per evaluation. No useful difference. 2010–18: 1% and −$127 for all.
+
+**5 whys (Y).**
+1. *Why does nothing pass?* Since 2021 a gap larger than the fees is almost extinct: 0.001% of the
+   minutes of 2026 on Binance/OKX, against 1% in 2019.
+2. *Why did the gaps shrink?* Others close them first. In the zero-fee year a gap above 10 bp at the
+   minute close leaves 2 bp at the next trade.
+3. *Why do some gaps last for hours or weeks?* Because the money cannot leave: OKX's withdrawal
+   freeze, Bitfinex's dollars. That gap is a payment for being locked in, not a free lunch.
+4. *Why does break-even not repair it?* It decides when a trade ends, not what price does next.
+   Losses get smaller and winners fewer in the same proportion; on a converging gap it closes the
+   trade just before it pays.
+5. *Why can no exit rule help?* Because the expected gain per trade is set by the entry. Where it is
+   zero, every exit rule leaves it at zero minus costs.
+
+**Root cause:** price arbitrage pays for speed or for locked-up money, and the owner has no reason to
+be paid for either. **Next:** the other trade between two exchanges is paid for *bearing a risk*,
+not for speed: funding carry (Addendum Z, registered before any of its results).
+
+### Addendum Z — result (2026-12-27), `q22 carry` → `results/carry_Z.*`
+
+Excess return over the 13-week T-bill, per year, on capital (1.2 × notional):
+
+| Rule | 2019–22 | t | 2023–26 | t | Zero-fee era | 2026 | Gate |
+|---|---|---|---|---|---|---|---|
+| Z0 always on | +6.08% | 3.2 | +0.29% | 0.4 | −2.65% | −2.90% | **fail** |
+| Z1 while funding > T-bill | +6.35% | 5.4 | −0.65% | −1.0 | −0.76% | −0.76% | **fail** |
+| Z2 break-even entry | +7.20% | 6.6 | +0.14% | 0.3 | −0.64% | −0.76% | **fail** |
+
+* Funding received on the notional: 16.5% in 2021, 10.3% in 2024, 5.4% in 2025, **1.5% in 2026**,
+  against T-bills at 3.8% in 2026.
+* The break-even entry does what it should: it avoids most of the bad years (2022: −3.92% → −0.36%;
+  2026: −2.90% → −0.76%). It cannot create funding that nobody pays.
+* Worst day of Z0: −4.94% (March 2020), when the perpetual and spot came apart.
+
+**5 whys (Z).**
+1. *Why does it fail?* After 2022 the funding only just matches the T-bill.
+2. *Why is funding low?* It is what leveraged buyers pay, and it follows their appetite: 16.5% in the
+   2021 boom, 1.5% in 2026. BIS WP 1087 describes the same driver ("trend-chasing" small investors).
+3. *Why not wait for the next boom?* Z2 does exactly that and still nets +0.14% (t 0.3) since 2023:
+   switching costs 2.3% a year.
+4. *Why not use it on a prop firm?* It needs both legs on two exchanges with real money; prop firms
+   ban hedging across accounts and pay on simulated fills.
+5. *Why do all market-neutral ideas (S, T–V, X, Y, Z) end at zero?* They remove the only thing that
+   paid in this whole study: being exposed to a persistent trend or risk premium.
+
+**Root cause:** a hedged trade has no premium left for a slow trader. What did survive in this
+repository is directional: the BTC daily trend (README 8.3), too slow at its registered size but
+almost never failing. **Next (Addendum AA):** crypto trend following, widened from one coin to a
+portfolio as documented by Zarattini, Pagani & Barbon (2025), on the rules of a crypto prop firm with
+a *static* drawdown and no time limit.
+
+## Addendum AA — crypto trend portfolio on a crypto prop firm (written 2026-12-27, before any daily candle or funding file was downloaded)
+
+**Why.** Root cause of Y and Z: hedged trades have no premium left. The directional premium with the
+best documentation in crypto is trend following:
+* Zarattini, Pagani & Barbon (2025, Swiss Finance Institute RP 25-80, full text read): long-only
+  Donchian ensemble. Net of 10 bp, 2015-01 → 2025-03-19: top-20 portfolio Sharpe 1.57, CAGR 18%,
+  volatility 9%, max drawdown 11%; Bitcoin alone Sharpe 1.56, CAGR 30%, max drawdown 19%.
+* Liu & Tsyvinski (2021, RFS): time-series momentum in cryptocurrency.
+* This repository's own BTC daily trend (README 8.3).
+
+**Why it may fit a prop firm when nothing else did.** Lucid's drawdown trails and forces a flat
+close every day, which is the opposite of what a slow strategy needs. HyroTrader's Two-Step has no
+time limit and lets positions run.
+
+**Honesty about the sample.** The paper's data covers our windows up to 2025-03-19. Only
+**2025-03-20 → 2026-12-26 (21 months) is truly out of sample.** It is reported on its own.
+
+**Data.** Binance spot, daily candles (UTC), *every* USDT pair ever listed, delisted ones included
+(803 pairs, 262 of them no longer trading): no survivorship bias. Funding: Binance's public archive
+of USDT perpetual funding, because the firm only offers perpetuals. The paper ignores funding.
+* Where a coin had no perpetual yet: 0.01% per 8 hours (the exchange default, 10.95% a year).
+* From 2020 on, a coin is eligible only if its perpetual existed.
+
+**Strategy, exactly as in the paper:**
+* For each n in {5, 10, 20, 30, 60, 90, 150, 250, 360} days: long when the close is the highest close
+  of n days; the stop is the mid-point of the n-day closing range and only moves up; out when the
+  close is at or below it.
+* Weight of each of the 9 models: min(25% / 90-day volatility, 200%); the coin's weight is their mean.
+* **P1:** BTC only. **P2:** the top 20 coins by 30-day median dollar volume, chosen at each month
+  end, equal capital (1/N if fewer than 20 qualify).
+* Eligible: ≥ 365 days of history, median volume ≥ $2M a day. Dropped during the month if it falls
+  below $1M, or if the median daily move is < 0.5%.
+* Excluded: stablecoins, fiat, wrapped or staked coins, gold tokens, leveraged tokens.
+* Rebalancing for volatility only beyond 20% of the target; signal changes at once.
+* **Costs: 10 bp of every trade** (Bybit taker 5.5 bp per HyroTrader's FAQ, plus 4.5 bp slippage)
+  and the funding. Trades at the close that gives the signal (24-hour market).
+* A price history restarts after more than 3 missing days, or if the price jumps more than 3× across a
+  gap (redenominations, reused tickers such as LUNA).
+
+**Account: HyroTrader Two-Step, $100,000.**
+| Rule | Value | Source |
+|---|---|---|
+| Targets | +10%, then +5% | official |
+| Maximum loss | 10% of the initial balance, static, on equity | 10% official; "static" from reviews |
+| Daily loss | 5% of the initial balance, from equity at 00:00 UTC, open P&L included | official |
+| Best day | profit above 40% of the target in one day does not count | official |
+| Trading days | 4 per phase, each with a closed trade ≥ 5% of the balance that moved ≥ 1% | official |
+| Time limit / overnight | none / allowed | official |
+| Own bots | allowed | official |
+| Split, refund | 80%, fee returned with the first payout | official |
+| Fee | $579 | two reviews |
+| Payout cap | 5% of the balance per request | two reviews |
+| Total position | ≤ 1× the initial balance (the stricter of two reviews) | reviews |
+
+**Simulation choices (all conservative):**
+* Limits are checked against a day on which *all* coins hit their low at the same moment.
+* Targets count only at the daily close.
+* Three idle days between stages. Closing and reopening the book at each stage and payout is paid,
+  as are the qualifying trades.
+* Payout when profit reaches 5% at a close, or at month end if it is ≥ 1%. Anything above 5% is lost.
+* Horizon: 730 days per attempt.
+
+**Size:** multiple k of the paper's weights, k ∈ {0.5, 1, 1.5, 2, 2.5, 3, 4}. The pair (P, k) with the
+highest EV per evaluation on **2019–2022 only** is the one tested afterwards. The full grid is shown.
+
+**Measurement.** (a) Real history: a start every 5 days whose 730 days fit in the window. (b)
+Stationary bootstrap of the window's days (mean block 20 days, 4,000 paths). (c) Uncertainty: the
+history itself resampled 300 times; the share of resampled histories with EV > 0.
+
+**Gates:**
+1. *Owner's gate:* daily net P&L > 0 with t ≥ 3.0 in both 2019–22 and 2023–26.
+2. *Goal:* EV per evaluation > 0 after fees on 2023–26, in (a) and in both halves of (b).
+3. *Honest test:* EV > 0 in (b) on 2025-03-20 → 2026-12-26.
+
+**The goal counts as met only if 2 and 3 both hold.** Also reported: a trailing instead of a static
+10%, costs doubled, one extra day of delay, and the replication of the paper's single-coin table.
+
+**Expectation stated beforehand:** Sharpe below the paper's (funding, later years); probably
+positive on 2019–24; uncertain after 2025-03.
