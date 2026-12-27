@@ -3247,3 +3247,87 @@ applied. The four gates keep their wording.
   correlation 0.9992.
 * The volume rule on Bybit needs 15 known days out of 30. Without them, the coin must have traded on Bybit on all 30 days,
   and Binance's volume decides.
+
+### Addendum AE — result (2026-12-27), `q22 carry-book --bybit` → `results/carry_bybit_AE.{txt,json}`
+
+**Three gates of four pass; gate 4 fails, so by the registered rule the goal is not established on Bybit.**
+
+1. **Coverage: PASS.** 98.6% of the book's positions in 2023–26 had a Bybit contract that day.
+2. **Funding: PASS.** On the same positions Bybit paid **84%** of what Binance paid (R = 0.838, 90% range 0.797–0.871):
+   +13.2% a year against +15.8%.
+3. **Price: PASS.** Difference −0.11% a year (t −0.6).
+4. **AD's four gates in all four runs: FAIL.** In the two runs where the upload's holes are forbidden, NEW's Sharpe
+   in 2023–24 is −0.01 where it had to be above 0.
+
+| Unknown caps / holes in the upload | ALL 2023–26 (halves) | NEW 2023–26 (halves) | EV, bias-corrected (no edge) | Skill, goal, prudence, not just the contract |
+|---|---|---|---|---|
+| forbidden / Binance stands in | **+0.97** (+0.31, +1.69) | +1.08 (+0.10, +2.05) | +$7,305 (+$267) | PASS PASS PASS PASS |
+| forbidden / forbidden | +1.31 (+0.91, +1.85) | +1.00 (**−0.01**, +2.00) | +$10,242 (+$861) | **FAIL** PASS PASS PASS |
+| allowed / Binance stands in | +1.02 (+0.24, +1.86) | +1.22 (+0.24, +2.18) | +$8,233 (+$286) | PASS PASS PASS PASS |
+| allowed / forbidden | +1.34 (+0.93, +1.90) | +0.98 (**−0.01**, +1.94) | +$10,543 (+$813) | **FAIL** PASS PASS PASS |
+
+**First run in detail (ALL):** t 1.9 in 2023–26. Year by year, net: 2021 +32.7% (half year, annualised),
+**2022 −25.7%**, 2023 +1.7%, 2024 +7.4%, 2025 +9.8%, 2026 +40.2%. Largest drawdown 39.7%. Account: real history
++$3,005 (35% of evaluations funded); bootstrap 2023–26 +$7,671 (58% funded, 51% paid at least once), 2023–24
++$2,906, 2025–26 +$18,163; costs doubled +$3,154; costs, trailing floor and daily limit from the high together
++$2,157; one payout only +$874. **Funding credited at 50%: +$3,390; at 0%: +$1,314.**
+Reported without a gate: one day late +0.97 (NEW +1.07); ranked on Bybit's own funding +0.75 (NEW +1.20).
+
+**Checks.** The Bybit side was rebuilt from the raw files by a separate Python program: 432,471 contract-days,
+no difference. The books agree to 6·10⁻⁸ in all runs, except 20 days of October 2022 in the third run: REEF stood
+exactly on the 20% re-trading line on 2022-10-10 and rounding decided. No gate is touched.
+
+**5 whys**
+1. *Why does it fail, and why +0.97 where AD had +1.69?* One change at a time (diagnosis, ALL, first run):
+
+| Step | 2023–26 | 2022 | Positions |
+|---|---|---|---|
+| AD on Binance | +1.69 | −0.19 | 107 |
+| only coins listed on Bybit | +1.64 | +0.19 | 106 |
+| with Bybit's prices | +1.63 | +0.16 | 106 |
+| with Bybit's funding | +1.48 | +0.14 | 106 |
+| **30-day volume ≥ $5M on Bybit** | **+0.97** | **−1.67** | **65** |
+
+2. *Why that volume rule?* It is the firm's: its page "Bybit Demo Compliance Rules" says "verify the asset's 24h
+   trading volume **on Bybit**. If it is below $5M or listed in the Innovation Zone, treat it as low-cap"
+   (https://www.hyrotrader.com/faq/bybit-platform/bybit-demo-compliance-rules-/, read after the run). **The stricter
+   reading was the right one, so AD's +1.69 is not available under this contract.**
+3. *Why do fewer coins hurt so much?* The funding part is positive every year (+4.8% to +11.9% of the raw book); the
+   price part is noise (+47.9, −27.3, −1.3, +13.6, +4.9, +24.2%), and it grows as coins disappear.
+4. *Why so much noise from single coins?* LUNA alone cost 12.4% in 2022: its funding became very negative **while it
+   collapsed**, so the rule kept buying it, with the same weight as a calm coin.
+5. *Root cause:* **the book is weighted by number of coins, not by risk.** The most violent coin gets the most risk,
+   and most of it exactly when it is falling apart.
+→ Addendum AF.
+
+**Also learned from the firm's pages.** Its own platform "simulates: order book depth, market impact of large orders,
+commission fees" (https://www.hyrotrader.com/faq/hyro-platform/slippage-and-pnl-explained/): **funding is not in the
+list.** It offers a free 7-day trial "on similar rules", on which the credit of funding can be seen before paying.
+
+## Addendum AF — the same book, weighted by risk (written 2026-12-27, before any return of the re-weighted book was computed)
+
+**One change, from the root cause of AE.** Inside each half of the book, a coin's weight is proportional to
+**1 / its volatility** instead of being equal. The volatility is the one already used everywhere here: RiskMetrics,
+λ = 0.94, on daily closes of the exchange traded, taken on the day the position is chosen and kept for its seven days.
+Each half still adds up to 50%. No other number changes, and none is tuned.
+
+**Why this is not an invention for the occasion:** scaling positions by inverse volatility is standard in the carry and
+trend literature (Moskowitz, Ooi & Pedersen 2012, *Time series momentum*; Baz et al. 2015, *Dissecting investment
+strategies in the cross section and time series*; Koijen, Moskowitz, Pedersen & Vrugt 2018, *Carry*, equalise risk
+across asset classes).
+
+**What makes it weaker evidence than AD:** the idea comes from a loss I have seen (LUNA, 2022), on data already used
+with equal weights. 2023–26 contains no LUNA, so an improvement there is a fair sign, not a proof.
+
+**Runs:** the same four as AE, on Bybit's data and under the firm's volume rule; and AD's two bounds on Binance.
+
+**Gates.**
+1. AD's four gates in all four runs on Bybit (skill on NEW in both halves, goal, prudence, not just the contract).
+2. The change helps in general: net Sharpe of ALL in 2023–26 above the equal-weight book in all six runs.
+3. The owner's own bar on the first run: t ≥ 3.0 in 2023–26. **Reported as a gate because this is at least the
+   fifteenth crypto test:** the best of fifteen books without any edge would reach t ≈ 1.7 on average and pass 2.7
+   one time in twenty.
+
+**If 1 and 2 hold but 3 fails:** positive expected value, not proven. **If 1 fails:** the goal is not met.
+
+**Expectation stated beforehand:** Sharpe on Bybit +1.1 to +1.3; gate 2 likely, gate 1 even odds, gate 3 unlikely.
