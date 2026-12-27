@@ -2865,3 +2865,72 @@ because its signal works. Books with random or arbitrary directions are withdraw
 **Root cause:** one bet instead of a portfolio of independent, documented premia.
 **Next (Addendum AC):** several of them in one account, and each has to beat *random portfolios*, not
 only the fee.
+
+## Addendum AC — four independent documented premia in one account (written 2026-12-27, before any perpetual price, hourly candle or ETF high/low was downloaded)
+
+**Hypothesis.** Root cause of AB: one bet. Four documented premia with different drivers, at equal risk
+in one account, give a signal that is *better than random portfolios*, and with it an EV that does not
+rest on the contract's asymmetry.
+
+| Sleeve | Rule (nothing chosen by me on these data) | Source |
+|---|---|---|
+| **S1 crypto trend** | book T2 of Addendum AB: BTC and ETH, sign of (long − short) of the 9 Donchian models | Zarattini, Pagani & Barbon 2025; AB |
+| **S2 crypto momentum** | cross-section: return over the past 7 days *excluding the last day*; long the top 30%, short the bottom 30% | Luo 2025 (Edinburgh thesis, ch. 3): +1.09% a week before costs, t 3.26, 2020-01 → 2023-07; Liu, Tsyvinski & Wu 2022 (JF) for the 30/40/30 split |
+| **S3 crypto carry** | cross-section: average funding of the past 7 days; long the lowest 30%, short the highest 30% | Luo 2025: lowest minus highest basis +2.66% a week before costs, t 9.54; Koijen et al. 2018 (JFE) "Carry"; Vine 2026 (practitioner): 7-day funding, terciles, weekly, net Sharpe 0.7 |
+| **S4 trend on other markets** | the rule of S1 on metals (GLD, SLV), oil (USO, BNO) and US indices (SPY, QQQ, IWM), equal risk per group | Moskowitz, Ooi & Pedersen 2012 (JFE); the firm lists perpetuals on exactly these: gold, silver, WTI, Brent, SPY, QQQ, IWM |
+
+**What was already seen.** S1's results for every year (AB). For S3, Vine's yearly Sharpes (2023 −0.57,
+2024 0.45, 2025 1.17, early 2026 4.26, on 30 of today's coins). For S2, a remark that crypto momentum
+was weak in 2025–26. For S4, Addendum I: a *different* trend rule on 23 ETFs, Sharpe 0.02–0.38 in
+2017–26. Not seen: any result on perpetual prices, on a point-in-time universe, or of the four together.
+Luo's sample ends in 2023-07.
+
+**Data.** Binance's public archive of USDT perpetuals (935 contracts, delisted ones included): daily
+candles, hourly candles and every funding payment. ETFs: Yahoo daily open/high/low/close and adjusted
+close. T-bill: Federal Reserve H.15 series already used in Addendum Z.
+
+**Universe of S2 and S3.** At each month end, the 50 perpetuals with the largest median daily dollar
+volume over 30 days, provided that: listed ≥ 90 days; median volume ≥ $5M a day (below it the firm calls
+a coin "low-cap" and limits it to 5%); the coin also trades on Binance spot; not a stablecoin, index,
+gold token or wrapped coin (list of Addendum AA). If a contract disappears, it is closed at its last
+price.
+
+**Construction.**
+* S2, S3: equal weights, half long and half short. One seventh of each book is renewed every day and held
+  for 7 days (overlapping portfolios; Hoffstein, Faber & Braun 2020), so no weekday is chosen.
+* S1, S4: position ∝ 1 / RiskMetrics volatility (λ = 0.94).
+* Each sleeve is scaled to a daily volatility of σ*/√4, using the RiskMetrics volatility of its own past
+  returns. **σ* = 0.75% of the balance a day, AB's choice, not re-chosen.** Sum of positions ≤ 1.9× (the
+  contract allows 2×).
+* Trades at the daily close (00:00 UTC; the ETFs at their own close), when a position is off by more
+  than 20% of its target or changes side. Funding is paid by whoever holds the contract at that time.
+* **Costs: 10 bp of every trade** (Luo also uses about 0.1%), 20 bp on a stop. S4 financing: longs pay
+  the T-bill rate + 1% a year, shorts receive the T-bill rate − 1%.
+* Daily stop as in AB: 3% of the balance below the day's high → everything closed until 00:00 UTC.
+* Intraday path: hourly. The worst point of an hour is the lowest of: its close, all coins at their low,
+  all coins at their high. S4's worst: every market at its worst price of the day at the same moment.
+
+**Account.** HyroTrader Two-Step $100K, $579, rules as in the contract read under AB, simulated as in AB.
+
+**Periods.** 2020-07-01 → 2022-12-31 (first check); **2023-01-01 → 2026-11-30 (the test)**, with its halves
+2023–24 and 2025–26, and 2025-03-20 → end. December 2026 funding is not published yet.
+
+**Random books (the control).** 1,000 books with the same construction, sizes, costs and turnover: random
+ranks in S2 and S3, random directions in S1 and S4 changing as often as the real ones.
+
+**Gates.**
+1. *Skill:* over the test period the net Sharpe is higher than that of 95% of the random books, and it is
+   positive in both halves.
+2. *Goal:* EV per evaluation > 0 on real history 2023–26 and in bootstrap on 2023–24, 2025–26 and after
+   2025-03-20.
+3. *Prudence:* 2023–26 EV > 0 with costs doubled, with a trailing floor, and with the daily limit
+   measured from the day's high.
+4. *Not just the contract:* the bias-corrected EV of 2023–26 exceeds the EV of a no-edge book (a fresh
+   random book for every attempt).
+
+**The goal counts as met only if all four hold.** Also reported: each sleeve alone and year by year, their
+correlations, the owner's t ≥ 3 test, leave-one-out, and the measured funding of the gold, silver, oil
+and index perpetuals.
+
+**Expectation stated beforehand:** S3 positive, S2 weak after costs, S4 around 0.3, total Sharpe 0.6–1.0;
+gate 1 needs about 0.85, so it is more likely to fail than to pass.
