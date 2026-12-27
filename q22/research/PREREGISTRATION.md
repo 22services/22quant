@@ -3105,3 +3105,11 @@ two bounds disagree on a gate, the gate counts as failed.
 (a) *one day late:* every trade is made a full day after its signal;
 (b) *without the best coins:* the ten coins that earned the most in 2023–26 are removed and the book is rebuilt;
 (c) *squeezes:* the worst day of the book, and the worst single coin, measured against the 5% daily limit.
+
+### Addendum AD — correction 1, coverage (written after the download, before any result on the filled data)
+
+* The void run missed a market cap on 31,388 coin-days of 90 coins (contracts traded enough and on spot).
+  CoinCodex filled 24,674 of them and CoinPaprika (free for the last 365 days) most of the rest.
+  **5,184 coin-days of 39 coins are still unknown** (TON 685, LINA 681, PHB 544, RONIN 309 …).
+* Every asset with the coin's ticker was tried, and the price check (10%) picked the right one.
+* Both bounds are run in full: unknown = forbidden (base), unknown = allowed. A gate must hold under both.

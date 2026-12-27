@@ -355,11 +355,17 @@ enum Cmd {
     FetchMarketCaps {
         #[arg(long, default_value = "data/crypto")]
         out: PathBuf,
+        /// fill what Coin Metrics does not have from CoinCodex, dead coins included
+        #[arg(long)]
+        fill: bool,
     },
     /// Addendum AD: cross-sectional carry on the coins HyroTrader's contract allows, tested on unused coins first.
     CarryBook {
         #[arg(long, default_value = "data/crypto")]
         data: PathBuf,
+        /// market-cap file in `data`: the filled one, or `marketcap.csv` for the void first run
+        #[arg(long, default_value = "marketcap_filled.csv")]
+        caps: String,
         #[arg(long, default_value = "results/carry_book_AD.json")]
         out: PathBuf,
     },
@@ -2606,8 +2612,8 @@ async fn main() -> Result<()> {
         }
         Cmd::CryptoTrend { data, out } => tokio::task::spawn_blocking(move || trend_cli_aa::run(&data, &out)).await??,
         Cmd::FetchPerps { out, wide } => if wide { perp_fetch::wide(&out).await? } else { perp_fetch::run(&out).await? },
-        Cmd::FetchMarketCaps { out } => perp_fetch::market_caps(&out).await?,
-        Cmd::CarryBook { data, out } => tokio::task::spawn_blocking(move || carry_book_cli::run(&data, &out)).await??,
+        Cmd::FetchMarketCaps { out, fill } => if fill { perp_fetch::fill_caps(&out).await? } else { perp_fetch::market_caps(&out).await? },
+        Cmd::CarryBook { data, caps, out } => tokio::task::spawn_blocking(move || carry_book_cli::run(&data, &caps, &out)).await??,
         Cmd::CryptoPremia { data, out } => tokio::task::spawn_blocking(move || premia_cli::run(&data, &out)).await??,
         Cmd::CryptoContract { data, out } => tokio::task::spawn_blocking(move || contract_cli::run(&data, &out)).await??,
         Cmd::Carry { data, out } => tokio::task::spawn_blocking(move || crypto_cli::carry(&data, &out)).await??,

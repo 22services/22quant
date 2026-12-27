@@ -270,6 +270,160 @@ pub async fn market_caps(out: &Path) -> Result<()> {
     Ok(())
 }
 
+/// `q22 fetch-market-caps --fill`: the coin-days `market_caps` left without a value while the contract could have
+/// been used. CoinCodex (free for non-commercial use, with attribution), then CoinPaprika for the last year. Every
+/// asset with the coin's ticker is tried; the price check picks the right one.
+pub async fn fill_caps(out: &Path) -> Result<()> {
+    let a = Archive(reqwest::Client::builder().user_agent("q22-research/1.0").timeout(Duration::from_secs(60)).build()?);
+    let file = out.join("marketcap.csv");
+    let load = |f: &Path| -> Result<Vec<premia::Perp>> {
+        let mut p = premia::load(&out.join("perp_daily.csv"), &out.join("binance_daily.csv"))?;
+        premia::load_caps(f, &mut p)?;
+        Ok(p)
+    };
+    // coin-days without a market cap although the contract trades enough and the coin is on Binance spot
+    let holes = |p: &[premia::Perp]| -> BTreeMap<String, BTreeSet<NaiveDate>> {
+        let mut m: BTreeMap<String, BTreeSet<NaiveDate>> = BTreeMap::new();
+        for p in p {
+            for t in (0..p.c.len()).filter(|&t| p.c[t].is_finite() && p.age[t] >= 60 && p.qv30[t] >= 5e6 && p.spot[t] && !p.cap[t].is_finite()) {
+                m.entry(p.base.clone()).or_default().insert(q22_research::crypto_trend::date(t));
+            }
+        }
+        m
+    };
+    let count = |m: &BTreeMap<String, BTreeSet<NaiveDate>>| m.values().map(|v| v.len()).sum::<usize>();
+    let want = holes(&load(&file)?);
+    println!("  {} coins miss a market cap on {} coin-days", want.len(), count(&want));
+    let mut close: std::collections::HashMap<(String, NaiveDate), f64> = Default::default();
+    for l in std::fs::read_to_string(out.join("binance_daily.csv"))?.lines().skip(1) {
+        let p: Vec<&str> = l.split(',').collect();
+        if want.contains_key(p[1]) {
+            close.insert((p[1].to_string(), p[2].parse()?), p[6].parse()?);
+        }
+    }
+    let good = |b: &str, d: NaiveDate, px: f64| close.get(&(b.to_string(), d)).map(|c| (px / c - 1.0).abs() <= 0.10);
+    let tickers = |b: &str| -> Vec<(String, f64)> { [(b.to_string(), 1.0)].into_iter().chain([("1000000", 1e6), ("1000", 1e3), ("1M", 1e6)].iter().filter_map(|(p, m)| Some((b.strip_prefix(p)?.to_string(), *m)))).collect() };
+    let mut add: BTreeMap<(String, NaiveDate), (f64, &str)> = BTreeMap::new();
+
+    // CoinCodex: at most 600 points a request, the last one of each UTC day counts (midnight closes the day before)
+    let page = |sym: String, from: NaiveDate, to: NaiveDate| {
+        let a = a.clone();
+        async move {
+            let mut v: BTreeMap<NaiveDate, (f64, f64)> = BTreeMap::new();
+            if let Ok(z) = a.get(&format!("https://coincodex.com/api/coincodex/get_coin_history/{sym}/{from}/{to}/600")).await {
+                let j: serde_json::Value = serde_json::from_slice(&z).unwrap_or_default();
+                for r in j.as_object().into_iter().flat_map(|o| o.values()).flat_map(|x| x.as_array()).flatten() {
+                    if let (Some(t), Some(px), Some(cap)) = (r[0].as_f64(), r[1].as_f64(), r[3].as_f64()) {
+                        v.insert(ms_date(t as i64 * 1000 - 1000), (px, cap));
+                    }
+                }
+            }
+            v
+        }
+    };
+    let j: serde_json::Value = serde_json::from_slice(&a.get("https://coincodex.com/api/v1/assets/get_asset_list?limit=60000&type=crypto&order_by=last_market_cap_usd&order_direction=desc").await?)?;
+    let mut assets: std::collections::HashMap<String, Vec<String>> = Default::default();
+    for x in j["data"].as_array().into_iter().flatten() {
+        if let (Some(s), Some(t)) = (x["symbol"].as_str(), x["display_symbol"].as_str()) {
+            assets.entry(t.to_uppercase()).or_default().push(s.to_string());
+        }
+    }
+    let mut probes = vec![];
+    for (b, v) in &want {
+        let days: Vec<NaiveDate> = v.iter().copied().collect();
+        for (t, m) in tickers(b) {
+            let mut syms = assets.get(&t).cloned().unwrap_or_default();
+            syms.truncate(12);
+            if !syms.contains(&t) {
+                syms.push(t.clone());
+            }
+            let at: BTreeSet<usize> = [0, days.len() / 2, days.len() - 1].into();
+            probes.extend(syms.iter().flat_map(|s| at.iter().map(|&k| (b.clone(), s.clone(), m, days[k])).collect::<Vec<_>>()));
+        }
+    }
+    let two = chrono::Duration::days(2);
+    let hit: Vec<Option<(String, String, u64)>> = futures::stream::iter(probes.iter().cloned())
+        .map(|(b, s, m, d)| {
+            let r = page(s.clone(), d - two, d + two);
+            let good = &good;
+            async move { r.await.iter().any(|(d, (px, c))| *c > 0.0 && good(&b, *d, px * m) == Some(true)).then_some((b, s, m as u64)) }
+        })
+        .buffer_unordered(8)
+        .collect()
+        .await;
+    let hit: BTreeSet<(String, String, u64)> = hit.into_iter().flatten().collect();
+    let mut jobs = vec![];
+    for (b, s, m) in &hit {
+        let v = &want[b];
+        let (mut from, last) = (*v.first().unwrap() - chrono::Duration::days(8), *v.last().unwrap());
+        while from <= last {
+            let to = (from + chrono::Duration::days(280)).min(last + chrono::Duration::days(1));
+            if v.range(from..=to).next().is_some() {
+                jobs.push((b.clone(), s.clone(), *m as f64, from, to));
+            }
+            from = to + chrono::Duration::days(1);
+        }
+    }
+    let requests = probes.len() + jobs.len();
+    let got: Vec<(String, f64, BTreeMap<NaiveDate, (f64, f64)>)> = futures::stream::iter(jobs).map(|(b, s, m, from, to)| { let r = page(s, from, to); async move { (b, m, r.await) } }).buffer_unordered(8).collect().await;
+    let mut wrong = 0;
+    for (b, m, v) in got {
+        for (d, (px, cap)) in v {
+            match good(&b, d, px * m) {
+                Some(true) if cap > 0.0 => {
+                    add.insert((b.clone(), d), (cap, "CoinCodex"));
+                }
+                Some(false) => wrong += 1,
+                _ => {}
+            }
+        }
+    }
+    let known: HashSet<String> = std::fs::read_to_string(&file)?.lines().skip(1).filter_map(|l| l.rsplit_once(',').map(|x| x.0.to_string())).collect();
+    let save = |add: &BTreeMap<(String, NaiveDate), (f64, &str)>| -> Result<()> {
+        let new: String = add.iter().filter(|((b, d), _)| !known.contains(&format!("{b},{d}"))).map(|((b, d), (c, _))| format!("{b},{d},{c:.0}\n")).collect();
+        Ok(std::fs::write(out.join("marketcap_filled.csv"), format!("{}{new}", std::fs::read_to_string(&file)?))?)
+    };
+    save(&add)?;
+    let left = holes(&load(&out.join("marketcap_filled.csv"))?);
+    println!("✓ CoinCodex: {requests} requests, {} coins matched, {} coin-days, {wrong} rejected by the price check; {} coin-days still unknown", hit.iter().map(|h| &h.0).collect::<BTreeSet<_>>().len(), add.len(), count(&left));
+
+    // CoinPaprika: free history of the last 365 days
+    let year = NaiveDate::from_ymd_opt(2025, 12, 29).unwrap();
+    let j: serde_json::Value = serde_json::from_slice(&a.get("https://api.coinpaprika.com/v1/coins").await?)?;
+    let mut ids: std::collections::HashMap<String, Vec<String>> = Default::default();
+    for x in j.as_array().into_iter().flatten() {
+        if let (Some(i), Some(t)) = (x["id"].as_str(), x["symbol"].as_str()) {
+            ids.entry(t.to_uppercase()).or_default().push(i.to_string());
+        }
+    }
+    let jobs: Vec<(String, String, f64)> = left.iter().filter(|(_, v)| v.last().is_some_and(|d| *d >= year)).flat_map(|(b, _)| tickers(b).into_iter().flat_map(|(t, m)| ids.get(&t).into_iter().flatten().take(6).map(|i| (b.clone(), i.clone(), m)).collect::<Vec<_>>())).collect();
+    let n = jobs.len();
+    let got: Vec<(String, f64, serde_json::Value)> = futures::stream::iter(jobs)
+        .map(|(b, i, m)| {
+            let a = a.clone();
+            async move { (b, m, a.get(&format!("https://api.coinpaprika.com/v1/tickers/{i}/historical?start={year}&end=2026-12-01&interval=1d&limit=1000")).await.ok().and_then(|z| serde_json::from_slice(&z).ok()).unwrap_or_default()) }
+        })
+        .buffer_unordered(4)
+        .collect()
+        .await;
+    for (b, m, v) in got {
+        for r in v.as_array().into_iter().flatten() {
+            if let (Some(t), Some(px), Some(cap)) = (r["timestamp"].as_str(), r["price"].as_f64(), r["market_cap"].as_f64()) {
+                // the day's average price, against the close: the same 10%
+                let d: NaiveDate = t[..10].parse()?;
+                if cap > 0.0 && good(&b, d, px * m) == Some(true) {
+                    add.entry((b.clone(), d)).or_insert((cap, "CoinPaprika"));
+                }
+            }
+        }
+    }
+    save(&add)?;
+    let left = holes(&load(&out.join("marketcap_filled.csv"))?);
+    println!("✓ CoinPaprika: {n} requests, {} coin-days; {} coin-days of {} still unknown", add.values().filter(|x| x.1 == "CoinPaprika").count(), count(&left), count(&want));
+    println!("  still unknown: {}", left.iter().map(|(b, v)| format!("{b} {}", v.len())).collect::<Vec<_>>().join(", "));
+    Ok(())
+}
+
 /// `q22 fetch-perps --wide`: hours and funding of the contracts of Addendum AD that AC did not need, and of the
 /// gold contracts. Needs the files of `fetch-perps` and `fetch-market-caps`.
 pub async fn wide(out: &Path) -> Result<()> {
@@ -283,7 +437,7 @@ pub async fn wide(out: &Path) -> Result<()> {
         println!("  {y}: {:.0} contracts allowed on average, {:.0} of them new", of(&all), of(&new));
     }
     // download for the survivorship check too: coins without a known market cap are often dead ones
-    premia::volume_only(&mut perps);
+    premia::allow(&mut perps, premia::CapRule::Ignore);
     let (all, _) = premia::allowed_universe(&perps);
     let mut have: HashSet<(String, String)> = HashSet::new();
     let base = std::fs::read_to_string(out.join("perp_1h.csv"))?;

@@ -140,17 +140,53 @@ pub fn load_caps(path: &Path, p: &mut [Perp]) -> Result<()> {
         for t in 0..x.cap.len() {
             (last, old) = if x.cap[t].is_finite() { (x.cap[t], 0) } else { (last, old + 1) };
             x.cap[t] = if old <= 7 { last } else { f64::NAN };
-            x.allowed[t] = x.cap[t] >= MIN_CAP && x.qv30[t] >= MIN_VOLUME;
         }
     }
+    allow(p, CapRule::Known);
     Ok(())
 }
 
-/// The survivorship check of Addendum AD: only the volume part of the low-cap rule, market caps ignored.
-pub fn volume_only(p: &mut [Perp]) {
+#[derive(Clone, Copy, PartialEq, Debug)]
+pub enum CapRule {
+    /// a coin without a known market cap may not be held (as registered)
+    Known,
+    /// the opposite bound: it may
+    KnownOrUnknown,
+    /// market caps ignored, dead and small coins included
+    Ignore,
+}
+
+/// What may be held at each close: volume ≥ $5M a day, and the market cap as `rule` says.
+pub fn allow(p: &mut [Perp], rule: CapRule) {
     for x in p {
-        x.allowed = x.qv30.iter().map(|v| *v >= MIN_VOLUME).collect();
+        x.allowed = x
+            .qv30
+            .iter()
+            .zip(&x.cap)
+            .map(|(v, c)| {
+                *v >= MIN_VOLUME
+                    && match rule {
+                        CapRule::Known => *c >= MIN_CAP,
+                        CapRule::KnownOrUnknown => c.is_nan() || *c >= MIN_CAP,
+                        CapRule::Ignore => true,
+                    }
+            })
+            .collect();
     }
+}
+
+/// What each contract added to a book at volatility `sigma`, before trading costs, over `days`.
+pub fn by_contract(world: &World, s: &Sleeve, sigma: f64, days: std::ops::RangeInclusive<usize>) -> Vec<f64> {
+    let mut out = vec![0.0; world.perps.len()];
+    for t in days {
+        for &(i, w) in &s.w[t - 1] {
+            let p = &world.perps[i];
+            if p.c[t].is_finite() {
+                out[i] += w * s.k[t - 1] * sigma * (p.c[t] / p.c[t - 1] - 1.0 - Some(p.fund[t]).filter(|f| f.is_finite()).unwrap_or(0.0));
+            }
+        }
+    }
+    out
 }
 
 /// Addendum AD: month ends → every allowed contract, and those of them that Addendum AC did not use.
@@ -360,16 +396,21 @@ pub const HOLD: usize = 7;
 
 /// S2 and S3. `swap` gives every coin the score of another one (control books); identity otherwise.
 pub fn cross_section(world: &World, members: &[Vec<usize>], s: Score, swap: Option<&[HashMap<usize, usize>]>) -> Sleeve {
+    cross_section_late(world, members, s, swap, 0)
+}
+
+/// The same with every trade made `lag` days after its signal.
+pub fn cross_section_late(world: &World, members: &[Vec<usize>], s: Score, swap: Option<&[HashMap<usize, usize>]>, lag: usize) -> Sleeve {
     let n = members.len();
     let open = |i: usize, t: usize| world.perps[i].c[t].is_finite() && world.perps[i].allowed[t];
     let mut tr: Vec<Vec<(usize, f64)>> = vec![vec![]; n];
-    for t in HOLD..n {
+    for t in HOLD..n - lag {
         let v = members[t]
             .iter()
             .filter(|&&i| open(i, t))
             .map(|&i| (score(&world.perps[swap.map_or(i, |m| m[t].get(&i).copied().unwrap_or(i))], s, t), i))
             .collect();
-        tr[t] = long_short(v);
+        tr[t + lag] = long_short(v);
     }
     let w = (0..n)
         .map(|t| {
@@ -669,6 +710,17 @@ mod tests {
         assert!((v[0].net - (s.r[25] - 0.001)).abs() < 1e-6, "{} {}", v[0].net, s.r[25]);
         assert!(v[0].worst < 0.0 && v[0].worst > -0.01, "shorts at their highs while longs are at theirs: {}", v[0].worst);
         assert!((v[1].gross - 1.0).abs() < 0.02 && v[1].cost == 0.0);
+    }
+
+    #[test]
+    fn a_late_book_trades_yesterdays_signal() {
+        let mut w = world();
+        // funding changes order on day 20: the cheapest contracts become the dearest
+        for i in 0..12 {
+            (20..40).for_each(|t| w.perps[i].fund[t] = (11 - i) as f64 * 1e-3);
+        }
+        let (now, late) = (cross_section(&w, &w.members, Score::Carry, None), cross_section_late(&w, &w.members, Score::Carry, None, 1));
+        assert!((8..39).all(|t| late.w[t + 1] == now.w[t]) && late.w[20] != now.w[20]);
     }
 
     #[test]
