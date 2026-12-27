@@ -4127,7 +4127,7 @@ every close, so the sides are resized a little every day; the 20% band of the fr
 * **My hypothesis was wrong.** The two sides already had the same beta. Evening them out changes almost nothing (the two books' days have a correlation of 0.97), and takes a little from both the result and the t.
 * The book's link with the altcoin market is weak: correlation −0.22 by day, −0.21 by quarter (BTC −0.17 and −0.35) in 2023–26.
 * **Where the good phase is:** in 2023–24 the book received 7.4% of funding a year, paid 8.8% of costs and gained 3.7% on prices; in 2025–26, 11.2%, 7.5% and **36.2%**. The payment is steady; the price part comes in phases.
-* Without compounding, positions being sized on the initial balance, the deepest loss from a high is **53.5% of the balance** (42.1% with compounding, as reported in AJ): an account that must stop at −10% goes through several evaluations in such a stretch.
+* The deepest loss from a high, positions sized on the initial balance, is **53.5% of the balance over the whole history** (2022-02-06 to 2024-05-29) and 42.1% inside 2023–26 (2023-01-24 to 2024-05-29), the figure given in AJ: an account that must stop at −10% goes through several evaluations in such a stretch. *(Corrected 2026-12-27: this line first said that the two figures differed by compounding. They differ by period; with compounding they are 42.9% and 35.2%. Recomputed from AJ's daily results.)*
 
 **Checked:** a separate Python program (its own market, betas, weights and simulation) gives both books within 5·10⁻⁸ a day in the four runs, and the same t.
 **Expectation:** right on gates 2 and 3, wrong on the cause (I expected a correlation of −0.5 by quarter and a book short of the market).
@@ -4288,3 +4288,33 @@ same). Selling gold against gold to reach the target without risk is what this s
 2. AM's rule as it is: sell the contract that pays the most, buy the one that pays the least, when the average gap of the last **7 days** pays for the round trip in a week; and a slower one: **30 days**, paid in a month. Out when the average changes sign. 0.065% per trade: 0.26% per round trip for gold, 0.39% for ETHBTC (three contracts). With and without break-even (as in AM: from +0.13%).
 3. A year, one side = the capital, against T-bills; t; trades, win rate, average trade.
 **Expectation:** a funding gap of 2 to 6% a year on gold, after costs about what T-bills pay; next to nothing on ETHBTC; break-even does not help. Fifteen months of gold cannot prove anything.
+
+**Result (run once, 2026-12-27; a separate one-off program, printed figures only).** Bybit, to 2026-07-14.
+
+| what is sold against what is bought | period | average gap of funding a year | price of the pair a day | rule | net a year | T-bills | trades, win rate, average trade |
+|---|---|---|---|---|---|---|---|
+| gold (PAXG, XAUT, XAU) | 2025-04 → 2026-07 | XAUT–PAXG −1.0%, XAU–PAXG −5.1%, XAU–XAUT −2.0% | ±0.11 to 0.14% (worst −1.18%) | 7 days | **−2.00%** | 3.83% | 8, 38%, −0.316% |
+| | | | | 7 days, break-even | −2.16% | | 8, 25%, −0.341% |
+| | | | | 30 days | **+0.97%** | 3.81% | 5, 80%, +0.232% |
+| | | | | 30 days, break-even | −1.67% | | 11, 9%, −0.182% |
+| ETHBTC against ETH and BTC | 2024-06 → 2026-07 | +5.2% | ±0.14% (worst −0.51%) | 7 days | +1.51% | 4.12% | 10, 60%, +0.315% |
+| | | | | 7 days, break-even | +0.95% | | 11, 36%, +0.179% |
+| | | | | 30 days | **+6.37%** | 4.08% | 3, 67%, +4.291% |
+| | | | | 30 days, break-even | +6.16% | | 4, 50%, +3.114% |
+
+* **Gold against gold loses to T-bills** by 2.8 to 6.0 points a year. The gap of funding changes sign too often: XAUT–PAXG paid −3.9, −3.3, +1.3, +3.3 and −3.2% a year in the five quarters since April 2025.
+* **ETHBTC did pay, for one year.** Net +12.4% a year until 2025-07-14 (t 2.4 above T-bills), +0.2% since. The gap was +10.0, +12.0, +7.7, +6.2% a year in the first four quarters, then +0.5, −1.7, +0.9, +0.7. Two costs are not in these figures: levelling three contracts whose prices move apart (up to 1.5% a year at 0.065%), and the spread of a contract that trades about 1 million dollars a day.
+* **Break-even made the result worse in four cases out of four.**
+* On Bybit XAUT paid 4.7% a year from April 2025 to April 2026: near Kairos's 5.1%, far from Blockworks's 12.4%.
+
+**Expectation:** wrong on both. Gold paid less than I thought, ETHBTC more, for a year. Right on break-even.
+
+**5 whys.**
+1. *Why does gold against gold not pay?* The gap is small (1 to 5% a year on average) and changes sign, and each change costs 0.26%.
+2. *Why is it small?* The same metal on the same exchange: one account and no transfer are enough, so many can close it.
+3. *Why did ETHBTC pay for a year?* The contract was new, and small: about a million dollars a day. It stopped in the summer of 2025.
+4. *Why does it always end like this?* Y: the gaps between exchanges fell from 7% of the minutes in 2020 to 0.001% in 2026. Z: spot against perpetual pays what T-bills pay since 2023. AM: two exchanges, 3.3% a year. AR: the same. What carries no risk is taken by those with the lowest fees and the fastest machines.
+5. *What is left to somebody without these?* Being paid for a risk that others do not want.
+   **Root cause: arbitrage pays for being cheap and fast; we are neither. A prop account pays for carrying a risk.**
+
+**The search for arbitrage ends here**: across exchanges (Y), spot against perpetual (Z), funding across exchanges (AM), pairs of coins (AQ), the same thing twice (AR). Break-even made the average trade worse in 12 cases out of 12 in AM and 4 out of 4 here; in AQ it moved it by hundredths of a percent, up in 2023–26 and down in 2021–22. No rule passed its gate thanks to it.

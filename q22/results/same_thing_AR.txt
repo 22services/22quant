@@ -1,0 +1,67 @@
+PAXG    ['date', 'open', 'high', 'low', 'close', 'volume'] 2022-03-15…2026-12-21, funding 2022-03-15…2026-07-16, payments a day 3, median volume of the last 90 days 5.4 M$, last price 4047
+XAUT    ['date', 'open', 'high', 'low', 'close', 'volume'] 2025-04-03…2026-12-21, funding 2025-04-03…2026-07-17, payments a day 6, median volume of the last 90 days 44.6 M$, last price 4048.8
+XAU     ['date', 'open', 'high', 'low', 'close', 'volume'] 2026-03-09…2026-12-21, funding 2026-03-08…2026-07-17, payments a day 6, median volume of the last 90 days 38.2 M$, last price 4057.3
+ETHBTC  ['date', 'open', 'high', 'low', 'close', 'volume'] 2024-06-07…2026-12-21, funding 2024-06-07…2026-07-15, payments a day 3, median volume of the last 90 days 0.4 M$, last price 0.029099
+ETH     ['date', 'open', 'high', 'low', 'close', 'volume'] 2021-03-15…2026-12-21, funding 2020-10-21…2026-07-15, payments a day 3, median volume of the last 90 days 2442.6 M$, last price 1891.1
+BTC     ['date', 'open', 'high', 'low', 'close', 'volume'] 2020-03-25…2026-12-21, funding 2020-03-25…2026-07-15, payments a day 3, median volume of the last 90 days 4879.1 M$, last price 65013
+
+1. FUNDING A YEAR (paid by the buyers), each contract over the days both sides exist
+   PAXG    2025-04-03…2026-04-14   +5.4% (377 d) | 2025-04-03…2026-07-14   +5.7% (468 d) | 2026-03-09…2026-07-14   +7.5% (128 d) | 2024-06-08…2026-07-14   +4.7% (767 d)
+   XAUT    2025-04-03…2026-04-14   +4.7% (377 d) | 2025-04-03…2026-07-14   +4.5% (468 d) | 2026-03-09…2026-07-14   +4.5% (128 d) | 2024-06-08…2026-07-14   +4.5% (468 d)
+   XAU     2025-04-03…2026-04-14   -4.0% (38 d) | 2025-04-03…2026-07-14   +2.4% (129 d) | 2026-03-09…2026-07-14   +2.5% (128 d) | 2024-06-08…2026-07-14   +2.4% (129 d)
+   ETHBTC  2025-04-03…2026-04-14   +1.2% (377 d) | 2025-04-03…2026-07-14   +1.2% (468 d) | 2026-03-09…2026-07-14   +0.7% (128 d) | 2024-06-08…2026-07-14   +5.3% (767 d)
+   ETH     2025-04-03…2026-04-14   +3.9% (377 d) | 2025-04-03…2026-07-14   +3.4% (468 d) | 2026-03-09…2026-07-14   +1.5% (128 d) | 2024-06-08…2026-07-14   +5.3% (767 d)
+   BTC     2025-04-03…2026-04-14   +4.1% (377 d) | 2025-04-03…2026-07-14   +3.6% (468 d) | 2026-03-09…2026-07-14   +1.3% (128 d) | 2024-06-08…2026-07-14   +5.2% (767 d)
+
+2. THE GAP: what the pair pays, and how its price moves
+   XAUT–PAXG         2025-04-04…2026-07-14 467 days | gap of funding -1.0% a year (absolute 7.1%) | price of the pair: 0.14% a day, worst day -1.18% (2025-10-17), best +0.86% (2025-10-16) | price ratio around its median: deviation 0.23%, -1.10…+0.59%, now +0.26%, link of the daily moves -0.30
+   XAU–PAXG          2026-03-10…2026-07-14 127 days | gap of funding -5.1% a year (absolute 16.1%) | price of the pair: 0.11% a day, worst day -0.51% (2026-04-18), best +0.45% (2026-04-19) | price ratio around its median: deviation 0.15%, -0.50…+0.70%, now +0.02%, link of the daily moves -0.25
+   XAU–XAUT          2026-03-10…2026-07-14 127 days | gap of funding -2.0% a year (absolute 15.3%) | price of the pair: 0.13% a day, worst day -0.34% (2026-04-18), best +0.40% (2026-03-19) | price ratio around its median: deviation 0.19%, -0.38…+0.59%, now -0.17%, link of the daily moves -0.19
+   ETHBTC–(ETH,BTC)  2024-06-08…2026-07-14 767 days | gap of funding +5.2% a year (absolute 9.3%) | price of the pair: 0.14% a day, worst day -0.51% (2024-11-11), best +1.04% (2025-05-08) | price ratio around its median: deviation 0.10%, -0.38…+0.49%, now +0.01%, link of the daily moves -0.26
+
+3. AM's RULE, one pair at a time, one side = the capital, 0.065% per trade
+   GOLD, gap of 7 days, no break-even
+      2025-04-10…2026-07-14: net  -2.00% a year = funding  +0.42 price  -0.78 costs −1.65 | T-bills 3.83% | above T-bills  -5.83% (t -4.3) | worst day -0.64% | in place 21% of the days | 8 trades, 38% win, +0.29/-0.68%, average -0.316%
+      2025-04-10…2026-03-08: net  -0.16% a year = funding  +0.53 price  +0.02 costs −0.71 | T-bills 3.91% | above T-bills  -4.07% (t -4.7) | worst day -0.24% | in place 12% of the days | 2 trades, 100% win, +0.17/+0.00%, average +0.172%
+      2026-03-09…2026-07-14: net  -6.79% a year = funding  +0.15 price  -2.87 costs −4.08 | T-bills 3.62% | above T-bills -10.41% (t -2.4) | worst day -0.64% | in place 46% of the days | 6 trades, 17% win, +0.53/-0.68%, average -0.479%
+      closed because {'reversed': 8} | pairs {'XAUT–PAXG': 3, 'XAU–PAXG': 2, 'XAU–XAUT': 3}
+   GOLD, gap of 7 days, break-even
+      2025-04-10…2026-07-14: net  -2.16% a year = funding  +0.45 price  -0.96 costs −1.65 | T-bills 3.83% | above T-bills  -5.99% (t -4.4) | worst day -0.64% | in place 21% of the days | 8 trades, 25% win, +0.36/-0.58%, average -0.341%
+      2025-04-10…2026-03-08: net  -0.38% a year = funding  +0.56 price  -0.23 costs −0.71 | T-bills 3.91% | above T-bills  -4.29% (t -4.9) | worst day -0.24% | in place 11% of the days | 2 trades, 50% win, +0.20/-0.05%, average +0.072%
+      2026-03-09…2026-07-14: net  -6.79% a year = funding  +0.15 price  -2.87 costs −4.08 | T-bills 3.62% | above T-bills -10.41% (t -2.4) | worst day -0.64% | in place 46% of the days | 6 trades, 17% win, +0.53/-0.68%, average -0.479%
+      closed because {'reversed': 7, 'break-even': 1} | pairs {'XAUT–PAXG': 3, 'XAU–PAXG': 2, 'XAU–XAUT': 3}
+   GOLD, gap of 30 days, no break-even
+      2025-05-03…2026-07-14: net  +0.97% a year = funding  +1.74 price  +0.31 costs −1.08 | T-bills 3.81% | above T-bills  -2.84% (t -1.4) | worst day -0.55% | in place 80% of the days | 5 trades, 80% win, +0.45/-0.64%, average +0.232%
+      2025-05-03…2026-03-08: net  +0.96% a year = funding  +1.69 price  +0.34 costs −1.07 | T-bills 3.89% | above T-bills  -2.93% (t -1.2) | worst day -0.55% | in place 72% of the days | 3 trades, 67% win, +0.18/-0.64%, average -0.094%
+      2026-03-09…2026-07-14: net  +0.98% a year = funding  +1.84 price  +0.26 costs −1.11 | T-bills 3.62% | above T-bills  -2.64% (t -0.9) | worst day -0.32% | in place 99% of the days | 2 trades, 100% win, +0.72/+0.00%, average +0.721%
+      closed because {'reversed': 4, 'end': 1} | pairs {'XAUT–PAXG': 5, 'XAU–PAXG': 0, 'XAU–XAUT': 0}
+   GOLD, gap of 30 days, break-even
+      2025-05-03…2026-07-14: net  -1.67% a year = funding  +0.95 price  -0.24 costs −2.38 | T-bills 3.81% | above T-bills  -5.48% (t -2.8) | worst day -0.60% | in place 56% of the days | 11 trades, 9% win, +0.06/-0.21%, average -0.182%
+      2025-05-03…2026-03-08: net  -1.19% a year = funding  +0.69 price  -0.04 costs −1.84 | T-bills 3.89% | above T-bills  -5.08% (t -2.3) | worst day -0.55% | in place 47% of the days | 6 trades, 17% win, +0.06/-0.21%, average -0.169%
+      2026-03-09…2026-07-14: net  -2.82% a year = funding  +1.59 price  -0.71 costs −3.71 | T-bills 3.62% | above T-bills  -6.44% (t -1.5) | worst day -0.60% | in place 76% of the days | 5 trades, 0% win, +0.00/-0.20%, average -0.198%
+      closed because {'reversed': 5, 'break-even': 5, 'end': 1} | pairs {'XAUT–PAXG': 7, 'XAU–PAXG': 2, 'XAU–XAUT': 2}
+   ETHBTC, gap of 7 days, no break-even
+      2024-06-14…2026-07-14: net  +1.51% a year = funding  +2.05 price  +1.33 costs −1.87 | T-bills 4.12% | above T-bills  -2.61% (t -2.1) | worst day -0.56% | in place 21% of the days | 10 trades, 60% win, +0.75/-0.34%, average +0.315%
+      2024-06-14…2025-07-14: net  +3.09% a year = funding  +3.92 price  +2.41 costs −3.24 | T-bills 4.47% | above T-bills  -1.38% (t -0.6) | worst day -0.56% | in place 38% of the days | 9 trades, 67% win, +0.75/-0.39%, average +0.373%
+      2025-07-15…2026-07-14: net  -0.21% a year = funding  +0.02 price  +0.16 costs −0.39 | T-bills 3.73% | above T-bills  -3.94% (t -9.3) | worst day -0.19% | in place 2% of the days | 1 trades, 0% win, +0.00/-0.21%, average -0.208%
+      closed because {'reversed': 10} | pairs {'ETHBTC–(ETH,BTC)': 10}
+   ETHBTC, gap of 7 days, break-even
+      2024-06-14…2026-07-14: net  +0.95% a year = funding  +1.86 price  +1.15 costs −2.06 | T-bills 4.12% | above T-bills  -3.17% (t -2.6) | worst day -0.56% | in place 19% of the days | 11 trades, 36% win, +0.88/-0.22%, average +0.179%
+      2024-06-14…2025-07-14: net  +2.01% a year = funding  +3.55 price  +2.05 costs −3.59 | T-bills 4.47% | above T-bills  -2.46% (t -1.1) | worst day -0.56% | in place 34% of the days | 10 trades, 40% win, +0.88/-0.22%, average +0.218%
+      2025-07-15…2026-07-14: net  -0.21% a year = funding  +0.02 price  +0.16 costs −0.39 | T-bills 3.73% | above T-bills  -3.94% (t -9.3) | worst day -0.19% | in place 2% of the days | 1 trades, 0% win, +0.00/-0.21%, average -0.208%
+      closed because {'break-even': 3, 'reversed': 8} | pairs {'ETHBTC–(ETH,BTC)': 11}
+   ETHBTC, gap of 30 days, no break-even
+      2024-07-07…2026-07-14: net  +6.37% a year = funding  +4.32 price  +2.62 costs −0.58 | T-bills 4.08% | above T-bills  +2.28% (t +1.3) | worst day -0.51% | in place 61% of the days | 3 trades, 67% win, +6.80/-0.73%, average +4.291%
+      2024-07-07…2025-07-14: net +12.43% a year = funding  +8.44 price  +4.57 costs −0.57 | T-bills 4.43% | above T-bills  +8.01% (t +2.4) | worst day -0.51% | in place 95% of the days | 1 trades, 100% win, +4.96/+0.00%, average +4.956%
+      2025-07-15…2026-07-14: net  +0.17% a year = funding  +0.12 price  +0.63 costs −0.58 | T-bills 3.73% | above T-bills  -3.56% (t -3.1) | worst day -0.37% | in place 26% of the days | 2 trades, 50% win, +8.65/-0.73%, average +3.958%
+      closed because {'reversed': 3} | pairs {'ETHBTC–(ETH,BTC)': 3}
+   ETHBTC, gap of 30 days, break-even
+      2024-07-07…2026-07-14: net  +6.16% a year = funding  +4.30 price  +2.63 costs −0.77 | T-bills 4.08% | above T-bills  +2.08% (t +1.2) | worst day -0.51% | in place 60% of the days | 4 trades, 50% win, +6.63/-0.41%, average +3.114%
+      2024-07-07…2025-07-14: net +12.03% a year = funding  +8.39 price  +4.59 costs −0.95 | T-bills 4.43% | above T-bills  +7.60% (t +2.3) | worst day -0.51% | in place 93% of the days | 2 trades, 50% win, +4.96/-0.08%, average +2.437%
+      2025-07-15…2026-07-14: net  +0.17% a year = funding  +0.12 price  +0.63 costs −0.58 | T-bills 3.73% | above T-bills  -3.56% (t -3.1) | worst day -0.37% | in place 26% of the days | 2 trades, 50% win, +8.31/-0.73%, average +3.791%
+      closed because {'reversed': 3, 'break-even': 1} | pairs {'ETHBTC–(ETH,BTC)': 4}
+ETHBTC median volume a day: 1.32 M$ until 2025-07-14, 0.86 M$ after
+levelling the three sides every day would trade 6.24% of one side a day = 1.48% a year at 0.065%
+levelling the three sides every day would trade 5.40% of one side a day = 1.28% a year at 0.065%
+ETHBTC gap of funding, % a year, by quarter: 2024Q3 +10.0 2024Q4 +12.0 2025Q1 +7.7 2025Q2 +6.2 2025Q3 +0.5 2025Q4 -1.7 2026Q1 +0.9 2026Q2 +0.7
+XAUT–PAXG gap of funding, % a year, by quarter: 2025Q2 -3.9 2025Q3 -3.3 2025Q4 +1.3 2026Q1 +3.3 2026Q2 -3.2
