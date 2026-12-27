@@ -2951,3 +2951,114 @@ gate 1 needs about 0.85, so it is more likely to fail than to pass.
 * **Unknown funding:** a long pays 0.03% a day, a short receives nothing.
 * **Random ranks:** each coin gets the score of a random partner from the same month's universe and keeps
   it while both are members, so ranks move as slowly as the real ones.
+
+### Addendum AC — result (2026-12-27), `q22 crypto-premia` → `results/crypto_premia_AC.{txt,json}`
+
+**Goal not met: gates 1 and 2 fail, 3 and 4 pass.** Run once.
+
+| Net Sharpe (t) | 2020-07 → 2022 | 2023–26 | 2023–24 | 2025–26 |
+|---|---|---|---|---|
+| S1 crypto trend | +1.54 (2.4) | +0.17 (0.3) | +0.81 | −0.48 |
+| S2 crypto momentum | +0.51 (0.8) | −0.20 (−0.4) | −0.13 | −0.28 |
+| **S3 crypto carry** | **+1.48 (2.4)** | **+0.75 (1.5)** | **+0.93** | **+0.57** |
+| S4 metals, oil, indices | −0.11 (−0.2) | +0.07 (0.1) | −0.72 | +0.88 |
+| **The book** | **+1.52 (2.4)** | **+0.17 (0.3)** | **+0.44** | **−0.10** |
+
+* **Gate 1, skill: FAIL.** The book beats 99.9% of 1,000 random books in 2023–26, but 2025–26 is negative.
+  *Caveat on the control:* the random books paid 13.2% of the balance a year in costs against 9.2% for the
+  book, so about 0.25 of their Sharpe gap is turnover, not information.
+* **Gate 2, goal: FAIL.** EV per $579 evaluation: real history 2023–26 **−$215** (30% funded, 9% paid);
+  bootstrap +$3,142 (2023–24), +$974 (2025–26), +$1,328 (after 2025-03-20).
+* **Gate 3, prudence: PASS.** Costs doubled +$203, trailing floor +$854, daily limit from the high +$1,913
+  (all three together −$101).
+* **Gate 4, not just the contract: PASS.** Bias-corrected EV +$1,041 against −$467 for no-edge books.
+* The four sleeves are uncorrelated as hoped (−0.06 … +0.12). Largest sum of positions 1.98×, 23 stop days.
+* No sleeve reaches the owner's t ≥ 3 in both periods.
+* **Funding really paid by longs** on the firm's other markets: gold +12.0% a year (355 days), silver +18.6%,
+  WTI −25.2%, Brent −26.5%, SPY −2.6%, QQQ +2.3%, IWM +0.2%. The model (T-bill + 1%) was too kind to gold
+  and silver longs and too harsh to oil longs.
+
+**Independent check.** A Python version written from the registration text (`check_ac.py`, not in the
+repository) gives the same daily results to 4·10⁻⁸, the same 23 stops, and EVs within the bootstrap error.
+
+**Post hoc: where carry's money comes from** (raw book, 50% long and 50% short, % a year):
+
+| | 2020 | 2021 | 2022 | 2023 | 2024 | 2025 | 2026 | 2023–26 |
+|---|---|---|---|---|---|---|---|---|
+| Funding received | +17.6 | +15.7 | +12.3 | +10.3 | +5.8 | +10.4 | +18.7 | **+11.1** |
+| Price result | +45.5 | +59.7 | −13.7 | +2.4 | +11.1 | −2.2 | +3.3 | +3.7 (t 0.55) |
+| Costs | −4.4 | −4.5 | −3.9 | −4.1 | −4.8 | −4.6 | −4.3 | −4.5 |
+
+**5 whys.**
+1. *Why was the goal missed?* The book's Sharpe since 2023 is 0.17 and its real history loses money.
+2. *Why so low with four uncorrelated premia?* Three of the four earned nothing after costs. Averaging one
+   working sleeve with three empty ones halves it: without S2 and S4 there is little left to diversify.
+3. *Why did three earn nothing?* Before costs they still had a Sharpe of 0.32–0.38 in 2023–26; costs took 0.15
+   to 0.5 of it.
+4. *Why does carry survive its costs?* Because it is **paid in cash**. Its funding income was positive in all
+   seven years. Its price result since 2023 is noise.
+5. *Root cause:* I diversified across **predictions**, and what lasts is a **payment**. The three other
+   sleeves need prices to keep moving as they did before publication. Leveraged longs keep paying funding
+   whether or not a paper about it exists.
+
+**What limits carry itself:** 15 coins against 15 give 13% of price noise a year around an income of
+11.1 − 4.5 = 6.6%. Its good Sharpe on these 50 coins has now been seen, so it proves nothing further here.
+
+**Contract read again for the next step.** (a) The low-cap rule (S2.A5) is tighter than modelled in AA–AC:
+**5% of the balance in total**, not per coin, for all coins with a market cap below $100M, or $0.5–5M of daily
+volume, or in the Innovation Zone. AC applied only the volume part. (b) No limit on the number of positions.
+(c) Strategies that rely on an "absence of funding cost" are banned and the platform shows live funding
+rates, so funding seems to apply, but **no page found says that a demo account is credited with it**. This
+must be confirmed by the firm in writing before any carry book is worth a fee.
+
+**Next (Addendum AD):** only the paid premium, on every coin the contract really allows, judged first on
+coins no test has touched.
+
+## Addendum AD — only the premium that is paid, on every coin the contract allows (written 2026-12-27, before any market cap, or any hour or funding rate of the new coins, was downloaded, and before any return outside AC's universe was computed)
+
+**Hypothesis.** Root cause of AC: funding is a payment and lasts; predictions do not. Carry's income should
+therefore appear on coins that no test has touched, and spreading the book over more coins should cut its
+price noise.
+
+**The rule is sleeve S3 of AC, unchanged:** average funding of the past 7 days; long the lowest 30%, short the
+highest 30%; equal weights, half long and half short; one seventh renewed every day; daily close.
+σ* = 0.75% a day, sum of positions ≤ 1.9×, 3% stop below the day's high, 10 bp a trade, 20 bp on a stop.
+Nothing is chosen on these data.
+
+**Coins allowed by the contract (S2.A5).** At each month end: listed ≥ 90 days; 30-day median volume ≥ $5M;
+**market cap ≥ $100M**; the coin also trades on Binance spot; not in AA's exclusion list. A coin that falls
+below $100M or $5M is closed that day. Market cap: Coin Metrics' community API (estimated market cap, daily,
+as of each date). A value counts only if the same source's price is within 10% of Binance's close that day;
+gaps up to 7 days keep the last value; a coin without a value is not allowed.
+
+**Two universes.**
+* **NEW:** allowed coins that were *not* in AC's universe that month. This is the test of the hypothesis.
+* **ALL:** every allowed coin. This is the book for the account.
+
+**Periods.** 2020-07-01 → 2022-12-31 (first check; NEW starts when it has 10 coins); 2023-01-01 → 2026-11-30
+(the test), its halves 2023–24 and 2025–26, and 2023-08-01 → end (after the sample of Luo's thesis).
+
+**Random books:** 1,000 per universe, random partner's rank as in AC. Because AC's control traded more than the
+book, they are compared **both after and before trading costs**.
+
+**Gates.**
+1. *Skill, on NEW:* in 2023–26 the Sharpe beats 95% of the random books after costs and before costs, and the
+   net Sharpe is positive in both halves.
+2. *Goal, on ALL:* EV per evaluation (HyroTrader Two-Step $100K, $579) > 0 on real history 2023–26 and in
+   bootstrap on 2023–24, 2025–26 and after 2023-08-01.
+3. *Prudence, on ALL:* EV 2023–26 > 0 with costs doubled, with a trailing floor, with the daily limit measured
+   from the day's high.
+4. *Not just the contract, on ALL:* bias-corrected EV > EV of no-edge books.
+
+**The goal counts as met on history only if all four hold.** Reported besides: t against the owner's 3.0, year
+by year, funding and price parts, the number of coins, and the EV **if the firm credits only half of the
+funding, or none** (the contract does not say).
+
+**Observation only (less than a year of data, so no gate): "one account, the same gold twice".** The firm
+allows hedging inside one account, so the one arbitrage it permits is between two contracts on the same
+asset. Gold has three on Binance: XAU, PAXG and XAUT perpetuals. Every day at 00:00 UTC: long the contract with
+the lowest average funding of the past 7 days, short the one with the highest, 0.95× each, 10 bp a trade.
+Already seen: XAU longs paid 12% a year.
+
+**Expectation stated beforehand:** NEW earns its funding but pays part of it back in price; net Sharpe about
+0.5; gate 1 more likely to pass than to fail; ALL around 0.8, EV positive on history.
