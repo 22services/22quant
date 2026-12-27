@@ -3341,3 +3341,82 @@ with equal weights. 2023–26 contains no LUNA, so an improvement there is a fai
   not erase σ. A coin whose σ is unknown gets the average weight of its side.
 * The random books used for "skill" and "no edge" go through the same function, so they are weighted by risk too:
   only the signal differs between them and the book tested.
+
+### Addendum AF — result (2026-12-27), `q22 carry-book --bybit --by-risk` and `--by-risk` → `results/carry_risk_AF*.{txt,json}`
+
+**Gates 1 and 2 pass, gate 3 fails (t = 2.73, 3.0 needed). By the registered rule: positive expected value, not proven.**
+
+| Run | ALL 2023–26, equal weights → by risk (t) | NEW 2023–26 (halves) | EV, bias-corrected (no edge) | AD's four gates |
+|---|---|---|---|---|
+| Bybit 1: unknown caps forbidden, holes filled | +0.97 → **+1.38 (2.73)** | +1.21 (+0.19, +2.26) | +$11,284 (+$618) | PASS ×4 |
+| Bybit 2: forbidden, holes forbidden | +1.31 → +1.51 (2.84) | +1.21 (**+0.03**, +2.35) | +$12,178 (+$1,729) | PASS ×4 |
+| Bybit 3: allowed, holes filled | +1.02 → +1.44 (2.84) | +1.21 (+0.13, +2.31) | +$12,120 (+$641) | PASS ×4 |
+| Bybit 4: allowed, holes forbidden | +1.34 → +1.53 (2.87) | +1.18 (**+0.06**, +2.29) | +$12,459 (+$1,743) | PASS ×4 |
+| Binance, unknown caps forbidden | +1.69 → +2.30 (4.55) | +1.80 (+0.99, +2.61) | +$25,425 (+$1,169) | PASS ×4 |
+| Binance, unknown caps allowed | +1.62 → +2.36 (4.67) | +1.86 | +$26,331 (+$998) | PASS ×4 |
+
+**Gate 1 passes by a hair:** it asks NEW to be above zero in both halves, and 2023–24 gives +0.03 to +0.19. That is not
+evidence of skill in 2023–24; it is only not a loss.
+
+**First run in detail (ALL):** net by year 2021 (half) +31.1%, 2022 −16.8%, 2023 −8.8%, 2024 +13.3%, 2025 +26.3%, 2026
++53.6%. Largest drawdown 42.1%. Account: real history +$16,626 (39% funded and paid); bootstrap 2023–26 +$11,884 (69%
+funded, 61% paid), 90% range +$2,912 … +$25,328; **2023–24 +$2,332, 2023 alone −$90**, 2025–26 +$38,435. Costs doubled
++$5,401; costs, trailing floor and daily limit from the high together +$3,867; one payout only +$1,266; funding credited
+at 50% +$6,495, at 0% +$3,147. One day late: Sharpe +1.44.
+
+**Checks.** A separate Python program, written from the registration, gives the same daily results to 7·10⁻⁸ in the
+three runs recomputed (Bybit 1 and 4, Binance), with the same stop days.
+
+**5 whys**
+1. *Why t 2.7 and not 3?* Because 2023–24 earned +2.3% a year; nearly everything comes from 2025–26 (+39.3%).
+2. *Why that difference?* Where the money comes from, % of the balance a year, first run, ALL:
+
+| | 2021-07–22 | 2023–24 | 2025–26 | 2023–26 |
+|---|---|---|---|---|
+| funding received | +11.2 | +7.4 | +11.2 | **+9.3** |
+| costs | −7.4 | −8.8 | −7.5 | **−8.2** |
+| **what is left of the payment** | +3.8 | **−1.4** | +3.7 | **+1.1** |
+| price moves | −4.5 | +3.7 | +35.6 | +19.3 |
+
+   **This corrects AC, AD and AE.** I wrote that funding "is a payment and lasts". True (t = 36 for the payment itself),
+   but almost none of it reached the account: the profit came from the price moves, the part that does not last.
+3. *Why do costs take 88% of the payment?* The book trades 20% of the balance every day. Funding is worth 6.5% a year
+   per unit of exposure, so one round trip (0.20%) is repaid after 11 days, and a position is held about 15.
+4. *Why held so briefly?* 12% of the coins chosen leave the outer 30% the next day, and are then sold.
+5. *Root cause:* **the same line is used to enter and to leave.** Of those coins only 2% a day have really changed side
+   (crossed the median). The others still pay, and are sold anyway.
+→ Addendum AG.
+
+## Addendum AG — enter in the outer 30%, leave at the median (written 2026-12-27, before any return of this book was computed)
+
+**One change to AF.** Each day's selection keeps a memory: a coin is bought when its funding is in the lowest 30% (sold
+short in the highest 30%), as before, and it stays selected **until it crosses the median**, instead of leaving as soon
+as it is out of the 30%. Everything else is AF's code: weights 1/σ inside a side, each side 50%, seven daily tranches,
+0.75% daily risk, 1.9× cap, 3% stop, costs 0.10% per trade.
+
+**Source and parameter.** Novy-Marx & Velikov (2016), *A Taxonomy of Anomalies and Their Trading Costs*, Review of
+Financial Studies 29(1), section 5.1, read on the author's page
+(https://mysimon.rochester.edu/novy-marx/research/ToAatTC.pdf): the "buy/hold spread" is generally superior to the two
+other cost techniques they test; over 23 anomalies it cuts turnover by 41% and costs by 42%. They use a 10%/20% rule for
+mid-turnover strategies and **a hold range of 50% for high-turnover ones**. This book is a high-turnover one, so the hold
+range is 50%. **It is their number, and the only value that will be tried.**
+
+**What had been seen when this was written:** the turnover, the two percentages of leaving coins (12% and 2%) and
+everything in AF. No return, funding or cost of the new book.
+
+**Runs:** the four on Bybit and the two on Binance.
+
+**Gates.**
+1. **What is left of the payment** (funding received minus costs, price moves excluded): above zero in 2023–24 and in
+   2025–26, and t ≥ 3 over 2023–26, in all four runs on Bybit. *This is the gate that matters: it tests the part that lasts.*
+2. AD's four gates in all four runs on Bybit.
+3. Net Sharpe of ALL in 2023–26 above AF's in all six runs.
+4. The owner's bar on the first run: net t ≥ 3.0 in 2023–26. This is at least the sixteenth crypto test; without any
+   edge, sixteen independent tries would reach 3.0 about one time in fifty.
+
+**If 1, 2 and 4 hold:** the goal's first strategy is established on past data, subject to the firm crediting funding.
+**If 4 fails:** still "positive, not proven". **If 1 fails:** the payment does not survive costs in this account, and what
+is left is a bet on price moves.
+
+**Expectation stated beforehand:** costs from 8% to 3.5–5% a year; what is left of the payment +2% to +5%; net Sharpe on
+the first run +1.4 to +1.7; gate 1 likely, gate 4 even odds.
