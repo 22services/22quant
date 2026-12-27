@@ -2170,7 +2170,7 @@ With a 750-session life: Sharpe −0.5 → +$38 at σ $600; −0.25 → +$13 at 
 * That is the arithmetic behind the "maximum risk in the evaluation" advice (Q, V3).
 * It does not survive our real data at list price. Real books (L, O, R) did $100–200 worse than
   Gaussian books of equal Sharpe, because of fat tails, volatility clustering and the intraday
-  check of the trailing limit. At λ σ $600/day the $2,000 limit is only about 3.3 daily σ.
+  check of the trailing limit. At σ $600/day the $2,000 limit is only about 3.3 daily σ.
 
 **5 whys — where a no-analysis edge on a prop firm can come from:**
 1. *Why can there be any edge without analysis?* Not from forecasting. From the contract: capped
