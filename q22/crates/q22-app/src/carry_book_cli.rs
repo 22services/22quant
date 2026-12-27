@@ -57,10 +57,31 @@ pub struct Data {
 
 pub struct Tested {
     pub book: Vec<Day>,
-    pub sleeve: Sleeve,
+    /// the strategies of the book, at equal risk
+    pub sleeves: Vec<Sleeve>,
     stops: u32,
     random: Vec<Vec<Day>>,
-    from: NaiveDate,
+    pub from: NaiveDate,
+}
+
+impl Tested {
+    fn again(&self, w: &World, plan: &Plan, from: NaiveDate, to: NaiveDate) -> Vec<Day> {
+        pm::simulate(w, &self.sleeves.iter().collect::<Vec<_>>(), self.sleeves.len() as f64, plan, from, to).0
+    }
+}
+
+/// What `evaluate` judges: one book on its skill, one on the account.
+pub struct What {
+    pub skill: (&'static str, Vec<Score>),
+    /// the skill is judged on the coins Addendum AC never held (AD to AG)
+    pub new_coins: bool,
+    pub account: (&'static str, Vec<Score>),
+}
+
+impl What {
+    pub fn carry() -> What {
+        What { skill: ("NEW (coins no test has used)", vec![Score::Carry]), new_coins: true, account: ("ALL (every allowed coin)", vec![Score::Carry]) }
+    }
 }
 
 impl Data {
@@ -75,22 +96,25 @@ impl Data {
         }
     }
 
-    fn book(&self, w: &World, members: &[Vec<usize>], books: usize, seed: u64) -> Tested {
-        let sleeve = pm::cross_section(w, members, Score::Carry, None);
-        let from = ct::date(sleeve.k.iter().position(|k| *k > 0.0).unwrap_or(0) + 1).max(self.a0);
-        let (book, stops) = pm::simulate(w, &[&sleeve], 1.0, &RISK, from, self.z);
+    /// The strategies `scores` at equal risk in one account, from the first day all of them are sized, and random books:
+    /// the same machine, each strategy given the scores of other coins.
+    pub fn book(&self, w: &World, members: &[Vec<usize>], scores: &[Score], books: usize, seed: u64) -> Tested {
+        let run = |s: &[Sleeve], from| pm::simulate(w, &s.iter().collect::<Vec<_>>(), s.len() as f64, &RISK, from, self.z);
+        let sleeves: Vec<Sleeve> = scores.iter().map(|&s| pm::cross_section(w, members, s, None)).collect();
+        let from = ct::date(sleeves.iter().map(|s| s.k.iter().position(|k| *k > 0.0).unwrap_or(0) + 1).max().unwrap()).max(self.a0);
+        let (book, stops) = run(&sleeves, from);
         let random = std::thread::scope(|s| {
             let h: Vec<_> = (0..4u64)
                 .map(|k| {
                     s.spawn(move || {
                         let mut rng = Rng(seed + 104_729 * (k + 1));
-                        (0..books / 4).map(|_| pm::simulate(w, &[&pm::cross_section(w, members, Score::Carry, Some(&pm::swaps(members, &mut rng)))], 1.0, &RISK, from, self.z).0).collect::<Vec<_>>()
+                        (0..books / 4).map(|_| run(&scores.iter().map(|&s| pm::cross_section(w, members, s, Some(&pm::swaps(members, &mut rng)))).collect::<Vec<_>>(), from).0).collect::<Vec<_>>()
                     })
                 })
                 .collect();
             h.into_iter().flat_map(|h| h.join().unwrap()).collect()
         });
-        Tested { book, sleeve, stops, random, from }
+        Tested { book, sleeves, stops, random, from }
     }
 
     /// Net Sharpe in 2023–2026 of the book ALL when a coin leaves as soon as it is out of the 30% (Addendum AF).
@@ -112,10 +136,12 @@ impl Data {
         }
         let s = ct::stats(&t.book);
         writeln!(o, "   whole history     Sharpe {:+.2}, t {:+.2}; average {:.0} positions, largest sum {:.2}×", f(&s, "sharpe"), f(&s, "t"), t.book.iter().map(|x| x.coins as f64).sum::<f64>() / t.book.len() as f64, t.book.iter().map(|x| x.gross).fold(0.0, f64::max))?;
-        writeln!(o, "   raw book (50% long, 50% short), % a year: {}", self.years.iter().filter(|x| x.2 > t.from).map(|y| {
-            let p = pm::parts(w, &t.sleeve, ct::idx(y.1.max(t.from))..=ct::idx(y.2));
-            format!("{} funding {:+.1} price {:+.1} costs −{:.1}; ", y.0, 36500.0 * p[0], 36500.0 * p[1], 36500.0 * p[2] * RISK.cost)
-        }).collect::<String>())?;
+        for s in &t.sleeves {
+            writeln!(o, "   raw book (50% long, 50% short), % a year: {}", self.years.iter().filter(|x| x.2 > t.from).map(|y| {
+                let p = pm::parts(w, s, ct::idx(y.1.max(t.from))..=ct::idx(y.2));
+                format!("{} funding {:+.1} price {:+.1} costs −{:.1}; ", y.0, 36500.0 * p[0], 36500.0 * p[1], 36500.0 * p[2] * RISK.cost)
+            }).collect::<String>())?;
+        }
         for x in self.wins.iter().filter(|x| x.2 > t.from) {
             let v = cut(&t.book, x);
             let (left, tl) = left_of_the_payment(&v);
@@ -132,8 +158,8 @@ impl Data {
         Ok(())
     }
 
-    /// The four gates of the addendum on one version of the low-cap rule.
-    pub fn evaluate(&self, o: &mut String, w: &World, label: &str, books: usize, seed: u64) -> Result<(Value, [bool; 4], Tested, Tested)> {
+    /// The four gates of the addendum on one version of the low-cap rule: (report, gates, account's book, skill's book).
+    pub fn evaluate(&self, o: &mut String, w: &World, what: &What, label: &str, books: usize, seed: u64) -> Result<(Value, [bool; 4], Tested, Tested)> {
         let n = w.members.len();
         let (u_all, u_new) = pm::allowed_universe(&w.perps);
         let (all, new) = (pm::daily_members(&u_all, n), pm::daily_members(&u_new, n));
@@ -147,16 +173,17 @@ impl Data {
             writeln!(o, "   {}: {a:>5.1} allowed, {b:>5.1} of them NEW; {c:>4.1} of Addendum AC's 50 are not allowed", y.0)?;
             uj.push(json!({"year": y.0, "allowed": a, "new": b, "ac_not_allowed": c}));
         }
-        let t_new = self.book(w, &new, books, seed);
-        let t_all = self.book(w, &all, books, seed + 0x1_0000);
+        let t_new = self.book(w, if what.new_coins { &new } else { &all }, &what.skill.1, books, seed);
+        let t_all = self.book(w, &all, &what.account.1, books, seed + 0x1_0000);
         let mut tj = vec![];
-        self.table(o, w, "NEW (coins no test has used)", &t_new, &mut tj)?;
-        self.table(o, w, "ALL (every allowed coin)", &t_all, &mut tj)?;
-        let old = pm::simulate(w, &[&pm::cross_section(w, &w.members, Score::Carry, None)], 1.0, &RISK, self.a0, self.z).0;
+        self.table(o, w, what.skill.0, &t_new, &mut tj)?;
+        self.table(o, w, what.account.0, &t_all, &mut tj)?;
         let test = &self.wins[1];
-        writeln!(o, "\n   correlation 2023–2026: NEW with ALL {:+.2}, NEW with the 50 coins of Addendum AC {:+.2}", corr(&cut(&t_new.book, test), &cut(&t_all.book, test)), corr(&cut(&t_new.book, test), &cut(&old, test)))?;
+        let old = pm::simulate(w, &[&pm::cross_section(w, if what.new_coins { &w.members } else { &all }, Score::Carry, None)], 1.0, &RISK, self.a0, self.z).0;
+        let name = |x: &'static str| x.split(' ').next().unwrap();
+        writeln!(o, "\n   correlation 2023–2026: {0} with {1} {2:+.2}, {0} with {3} {4:+.2}", name(what.skill.0), name(what.account.0), corr(&cut(&t_new.book, test), &cut(&t_all.book, test)), if what.new_coins { "the 50 coins of Addendum AC" } else { "the funding book alone" }, corr(&cut(&t_new.book, test), &cut(&old, test)))?;
 
-        writeln!(o, "\nTHE ACCOUNT, book ALL, HyroTrader Two-Step $100K, {} $", FIRM.fee)?;
+        writeln!(o, "\nTHE ACCOUNT, book {}, HyroTrader Two-Step $100K, {} $", name(what.account.0), FIRM.fee)?;
         let mut res = vec![];
         let mut put = |o: &mut String, label: String, s: Value| -> Result<f64> {
             writeln!(o, "   {label:<56} {}", line(&s))?;
@@ -171,6 +198,7 @@ impl Data {
         for x in &self.wins {
             evs.push(put(o, format!("(b) bootstrap, {}", x.0), boot(&cut(main, x), &FIRM, 51))?);
         }
+        put(o, format!("    bootstrap of the whole history, from {}", t_all.from), boot(main, &FIRM, 51))?;
         for x in &self.years[3..] {
             put(o, format!("    bootstrap of {} alone", x.0), boot(&cut(main, x), &FIRM, 51))?;
         }
@@ -182,7 +210,7 @@ impl Data {
         let none_ev = put(o, format!("no-edge books, {} attempts in 2023–2026", v.len()), ct::summary(&v, &FIRM))?;
 
         writeln!(o, "\nPRUDENCE, bootstrap on 2023–2026")?;
-        let go = |plan: &Plan, firm: &Firm| boot(&cut(&pm::simulate(w, &[&t_all.sleeve], 1.0, plan, self.a0.max(t_all.from), self.z).0, test), firm, 54);
+        let go = |plan: &Plan, firm: &Firm| boot(&cut(&t_all.again(w, plan, self.a0.max(t_all.from), self.z), test), firm, 54);
         let double = Plan { cost: 2.0 * RISK.cost, stop_cost: 2.0 * RISK.stop_cost, ..RISK };
         let pr = [
             put(o, "costs doubled".into(), go(&double, &Firm { cost: 0.002, ..FIRM }))?,
@@ -206,8 +234,8 @@ impl Data {
         let ok = |b: bool| if b { "PASS" } else { "FAIL" };
         writeln!(o, "\nGATES ({label}): 1 skill on new coins {} | 2 goal {} | 3 prudence {} | 4 not just the contract {} ({corrected:+.0} against {none_ev:+.0} $)", ok(gates[0]), ok(gates[1]), ok(gates[2]), ok(gates[3]))?;
         let r8 = |x: f64| (x * 1e8).round() / 1e8;
-        let off = t_all.book.len() - t_new.book.len();
-        let daily: Vec<Value> = t_all.book.iter().enumerate().map(|(i, x)| json!([x.date, r8(x.net), r8(x.worst), i.checked_sub(off).map(|k| r8(t_new.book[k].net))])).collect();
+        let other = |day: NaiveDate| (day - t_new.from).num_days().try_into().ok().and_then(|k: usize| t_new.book.get(k));
+        let daily: Vec<Value> = t_all.book.iter().map(|x| json!([x.date, r8(x.net), r8(x.worst), other(x.date).map(|y| r8(y.net))])).collect();
         Ok((json!({"universe": uj, "tests": tj, "stops": [t_all.stops, t_new.stops], "account": res, "bias_corrected": corrected, "no_edge": none_ev, "gates": gates, "daily": daily}), gates, t_all, t_new))
     }
 }
@@ -223,15 +251,21 @@ pub fn against(t: &Tested, x: &Win) -> [(f64, f64, f64, f64); 2] {
     })
 }
 
+/// Binance's perpetuals with market caps, funding and hours.
+pub fn load_perps(dir: &Path, caps: &str) -> Result<Vec<Perp>> {
+    let mut p = pm::load(&dir.join("perp_daily.csv"), &dir.join("binance_daily.csv"))?;
+    pm::load_caps(&dir.join(caps), &mut p)?;
+    for x in ["", "_wide"] {
+        pm::load_funding(&dir.join(format!("perp_funding{x}.csv")), &mut p)?;
+        pm::load_hours(&dir.join(format!("perp_1h{x}.csv")), &mut p)?;
+    }
+    Ok(p)
+}
+
 pub fn run(dir: &Path, caps: &str, style: Style, out: &Path) -> Result<()> {
     let (a0, z) = (d(2020, 7, 1), d(2026, 11, 30));
     let dt = Data::new(z);
-    let mut perps: Vec<Perp> = pm::load(&dir.join("perp_daily.csv"), &dir.join("binance_daily.csv"))?;
-    pm::load_caps(&dir.join(caps), &mut perps)?;
-    for x in ["", "_wide"] {
-        pm::load_funding(&dir.join(format!("perp_funding{x}.csv")), &mut perps)?;
-        pm::load_hours(&dir.join(format!("perp_1h{x}.csv")), &mut perps)?;
-    }
+    let perps = load_perps(dir, caps)?;
     let coins = ct::load(&dir.join("binance_daily.csv"), d(2026, 12, 26))?;
     let get = |b: &str| -> &Coin { coins.iter().find(|c| c.base == b).unwrap() };
     let n = perps[0].c.len();
@@ -247,7 +281,7 @@ pub fn run(dir: &Path, caps: &str, style: Style, out: &Path) -> Result<()> {
     writeln!(o, "Addendum AD — cross-sectional carry on the coins the contract allows, σ* {:.2}% a day, costs {:.0} bp, market caps from {caps}", 100.0 * RISK.sigma, 1e4 * RISK.cost)?;
 
     let mut w = world(perps, Some(CapRule::Known));
-    let (a, ga, t_all, _) = dt.evaluate(&mut o, &w, "BASE: a coin without a known market cap is forbidden", 1000, 0x0AD1_0000)?;
+    let (a, ga, t_all, _) = dt.evaluate(&mut o, &w, &What::carry(), "BASE: a coin without a known market cap is forbidden", 1000, 0x0AD1_0000)?;
     js.insert("base".into(), a);
     let test = &dt.wins[1];
     let mut memory = vec![];
@@ -269,7 +303,7 @@ pub fn run(dir: &Path, caps: &str, style: Style, out: &Path) -> Result<()> {
         fj.push(show(&mut o, name, &pm::simulate(&w, &[&pm::cross_section_late(&w, m, Score::Carry, None, 1)], 1.0, &RISK, from, z).0)?);
     }
     let days = ct::idx(test.1)..=ct::idx(test.2);
-    let by = pm::by_contract(&w, &t_all.sleeve, RISK.sigma, days.clone());
+    let by = pm::by_contract(&w, &t_all.sleeves[0], RISK.sigma, days.clone());
     let mut order: Vec<usize> = (0..by.len()).collect();
     order.sort_by(|a, b| by[*b].total_cmp(&by[*a]));
     let total: f64 = by.iter().sum();
@@ -278,10 +312,10 @@ pub fn run(dir: &Path, caps: &str, style: Style, out: &Path) -> Result<()> {
     writeln!(o, "   worst coins: {}", name(&order.iter().rev().take(10).copied().collect::<Vec<_>>()))?;
     let mut wd = (0.0f64, NaiveDate::default(), String::new(), 0.0);
     for t in days {
-        for &(i, x) in &t_all.sleeve.w[t - 1] {
+        for &(i, x) in &t_all.sleeves[0].w[t - 1] {
             let p = &w.perps[i];
             if p.c[t].is_finite() {
-                let r = x * t_all.sleeve.k[t - 1] * RISK.sigma * (p.c[t] / p.c[t - 1] - 1.0);
+                let r = x * t_all.sleeves[0].k[t - 1] * RISK.sigma * (p.c[t] / p.c[t - 1] - 1.0);
                 if r < wd.0 {
                     wd = (r, ct::date(t), p.base.clone(), p.c[t] / p.c[t - 1] - 1.0);
                 }
@@ -304,7 +338,7 @@ pub fn run(dir: &Path, caps: &str, style: Style, out: &Path) -> Result<()> {
     }
 
     let mut w = world(perps, Some(CapRule::KnownOrUnknown));
-    let (b, gb, t_other, _) = dt.evaluate(&mut o, &w, "OTHER BOUND: a coin without a known market cap is allowed", 1000, 0x0AD5_0000)?;
+    let (b, gb, t_other, _) = dt.evaluate(&mut o, &w, &What::carry(), "OTHER BOUND: a coin without a known market cap is allowed", 1000, 0x0AD5_0000)?;
     js.insert("other_bound".into(), b);
     if style.until_median {
         memory.push([sharpe(&cut(&t_other.book, test)), dt.without_memory(&mut w)]);
@@ -314,7 +348,7 @@ pub fn run(dir: &Path, caps: &str, style: Style, out: &Path) -> Result<()> {
     writeln!(o, "\nMARKET CAPS IGNORED (small and dead coins included; the contract forbids it)")?;
     let mut sj = vec![];
     for (name, u) in [("NEW", &u_new), ("ALL", &u_all)] {
-        let t = dt.book(&w, &pm::daily_members(u, n), 200, 0x0AD9_0000);
+        let t = dt.book(&w, &pm::daily_members(u, n), &[Score::Carry], 200, 0x0AD9_0000);
         let g = against(&t, test);
         sj.push(show(&mut o, name, &t.book)?);
         writeln!(o, "      2023–2026 better than {:.0}% of random books after costs, {:.0}% before", 100.0 * g[0].1, 100.0 * g[1].1)?;

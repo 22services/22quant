@@ -3519,3 +3519,14 @@ At least the seventeenth crypto test: without any edge, t ≥ 3 would appear abo
 
 **Expectation stated beforehand:** ISSUE alone, net Sharpe +0.5 to +1.2 in 2023–26 and about zero in 2021–22; correlation
 with AF 0 to 0.3; BOTH +1.4 to +1.9. Gate 1 likely, gate 3 less than even odds because of 2022.
+
+### Addendum AH — implementation notes (written before the run)
+
+* `q22 issuance` → `results/issuance_AH.{txt,json}`. Signal: `premia::supply_growth`; ranking, weights, tranches, sizing, stop
+  and costs: the functions of AF, unchanged.
+* BOTH: each book is brought to 0.75% ÷ √2 of daily risk on its own volatility (as in AC), then the two are added in one
+  account; opposite positions in the same coin net out before trading. It starts on the first day both are sized.
+* Random pairs: each of the two strategies gets its own draw of partners.
+* The account report of AD to AH is one function (`Data::evaluate`), which now also prints the bootstrap of the whole
+  history of a book. That line is reported, it is no gate.
+* Reported without a gate: everything one day late; the supply known only 30 days late; ISSUE without its ten best coins.

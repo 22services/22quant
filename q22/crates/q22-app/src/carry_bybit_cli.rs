@@ -9,7 +9,7 @@ use q22_research::crypto_trend::{self as ct, Rng};
 use q22_research::premia::{self as pm, CapRule, Perp, Score, Twin, World};
 use serde_json::{json, Value};
 
-use crate::carry_book_cli::{left_of_the_payment, Data, Style, FIRM, RISK};
+use crate::carry_book_cli::{left_of_the_payment, load_perps, Data, Style, What, FIRM, RISK};
 use crate::premia_cli::{boot, cut, d, f, sharpe};
 
 /// Spearman correlation of two lists.
@@ -35,15 +35,7 @@ pub fn run(dir: &Path, caps: &str, style: Style, out: &Path) -> Result<()> {
     // the upload's funding stops between 14 and 16 July 2026: the bound that forbids its holes ends there
     let z_known = d(2026, 7, 14);
     let dt = Data::new(z);
-    let load = || -> Result<Vec<Perp>> {
-        let mut p = pm::load(&dir.join("perp_daily.csv"), &dir.join("binance_daily.csv"))?;
-        pm::load_caps(&dir.join(caps), &mut p)?;
-        for x in ["", "_wide"] {
-            pm::load_funding(&dir.join(format!("perp_funding{x}.csv")), &mut p)?;
-            pm::load_hours(&dir.join(format!("perp_1h{x}.csv")), &mut p)?;
-        }
-        Ok(p)
-    };
+    let load = || load_perps(dir, caps);
     let mut perps = load()?;
     let twins: Vec<Twin> = pm::load_twins(&dir.join("bybit_daily.csv"), &perps)?;
     let coins = ct::load(&dir.join("binance_daily.csv"), d(2026, 12, 26))?;
@@ -127,7 +119,7 @@ pub fn run(dir: &Path, caps: &str, style: Style, out: &Path) -> Result<()> {
         let mut w = world(perps);
         let label = format!("unknown market cap {}, hole in the upload {}", if rule == CapRule::Known { "forbidden" } else { "allowed" }, ["filled with Binance", "forbidden (to 2026-07-14)"][hole]);
         let dt = Data::new(if hole == 0 { z } else { z_known });
-        let (v, g, t_all, t_new) = dt.evaluate(&mut o, &w, &label, 1000, 0x0AE1_0000 + 0x4_0000 * k as u64)?;
+        let (v, g, t_all, t_new) = dt.evaluate(&mut o, &w, &What::carry(), &label, 1000, 0x0AE1_0000 + 0x4_0000 * k as u64)?;
         (0..4).for_each(|i| all[i] &= g[i]);
         if style.until_median {
             let pay = [1, 2, 3].map(|x| left_of_the_payment(&cut(&t_all.book, &dt.wins[x])));

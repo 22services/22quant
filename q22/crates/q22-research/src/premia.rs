@@ -41,6 +41,8 @@ pub struct Perp {
     pub signal: Option<Vec<f64>>,
     /// false = not to be held on the exchange where the account trades (Addendum AE)
     pub venue: Option<Vec<bool>>,
+    /// log growth of the coin's supply over the last year, NaN when unknown (Addendum AH, `load_supply`)
+    pub growth: Vec<f64>,
 }
 
 /// The coin behind a contract: `1000SHIBUSDT` → `SHIB`.
@@ -80,7 +82,7 @@ pub fn load(daily: &Path, spot: &Path) -> Result<Vec<Perp>> {
         .into_iter()
         .map(|(sym, r)| {
             let n = last + 1;
-            let mut x = Perp { c: vec![f64::NAN; n], age: vec![0; n], qv30: vec![0.0; n], spot: vec![false; n], cap: vec![f64::NAN; n], allowed: vec![true; n], fund: vec![f64::NAN; n], hours: HashMap::new(), signal: None, venue: None, base: base_of(&sym, &bases).unwrap_or_default(), sym };
+            let mut x = Perp { c: vec![f64::NAN; n], age: vec![0; n], qv30: vec![0.0; n], spot: vec![false; n], cap: vec![f64::NAN; n], allowed: vec![true; n], fund: vec![f64::NAN; n], hours: HashMap::new(), signal: None, venue: None, growth: vec![f64::NAN; n], base: base_of(&sym, &bases).unwrap_or_default(), sym };
             let mut qv = vec![0.0; n];
             let (mut first, mut prev): (usize, Option<(usize, f64)>) = (0, None);
             for &(t, c, q) in &r {
@@ -147,6 +149,48 @@ pub fn load_caps(path: &Path, p: &mut [Perp]) -> Result<()> {
         }
     }
     allow(p, CapRule::Known);
+    Ok(())
+}
+
+const YEAR: usize = 365;
+
+/// Log growth of a coin's supply over a year, from its daily market cap and price: supply = cap / price, each end being
+/// the median of seven days, four of them known. The history restarts when the price moves by more than ×3 in a day
+/// and the market cap does not: the coin was redenominated.
+pub fn supply_growth(cap: &[f64], price: &[f64]) -> Vec<f64> {
+    let known = |t: usize| cap[t].is_finite() && price[t].is_finite() && cap[t] > 0.0 && price[t] > 0.0;
+    let (mut start, mut last): (usize, Option<usize>) = (0, None);
+    let mut m: Vec<(f64, usize)> = Vec::with_capacity(cap.len());
+    for t in 0..cap.len() {
+        if known(t) {
+            if last.is_some_and(|u| !(1.0 / 3.0..=3.0).contains(&(price[t] / price[u])) && (0.5..=2.0).contains(&(cap[t] / cap[u]))) {
+                start = t;
+            }
+            last = Some(t);
+        }
+        let mut v: Vec<f64> = (t.saturating_sub(6).max(start)..=t).filter(|&u| known(u)).map(|u| cap[u] / price[u]).collect();
+        m.push((if v.len() >= 4 { median(&mut v) } else { f64::NAN }, start));
+    }
+    (0..cap.len()).map(|t| if t >= YEAR && t - YEAR >= m[t].1 { (m[t].0 / m[t - YEAR].0).ln() } else { f64::NAN }).collect()
+}
+
+/// Growth of each coin's supply, from the market caps and the spot closes on disk.
+pub fn load_supply(caps: &Path, spot: &Path, p: &mut [Perp]) -> Result<()> {
+    let n = p[0].c.len();
+    let mut at: HashMap<String, [Vec<f64>; 2]> = p.iter().filter(|x| !x.base.is_empty()).map(|x| (x.base.clone(), [vec![f64::NAN; n], vec![f64::NAN; n]])).collect();
+    // (coin, date, value) columns of the two files
+    for (k, (path, col)) in [(caps, [0, 1, 2]), (spot, [1, 2, 6])].into_iter().enumerate() {
+        for l in std::fs::read_to_string(path).with_context(|| path.display().to_string())?.lines().skip(1) {
+            let r: Vec<&str> = l.split(',').collect();
+            if let Some(x) = at.get_mut(r[col[0]]).and_then(|x| x[k].get_mut(idx(r[col[1]].parse().ok()?))) {
+                *x = r[col[2]].parse()?;
+            }
+        }
+    }
+    let g: HashMap<&String, Vec<f64>> = at.iter().map(|(b, x)| (b, supply_growth(&x[0], &x[1]))).collect();
+    for x in p.iter_mut().filter(|x| !x.base.is_empty()) {
+        x.growth = g[&x.base].clone();
+    }
     Ok(())
 }
 
@@ -455,11 +499,14 @@ pub enum Score {
     Momentum,
     /// average funding of the past 7 days, lowest long
     Carry,
+    /// growth of the supply over a year, lowest long (Addendum AH)
+    Issuance,
 }
 
 fn score(p: &Perp, s: Score, t: usize) -> f64 {
     match s {
         Score::Momentum => p.c[t - 1] / p.c[t - 7] - 1.0,
+        Score::Issuance => -p.growth[t],
         Score::Carry => -p.signal.as_ref().unwrap_or(&p.fund)[t - 6..=t].iter().sum::<f64>(),
     }
 }
@@ -786,7 +833,7 @@ mod tests {
                 let g = 1.0 + i as f64 * 0.001;
                 let c: Vec<f64> = (0..n).map(|t| g.powi(t)).collect();
                 let hours = (1..n as usize).map(|t| (t, Box::new([[g as f32, 1.0, g as f32]; 24]))).collect();
-                Perp { sym: format!("C{i}USDT"), c, age: (1..=n as u32).collect(), qv30: vec![1e9; n as usize], spot: vec![true; n as usize], base: format!("C{i}"), cap: vec![1e9; n as usize], allowed: vec![true; n as usize], fund: vec![i as f64 * 1e-4; n as usize], hours, signal: None, venue: None }
+                Perp { sym: format!("C{i}USDT"), c, age: (1..=n as u32).collect(), qv30: vec![1e9; n as usize], spot: vec![true; n as usize], base: format!("C{i}"), cap: vec![1e9; n as usize], allowed: vec![true; n as usize], fund: vec![i as f64 * 1e-4; n as usize], hours, signal: None, venue: None, growth: vec![i as f64 * 0.1; n as usize] }
             })
             .collect();
         World { perps, members: vec![(0..12).collect(); n as usize], trend: vec![], etfs: vec![], tbill: vec![0.04; n as usize], risk: None, leave: ENTER }
@@ -899,6 +946,32 @@ mod tests {
         assert!([7, 8, 9].iter().all(|i| (x[i] + 0.5 / 3.0).abs() < 1e-12));
         let eq: HashMap<usize, f64> = weigh_by_risk(book.clone(), |_| 0.03).into_iter().collect();
         assert!(book.iter().all(|(i, w)| (eq[i] - w).abs() < 1e-12));
+    }
+
+    #[test]
+    fn supply_growth_reads_unlocks_and_ignores_glitches() {
+        let n = 800;
+        let price: Vec<f64> = (0..n).map(|t| 1.0 + 0.5 * (t as f64 / 9.0).sin()).collect();
+        let cap = |supply: &dyn Fn(usize) -> f64, price: &[f64]| -> Vec<f64> { (0..n).map(|t| supply(t) * price[t]).collect() };
+        let flat = supply_growth(&cap(&|_| 5e6, &price), &price);
+        assert!(flat[..365 + 3].iter().all(|x| x.is_nan()) && flat[368..].iter().all(|x| x.abs() < 1e-12), "the price alone never shows");
+        // the supply doubles on day 500: ln 2 for exactly one year, seen four days later
+        let two = supply_growth(&cap(&|t| if t < 500 { 5e6 } else { 1e7 }, &price), &price);
+        assert!(two[502].abs() < 1e-12 && (two[503] - 2f64.ln()).abs() < 1e-12 && (two[799] - 2f64.ln()).abs() < 1e-12);
+        // three wrong days, then four missing ones
+        let mut c = cap(&|_| 5e6, &price);
+        (600..603).for_each(|t| c[t] *= 2874.0);
+        (610..614).for_each(|t| c[t] = f64::NAN);
+        let g = supply_growth(&c, &price);
+        assert!(g[600..=610].iter().all(|x| x.abs() < 1e-12) && g[613].is_nan() && g[618].abs() < 1e-12);
+        // 1 old coin becomes 1000 new ones: price ÷1000, market cap unchanged; a year of history is lost, no false unlock
+        let p2: Vec<f64> = (0..n).map(|t| if t < 400 { price[t] } else { price[t] / 1000.0 }).collect();
+        let g = supply_growth(&cap(&|t| if t < 400 { 5e6 } else { 5e9 }, &p2), &p2);
+        assert!(g[399].abs() < 1e-12 && g[403..400 + 365].iter().all(|x| x.is_nan()) && g[770].abs() < 1e-12);
+        // a crash with an exploding supply is no redenomination: the market cap falls too (to 40%)
+        let p3: Vec<f64> = (0..n).map(|t| if t < 500 { 1.0 } else { 0.0001 }).collect();
+        let g = supply_growth(&cap(&|t| if t < 500 { 5e6 } else { 5e6 * 4000.0 }, &p3), &p3);
+        assert!((g[510] - 4000f64.ln()).abs() < 1e-9);
     }
 
     #[test]
