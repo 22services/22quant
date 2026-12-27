@@ -3841,8 +3841,8 @@ followed beside it on the days to come. This is at least the 21st test on crypto
   PEPE nearly all the time, and that alone earned everything. **Changes in flow, which is what both studies say predicts returns, earned −3 to +7% in 3.9 years**, for 8% a year of costs. Without its ten best coins its Sharpe is −0.26 to −0.54.
 * **Nothing is left beside the funding book.** Regressed on it, FLOW keeps −0.1 to +4.5% a year in 2023–26 (t −0.02 to +0.58).
 * **The account with BOTH** passes its gates (EV bias-corrected +9,847 to +11,717 $ against +412 to +1,612 $ without an edge), but less well than the funding book alone (+11,428 to +12,572 $).
-* **Not a gate, and not a way back in:** over the whole history BOTH is smoother (t 2.69 to 2.91 against 2.30 to 2.60; largest loss 31 to 34% against 39 to 54%). That comes from FLOW's +22 to +26% a year in 2021-07–2022, half of which is inside the sample
-  in which the effect was discovered.
+* **Not a gate, and not a way back in:** over the whole history BOTH is smoother (t 2.69 to 2.91 against 2.30 to 2.60; largest loss 31 to 34% against 39 to 54%). That comes from FLOW's +22 to +26% a year in 2021-07–2022, two thirds of which (to June 2022) is inside the
+  sample in which the effect was discovered.
 * **Reported:** flow in dollars, the thesis's strongest signal: Sharpe −0.51 to −0.72 in 2023–26. 7-day momentum on the same coins: −0.63 to −0.75. Every trade one day late costs BOTH 0.07 to 0.18 of Sharpe.
 * **New about the funding book itself:** only 20 to 22% of its profit before costs in 2023–26 comes from standing positions. It is not a bet on a few coins.
 
@@ -3859,3 +3859,44 @@ files drawn at random from Binance's archive agree with the flow file to half a 
    be paid by someone, by contract or by need, for a risk other than the funding book's.**
 
 → The candidates of that kind that a crypto account can reach: insurance (option sellers are paid for volatility) and forced sellers at known dates (unlocks of insiders' tokens). Before any test: does the contract allow them, is the payment documented, and can the data be reached?
+
+## Addendum AL — is there any second source left? Three paid ones refused, ten documented rankings tested at once (written 2026-12-27, before any return of these rankings was computed)
+
+**Part 1: sources that someone pays for (AK's root cause). None can be used on this account.** No return was computed.
+* **Insurance (selling options).** Forbidden: "Spot, USDC-margined perpetuals, COIN-M futures, **options** and the EUR/USD pair are not permitted" (funded agreement, Schedule 1, https://www.hyrotrader.com/challenge-terms/). It has also earned
+  nothing since 2024 on DVOL (https://bryanvine.github.io/alpha-research/paper1.html; one author, not reviewed).
+* **Forced sellers (buying after liquidations).** Too small where it is measured: on BTC, moves above 5% in an hour push the perpetual only 0.1 percentage point past spot (Gornall, Rinaldi & Xiao, AEA 2026, https://www.aeaweb.org/conference/2026/program/paper/ByyFEfr4),
+  and on 183 pairs the reversal after aggressive flow is worth 1.3 bp a trade against 5 bp of the cheapest costs (https://arxiv.org/pdf/2608.21888). Returns from providing liquidity come from small, inactive pairs (Bianchi, Babiak & Dickerson,
+  https://www.riksbank.se/globalassets/media/rapporter/working-papers/2022/no.-413-trading-volume-and-liquidity-provision-in-cryptocurreny-markets.pdf), which the low-cap clause excludes. And the contract bans it: S2.1 (exploiting the "absence of real liquidity
+  constraint in the simulation"), S2.2 ("strategies that rely on unrealistic fills, unlimited depth, absence of slippage").
+* **Insiders' unlocks.** Three small studies disagree: −15% over 60 days but "not trading it yet" (https://medium.com/coinmonks/i-backtested-shorting-token-unlocks-heres-why-i-m-not-trading-it-yet-42e237d40d9a); three quarters of the fall shared by coins without an unlock,
+  −1.9% in 8 days, absent in 2024 (https://github.com/neonatofrancesco/onchain-research); 52 events (Kim 2026, https://papers.ssrn.com/sol3/papers.cfm?abstract_id=6632838). Calendars as they were known at the time are not public. The yearly version, new supply, failed in AH.
+
+**Part 2: everything else that is documented for these coins and that daily figures can compute, in one batch.** AK concluded that forecasts from public figures fade. Instead of taking them one by one, which would end in a lucky one, all are tested
+at once with a bar for ten tests.
+
+| Ranking | Long | Documented by |
+|---|---|---|
+| MOM3W | highest three-week return | Liu, Tsyvinski & Wu 2022 (https://www.nber.org/papers/w25882) |
+| SMALL | smallest market cap | same |
+| QUIET | lowest dollar volume (30-day median) | same; Luo 2025 |
+| CALM | lowest volatility over 30 days | Lee & Wang, JFQA (https://www.scheller.gatech.edu/directory/research/finance/lee/pdf/crypto_variance_leewang_5feb2024.pdf); Kwok et al. 2023 (https://sydney.edu.au/news-opinion/news/2023/11/01/huge-crypto-study-finds-high-risk-doesnt-equal-reward.html) |
+| WILD | highest volatility over 30 days | the opposite: Jia, Liu & Yan 2021 (https://ideas.repec.org/a/eee/finlet/v39y2021ics1544612320303135.html) |
+| MAX | highest single-day return of the last 30 days | Li, Urquhart, Wang & Zhang 2021 (https://ideas.repec.org/a/eee/finana/v77y2021ics1057521921001630.html) |
+| SKEW | lowest skewness over 30 days | Jia, Liu & Yan 2021 |
+| ILLIQ | highest Amihud ratio over 30 days (mean of absolute return ÷ dollar volume) | Zhang & Li 2023 (https://ideas.repec.org/a/wly/ijfiec/v28y2023i1p472-492.html) |
+| REVERT | lowest return of the last day | Zaremba et al. 2021 (https://ideas.repec.org/a/eee/finana/v78y2021ics1057521921002349.html) |
+| FOLLOW | highest return of the last day | same: "the handful of largest and most tradeable coins exhibit daily momentum" |
+
+**Machine:** exactly AJ's (coins, outer 30%, 1/volatility, seven tranches, 0.75% a day, costs 0.10%, Bybit, no Innovation Zone), four runs. Windows need every daily return inside them. Each ranking alone, then with the funding book, half of the risk each.
+
+**Gates, in the four runs.**
+1. **Alone:** net t ≥ **2.58** in 2023–26 (5% shared by ten one-sided tests), and net above zero in 2023–24 and in 2025–26.
+2. **With the funding book:** net t ≥ 3.0 in 2023–26, net above zero in 2021-07–2022, and a net Sharpe above the funding book's.
+3. Whatever passes 1 and 2 then goes through the account's gates with 1,000 random books.
+
+**If nothing passes 1**, the family "rankings from daily public figures" is **closed on these days**: no other window, sign, or combination of these signals will be tried on them, and the funding book stays alone until new days judge it.
+
+**Reported:** Sharpe before and after costs by period, share of standing positions, what is left once regressed on the funding book. Ten useless rankings would give a best t of about 1.5.
+
+**Expectation stated beforehand:** nothing passes gate 1 (nine chances in ten). Best net t near 1.5 to 2, probably CALM or FOLLOW.
