@@ -3639,3 +3639,56 @@ likely, gate 2 about even odds.
   own figure. "Costs doubled" doubles the new figure. The four extra 5% trades per phase that the contract requires keep
   paying 0.10%.
 * Reported without a gate: results by side, year and volume of the coin.
+
+### Addendum AI — result (2026-12-27), `q22 patience` → `results/patience_AI.{txt,json}`
+
+**Gates 1 and 2 fail, gate 3 passes. By the registered rule: patience does not pay, 0.10% stays the reference, nothing changes.**
+45,827,153 trades of other people read in 4,197 contract-days; 4,610 of the 6,000 orders could be measured.
+
+| Cost of a trade, % of the amount (± 95%) | MARKET, as registered | PATIENT | saved by waiting (t) | charged |
+|---|---|---|---|---|
+| 2021-07–2022 | 0.039 ± 0.016 | 0.100 ± 0.020 | **−0.061 (−9.7)** | **0.119** |
+| 2023–2026 | 0.036 ± 0.008 | 0.057 ± 0.010 | **−0.021 (−6.7)** | 0.066 |
+
+99.9% of the waiting orders were filled, half of them within 0.5 and 0.2 minutes.
+
+| AF's book ALL at these costs | 2023–26: Sharpe (t), before → after | 2021-07–2022, net a year | Bar | Account's four gates |
+|---|---|---|---|---|
+| Bybit 1 | +1.38 (2.73) → +1.55 (**3.08**) | −1.9% | FAIL | PASS |
+| Bybit 2 | +1.51 (2.84) → +1.67 (**3.14**) | +3.4% | PASS | PASS |
+| Bybit 3 | +1.44 (2.84) → +1.61 (**3.18**) | −1.6% | FAIL | PASS |
+| Bybit 4 | +1.53 (2.87) → +1.69 (**3.17**) | +3.4% | PASS | PASS |
+
+First run: EV +$13,281 against +$1,156 for books without an edge; whole history from 2021-07 +$7,161; 2020-07–2022 +$178; 2023
+alone +$92; only one payout ever received +$1,450; funding not credited at all +$4,186.
+
+**My measure of MARKET was wrong, in its favour.** "The first trade by an impatient trader on our side after 00:01" happens when the
+price suits that side: in the sample the next buyer pays 0.021–0.026% *less* than the next seller receives, which no order book allows
+at one moment. Measured again after the run (**not registered**), with the price that stood at 00:01 (last trade, one price step of
+spread): **0.058 ± 0.007%** in 2023–26 and **0.070 ± 0.014%** in 2021–22; taking the worst of three prices, 0.074 and 0.096%. Waiting then
+saves nothing in 2023–26 (−0.001% against us, t −0.3) and costs 0.029% more in 2021–22 (t 4.5): **gate 1 fails with either measure.**
+
+**A tempting number, and why it is not used.** Charged with the upper end of that second measure (0.065% and 0.084%), the four runs
+have t 3.09, 3.16, 3.20 and 3.19 and all four are above zero in 2021-07–2022: the bar would be met. But the measure was built after seeing the
+result, the first run is above zero by +0.2% a year (t 0.02), and the prudent version (0.081% and 0.110%) gives t 2.93, 3.01, 3.04 and
+3.04 with two runs below zero again. Honest reading: **the evidence sits exactly at the bar, and the choice of a cost between 0.065%
+and 0.10% decides on which side it falls.** That is not proof.
+
+**My expectation was wrong** on gate 1 ("likely"): I expected 0.03% of bad luck in being filled, it was 0.034% to 0.064%. The charged
+figure (0.065% expected, 0.066% found) and t (3.1 expected, 3.08 found) were right for 2023–26.
+
+**Checks.** A separate Python program recomputed the 4,610 orders from the stored trades (largest difference 5·10⁻¹⁰) and the four books at the
+charged cost (5·10⁻⁸ a day). 24 of the 4,197 files, drawn at random and downloaded again, are identical to the stored ones trade by trade,
+in both directions of time.
+
+**5 whys**
+1. *Why does waiting not pay?* It saves 0.035% of fee and gets a price that is 0.034% (2023–26) or 0.064% (2021–22) worse.
+2. *Why a worse price?* A waiting order is filled when the market comes through it, that is, when it is already losing. This is the
+   dilemma of Albers et al. on Binance, seen here on 292 coins: no free lunch.
+3. *Why does the bar still fail, although t is above 3 in the four runs?* Because of 2021-07–2022: about zero (−1.9% to +5.1% a year)
+   whatever the cost.
+4. *Why can no further work on this book change that?* This is at least the nineteenth crypto test on the same six years, and the seventh on this
+   book. What is left to choose is a cost figure, and it moves t from 2.7 to 3.2.
+5. *Root cause:* **the readable past of these coins is used up.** Every book since AC has the same first line, "listed for at least 90
+   days". The only past that no test has read is what this line throws away: the first months of each contract.
+→ Addendum AJ. The funding book itself is frozen as it is; from here only days that do not exist yet can judge it.
