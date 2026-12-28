@@ -4771,3 +4771,42 @@ SHARES, GOLD and NEWS are in by AU (t 4.2, 3.2 and 4.4 over fifty years). t allo
 **Expectation stated beforehand.** The brake near the floor protects most: without it about 60 to 80% of the accounts are lost within two years, and the average result falls, since a lost account earns no more. The five sources come second: the S&P 500 alone loses with nothing about 25% of the accounts against 14%, for half of the average result. Sizes that follow the swings are worth 2 to 5 points of lost accounts. The stop at −3% changes one point or less.
 
 **Tool:** `q22 puzzle-layers` → `results/puzzle_layers_AY.{txt,json}`.
+
+### Result of Addendum AY (2026-12-28; `q22 puzzle-layers`, `results/puzzle_layers_AY.{txt,json}`)
+
+**One repair of the measurement, after a first run.** The data have no lowest price of a day for the whole book, so it is drawn by chance (AU). The first run drew it once, like AW. My independent version, with another draw, lost 34% of the accounts without the stop for the day where the Rust program lost 20 to 24%: without a stop, one unlucky day decides. Every line now rests on 50 draws (36,800 evaluations in order, 200,000 at random). With the stop one draw is enough: AW's figures stand (+$6,999 / +$6,657 over 50 draws, +$6,936 / +$6,561 with one).
+
+| $100,000 evaluation after two years, days in order / random quarters | Average | In the middle | Paid once | Lost with nothing | Lost in all |
+|---|---|---|---|---|---|
+| the S&P 500 alone | +$3,420 / +$3,882 | −$562 / −$562 | 48 / 49% | 26 / 32% | 41 / 48% |
+| six stock indices | +$1,930 / +$2,847 | −$562 / −$562 | 41 / 41% | 46 / 45% | 71 / 64% |
+| + GOLD | +$3,768 / +$4,402 | −$562 / −$562 | 40 / 48% | 24 / 28% | 39 / 41% |
+| + NEWS | +$3,239 / +$3,707 | −$562 / −$562 | 48 / 47% | 25 / 25% | 35 / 36% |
+| + VALUE | +$3,000 / +$3,643 | −$562 / −$562 | 47 / 48% | 17 / 15% | 20 / 24% |
+| **+ COINS: the book** | **+$6,999 / +$6,657** | **+$2,754 / +$2,755** | **58 / 61%** | **16 / 14%** | **20 / 24%** |
+| the book, sizes that do not follow the swings | +$6,783 / +$6,066 | +$3,248 / +$2,379 | 60 / 60% | 14 / 20% | 23 / 33% |
+| **the book, no brake near the floor** | +$7,131 / +$6,030 | −$48 / +$1,180 | 50 / 55% | **49 / 44%** | **79 / 84%** |
+| the book, no stop for the day | +$7,077 / +$6,713 | +$2,768 / +$2,833 | 58 / 61% | 16 / 14% | 21 / 25% |
+| the book, none of the three | +$7,374 / +$6,036 | +$4,119 / +$1,569 | 64 / 58% | 34 / 41% | 66 / 76% |
+| the S&P 500 alone, none of the three | +$2,946 / +$3,835 | −$562 / +$297 | 47 / 52% | 45 / 45% | 65 / 70% |
+
+With half of each line's average removed the order is the same: lost with nothing 18 / 18% for the book, 60 / 60% without the brake.
+
+**Against what I expected.**
+* The brake saves most, as expected (79 to 84% lost without it, I had said 60 to 80%). It does **not** cost or bring money on average, which I had not expected: about $130 more in order and $630 less at random without it.
+* From the S&P 500 alone to the book: about twice the average result, half of the accounts lost with nothing. As expected.
+* Sizes that follow the swings: 3 to 9 points of lost accounts (expected 2 to 5), most of it on random quarters.
+* The stop for the day: one point or less, as expected. The test gives it no credit when the day closes lower than the stop. At full risk the book closed beyond the firm's 4% on three days in 16 years: 12 March 2020 (−6.0%), 28 February 2020 (−4.8%), 15 March 2011 (−4.4%). In life a stop that is carried out may save the account on such a day; a price that jumps over it does not.
+* **Not expected: added in this order, NEWS and VALUE do not raise the average.** VALUE takes 8 to 9 points off the accounts lost with nothing. (Taken out of the whole book, NEWS costs 0.09 of Sharpe and VALUE brings 0.10, AW.)
+* Six indices did worse than the S&P 500 alone: America was the best market of these years. Nobody could know that in 2010, so SHARES keeps six.
+
+**Checked** with separate code, from the raw files, on 30 other draws: daily results equal to 5·10⁻¹⁴, every share of lost accounts within 1.5 points, every average within $90.
+
+**5 whys**, on the shortfall that two sources of five add no money and one protection shows no gain.
+1. *Why do NEWS and VALUE add nothing to the average?* Since 2010 they earned 2.9% and 0.0% a year at the risk at which gold earned 6.0% and coins, since 2016, 11.4%.
+2. *Why keep them?* They came in by a rule fixed on fifty years, before the book was computed. Taking out what did badly in the sample that judges the book is the mistake this record has already paid for.
+3. *Why does the average hardly feel the brake?* A lost account costs its fee and no more. Near the floor an account is worth little, so a bet there is nearly free for whoever holds it.
+4. *Why keep the brake, then?* The owner buys a few accounts, not two hundred thousand. For them the middle case counts, and with the brake three times fewer accounts are lost before a payout.
+5. *Root cause:* **the money of this book rests on two sources, gold and coins, and its survival on one rule, the brake near the floor.** The brake works only if the program knows what the account is worth, and `q22 puzzle-today` took it as still at its start when nobody said otherwise. It now says so. A third source as good as those two is what the book lacks; the only candidate, REBALANCERS, is on trial on new days (AX).
+
+Nothing in the frozen book changes.

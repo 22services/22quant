@@ -40,7 +40,7 @@ dashboard using TradingView Lightweight Charts.
 >   than Topstep's monthly billing.
 > * Nothing here makes money *quickly*. Run `signals` first, then `assist`, before `auto`.
 >
-> **The system to use: a puzzle of five sources in 17 markets ([§7.16](#716-the-puzzle-five-sources-17-markets-one-account-addenda-auax))**
+> **The system to use: a puzzle of five sources in 17 markets ([§7.16](#716-the-puzzle-five-sources-17-markets-one-account-addenda-auay))**
 > * Shares, gold, economic news, currency value and coin trends, held together at small sizes in one prop account that
 >   allows positions for weeks (BrightFunded, two steps, swap-free). June 2010 to July 2026, after costs: +9.9% a year at 10%
 >   volatility, **Sharpe 1.02**, deepest loss 18%, worst year −6%.
@@ -111,7 +111,7 @@ signal, every block and its reason, fills, the account buffer and the equity cur
 | `q22 lab [--bind 127.0.0.1:8822]` | **Strategy Lab web app** (Chrome, EN/FR): 2,160 strategies through 8 agents, kill funnel, leaderboard, finalists, prop simulation. `q22 factory` runs it headless. |
 | `q22 broker-check -c …` | Connects to the configured broker (ProjectX, Rithmic, Tradovate, Bybit) and prints the account, positions and recent bars. **Read-only.** |
 | `q22 puzzle-today [--balance 100000] [--equity 101500] [--held "GBPUSD=-0.64,XAUUSD=0.06"]` | **The puzzle** (§7.16): what to hold today in each market, in lots, which piece asks for it, what to change, and the count of its forward test. |
-| `q22 fetch-macro` · `macro` · `payers` · `payers-why` · `puzzle` | Its data (prices, rates and economic series of ten countries), and the tests of §7.16 (AU, AV, AW). |
+| `q22 fetch-macro` · `macro` · `payers` · `payers-why` · `puzzle` · `puzzle-layers` | Its data (prices, rates and economic series of ten countries), and the tests of §7.16 (AU, AV, AW, AY). |
 | `q22 shares-today [--balance 100000] [--held 60000] [--market SPY]` | **The shares book** (§7.15): how much SPY to hold after New York's last close, and whether to trade. |
 | `q22 fetch-shares` · `shares` · `shares-above` | A hundred years of US shares, and the tests of §7.15 (AS; with a ten-month filter, AT). |
 | `q22 fetch-forward [--now]` · `q22 forward` · `q22 positions --balance 100000` | **The funding book** (§7.14): its data (about ten minutes; `--now` goes up to yesterday), its verdict on new days, and the positions it holds after the last close. |
@@ -707,7 +707,7 @@ firm calls a market small. If it says so, QQQ trades $25M (`--market QQQ`), but 
 q22 shares-today --balance 100000 --held 60000   # after New York's close: what to hold, and whether to trade
 ```
 
-### 7.16 The puzzle: five sources, 17 markets, one account (Addenda AU–AX)
+### 7.16 The puzzle: five sources, 17 markets, one account (Addenda AU–AY)
 
 **The idea.** One bad stretch loses a prop account, so a single source of profit, however good, is fragile. Funds hold many
 that fall at different times. Lucid and Topstep close everything each evening, and most sources need weeks. BrightFunded's
@@ -743,6 +743,25 @@ first balance, less when under 4% is left above the floor. Out for the day at �
 | costs × 3 | +$5,969 / +$5,201 | +$5,130 / +$4,517 |
 | a dealer who takes 1% a year on every position | | +$4,270 / +$3,554 |
 | a dealer who takes 3% | | +$2,041 / +$940, and nothing is left of the edge |
+
+**What adds up, and what saves the account** (`q22 puzzle-layers`; random quarters, every line at the same average risk):
+
+| $100K evaluation after two years, with | Average result | Lost without a payout | Lost in all |
+|---|---|---|---|
+| the S&P 500 alone | +$3,882 | 32% | 48% |
+| six stock indices | +$2,847 | 45% | 64% |
+| + gold | +$4,402 | 28% | 41% |
+| + economic news | +$3,707 | 25% | 36% |
+| + currency value | +$3,643 | 15% | 24% |
+| **+ coin trends: the book** | **+$6,657** | **14%** | **24%** |
+| the book, sizes that do not shrink in wild markets | +$6,066 | 20% | 33% |
+| **the book, no smaller bets near the floor** | +$6,030 | **44%** | **84%** |
+| the book, no stop for the day | +$6,713 | 14% | 25% |
+
+Gold and coins bring most of the money. The rule that saves the most accounts is the smaller bet near the floor, and it only works
+if the program knows what the account is worth: **always give `--equity`**. The stop for the day shows no gain because the test
+gives it no credit when the day closes lower; at full risk the book closed beyond the firm's 4% on three days in 16 years (12
+March 2020, −6.0%). (Over 50 draws of each day's lowest point; the tables above use one, hence +$6,561.)
 
 * **What an evaluation did in two years** (random quarters; in brackets, half of the edge gone): paid at least once 61% (41%), lost
   without a payout 14% (17%), still open 25% (42%). One in ten was lost after having been paid. First payout after about 187
@@ -785,7 +804,7 @@ is on trial on new days only.
 
 ```bash
 q22 fetch-macro                          # prices, rates and economic data up to yesterday
-q22 puzzle-today --balance 25000         # what to hold, in lots
+q22 puzzle-today --balance 25000 --equity 25000     # what to hold, in lots; equity = what the platform shows today
 q22 puzzle-today --balance 25000 --equity 25400 --held "GBPUSD=-0.16,XAUUSD=0.01"     # what to change
 ```
 Trade on Tuesday evenings and on the evening of a month's first weekday, about 21:00 to 22:00 in Paris: 15 orders on 4 evenings a month.

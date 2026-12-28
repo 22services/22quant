@@ -187,6 +187,20 @@ pub fn riskmetrics(r: &[f64]) -> Vec<f64> {
     out
 }
 
+/// Volatility since the first day of a market, known at each close: what sizes would rest on without `riskmetrics`.
+pub fn since_first(r: &[f64]) -> Vec<f64> {
+    let mut out = vec![f64::NAN; r.len()];
+    let Some(s) = r.iter().position(|x| x.is_finite()) else { return out };
+    let mut sum = 0.0;
+    for t in s..r.len() {
+        sum += r[t] * r[t];
+        if t + 1 >= s + WARM {
+            out[t] = (sum / (t + 1 - s) as f64).sqrt();
+        }
+    }
+    out
+}
+
 /// Joins series by their returns: each part rules up to its date, the last one to the end.
 pub fn splice(parts: &[(&BTreeMap<NaiveDate, f64>, NaiveDate)]) -> BTreeMap<NaiveDate, f64> {
     let mut out: BTreeMap<NaiveDate, f64> = BTreeMap::new();
@@ -615,6 +629,16 @@ mod tests {
     }
     fn normal(r: &mut Rng) -> f64 {
         (0..12).map(|_| r.below(1 << 30) as f64 / (1u64 << 30) as f64).sum::<f64>() - 6.0
+    }
+
+    #[test]
+    fn slow_and_quick_volatility() {
+        // 100 calm days, then 100 days twice as wide
+        let r: Vec<f64> = std::iter::once(f64::NAN).chain((0..200).map(|k| if k % 2 == 0 { 1.0 } else { -1.0 } * if k < 100 { 0.01 } else { 0.02 })).collect();
+        let (quick, slow) = (riskmetrics(&r), since_first(&r));
+        assert!(slow[59].is_nan() && quick[59].is_nan() && (slow[60] - 0.01).abs() < 1e-12 && (quick[60] - 0.01).abs() < 1e-12);
+        // the quick one has followed, the slow one is the average of both halves
+        assert!((quick[200] - 0.02).abs() < 1e-4 && (slow[200] - (2.5e-4f64).sqrt()).abs() < 1e-12);
     }
 
     #[test]

@@ -1,0 +1,475 @@
+[
+  {
+    "a_year": 7.468824290682535,
+    "at_random": {
+      "error": 14.676525585641599,
+      "ev": 3882.383004727719,
+      "lost": 0.48053,
+      "lost_with_nothing": 0.319225,
+      "middle": -561.8,
+      "paid_once": 0.48781,
+      "weekdays_to_payout": 205.0
+    },
+    "deepest": 17.19607979054279,
+    "half_at_random": {
+      "error": 9.791571279265417,
+      "ev": 1643.4274863063636,
+      "lost": 0.505465,
+      "lost_with_nothing": 0.389975,
+      "middle": -561.8,
+      "paid_once": 0.331045,
+      "weekdays_to_payout": 229.0
+    },
+    "half_in_order": {
+      "error": 20.279153370034134,
+      "ev": 1517.7400040670498,
+      "lost": 0.415625,
+      "lost_with_nothing": 0.29483695652173914,
+      "middle": -561.8,
+      "paid_once": 0.34847826086956524,
+      "weekdays_to_payout": 227.0
+    },
+    "in_order": {
+      "error": 29.600396476576996,
+      "ev": 3419.6606789615353,
+      "lost": 0.40627717391304347,
+      "lost_with_nothing": 0.2592119565217391,
+      "middle": -561.8,
+      "paid_once": 0.4769836956521739,
+      "weekdays_to_payout": 199.0
+    },
+    "name": "the S&P 500 alone",
+    "scale": 0.9195498585614384,
+    "sharpe": 0.7702428291899278
+  },
+  {
+    "a_year": 5.513045981849008,
+    "at_random": {
+      "error": 13.11189050969638,
+      "ev": 2847.479193995814,
+      "lost": 0.641445,
+      "lost_with_nothing": 0.451765,
+      "middle": -561.8,
+      "paid_once": 0.408295,
+      "weekdays_to_payout": 184.0
+    },
+    "deepest": 20.599684013610272,
+    "half_at_random": {
+      "error": 9.91734461638062,
+      "ev": 1571.9835785562957,
+      "lost": 0.64551,
+      "lost_with_nothing": 0.504105,
+      "middle": -561.8,
+      "paid_once": 0.31184,
+      "weekdays_to_payout": 198.0
+    },
+    "half_in_order": {
+      "error": 13.54249579256554,
+      "ev": 662.1926378406827,
+      "lost": 0.7168478260869565,
+      "lost_with_nothing": 0.5176630434782609,
+      "middle": -561.8,
+      "paid_once": 0.27858695652173915,
+      "weekdays_to_payout": 191.0
+    },
+    "in_order": {
+      "error": 20.68328017949747,
+      "ev": 1930.0487815914346,
+      "lost": 0.7139673913043478,
+      "lost_with_nothing": 0.4566032608695652,
+      "middle": -561.8,
+      "paid_once": 0.40866847826086955,
+      "weekdays_to_payout": 184.0
+    },
+    "name": "six stock indices",
+    "scale": 1.0668609843576888,
+    "sharpe": 0.5682528613476671
+  },
+  {
+    "a_year": 7.830554504730069,
+    "at_random": {
+      "error": 16.98172603384697,
+      "ev": 4402.267128062792,
+      "lost": 0.405455,
+      "lost_with_nothing": 0.2775,
+      "middle": -561.8,
+      "paid_once": 0.478355,
+      "weekdays_to_payout": 189.0
+    },
+    "deepest": 18.03651550975456,
+    "half_at_random": {
+      "error": 11.77400788680514,
+      "ev": 2053.076138968274,
+      "lost": 0.415265,
+      "lost_with_nothing": 0.3253,
+      "middle": -561.8,
+      "paid_once": 0.334005,
+      "weekdays_to_payout": 198.0
+    },
+    "half_in_order": {
+      "error": 16.78657938245388,
+      "ev": 1306.7281027454721,
+      "lost": 0.39394021739130436,
+      "lost_with_nothing": 0.2646467391304348,
+      "middle": -561.8,
+      "paid_once": 0.3237771739130435,
+      "weekdays_to_payout": 221.0
+    },
+    "in_order": {
+      "error": 33.619218787228384,
+      "ev": 3767.6524106493234,
+      "lost": 0.3930163043478261,
+      "lost_with_nothing": 0.23921195652173913,
+      "middle": -561.8,
+      "paid_once": 0.4029619565217391,
+      "weekdays_to_payout": 189.0
+    },
+    "name": "+ gold",
+    "scale": 0.9943004734792269,
+    "sharpe": 0.8076386632343637
+  },
+  {
+    "a_year": 8.048069483525882,
+    "at_random": {
+      "error": 15.004687500346735,
+      "ev": 3706.9517579442527,
+      "lost": 0.360325,
+      "lost_with_nothing": 0.246475,
+      "middle": -561.8,
+      "paid_once": 0.470645,
+      "weekdays_to_payout": 202.0
+    },
+    "deepest": 16.380880042293597,
+    "half_at_random": {
+      "error": 9.777289314585051,
+      "ev": 1451.3226452212587,
+      "lost": 0.374195,
+      "lost_with_nothing": 0.29863,
+      "middle": -561.8,
+      "paid_once": 0.296805,
+      "weekdays_to_payout": 208.0
+    },
+    "half_in_order": {
+      "error": 18.793958743849295,
+      "ev": 823.4188304631659,
+      "lost": 0.36801630434782606,
+      "lost_with_nothing": 0.31703804347826087,
+      "middle": -561.8,
+      "paid_once": 0.2644021739130435,
+      "weekdays_to_payout": 272.0
+    },
+    "in_order": {
+      "error": 34.492051908584415,
+      "ev": 3238.8749811989965,
+      "lost": 0.34714673913043476,
+      "lost_with_nothing": 0.2528804347826087,
+      "middle": -561.8,
+      "paid_once": 0.4803804347826087,
+      "weekdays_to_payout": 261.0
+    },
+    "name": "+ economic news",
+    "scale": 0.993790723986066,
+    "sharpe": 0.8301316824995714
+  },
+  {
+    "a_year": 7.316130905380566,
+    "at_random": {
+      "error": 14.442705832173072,
+      "ev": 3643.000759849093,
+      "lost": 0.23639,
+      "lost_with_nothing": 0.1547,
+      "middle": -561.8,
+      "paid_once": 0.47985,
+      "weekdays_to_payout": 203.0
+    },
+    "deepest": 19.526645617543107,
+    "half_at_random": {
+      "error": 10.174070745321934,
+      "ev": 1635.6257477731494,
+      "lost": 0.23922,
+      "lost_with_nothing": 0.182445,
+      "middle": -561.8,
+      "paid_once": 0.317485,
+      "weekdays_to_payout": 208.0
+    },
+    "half_in_order": {
+      "error": 14.76477982519801,
+      "ev": 893.6918459831265,
+      "lost": 0.20076086956521738,
+      "lost_with_nothing": 0.17608695652173914,
+      "middle": -561.8,
+      "paid_once": 0.295,
+      "weekdays_to_payout": 209.0
+    },
+    "in_order": {
+      "error": 25.224801428192848,
+      "ev": 3000.0122661324676,
+      "lost": 0.19948369565217391,
+      "lost_with_nothing": 0.1726358695652174,
+      "middle": -561.8,
+      "paid_once": 0.46641304347826085,
+      "weekdays_to_payout": 242.0
+    },
+    "name": "+ currency value",
+    "scale": 0.9889747001730896,
+    "sharpe": 0.7544610734221417
+  },
+  {
+    "a_year": 9.929737399976462,
+    "at_random": {
+      "error": 20.08061947995065,
+      "ev": 6657.153774252656,
+      "lost": 0.24191,
+      "lost_with_nothing": 0.14205,
+      "middle": 2755.4643805922906,
+      "paid_once": 0.609765,
+      "weekdays_to_payout": 187.0
+    },
+    "deepest": 18.291433160637233,
+    "half_at_random": {
+      "error": 13.780803450645784,
+      "ev": 2913.178815015621,
+      "lost": 0.244055,
+      "lost_with_nothing": 0.177325,
+      "middle": -561.8,
+      "paid_once": 0.407815,
+      "weekdays_to_payout": 197.0
+    },
+    "half_in_order": {
+      "error": 43.664107360646554,
+      "ev": 3707.5318641255108,
+      "lost": 0.20584239130434784,
+      "lost_with_nothing": 0.17608695652173914,
+      "middle": -561.8,
+      "paid_once": 0.36831521739130435,
+      "weekdays_to_payout": 176.0
+    },
+    "in_order": {
+      "error": 52.154007251701884,
+      "ev": 6998.748510661574,
+      "lost": 0.20394021739130436,
+      "lost_with_nothing": 0.15902173913043477,
+      "middle": 2753.5236738930116,
+      "paid_once": 0.5766032608695653,
+      "weekdays_to_payout": 185.0
+    },
+    "name": "+ coins: the book",
+    "scale": 1.0,
+    "sharpe": 1.0249291176697535
+  },
+  {
+    "a_year": 9.5737799576943,
+    "at_random": {
+      "error": 18.78999179810033,
+      "ev": 6066.179344845232,
+      "lost": 0.334965,
+      "lost_with_nothing": 0.201115,
+      "middle": 2379.1200244238153,
+      "paid_once": 0.601235,
+      "weekdays_to_payout": 197.0
+    },
+    "deepest": 20.55885062241263,
+    "half_at_random": {
+      "error": 12.578481026465212,
+      "ev": 2523.0425022874897,
+      "lost": 0.36042,
+      "lost_with_nothing": 0.259125,
+      "middle": -561.8,
+      "paid_once": 0.39714,
+      "weekdays_to_payout": 210.0
+    },
+    "half_in_order": {
+      "error": 35.665245476175365,
+      "ev": 3317.928734121744,
+      "lost": 0.30171195652173916,
+      "lost_with_nothing": 0.18290760869565217,
+      "middle": -561.8,
+      "paid_once": 0.43269021739130437,
+      "weekdays_to_payout": 224.0
+    },
+    "in_order": {
+      "error": 49.261674685902,
+      "ev": 6783.42580887868,
+      "lost": 0.2277445652173913,
+      "lost_with_nothing": 0.14046195652173912,
+      "middle": 3247.5662804617314,
+      "paid_once": 0.6030978260869565,
+      "weekdays_to_payout": 210.0
+    },
+    "name": "sizes do not follow the swings",
+    "scale": 1.1519760156087486,
+    "sharpe": 0.9880473200086098
+  },
+  {
+    "a_year": 9.929737399976462,
+    "at_random": {
+      "error": 20.193465188532137,
+      "ev": 6030.05487114702,
+      "lost": 0.837455,
+      "lost_with_nothing": 0.437585,
+      "middle": 1179.9522125350059,
+      "paid_once": 0.55362,
+      "weekdays_to_payout": 173.0
+    },
+    "deepest": 18.291433160637233,
+    "half_at_random": {
+      "error": 13.85819648503975,
+      "ev": 2787.930061014811,
+      "lost": 0.90801,
+      "lost_with_nothing": 0.600035,
+      "middle": -561.8,
+      "paid_once": 0.386765,
+      "weekdays_to_payout": 187.0
+    },
+    "half_in_order": {
+      "error": 45.26846144618729,
+      "ev": 4258.606831079338,
+      "lost": 0.8887771739130435,
+      "lost_with_nothing": 0.5971739130434782,
+      "middle": -561.8,
+      "paid_once": 0.3967934782608696,
+      "weekdays_to_payout": 188.0
+    },
+    "in_order": {
+      "error": 55.475818139150036,
+      "ev": 7131.401596476913,
+      "lost": 0.7911141304347826,
+      "lost_with_nothing": 0.4887228260869565,
+      "middle": -48.27276617461109,
+      "paid_once": 0.5016032608695652,
+      "weekdays_to_payout": 170.0
+    },
+    "name": "no brake near the floor",
+    "scale": 1.0,
+    "sharpe": 1.0249291176697535
+  },
+  {
+    "a_year": 9.929737399976462,
+    "at_random": {
+      "error": 20.154162057765763,
+      "ev": 6713.353823223327,
+      "lost": 0.247825,
+      "lost_with_nothing": 0.14444,
+      "middle": 2832.8180496102377,
+      "paid_once": 0.61181,
+      "weekdays_to_payout": 187.0
+    },
+    "deepest": 18.291433160637233,
+    "half_at_random": {
+      "error": 13.842760543935702,
+      "ev": 2943.0447180906904,
+      "lost": 0.24853,
+      "lost_with_nothing": 0.17933,
+      "middle": -561.8,
+      "paid_once": 0.40969,
+      "weekdays_to_payout": 197.0
+    },
+    "half_in_order": {
+      "error": 43.82182745769306,
+      "ev": 3737.4338695695105,
+      "lost": 0.21404891304347826,
+      "lost_with_nothing": 0.17777173913043479,
+      "middle": -561.8,
+      "paid_once": 0.37222826086956523,
+      "weekdays_to_payout": 180.0
+    },
+    "in_order": {
+      "error": 52.401980971587406,
+      "ev": 7076.556387025855,
+      "lost": 0.21404891304347826,
+      "lost_with_nothing": 0.16092391304347825,
+      "middle": 2768.2946197095707,
+      "paid_once": 0.577391304347826,
+      "weekdays_to_payout": 185.0
+    },
+    "name": "no stop for the day",
+    "scale": 1.0,
+    "sharpe": 1.0249291176697535
+  },
+  {
+    "a_year": 9.5737799576943,
+    "at_random": {
+      "error": 19.36096853737565,
+      "ev": 6036.390026751772,
+      "lost": 0.76303,
+      "lost_with_nothing": 0.40524,
+      "middle": 1568.882056854611,
+      "paid_once": 0.578965,
+      "weekdays_to_payout": 189.0
+    },
+    "deepest": 20.55885062241263,
+    "half_at_random": {
+      "error": 13.094872534389118,
+      "ev": 2633.515987880711,
+      "lost": 0.85809,
+      "lost_with_nothing": 0.57611,
+      "middle": -561.8,
+      "paid_once": 0.39412,
+      "weekdays_to_payout": 203.0
+    },
+    "half_in_order": {
+      "error": 36.66129469947246,
+      "ev": 3542.112387764825,
+      "lost": 0.7929619565217392,
+      "lost_with_nothing": 0.4674728260869565,
+      "middle": -561.8,
+      "paid_once": 0.46304347826086956,
+      "weekdays_to_payout": 229.0
+    },
+    "in_order": {
+      "error": 50.396074091528455,
+      "ev": 7373.788479323845,
+      "lost": 0.6563315217391305,
+      "lost_with_nothing": 0.3376358695652174,
+      "middle": 4119.444658479851,
+      "paid_once": 0.6379619565217391,
+      "weekdays_to_payout": 210.0
+    },
+    "name": "none of the three",
+    "scale": 1.1519760156087486,
+    "sharpe": 0.9880473200086098
+  },
+  {
+    "a_year": 7.706207587100888,
+    "at_random": {
+      "error": 13.062309838591771,
+      "ev": 3834.8793077079645,
+      "lost": 0.70081,
+      "lost_with_nothing": 0.45397,
+      "middle": 296.6553256083555,
+      "paid_once": 0.52299,
+      "weekdays_to_payout": 247.0
+    },
+    "deepest": 21.68528707133574,
+    "half_at_random": {
+      "error": 7.875866076200743,
+      "ev": 1213.758689382397,
+      "lost": 0.74508,
+      "lost_with_nothing": 0.59738,
+      "middle": -561.8,
+      "paid_once": 0.320435,
+      "weekdays_to_payout": 298.0
+    },
+    "half_in_order": {
+      "error": 10.866134815444793,
+      "ev": 290.88849673131426,
+      "lost": 0.7299728260869566,
+      "lost_with_nothing": 0.6254619565217391,
+      "middle": -561.8,
+      "paid_once": 0.23866847826086957,
+      "weekdays_to_payout": 333.0
+    },
+    "in_order": {
+      "error": 24.697251710122398,
+      "ev": 2945.6593140332116,
+      "lost": 0.6486413043478261,
+      "lost_with_nothing": 0.4547282608695652,
+      "middle": -561.8,
+      "paid_once": 0.46896739130434784,
+      "weekdays_to_payout": 263.0
+    },
+    "name": "the S&P 500 alone, none of the three",
+    "scale": 0.8593443535097907,
+    "sharpe": 0.7947821862972776
+  }
+]

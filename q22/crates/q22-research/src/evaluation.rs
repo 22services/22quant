@@ -125,8 +125,12 @@ pub struct Summary {
     pub funded: f64,
     pub any_payout: f64,
     pub failed: f64,
+    /// lost before any payout
+    pub nothing: f64,
     pub paid: f64,
     pub ev: f64,
+    /// result of the evaluation in the middle, fee included
+    pub middle: f64,
     /// median weekdays, among those who get there
     pub to_funded: f64,
     pub to_payout: f64,
@@ -145,7 +149,9 @@ pub fn summary(v: &[Outcome], c: &Contract) -> Summary {
     };
     let paid = v.iter().map(|o| o.paid).sum::<f64>() / n;
     let sd = (v.iter().map(|o| (o.paid - paid).powi(2)).sum::<f64>() / n).sqrt();
-    Summary { n: v.len(), pass1: share(&|o| o.pass1.is_some()), funded: share(&|o| o.funded.is_some()), any_payout: share(&|o| o.payouts > 0), failed: share(&|o| o.failed.is_some()), paid, ev: paid - c.fee, to_funded: median(&|o| o.funded), to_payout: median(&|o| o.first_pay), payouts: v.iter().map(|o| o.payouts as f64).sum::<f64>() / n, error: sd / n.sqrt() }
+    let mut got: Vec<f64> = v.iter().map(|o| o.paid).collect();
+    got.sort_by(f64::total_cmp);
+    Summary { n: v.len(), pass1: share(&|o| o.pass1.is_some()), funded: share(&|o| o.funded.is_some()), any_payout: share(&|o| o.payouts > 0), failed: share(&|o| o.failed.is_some()), nothing: share(&|o| o.failed.is_some() && o.payouts == 0), paid, ev: paid - c.fee, middle: got.get(got.len() / 2).map_or(f64::NAN, |x| x - c.fee), to_funded: median(&|o| o.funded), to_payout: median(&|o| o.first_pay), payouts: v.iter().map(|o| o.payouts as f64).sum::<f64>() / n, error: sd / n.sqrt() }
 }
 
 /// Every `step` days a new evaluation on the days as they came.

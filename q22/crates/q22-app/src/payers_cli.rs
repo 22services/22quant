@@ -6,12 +6,13 @@ use std::path::Path;
 
 use anyhow::{Context, Result};
 use chrono::{Datelike, NaiveDate};
-use q22_research::macro_book::{load_px, load_wide, month, run, Class, Costs, Day, Financing, Risk, Source, World, AS_REGISTERED, COSTS, MARKETS, N};
+use q22_research::evaluation::{Policy, Summary};
+use q22_research::macro_book::{load_px, load_wide, month, run, since_first, Class, Costs, Day, Financing, Prices, Risk, Source, World, AS_REGISTERED, COSTS, MARKETS, N};
 use q22_research::payers::{asked, asked_at, at_1610, book as together, hedgers, marks, netted, season, shelter, value, Close, Funds, Marks};
 use q22_research::phases::{correlation, newey_west_t};
 use serde_json::{json, Value};
 
-use crate::macro_cli::{account, deepest, load, mean, net, path, put, sharpe, show, stats, FIRM, POLICY, START, TABLE, YEAR};
+use crate::macro_cli::{account, account_often, deepest, load, mean, net, path, put, sharpe, show, stats, FIRM, POLICY, START, TABLE, YEAR};
 
 const fn day(y: i32, m: u32, d: u32) -> NaiveDate {
     NaiveDate::from_ymd_opt(y, m, d).unwrap()
@@ -520,6 +521,9 @@ pub fn puzzle(data: &Path, minutes: &Path, out: &Path) -> Result<()> {
 
 /// The pieces of the book, frozen on 28 December 2026.
 const BOOK: [(&str, Source, Class); 5] = [("shares", Source::Paid, Class::Shares), ("gold", Source::Paid, Class::Commodity), ("news", Source::Economic, Class::Currency), ("value", Source::Paid, Class::Currency), ("coins", Source::Price, Class::Coin)];
+fn pieces(w: &World, fx: &Prices) -> Vec<Vec<Option<Risk>>> {
+    BOOK.iter().map(|(n, s, c)| if *n == "value" { value(w, fx) } else { asked(w, *s, *c) }).collect()
+}
 /// First day of the forward test.
 const NEW: NaiveDate = day(2026, 12, 25);
 
@@ -561,10 +565,11 @@ fn holdings(text: &str) -> Result<BTreeMap<String, f64>> {
 }
 
 /// `q22 puzzle-today`.
-pub fn today(data: &Path, balance: f64, equity: f64, held: Option<&str>) -> Result<()> {
+pub fn today(data: &Path, balance: f64, equity: Option<f64>, held: Option<&str>) -> Result<()> {
+    let (known, equity) = (equity.is_some(), equity.unwrap_or(balance));
     let w = load(data)?;
     let fx = load_wide(&data.join("fx.csv"))?;
-    let pieces: Vec<Vec<Option<Risk>>> = BOOK.iter().map(|(n, s, c)| if *n == "value" { value(&w, &fx) } else { asked(&w, *s, *c) }).collect();
+    let pieces = pieces(&w, &fx);
     let want = netted(&pieces.iter().map(|p| p.as_slice()).collect::<Vec<_>>());
     let e = w.ends.len() - 1;
     let last = w.days[w.days.len() - 1];
@@ -576,6 +581,9 @@ pub fn today(data: &Path, balance: f64, equity: f64, held: Option<&str>) -> Resu
         println!("NEW SIGNALS: the rule trades them one weekday later, on the evening of {}", last.iter_days().skip(1).find(|d| d.weekday().num_days_from_monday() < 5).unwrap_or(last));
     }
     println!("account {equity:.0} $ (started at {balance:.0} $): {:.1}% above its floor of {:.0} $; risk {:.0}% of full, a usual day is about {:.0} $", 100.0 * left, balance * (1.0 - FIRM.floor), 100.0 * k / (POLICY.risk * balance), k);
+    if !known {
+        println!("NO --equity GIVEN: the account is taken as still at its start. Give the equity the platform shows, for example --equity {:.0}: under {:.0} $ the sizes shrink, and no other rule saves more accounts (Addendum AY).", balance * 1.01, balance * (1.0 - FIRM.floor + POLICY.full_at));
+    }
     let hold = holdings(held.unwrap_or(""))?;
 
     // how often a position of this size made money in the month after, class by class, thirds by size
@@ -647,6 +655,61 @@ pub fn today(data: &Path, balance: f64, equity: f64, held: Option<&str>) -> Resu
         let bar = 2.42 * (1305.0 / x.len() as f64).powf(0.25);
         println!("   {n:<24} {} new days, {:+.1}% of the account at full risk, deepest loss {:.1}%, Sharpe {:+.2}, t {t:+.2} (proven at {bar:.2}, dead at -1.50): {}", x.len(), 100.0 * POLICY.risk * r.iter().sum::<f64>(), 100.0 * POLICY.risk * deepest(&r), sharpe(&r), if x.len() < 261 { "too early for a verdict" } else if t >= bar { "PROVEN" } else if t <= -1.5 { "DEAD" } else { "OPEN" });
     }
+    Ok(())
+}
+
+/// `q22 puzzle-layers` (Addendum AY): what each source adds and what each protection saves, all at the same average risk.
+/// Nothing is chosen from it.
+pub fn layers(data: &Path, out: &Path) -> Result<()> {
+    let mut w = load(data)?;
+    let pieces = pieces(&w, &load_wide(&data.join("fx.csv"))?);
+    let first = MARKETS.iter().position(|m| m.name == "US500").context("no US500")?;
+    let one: Vec<Option<Risk>> = pieces[0].iter().map(|p| p.as_ref().filter(|x| x[first] != 0.0).map(|_| std::array::from_fn(|i| if i == first { 1.0 } else { 0.0 }))).collect();
+    let up_to = |k: usize| netted(&pieces[..k].iter().map(|p| p.as_slice()).collect::<Vec<_>>());
+    let of = |w: &World, want: &[Option<Risk>]| part(&run(w, want, &COSTS, |_, _, _, _| {}), FROM, TO);
+    let wide = |v: &[Day]| (v.iter().map(|d| d.net * d.net).sum::<f64>() / v.len() as f64).sqrt();
+    let book = of(&w, &up_to(5));
+    let same = |v: Vec<Day>| -> (Vec<Day>, f64) {
+        let k = wide(&book) / wide(&v);
+        (v.iter().map(|d| Day { net: k * d.net, cost: k * d.cost, carry: k * d.carry, gross: k * d.gross, turn: k * d.turn, ..*d }).collect(), k)
+    };
+    let mut rows = vec![("the S&P 500 alone", same(of(&w, &one)), POLICY), ("six stock indices", same(of(&w, &up_to(1))), POLICY), ("+ gold", same(of(&w, &up_to(2))), POLICY), ("+ economic news", same(of(&w, &up_to(3))), POLICY), ("+ currency value", same(of(&w, &up_to(4))), POLICY), ("+ coins: the book", same(book.clone()), POLICY)];
+    let (always, never) = (Policy { full_at: 0.0, ..POLICY }, Policy { stop: 1.0, ..POLICY });
+    let none = Policy { full_at: 0.0, stop: 1.0, ..POLICY };
+    rows.push(("sizes do not follow the swings", (vec![], 0.0), POLICY));
+    rows.push(("no brake near the floor", same(book.clone()), always));
+    rows.push(("no stop for the day", same(book.clone()), never));
+    rows.push(("none of the three", (vec![], 0.0), none));
+    rows.push(("the S&P 500 alone, none of the three", (vec![], 0.0), none));
+    // the same signals, sized by the average volatility since the first day
+    w.vol = w.ret.iter().map(|r| since_first(r)).collect();
+    let slow = same(of(&w, &up_to(5)));
+    rows[6].1 = slow.clone();
+    rows[9].1 = slow;
+    rows[10].1 = same(of(&w, &one));
+    println!("Addendum AY: what each layer is worth; June 2010 - 9 July 2026, free swap, after costs, every line at the book's average risk");
+    println!("{}: fee {:.0} $, followed for two years; every line over 50 draws of the days' lowest points\n", FIRM.name, FIRM.fee);
+    println!("   {:<38} {:>7} {:>7} {:>8} {:>6}   {:<11} {:>6} {:>9} {:>6} {:>7} {:>10} {:>10}   {:>6} {:>9} {:>10} {:>10}", "", "% a yr", "Sharpe", "deepest", "scale", "", "paid", "lost with", "open", "lost", "average", "in the", "half:", "lost with", "average", "in the");
+    println!("   {:<38} {:>7} {:>7} {:>8} {:>6}   {:<11} {:>6} {:>9} {:>6} {:>7} {:>10} {:>10}   {:>6} {:>9} {:>10} {:>10}", "", "", "", "", "", "", "once", "nothing", "", "in all", "", "middle", "paid", "nothing", "", "middle");
+    let mut report = vec![];
+    for (k, (name, (v, scale), policy)) in rows.iter().enumerate() {
+        if k == 6 {
+            println!("\n   the book without one protection");
+        }
+        let x = net(v);
+        let (full, half) = (account_often(v, 0.0, &FIRM, policy), account_often(v, mean(&x) / 2.0, &FIRM, policy));
+        let s = stats(v);
+        let say = |how: &str, a: &Summary, b: &Summary| format!("{how:<11} {:>5.0}% {:>8.0}% {:>5.0}% {:>6.0}% {:>+9.0}$ {:>+9.0}$   {:>5.0}% {:>8.0}% {:>+9.0}$ {:>+9.0}$", 100.0 * a.any_payout, 100.0 * a.nothing, 100.0 * (1.0 - a.any_payout - a.nothing), 100.0 * a.failed, a.ev, a.middle, 100.0 * b.any_payout, 100.0 * b.nothing, b.ev, b.middle);
+        println!("   {name:<38} {:>+7.2} {:>7.2} {:>7.1}% {scale:>6.2}   {}", s["a_year"].as_f64().unwrap(), sharpe(&x), deepest(&x) * TABLE, say("in order", &full.0, &half.0));
+        println!("   {:<38} {:>7} {:>7} {:>8} {:>6}   {}", "", "", "", "", "", say("at random", &full.1, &half.1));
+        let put = |a: &Summary| json!({"paid_once": a.any_payout, "lost_with_nothing": a.nothing, "lost": a.failed, "ev": a.ev, "middle": a.middle, "error": a.error, "weekdays_to_payout": a.to_payout});
+        report.push(json!({"name": name, "a_year": s["a_year"], "sharpe": sharpe(&x), "deepest": deepest(&x) * TABLE, "scale": scale, "in_order": put(&full.0), "at_random": put(&full.1), "half_in_order": put(&half.0), "half_at_random": put(&half.1)}));
+    }
+    if let Some(p) = out.parent() {
+        std::fs::create_dir_all(p)?;
+    }
+    std::fs::write(out, serde_json::to_string_pretty(&report)?)?;
+    println!("\n✓ {}", out.display());
     Ok(())
 }
 

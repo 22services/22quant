@@ -1,0 +1,31 @@
+Addendum AY: what each layer is worth; June 2010 - 9 July 2026, free swap, after costs, every line at the book's average risk
+BrightFunded 2-Step, $100K, swap-free: fee 562 $, followed for two years; every line over 50 draws of the days' lowest points
+
+                                           % a yr  Sharpe  deepest  scale                 paid lost with   open    lost    average     in the    half: lost with    average     in the
+                                                                                          once   nothing         in all                middle     paid   nothing                middle
+   the S&P 500 alone                        +7.47    0.77    17.2%   0.92   in order       48%       26%    26%     41%     +3420$      -562$      35%       29%     +1518$      -562$
+                                                                            at random      49%       32%    19%     48%     +3882$      -562$      33%       39%     +1643$      -562$
+   six stock indices                        +5.51    0.57    20.6%   1.07   in order       41%       46%    13%     71%     +1930$      -562$      28%       52%      +662$      -562$
+                                                                            at random      41%       45%    14%     64%     +2847$      -562$      31%       50%     +1572$      -562$
+   + gold                                   +7.83    0.81    18.0%   0.99   in order       40%       24%    36%     39%     +3768$      -562$      32%       26%     +1307$      -562$
+                                                                            at random      48%       28%    24%     41%     +4402$      -562$      33%       33%     +2053$      -562$
+   + economic news                          +8.05    0.83    16.4%   0.99   in order       48%       25%    27%     35%     +3239$      -562$      26%       32%      +823$      -562$
+                                                                            at random      47%       25%    28%     36%     +3707$      -562$      30%       30%     +1451$      -562$
+   + currency value                         +7.32    0.75    19.5%   0.99   in order       47%       17%    36%     20%     +3000$      -562$      30%       18%      +894$      -562$
+                                                                            at random      48%       15%    37%     24%     +3643$      -562$      32%       18%     +1636$      -562$
+   + coins: the book                        +9.93    1.02    18.3%   1.00   in order       58%       16%    26%     20%     +6999$     +2754$      37%       18%     +3708$      -562$
+                                                                            at random      61%       14%    25%     24%     +6657$     +2755$      41%       18%     +2913$      -562$
+
+   the book without one protection
+   sizes do not follow the swings           +9.57    0.99    20.6%   1.15   in order       60%       14%    26%     23%     +6783$     +3248$      43%       18%     +3318$      -562$
+                                                                            at random      60%       20%    20%     33%     +6066$     +2379$      40%       26%     +2523$      -562$
+   no brake near the floor                  +9.93    1.02    18.3%   1.00   in order       50%       49%     1%     79%     +7131$       -48$      40%       60%     +4259$      -562$
+                                                                            at random      55%       44%     1%     84%     +6030$     +1180$      39%       60%     +2788$      -562$
+   no stop for the day                      +9.93    1.02    18.3%   1.00   in order       58%       16%    26%     21%     +7077$     +2768$      37%       18%     +3737$      -562$
+                                                                            at random      61%       14%    24%     25%     +6713$     +2833$      41%       18%     +2943$      -562$
+   none of the three                        +9.57    0.99    20.6%   1.15   in order       64%       34%     2%     66%     +7374$     +4119$      46%       47%     +3542$      -562$
+                                                                            at random      58%       41%     2%     76%     +6036$     +1569$      39%       58%     +2634$      -562$
+   the S&P 500 alone, none of the three     +7.71    0.79    21.7%   0.86   in order       47%       45%     8%     65%     +2946$      -562$      24%       63%      +291$      -562$
+                                                                            at random      52%       45%     2%     70%     +3835$      +297$      32%       60%     +1214$      -562$
+
+✓ results/puzzle_layers_AY.json

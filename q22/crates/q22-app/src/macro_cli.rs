@@ -95,9 +95,9 @@ pub fn stats(v: &[Day]) -> Value {
 }
 
 /// The days of an account. The lowest point of each is that of a random walk between two closes, as wide as the last ten days were.
-/// `less`: taken off every day.
-fn units(v: &[Day], less: f64) -> Vec<Unit> {
-    let mut rng = Rng(77);
+/// `less`: taken off every day. `seed`: of the lowest points.
+fn units(v: &[Day], less: f64, seed: u64) -> Vec<Unit> {
+    let mut rng = Rng(seed);
     (0..v.len()).map(|i| {
         let from = i.saturating_sub(9);
         let wide = (v[from..=i].iter().map(|d| d.net * d.net).sum::<f64>() / (i + 1 - from) as f64).sqrt().max(1.0);
@@ -115,9 +115,21 @@ pub fn show(name: &str, s: &Summary) {
 
 /// An evaluation of these days: as they came (one started every week), and on quarters drawn at random.
 pub fn account(v: &[Day], less: f64, c: &Contract, p: &Policy) -> (Summary, Summary) {
-    let u = units(v, less);
+    let u = units(v, less, 77);
     let r: Vec<Outcome> = rolling(&u, HORIZON, 5, c, p);
     (summary(&r, c), summary(&bootstrap(&u, HORIZON, BLOCK, 20_000, 3, c, p), c))
+}
+
+/// The same over many draws of every day's lowest point. One draw is enough with the stop for the day; without it, a single
+/// unlucky day decides (Addendum AY).
+pub fn account_often(v: &[Day], less: f64, c: &Contract, p: &Policy) -> (Summary, Summary) {
+    let (mut a, mut b) = (vec![], vec![]);
+    for s in 0..50u64 {
+        let u = units(v, less, (77 + s).wrapping_mul(0x9E37_79B9_7F4A_7C15));
+        a.extend(rolling(&u, HORIZON, 5, c, p));
+        b.extend(bootstrap(&u, HORIZON, BLOCK, 4_000, 3 + s, c, p));
+    }
+    (summary(&a, c), summary(&b, c))
 }
 
 const NAMES: [(&str, [bool; 3]); 7] = [("all three", [true; 3]), ("paid (shares, gold)", [true, false, false]), ("price trends", [false, true, false]), ("economic trends", [false, false, true]), ("price + economic", [false, true, true]), ("paid + price", [true, true, false]), ("paid + economic", [true, false, true])];
