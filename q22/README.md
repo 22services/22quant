@@ -758,10 +758,11 @@ first balance, less when under 4% is left above the floor. Out for the day at �
 | **the book, no smaller bets near the floor** | +$6,030 | **44%** | **84%** |
 | the book, no stop for the day | +$6,713 | 14% | 25% |
 
-Gold and coins bring most of the money. The rule that saves the most accounts is the smaller bet near the floor, and it only works
-if the program knows what the account is worth: **always give `--equity`**. The stop for the day shows no gain because the test
-gives it no credit when the day closes lower; at full risk the book closed beyond the firm's 4% on three days in 16 years (12
-March 2020, −6.0%). (Over 50 draws of each day's lowest point; the tables above use one, hence +$6,561.)
+Gold and coins bring most of the money. The rule that saves the most accounts is the smaller bet near the floor, and it only
+works if the program knows what the account is worth: **always give `--equity`**. The stop for the day shows no gain: days
+that bad are rare, and the test counts them at their full loss when they close lower. At full risk the book closed beyond the
+firm's 4% on three days in 16 years (12 March 2020, −6.0%). (Over 50 draws of each day's lowest point; the tables above use
+one, hence +$6,561.)
 
 * **What an evaluation did in two years** (random quarters; in brackets, half of the edge gone): paid at least once 61% (41%), lost
   without a payout 14% (17%), still open 25% (42%). One in ten was lost after having been paid. First payout after about 187
