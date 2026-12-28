@@ -1,0 +1,142 @@
+Addendum AV: nine pieces, one unit of risk each, after costs; sized for 10% of volatility a year; data to 2026-12-24
+
+REBALANCERS as published (shares against bonds, no costs), 10 Sep 1997 - 17 Mar 2023, 6422 days; the paper in brackets
+   +7.46% a year (10.20), volatility 10.40% (9.17), Sharpe 0.72 (1.11), skewness 4.24 (5.23), without the two crises 0.58 (0.90)
+
+   on the paper's sample               % a yr  Sharpe       t   deepest  same vol.    vol
+   REBALANCERS                          +4.52    0.38    2.06     33.5%      28.2%   1.19
+   HEDGERS                              +4.10    0.32    0.76     39.6%      31.2%   1.27
+   VALUE                                +5.05    0.47    2.35     33.8%      31.3%   1.08
+   SEASON                               +0.57    0.05    0.28     44.4%      40.2%   1.10
+   COINS, all days                     +10.89    1.01    2.68     23.8%      22.2%   1.08
+
+   after it                            % a yr  Sharpe       t   deepest  same vol.    vol
+   REBALANCERS                          -1.25   -0.11   -0.27     26.6%      24.1%   1.10
+   HEDGERS                             -10.02   -0.94   -2.11     70.2%      65.8%   1.07
+   VALUE                                +1.69    0.16    0.62     43.7%      42.3%   1.03
+   SEASON                               -0.87   -0.07   -0.30     50.9%      42.4%   1.20
+   COINS                                +6.94    0.65    1.56     23.8%      22.3%   1.07
+
+   SHELTER on the 5% worst days of SHARES, in units of risk: +0.57 in 1993-2008 (208 days, SHARES -2.10); +0.99 since 2009 (234 days, SHARES -2.26)
+
+   fifty years                         % a yr  Sharpe       t   deepest  same vol.    vol
+   SHARES                               +7.07    0.73    4.20     47.0%      48.6%   0.97
+   GOLD                                 +4.96    0.47    3.23     53.6%      50.9%   1.05
+   NEWS                                 +6.70    0.63    4.41     28.3%      26.8%   1.06
+   REBALANCERS                          +3.36    0.29    2.30     38.2%      33.1%   1.15
+   HEDGERS                              -1.65   -0.14   -0.43     71.2%      59.8%   1.19
+   VALUE                                +2.18    0.20    1.22     85.3%      79.3%   1.08
+   SHELTER                              +1.84    0.18    1.08     99.1%      95.2%   1.04
+   SEASON                               +0.08    0.01    0.05     88.6%      78.0%   1.14
+   COINS                               +10.89    1.01    2.68     23.8%      22.2%   1.08
+
+   Sharpe by period        1976-79  1980-89  1990-99  2000-09  2010-19  2020-26  2023-26
+   SHARES                 +0.96    +1.45    +0.82    +0.15    +0.46    +0.59    +0.98
+   GOLD                   +1.88    -0.01    -0.19    +1.03    +0.34    +0.82    +1.13
+   NEWS                   +0.65    +0.92    +0.96    +0.40    +0.44    +0.07    -0.01
+   REBALANCERS            +0.41    +0.15    +0.03    +0.89    -0.00    +0.24    -0.04
+   HEDGERS                    -        -        -        -    +0.13    -0.51    -0.96
+   VALUE                  -1.85    +0.45    +0.69    +0.47    +0.30    -0.25    -0.29
+   SHELTER                +0.51    +0.21    -0.14    -0.20    +0.43    +0.17    +0.25
+   SEASON                     -    +0.32    +0.27    -0.32    -0.13    +0.03    +0.08
+   COINS                      -        -        -        -    +1.79    +0.57    +0.40
+
+First test: SHARES in, GOLD in, NEWS in, REBALANCERS OUT, HEDGERS OUT, VALUE in, SHELTER in, SEASON OUT, COINS in
+
+   June 2010 - 9 July 2026             % a yr  Sharpe       t   deepest  same vol.    vol
+   THE BOOK                            +10.07    1.03    4.19     17.6%      17.8%   0.98
+   PAID alone (AU)                      +7.96    0.81    3.32     20.1%      20.5%   0.98
+   all three of AU                      +3.13    0.29    1.16     43.0%      39.6%   1.09
+   all nine pieces                      +7.79    0.75    3.48     15.8%      15.2%   1.03
+     SHARES                             +5.17    0.57    2.25     19.3%      21.2%   0.91
+     GOLD                               +5.97    0.57    2.22     38.1%      36.5%   1.04
+     NEWS                               +2.89    0.28    1.23     23.3%      22.2%   1.05
+     REBALANCERS (not in)               +1.13    0.10    0.42     33.5%      29.0%   1.16
+     HEDGERS (not in)                   -1.70   -0.14   -0.43     71.2%      58.9%   1.21
+     VALUE                              +0.00    0.00    0.00     43.7%      41.7%   1.05
+     SHELTER                            +3.24    0.32    1.50     25.0%      24.9%   1.00
+     SEASON (not in)                    -0.78   -0.07   -0.27     65.3%      54.9%   1.19
+     COINS                             +11.34    1.06    2.74     23.8%      22.2%   1.07
+   the book without SHARES              +8.72    0.82    3.59     17.2%      16.2%   1.06
+   the book without GOLD                +8.36    0.88    3.37     18.2%      19.1%   0.95
+   the book without NEWS                +9.74    0.99    3.73     20.5%      20.8%   0.98
+   the book without VALUE              +11.03    1.17    4.93     17.9%      18.9%   0.95
+   the book without SHELTER             +9.59    0.99    3.84     18.2%      18.8%   0.97
+   the book without COINS               +7.72    0.78    3.37     19.9%      20.0%   1.00
+
+   variants of the book                % a yr  Sharpe       t   deepest  same vol.    vol
+   no costs                            +10.44    1.06    4.34     17.3%      17.6%   0.98
+   costs x3                             +9.34    0.95    3.89     18.0%      18.3%   0.98
+   financed as a future                 +7.77    0.79    3.23     19.3%      19.6%   0.98
+   dealer's margin of 3% a year         -6.84   -0.70   -2.76    118.1%     120.1%   0.98
+   1997-2026 without HEDGERS            +9.50    1.00    5.60     17.6%      18.4%   0.96
+
+   variants of the pieces              % a yr  Sharpe       t   deepest  same vol.    vol
+   HEDGERS, side only                   -6.48   -0.64   -1.95    100.1%      99.2%   1.01
+   HEDGERS, S&P 500                     -0.23   -0.02   -0.05     69.8%      54.7%   1.28
+   HEDGERS, Nasdaq 100                  -3.33   -0.26   -0.77     72.8%      57.0%   1.28
+   HEDGERS, no costs                    +4.04    0.33    0.98     43.9%      35.5%   1.24
+   HEDGERS, costs x3                   -13.42   -1.08   -3.13    205.0%     165.1%   1.24
+   REBALANCERS, index at the close      +1.13    0.10    0.42     33.5%      29.0%   1.16
+   REBALANCERS, ES at 16:10             -0.83   -0.07   -0.31     42.5%      36.8%   1.16
+   REBALANCERS, 1971 - Sep 1997         +0.37    0.03    0.19     55.6%      50.2%   1.11
+   REBALANCERS, costs x3                -0.82   -0.07   -0.30     39.3%      33.9%   1.16
+
+   daily correlations, June 2010 - July 2026
+                   SHARES    GOLD    NEWS REBALAN HEDGERS   VALUE SHELTER  SEASON   COINS
+   SHARES        
+   GOLD             -0.01
+   NEWS             -0.06   -0.01
+   REBALANCERS      -0.04   -0.05   -0.04
+   HEDGERS          -0.10   +0.02   +0.03   -0.01
+   VALUE            +0.03   +0.03   -0.13   +0.02   -0.05
+   SHELTER          -0.34   +0.05   +0.15   +0.00   +0.01   +0.15
+   SEASON           +0.03   +0.08   -0.05   +0.00   -0.00   -0.01   +0.01
+   COINS            +0.01   +0.03   -0.01   -0.01   -0.02   +0.04   +0.00   -0.00
+
+   year   THE BOOK   PAID     SHARES    GOLD    NEWS   VALUE SHELTER   COINS
+   2010      +9.2%  +14.9%      +7.1   +14.6    +3.6    -3.6    +0.7    +0.0
+   2011      -1.4%   +1.9%      -9.3   +11.6    -5.1    -8.4    +7.8    +0.0
+   2012     +10.6%   +9.7%      +9.6    +4.2    -3.0   +16.9    -1.7    +0.0
+   2013     +15.3%   -2.6%     +18.1   -21.4   +21.0   +10.2    +9.5    +0.0
+   2014      -1.9%   -2.1%      -1.7    -2.4   +10.3    -8.5    -2.4    +0.0
+   2015      +9.1%   -6.2%      +0.0    -8.2   +12.8    +3.0   +14.6    +0.0
+   2016     +19.9%   +6.8%      +4.1    +3.3    +3.4   +12.8    +0.4   +24.8
+   2017     +35.9%  +22.6%     +15.9   +11.4    -2.2   +13.1   +10.3   +39.3
+   2018      -3.9%  -11.1%     -13.0    -1.9    +3.9    -1.5    +2.5    +0.3
+   2019     +16.0%  +25.9%     +14.4   +18.5    -3.0    -3.3    -0.2   +12.6
+   2020     +15.8%   +8.7%      -1.3   +16.2    +6.3    -5.6   +16.3    +6.8
+   2021      +2.9%   +6.0%     +11.4    -3.3    -8.8    +5.6   -13.9   +16.0
+   2022      -1.5%   -5.7%      -7.4    +0.2    +8.1    -6.2    -0.7    +2.2
+   2023      +4.3%  +12.5%     +11.1    +7.3    -6.9    -9.9    +4.3    +4.4
+   2024     +11.3%  +17.9%      +8.6   +18.4    -0.6   -11.0    -3.1   +15.4
+   2025     +17.3%  +26.6%      +9.7   +30.2    +2.3    -3.6   +12.6    -8.7
+   2026      +4.0%   +3.0%      +6.0    -2.4    +4.4    -0.0    -4.6    +6.4
+   worst days, in usual days: 2020-03-12 -7.2, 2020-02-28 -4.9, 2016-01-22 -4.2, 2025-05-08 -3.7, 2018-02-05 -3.6, 2025-05-12 -3.5, 2021-06-17 -3.4, 2013-06-12 -3.4
+
+   placebo, the signal of other days: REBALANCERS p = 0.0085 (middle Sharpe -0.47, best +0.16, 709 shifts); HEDGERS p = 0.0356 (-0.62, +0.18, 701); REBALANCERS 1997-2026 p = 0.0007 (-0.30, +0.21, 1373)
+
+BrightFunded 2-Step, $100K, swap-free: fee 562 $, followed for two years; risk 0.75% a day, less when under 4% is left, out for the day at -3%
+                                                funded     paid     lost weekdays          EV
+   the book, days as they came                     60%      56%      14%      202     +6554 $
+   the book, quarters at random                    64%      59%      12%      195     +6098 $
+   without its average, days as they came          22%      19%      14%      162     +1094 $
+   without its average, quarters at random         24%      19%      12%      181      +575 $
+   costs x3, days as they came                     58%      52%      14%      207     +4646 $
+   costs x3, quarters at random                    60%      53%      12%      204     +4148 $
+   costs x3, without its average, days as they came    21%      18%      14%      159      +765 $
+   costs x3, without its average, quarters at random    23%      17%      12%      187      +303 $
+   PAID alone, days as they came                   49%      43%      39%      179     +4053 $
+   PAID alone, quarters at random                  55%      50%      38%      184     +4641 $
+   dealer's margin of 3% a year, days as they came    14%      12%      14%      177      +103 $
+   dealer's margin of 3% a year, quarters at random    10%       7%      13%      163      -242 $
+   the book, 2020-26, days as they came            44%      36%       5%      169     +2582 $
+   the book, 2020-26, quarters at random           53%      47%      30%      179     +4067 $
+   PAID alone, 2020-26, days as they came          60%      56%      32%      207     +6343 $
+   PAID alone, 2020-26, quarters at random         61%      55%      49%      172     +5974 $
+   1997-2026 without HEDGERS, days as they came    67%      64%       7%      215     +6202 $
+   1997-2026 without HEDGERS, quarters at random    65%      59%       7%      206     +5600 $
+
+Second test: 1 t >= 3 PASS; 2 better and calmer than PAID PASS; 3 better worst year PASS; 4 placebos PASS; 5 the account PASS
+
+✓ results/payers_AV.json
