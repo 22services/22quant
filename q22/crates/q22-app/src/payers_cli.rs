@@ -596,7 +596,7 @@ pub fn today(data: &Path, balance: f64, equity: f64, held: Option<&str>) -> Resu
         s.iter().filter(|x| x.1).count() as f64 / s.len().max(1) as f64
     };
     let a = want[e].context("no signal")?;
-    println!("\n   {:<8} {:<5} {:>8}  {:<5} {:>10} {:>9}   {:<34} {:>6}   {}", "symbol", "side", "size", "", "amount", "usual day", "who wants it (usual day, $)", "ahead", "what to do");
+    println!("\n   {:<8} {:<5} {:>8}  {:<5} {:>10} {:>9}   {:<34} {:>6}   {}", "symbol", "side", "size", "", "amount", "usual day", "who wants it (usual day, $)*", "ahead", "what to do");
     let (mut long, mut fx_net, mut margin) = (0.0, 0.0, 0.0);
     for i in (0..N).filter(|&i| a[i] != 0.0 || hold.contains_key(quoted(i, 1.0, 1.0).0)) {
         // the last day this market really had a price
@@ -607,7 +607,7 @@ pub fn today(data: &Path, balance: f64, equity: f64, held: Option<&str>) -> Resu
         let (symbol, turned, one) = quoted(i, w.px[i][t], home);
         let size = turned * money / one;
         let lots = matches!(MARKETS[i].class, Class::Currency | Class::Commodity);
-        let who = BOOK.iter().zip(&pieces).filter_map(|((n, ..), p)| p[e].map(|x| (n, k * x[i] / (BOOK.len() as f64).sqrt()))).filter(|x| x.1.abs() >= 0.5).map(|(n, x)| format!("{n} {x:+.0}")).collect::<Vec<_>>().join(", ");
+        let who = BOOK.iter().zip(&pieces).filter_map(|((n, ..), p)| p[e].map(|x| (n, turned * k * x[i] / (BOOK.len() as f64).sqrt()))).filter(|x| x.1.abs() >= 0.5).map(|(n, x)| format!("{n} {x:+.0}")).collect::<Vec<_>>().join(", ");
         let small = lots && size.abs() < 0.005;
         let act = match (held, hold.get(symbol).copied().unwrap_or(0.0)) {
             (_, 0.0) if small && a[i] != 0.0 => "too small, skip".into(),
@@ -626,6 +626,7 @@ pub fn today(data: &Path, balance: f64, equity: f64, held: Option<&str>) -> Resu
     }
     println!("   in all {long:.0} $ held; currencies net {} {:.0} $ of dollars; margin about {margin:.0} $", if fx_net > 0.0 { "short" } else { "long" }, fx_net.abs());
     println!("   \"units\" are times the index or the coin. The size to type is units ÷ the contract size shown in the platform's specification of the symbol.");
+    println!("   * + wants to buy the symbol, - to sell it; the position is their sum.");
     println!("   \"ahead\": how often a position of this kind and size made money in the month after, 1976 to today.");
     println!("\nrules of the day\n   trade on Tuesday evenings and on the evening of a month's first weekday, about 21:00 to 22:00 in Paris, and only what is more than 20% away from this list\n   if the account falls {:.0} $ under its value at the start of the day, close everything and open it again the next day (the firm's limit is {:.0} $)\n   once funded: no order within five minutes of restricted news", POLICY.stop * balance, FIRM.daily * balance);
 

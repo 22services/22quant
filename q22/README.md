@@ -747,6 +747,8 @@ first balance, less when under 4% is left above the floor. Out for the day at �
 * **What an evaluation did in two years** (random quarters; in brackets, half of the edge gone): paid at least once 61% (41%), lost
   without a payout 14% (17%), still open 25% (42%). One in ten was lost after having been paid. First payout after about 187
   weekdays. Those that were paid received $9,980 in the middle case ($6,670).
+* **The average hides the spread.** After two years the evaluation in the middle was at +$2,755, and 40% were still below zero. With
+  half of the edge gone, the one in the middle was at −$562 (nothing received yet) and 60% were below zero.
 * **Above zero** after a day 53% of the time, a month 60%, a year 81%, two years 95%.
 * **When shares fall** (their worst fifth of months, −3.8% on average): gold +0.7%, news +0.9%, coins +0.6%, value −0.9%, the book
   −1.1%.
