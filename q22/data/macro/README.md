@@ -1,4 +1,4 @@
-# Macro and market data of Addendum AU
+# Macro and market data of Addenda AU, AV and AW
 
 `q22 fetch-macro` downloads everything here except `metals_hist.csv`. Nothing else is committed: some sources do not allow republishing.
 
@@ -9,10 +9,11 @@
 | `neer_*.csv` | trade-weighted exchange rates (nominal, narrow): monthly average, end of month, euro area | Bank for International Settlements |
 | `gdp.csv`, `cpi.csv` | growth and inflation over a year, % | OECD, sdmx.oecd.org |
 | `rate3m.csv`, `call.csv`, `shares.csv` | 3-month and overnight rates, share price indices (monthly averages) | OECD |
+| `y10.csv` | ten-year US Treasury yield, constant maturity, daily since 1962 (`RIFLGFCY10_N.B` of release H.15); used by REBALANCERS only | Federal Reserve, www.federalreserve.gov/datadownload |
 | `y2.csv` | two-year government yields, end of month | Federal Reserve, Deutsche Bundesbank, Bank of England, Japan Ministry of Finance, Bank of Canada, Reserve Bank of Australia, Sveriges Riksbank, Swiss National Bank |
 | `metals_hist.csv` | gold (from April 1975) and silver futures, price of the contract held, to September 2000 | Rob Carver, github.com/robcarver17/pysystemtrade (GPL-3) |
 
-The run recorded in `research/PREREGISTRATION.md` used the download of 2026-12-28, 10:20 UTC:
+The run recorded in `research/PREREGISTRATION.md` used the download of 2026-12-28, 10:20 UTC (`y10.csv` added the same day; a second download of everything else was identical):
 
 ```
 0b3e9b9a017f87010e4b9b7c5ef7fe15139d6a33e7072f63cd20e50b178cfe0b  call.csv
@@ -27,4 +28,5 @@ cd6707f5ca716db96636d8d77351efb395a50fe99c723d0750fbb9bf0be9bbd4  px.csv
 69041d50ff44f7b288a44eb51d78fd96eb5c0f694b027b06fd16ceaa193a5c24  rate3m.csv
 5e004eebb219424c57ff875af6ebc5cf9f69603cf7b61ea735837a7051dc7f45  shares.csv
 c68eba5b3a76528d3b8dc795aa34d3829ff1fa43316e5bbff3e973fb51baa018  y2.csv
+92fac1ee3f394f2a4a867dd7f3745d8268ff31078e18fe0589fde3f68aca0f7c  y10.csv
 ```

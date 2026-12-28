@@ -40,6 +40,17 @@ dashboard using TradingView Lightweight Charts.
 >   than Topstep's monthly billing.
 > * Nothing here makes money *quickly*. Run `signals` first, then `assist`, before `auto`.
 >
+> **The system to use: a puzzle of five sources in 17 markets ([§7.16](#716-the-puzzle-five-sources-17-markets-one-account-addenda-auax))**
+> * Shares, gold, economic news, currency value and coin trends, held together at small sizes in one prop account that
+>   allows positions for weeks (BrightFunded, two steps, swap-free). June 2010 to July 2026, after costs: +9.9% a year at 10%
+>   volatility, **Sharpe 1.02**, deepest loss 18%, worst year −6%.
+> * A $562 evaluation was worth **+$6,600 to +$6,900** on average, and still **+$2,600 to +$3,900 with half of the edge gone**.
+>   After two years about 60 in 100 had been paid at least once, 15 were lost without a payout, 25 were still open. The first
+>   payout took about nine months.
+> * **Label: PLAUSIBLE, not proven.** Every day used has been seen. Its forward test starts on 25 December 2026 (Addendum AX).
+>   Since 2020 it earned no more than shares and gold alone, though it lost fewer accounts.
+> * `q22 puzzle-today` prints what to hold today, in lots.
+>
 > **First strategy here to pass its tests, in a prop account that lets you hold overnight ([§7.15](#715-us-shares-held-at-constant-risk-addenda-as-at))**
 > * **US shares, always held, at constant risk.** Over a hundred years of days, under HyroTrader's rules, a
 >   $579 evaluation was worth **+$3,192 on average**, positive in each of the ten decades. t is 3.5.
@@ -99,6 +110,8 @@ signal, every block and its reason, fills, the account buffer and the equity cur
 | `q22 fetch-markets` · `q22 trend` | Multi-market trend following (23 ETFs) with vol-target and drawdown-control overlays (Addendum I). |
 | `q22 lab [--bind 127.0.0.1:8822]` | **Strategy Lab web app** (Chrome, EN/FR): 2,160 strategies through 8 agents, kill funnel, leaderboard, finalists, prop simulation. `q22 factory` runs it headless. |
 | `q22 broker-check -c …` | Connects to the configured broker (ProjectX, Rithmic, Tradovate, Bybit) and prints the account, positions and recent bars. **Read-only.** |
+| `q22 puzzle-today [--balance 100000] [--equity 101500] [--held "GBPUSD=-0.64,XAUUSD=0.06"]` | **The puzzle** (§7.16): what to hold today in each market, in lots, which piece asks for it, what to change, and the count of its forward test. |
+| `q22 fetch-macro` · `macro` · `payers` · `payers-why` · `puzzle` | Its data (prices, rates and economic series of ten countries), and the tests of §7.16 (AU, AV, AW). |
 | `q22 shares-today [--balance 100000] [--held 60000] [--market SPY]` | **The shares book** (§7.15): how much SPY to hold after New York's last close, and whether to trade. |
 | `q22 fetch-shares` · `shares` · `shares-above` | A hundred years of US shares, and the tests of §7.15 (AS; with a ten-month filter, AT). |
 | `q22 fetch-forward [--now]` · `q22 forward` · `q22 positions --balance 100000` | **The funding book** (§7.14): its data (about ten minutes; `--now` goes up to yesterday), its verdict on new days, and the positions it holds after the last close. |
@@ -694,6 +707,87 @@ firm calls a market small. If it says so, QQQ trades $25M (`--market QQQ`), but 
 q22 shares-today --balance 100000 --held 60000   # after New York's close: what to hold, and whether to trade
 ```
 
+### 7.16 The puzzle: five sources, 17 markets, one account (Addenda AU–AX)
+
+**The idea.** One bad stretch loses a prop account, so a single source of profit, however good, is fragile. Funds hold many
+that fall at different times. Lucid and Topstep close everything each evening, and most sources need weeks. BrightFunded's
+two-step account allows them: +8% then +5%, lost at −8% of the first balance (it never follows profits) or −4% in a day, no
+time limit, no consistency rule, no swap with the swap-free option.
+
+| Piece | What it holds | Why it should pay | Sharpe 1976–2026 | since June 2010 |
+|---|---|---|---|---|
+| SHARES | S&P 500, FTSE, DAX, CAC, Nikkei, ASX, always | paid to those who bear their falls | 0.49 | 0.61 |
+| GOLD | gold, always | protection in bad times; no premium above the T-bill is documented | 0.18 | 0.43 |
+| NEWS | currencies whose economy improves, against those that worsen (growth, inflation, rates, shares, trade-weighted value) | currencies are slow to take it in | 0.64 | 0.29 |
+| VALUE | currencies that are cheap after inflation over five years | trade and prices pull them back | 0.46 to 2011 | **0.04** after |
+| COINS | bitcoin and ether, with their trend of 1, 3 and 12 months | a young market with few professionals | 1.01 since 2016 | 0.64 since 2019 |
+
+(One unit of risk each, after costs, every position charged fair interest as in a future.)
+
+**The rule.** One unit of risk per piece, ÷ √5. The pieces' positions are added market by market, and only the sum is traded:
+decided at each month's end, traded one full day later, and only when it is more than 20% away. A usual day is 0.75% of the
+first balance, less when under 4% is left above the floor. Out for the day at −3%.
+
+| June 2010 – 9 July 2026, after costs | The book | Shares and gold alone |
+|---|---|---|
+| A year, at 10% volatility | **+9.9%** | +8.0% |
+| Sharpe · t (phases allowed for) | **1.02 · 4.00** | 0.81 · 3.32 |
+| Deepest loss · worst year | **18.3% · −6.0%** | 20.1% · −11.1% |
+| A $562 evaluation ($100K), days as they came / random quarters | **+$6,936 / +$6,561** | +$4,053 / +$4,641 |
+| the same, with fair interest charged | **+$6,059 / +$5,798** | +$3,278 / +$4,418 |
+
+| How it holds when things go wrong | Free swap | Fair interest |
+|---|---|---|
+| no edge at all: what the contract gives to anybody | +$1,748 / +$791 | +$1,841 / +$792 |
+| **half of the edge gone** | **+$3,707 / +$2,853** | **+$3,894 / +$2,630** |
+| costs × 3 | +$5,969 / +$5,201 | +$5,130 / +$4,517 |
+| a dealer who takes 1% a year on every position | | +$4,270 / +$3,554 |
+| a dealer who takes 3% | | +$2,041 / +$940, and nothing is left of the edge |
+
+* **What an evaluation did in two years** (random quarters; in brackets, half of the edge gone): paid at least once 61% (41%), lost
+  without a payout 14% (17%), still open 25% (42%). One in ten was lost after having been paid. First payout after about 187
+  weekdays. Those that were paid received $9,980 in the middle case ($6,670).
+* **Above zero** after a day 53% of the time, a month 60%, a year 81%, two years 95%.
+* **When shares fall** (their worst fifth of months, −3.8% on average): gold +0.7%, news +0.9%, coins +0.6%, value −0.9%, the book
+  −1.1%.
+* **Longer:** Sharpe 1.06 since 1997, 1.11 since 1976 (free swap).
+* **Checked** with separate code from the raw files: equal to 14 digits on 13,170 days; own version of the contract within
+  $200; all markets put on one clock: no worse.
+
+**Which account.** The smallest lots do no harm from $25,000 up: same Sharpe, same share of accounts lost. At $10,000 a third were
+lost instead of a quarter. The $25,000 account costs €187 + 10% (about $220) and was worth +$1,240 to +$1,660 on average, depending on
+the smallest index order, and +$490 to +$680 with half of the edge gone.
+
+**If that firm says no.** FundedNext's Stellar 2-Step has the same targets, 10% of maximum loss and a swap-free option at +10% ($605 for
+$100K), but wants at most 3% of open losses once funded. With the risk cut to a third there, the same book was worth +$2,400 to
++$2,720, and +$1,040 to +$1,060 with half of the edge gone.
+
+**What can go wrong, in order of danger.**
+1. **The firm.** Its payouts are its own claim. Its rules forbid "overexposure" without a number (its example: long EUR/USD, GBP/USD
+   and AUD/USD together) and systems that "exploit market inefficiencies on a mechanical basis". This book holds up to 17
+   positions, in all usually 3.5 times the account and at most 6.9 times (most of it currencies against each other), and against
+   the dollar usually 0.35 times, at most 1.8 times. **Ask its support in writing before paying.**
+2. **The price of holding.** If the swap-free account hides a fee of 3% a year, the edge is gone. Two weeks of holding show it.
+3. **The edge is smaller than measured.** Published effects lose 26 to 58% (McLean & Pontiff 2016). VALUE has earned nothing since
+   2010, NEWS almost nothing since 2020 (0.07), coins are fading (Sharpe 1.01 since 2016, 0.40 since 2023), and since 2020 the book earned no more than shares and gold
+   alone (Sharpe 0.88 against 1.04).
+4. **It was chosen among many tests.** The forward test is the only judge left: looks every half-year from 31 December 2027 to 2031.
+   A useless book would pass it 5 times in 100, one with half of the edge 21, one as good as measured 57.
+
+**When to stop:** four accounts lost in a row without a payout. That happens in 0.5% of cases if the edge is what was measured, in 28%
+if there is none.
+
+**Left out, and why:** price trends of indices, currencies and commodities (Sharpe −0.41 in 2010–19, +0.19 since), francs and yen as
+insurance (they earn only the swap that this firm does not charge), option hedging before the close, calendar months. The rebalancing of pension funds
+is on trial on new days only.
+
+```bash
+q22 fetch-macro                          # prices, rates and economic data up to yesterday
+q22 puzzle-today --balance 25000         # what to hold, in lots
+q22 puzzle-today --balance 25000 --equity 25400 --held "GBPUSD=-0.16,XAUUSD=0.01"     # what to change
+```
+Trade on Tuesday evenings and on the evening of a month's first weekday, about 21:00 to 22:00 in Paris: 15 orders on 4 evenings a month.
+
 ## 8. Earlier results on free data (2020–23 index CFDs, BTC)
 
 The data is public and free (see [`data/README.md`](data/README.md)). Costs are always
@@ -970,11 +1064,32 @@ paper-trade, before risking an evaluation.
 * Apex PA automation ban —
   https://support.apextraderfunding.com/hc/en-us/articles/31519788944411-Performance-Account-PA-and-Compliance
 
+**The puzzle (§7.16)**
+* Economic news in currencies: Dahlquist & Hasseltoft 2020 — https://econpapers.repec.org/RePEc:eee:jfinec:v:136:y:2020:i:1:p:152-167 ·
+  Brooks, Feilbogen, Ooi & Akant 2023 — https://www.aqr.com/Insights/Research/White-Papers/Economic-Trend
+* Currency value: Asness, Moskowitz & Pedersen 2013 — https://doi.org/10.1111/jofi.12021
+* Gold: Erb & Harvey 2013 — https://doi.org/10.2469/faj.v69.n4.1 ·
+  Chicago Fed Letter 464 — https://www.chicagofed.org/publications/chicago-fed-letter/2021/464
+* Coins: Liu & Tsyvinski 2021 — https://doi.org/10.1093/rfs/hhaa113
+* Effects fade once published: McLean & Pontiff 2016 — https://doi.org/10.1111/jofi.12365
+* On trial or left out: Harvey, Mazzoleni & Melone 2025 — https://www.nber.org/papers/w33554 ·
+  Baltussen, Da, Lammers & Martens 2021 — https://doi.org/10.1016/j.jfineco.2021.04.029 ·
+  Ranaldo & Söderlind 2010 — https://doi.org/10.1093/rof/rfq007 ·
+  Keloharju, Linnainmaa & Nyberg 2016 — https://doi.org/10.1111/jofi.12398 ·
+  Moskowitz, Ooi & Pedersen 2012 — https://doi.org/10.1016/j.jfineco.2011.11.003
+* BrightFunded: rules — https://help.brightfunded.com/en/articles/18450320-2-step-bright-evaluation-rules · prohibited strategies —
+  https://help.brightfunded.com/en/articles/9241704-which-strategies-are-prohibited-at-brightfunded · swaps —
+  https://help.brightfunded.com/en/articles/9286673-what-are-the-swap-fees · prices — https://brightfunded.com/cfds
+* FundedNext: Stellar 2-Step — https://help.fundednext.com/en/articles/17255124 · swap-free —
+  https://help.fundednext.com/en/articles/8019806 · the 3% limit — https://help.fundednext.com/en/articles/14702245
+
 **Data**
 * Databento GLBX.MDP3 OHLCV-1m (ES and NQ, 2010–2026; your licensed copy, not redistributed) —
   https://databento.com/datasets/GLBX.MDP3
 * US, European, Japanese and Asian shares, daily, and the T-bill: Kenneth R. French's data library —
   https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/data_library.html · S&P 500 and SPY prices — Yahoo Finance
+* Macro and market data of the puzzle: see [`data/macro/README.md`](data/macro/README.md) (Bank for International Settlements, OECD, central banks,
+  Yahoo Finance; gold and silver before 2000: Rob Carver, GPL-3)
 * NQ 1-minute 2026 sample (MIT) — https://github.com/getdata-finance/nq-1m-ohlcv-stocks-historical-data
 * Index 5-minute 2020-23 (MIT) — https://github.com/TheSnowGuru/Stocks-Futures-Financial-Time-series-Tick-Bar-Data
 * BTC hourly — https://github.com/mouadja02/bitcoin-technical-indicators-dataset

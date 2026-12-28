@@ -437,6 +437,20 @@ enum Cmd {
         #[arg(long, default_value = "results/puzzle_AW.json")]
         out: PathBuf,
     },
+    /// The positions of the puzzle (Addendum AW) for an account of today, and the count of its forward test (Addendum AX).
+    PuzzleToday {
+        #[arg(long, default_value = "data/macro")]
+        data: PathBuf,
+        /// What the phase started with, $
+        #[arg(long, default_value_t = 100_000.0)]
+        balance: f64,
+        /// What the account is worth now, open positions included, $
+        #[arg(long)]
+        equity: Option<f64>,
+        /// What is held, in the sizes this command prints: "EURUSD=-0.35,US500=1.2"
+        #[arg(long)]
+        held: Option<String>,
+    },
     /// After Addendum AV: where each piece's profit comes from, what it needs from the dealer, and how much dollar it holds.
     PayersWhy {
         #[arg(long, default_value = "data/macro")]
@@ -2879,6 +2893,7 @@ async fn main() -> Result<()> {
         Cmd::Macro { data, out } => macro_cli::book(&data, &out)?,
         Cmd::MacroPolicy => macro_cli::policy()?,
         Cmd::Puzzle { data, minutes, out } => payers_cli::puzzle(&data, &minutes, &out)?,
+        Cmd::PuzzleToday { data, balance, equity, held } => payers_cli::today(&data, balance, equity.unwrap_or(balance), held.as_deref())?,
         Cmd::PayersWhy { data, minutes } => payers_cli::why(&data, &minutes)?,
         Cmd::Payers { data, minutes, out } => payers_cli::book(&data, &minutes, &out)?,
         Cmd::FetchShares { out } => shares_cli::fetch(&out).await?,

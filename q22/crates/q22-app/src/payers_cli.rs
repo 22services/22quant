@@ -517,3 +517,168 @@ pub fn puzzle(data: &Path, minutes: &Path, out: &Path) -> Result<()> {
     println!("\n✓ {}", out.display());
     Ok(())
 }
+
+/// The pieces of the book, frozen on 28 December 2026.
+const BOOK: [(&str, Source, Class); 5] = [("shares", Source::Paid, Class::Shares), ("gold", Source::Paid, Class::Commodity), ("news", Source::Economic, Class::Currency), ("value", Source::Paid, Class::Currency), ("coins", Source::Price, Class::Coin)];
+/// First day of the forward test.
+const NEW: NaiveDate = day(2026, 12, 25);
+
+/// How the firm quotes a market: its symbol, whether my side has to be turned round, and how many dollars one size is worth.
+/// Sizes: lots of 100,000 for currencies, lots of 100 ounces for gold, one time the index or the coin for the rest.
+fn quoted(i: usize, px: f64, home: f64) -> (&'static str, f64, f64) {
+    match MARKETS[i].name {
+        "US500" => ("US500", 1.0, px),
+        "UK100" => ("UK100", 1.0, px * home),
+        "GER40" => ("GER30", 1.0, px * home),
+        "FRA40" => ("FRA40", 1.0, px * home),
+        "JPN225" => ("JPN225", 1.0, px * home),
+        "AUS200" => ("ASX", 1.0, px * home),
+        "EURUSD" => ("EURUSD", 1.0, 100_000.0 * px),
+        "GBPUSD" => ("GBPUSD", 1.0, 100_000.0 * px),
+        "AUDUSD" => ("AUDUSD", 1.0, 100_000.0 * px),
+        "NZDUSD" => ("NZDUSD", 1.0, 100_000.0 * px),
+        "JPYUSD" => ("USDJPY", -1.0, 100_000.0),
+        "CHFUSD" => ("USDCHF", -1.0, 100_000.0),
+        "CADUSD" => ("USDCAD", -1.0, 100_000.0),
+        "SEKUSD" => ("USDSEK", -1.0, 100_000.0),
+        "XAUUSD" => ("XAUUSD", 1.0, 100.0 * px),
+        "XAGUSD" => ("XAGUSD", 1.0, 5_000.0 * px),
+        n => (n, 1.0, px),
+    }
+}
+
+/// Reads "EURUSD=-0.35,US500=1.2". Anything else is an error: a position that is dropped in silence would be traded twice.
+fn holdings(text: &str) -> Result<BTreeMap<String, f64>> {
+    let mut out = BTreeMap::new();
+    for x in text.split(',').map(str::trim).filter(|x| !x.is_empty()) {
+        let help = || format!("cannot read \"{x}\": write symbol=size, for example EURUSD=-0.35,US500=1.2 (a point for decimals, a minus for what is sold)");
+        let (a, b) = x.split_once('=').with_context(help)?;
+        let a = a.trim().to_uppercase();
+        anyhow::ensure!((0..N).any(|i| quoted(i, 1.0, 1.0).0 == a), "{a} is not a market of the book: {}", (0..N).map(|i| quoted(i, 1.0, 1.0).0).collect::<Vec<_>>().join(", "));
+        anyhow::ensure!(out.insert(a.clone(), b.trim().parse::<f64>().ok().filter(|v| v.is_finite()).with_context(help)?).is_none(), "{a} is given twice");
+    }
+    Ok(out)
+}
+
+/// `q22 puzzle-today`.
+pub fn today(data: &Path, balance: f64, equity: f64, held: Option<&str>) -> Result<()> {
+    let w = load(data)?;
+    let fx = load_wide(&data.join("fx.csv"))?;
+    let pieces: Vec<Vec<Option<Risk>>> = BOOK.iter().map(|(n, s, c)| if *n == "value" { value(&w, &fx) } else { asked(&w, *s, *c) }).collect();
+    let want = netted(&pieces.iter().map(|p| p.as_slice()).collect::<Vec<_>>());
+    let e = w.ends.len() - 1;
+    let last = w.days[w.days.len() - 1];
+    let left = (equity - balance * (1.0 - FIRM.floor)) / balance;
+    anyhow::ensure!(left > 0.0, "{equity} $ is under the floor of {:.0} $: this account is lost", balance * (1.0 - FIRM.floor));
+    let k = POLICY.risk * (left / POLICY.full_at).min(1.0) * balance;
+    println!("The puzzle, prices to {last}, signals of the month that ended on {}", w.days[w.ends[e].1]);
+    if w.days[w.ends[e].1] == last {
+        println!("NEW SIGNALS: the rule trades them one weekday later, on the evening of {}", last.iter_days().skip(1).find(|d| d.weekday().num_days_from_monday() < 5).unwrap_or(last));
+    }
+    println!("account {equity:.0} $ (started at {balance:.0} $): {:.1}% above its floor of {:.0} $; risk {:.0}% of full, a usual day is about {:.0} $", 100.0 * left, balance * (1.0 - FIRM.floor), 100.0 * k / (POLICY.risk * balance), k);
+    let hold = holdings(held.unwrap_or(""))?;
+
+    // how often a position of this size made money in the month after, class by class, thirds by size
+    let mut past: BTreeMap<u8, Vec<(f64, bool)>> = BTreeMap::new();
+    for m in 0..e {
+        let (x, y) = (w.ends[m].1 + 1, w.ends[m + 1].1 + 1);
+        if let Some(a) = want[m].as_ref().filter(|_| w.days[x] >= START && y < w.days.len()) {
+            for i in (0..N).filter(|&i| a[i] != 0.0) {
+                past.entry(MARKETS[i].class as u8).or_default().push((a[i].abs(), (w.px[i][y] / w.px[i][x] - 1.0) * a[i] > 0.0));
+            }
+        }
+    }
+    past.values_mut().for_each(|v| v.sort_by(|a, b| a.0.total_cmp(&b.0)));
+    let odds = |i: usize, a: f64| -> f64 {
+        let v = &past[&(MARKETS[i].class as u8)];
+        let third = (v.partition_point(|x| x.0 < a.abs()) * 3 / v.len().max(1)).min(2);
+        let s = &v[third * v.len() / 3..(third + 1) * v.len() / 3];
+        s.iter().filter(|x| x.1).count() as f64 / s.len().max(1) as f64
+    };
+    let a = want[e].context("no signal")?;
+    println!("\n   {:<8} {:<5} {:>8}  {:<5} {:>10} {:>9}   {:<34} {:>6}   {}", "symbol", "side", "size", "", "amount", "usual day", "who wants it (usual day, $)", "ahead", "what to do");
+    let (mut long, mut fx_net, mut margin) = (0.0, 0.0, 0.0);
+    for i in (0..N).filter(|&i| a[i] != 0.0 || hold.contains_key(quoted(i, 1.0, 1.0).0)) {
+        // the last day this market really had a price
+        let t = (0..w.days.len()).rev().find(|&t| w.ret[i][t] != 0.0 && w.ret[i][t].is_finite()).context("no price")?;
+        let home = match MARKETS[i].name { "UK100" => "GBP", "GER40" | "FRA40" => "EUR", "JPN225" => "JPY", "AUS200" => "AUD", _ => "" };
+        let home = fx.get(home).and_then(|s| s.values().next_back()).copied().unwrap_or(1.0);
+        let money = k * a[i] / w.vol[i][t];
+        let (symbol, turned, one) = quoted(i, w.px[i][t], home);
+        let size = turned * money / one;
+        let lots = matches!(MARKETS[i].class, Class::Currency | Class::Commodity);
+        let who = BOOK.iter().zip(&pieces).filter_map(|((n, ..), p)| p[e].map(|x| (n, k * x[i] / (BOOK.len() as f64).sqrt()))).filter(|x| x.1.abs() >= 0.5).map(|(n, x)| format!("{n} {x:+.0}")).collect::<Vec<_>>().join(", ");
+        let small = lots && size.abs() < 0.005;
+        let act = match (held, hold.get(symbol).copied().unwrap_or(0.0)) {
+            (_, 0.0) if small && a[i] != 0.0 => "too small, skip".into(),
+            (None, _) => String::new(),
+            (_, h) if small && h != 0.0 => format!("{} {:.2}", if h > 0.0 { "sell" } else { "buy" }, h.abs()),
+            (_, h) if (size - h).abs() <= 0.2 * size.abs().max(h.abs()) => "keep".into(),
+            (_, h) => format!("{} {:.2}", if size > h { "buy" } else { "sell" }, (size - h).abs()),
+        };
+        let ahead = if a[i] == 0.0 { "-".into() } else { format!("{:.0}%", 100.0 * odds(i, a[i])) };
+        println!("   {symbol:<8} {:<5} {:>8.2}  {:<5} {:>8.0} $ {:>7.0} $   {who:<34} {ahead:>6}   {act}{}", if a[i] == 0.0 { "NONE" } else if size > 0.0 { "BUY" } else { "SELL" }, size.abs(), if lots { "lots" } else { "units" }, money.abs(), (k * a[i]).abs(), if last > w.days[t] { format!(" (price of {})", w.days[t]) } else { String::new() });
+        long += money.abs();
+        if MARKETS[i].class == Class::Currency {
+            fx_net += money;
+        }
+        margin += money.abs() / match MARKETS[i].class { Class::Shares => 20.0, Class::Currency => 100.0, Class::Commodity => 40.0, Class::Coin => 5.0 };
+    }
+    println!("   in all {long:.0} $ held; currencies net {} {:.0} $ of dollars; margin about {margin:.0} $", if fx_net > 0.0 { "short" } else { "long" }, fx_net.abs());
+    println!("   \"units\" are times the index or the coin. The size to type is units ÷ the contract size shown in the platform's specification of the symbol.");
+    println!("   \"ahead\": how often a position of this kind and size made money in the month after, 1976 to today.");
+    println!("\nrules of the day\n   trade on Tuesday evenings and on the evening of a month's first weekday, about 21:00 to 22:00 in Paris, and only what is more than 20% away from this list\n   if the account falls {:.0} $ under its value at the start of the day, close everything and open it again the next day (the firm's limit is {:.0} $)\n   once funded: no order within five minutes of restricted news", POLICY.stop * balance, FIRM.daily * balance);
+
+    // the forward test
+    let y10 = load_wide(&data.join("y10.csv"))?.remove("yield").context("y10.csv")?;
+    let spx = load_px(&data.join("px.csv"))?.remove("SPX").context("SPX")?;
+    let funds = Funds::new(&spx, &y10, *y10.keys().next().context("no yield")?).financed(|d| w.eco.short_rate(0, month(d)));
+    let (free, fair) = (run(&w, &want, &COSTS, |_, _, _, _| {}), run(&w, &want, &Costs { times: 1.0, financing: Financing::Fair }, |_, _, _, _| {}));
+    let daily = funds.paid(&Costs { times: 1.0, financing: Financing::Fair }, 0, None);
+    println!("\nforward test (Addendum AX), days from {NEW} on; looks from 2027-12-31 every half-year to 2031-12-31");
+    for (n, v) in [("the book", &free), ("financed", &fair), ("REBALANCERS, on paper", &daily)] {
+        let x = part(v, NEW, last);
+        if x.len() < 5 {
+            println!("   {n:<24} {} new days so far: nothing to say yet", x.len());
+            continue;
+        }
+        let (r, t) = (net(&x), newey_west_t(&net(&x), 90));
+        let bar = 2.42 * (1305.0 / x.len() as f64).powf(0.25);
+        println!("   {n:<24} {} new days, {:+.1}% of the account at full risk, deepest loss {:.1}%, Sharpe {:+.2}, t {t:+.2} (proven at {bar:.2}, dead at -1.50): {}", x.len(), 100.0 * POLICY.risk * r.iter().sum::<f64>(), 100.0 * POLICY.risk * deepest(&r), sharpe(&r), if x.len() < 261 { "too early for a verdict" } else if t >= bar { "PROVEN" } else if t <= -1.5 { "DEAD" } else { "OPEN" });
+    }
+    Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn sides_and_sizes() {
+        // 20,000 $ of euros at 1.25: buy 0.16 lot
+        let (s, side, one) = quoted(6, 1.25, 1.0);
+        assert!(s == "EURUSD" && side == 1.0 && (20_000.0 / one - 0.16).abs() < 1e-12);
+        // 20,000 $ of yen: sell 0.20 lot of USDJPY, whatever the price
+        let (s, side, one) = quoted(8, 0.0064, 1.0);
+        assert!(s == "USDJPY" && side == -1.0 && (20_000.0 / one - 0.2).abs() < 1e-12);
+        // 5,000 $ of Nikkei at 50,000 yen and 0.01 $ a yen: ten times the index
+        assert!((5_000.0 / quoted(4, 50_000.0, 0.01).2 - 10.0).abs() < 1e-9);
+        assert!((0..N).all(|i| MARKETS[i].class != Class::Currency || quoted(i, 1.0, 1.0).0.len() == 6));
+    }
+
+    #[test]
+    fn what_is_held_is_read_whole_or_refused() {
+        let h = holdings(" eurusd=-0.35, US500=1.2 ,").unwrap();
+        assert!(h.len() == 2 && h["EURUSD"] == -0.35 && h["US500"] == 1.2);
+        assert!(holdings("").unwrap().is_empty());
+        for bad in ["EURUSD=0,35", "EURUSD", "EURUSD=x", "EURUSD=nan", "TSLA=1", "US500=1,US500=2"] {
+            assert!(holdings(bad).is_err(), "{bad}");
+        }
+    }
+
+    #[test]
+    fn the_frozen_book_is_the_registered_one() {
+        assert_eq!(BOOK.map(|b| b.0), ["shares", "gold", "news", "value", "coins"]);
+        assert_eq!((POLICY.risk, POLICY.full_at, POLICY.stop), (0.0075, 0.04, 0.03));
+    }
+}
