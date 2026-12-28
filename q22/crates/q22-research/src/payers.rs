@@ -9,7 +9,7 @@ use anyhow::{Context, Result};
 use chrono::{DateTime, Datelike, NaiveDate, Timelike};
 use chrono_tz::America::New_York;
 
-use crate::macro_book::{blend, month, riskmetrics, unit, Class, Costs, Day, Months, Plan, Prices, Question, Risk, Source, World, AS_REGISTERED, MARKETS, N};
+use crate::macro_book::{blend, month, riskmetrics, unit, Class, Costs, Day, Financing, Months, Plan, Prices, Question, Risk, Source, World, AS_REGISTERED, MARKETS, N};
 
 /// Return over `days` calendar days of a ten-year bond bought at par, yields in % a year paid twice a year.
 pub fn bond(y0: f64, y1: f64, days: f64) -> f64 {
@@ -47,12 +47,13 @@ pub fn drifts(r: &[(f64, f64)], left: &[usize]) -> Vec<Drift> {
         for (k, w) in band.iter_mut().enumerate() {
             let moved = next(*w, r[t]);
             d.threshold += (moved - TARGET) / 26.0;
-            // a fund that was out of its band yesterday comes back today
-            *w = if (*w - TARGET).abs() >= k as f64 / 1000.0 - 1e-12 { TARGET } else { moved };
+            // a fund that ends the day out of its band comes back at that close. The formula of Appendix B can be read as "the day after";
+            // this reading is the one that gives the paper's own Table C.1 (persistence 0.60 against 0.61 there; 0.73 the other way)
+            *w = if (moved - TARGET).abs() >= k as f64 / 1000.0 - 1e-12 { TARGET } else { moved };
         }
         let moved = next(cal, r[t]);
         d.calendar = moved - TARGET;
-        cal = if t > 0 && left[t - 1] == 0 { TARGET } else { moved };
+        cal = if left[t] == 0 { TARGET } else { moved };
         if left[t] == 4 {
             first_of_five = d.calendar;
         }
@@ -100,6 +101,8 @@ pub struct Funds {
     pub drift: Vec<Drift>,
     /// usual day of the S&P 500 known at each close
     pub vol: Vec<f64>,
+    /// dollar short rate, % a year (0 until `financed` sets it)
+    pub rate: Vec<f64>,
 }
 
 impl Funds {
@@ -113,13 +116,18 @@ impl Funds {
         let shares: Vec<f64> = r.iter().map(|x| x.0).collect();
         let mut s = shares.clone();
         s[0] = f64::NAN;
-        Funds { drift: drifts(&r, &left_in_month(&days)), vol: riskmetrics(&s), bond: r.iter().map(|x| x.1).collect(), shares, days }
+        Funds { drift: drifts(&r, &left_in_month(&days)), vol: riskmetrics(&s), rate: vec![0.0; days.len()], bond: r.iter().map(|x| x.1).collect(), shares, days }
     }
 
     /// The same signals on part of the days.
     pub fn within(&self, from: NaiveDate, to: NaiveDate) -> Funds {
         let r = self.days.partition_point(|d| *d < from)..self.days.partition_point(|d| *d <= to);
-        Funds { days: self.days[r.clone()].to_vec(), shares: self.shares[r.clone()].to_vec(), bond: self.bond[r.clone()].to_vec(), drift: self.drift[r.clone()].to_vec(), vol: self.vol[r].to_vec() }
+        Funds { days: self.days[r.clone()].to_vec(), shares: self.shares[r.clone()].to_vec(), bond: self.bond[r.clone()].to_vec(), drift: self.drift[r.clone()].to_vec(), vol: self.vol[r.clone()].to_vec(), rate: self.rate[r].to_vec() }
+    }
+
+    pub fn financed(mut self, rate: impl Fn(NaiveDate) -> f64) -> Funds {
+        self.rate = self.days.iter().map(|d| rate(*d)).collect();
+        self
     }
 
     /// The strategy as published: w × (shares − bond), no costs, no scaling.
@@ -147,7 +155,12 @@ impl Funds {
             let want = self.drift[(t - 1 + n - shift) % n].w / USUAL_W / self.vol[t - 1];
             let cost = (want - held).abs() * MARKETS[0].cost * c.times;
             held = want;
-            let carry = -(-held).max(0.0) * MARKETS[0].dividend / 252.0;
+            let fair = MARKETS[0].dividend - self.rate[t] / 100.0;
+            let carry = match c.financing {
+                Financing::Free => -(-held).max(0.0) * MARKETS[0].dividend,
+                Financing::Fair => held * fair,
+                Financing::Dealer(x) => held * fair - held.abs() * x,
+            } / 252.0;
             out.push(Day { date: self.days[t], net: held * r + carry - cost, cost, carry, gross: held.abs(), turn: 2.0 * held.abs() * MARKETS[0].cost * c.times });
         }
         out
@@ -282,11 +295,30 @@ fn open_of(w: &World, e: usize, c: Class) -> Vec<usize> {
 
 /// Questions of one source in one class, as in Addendum AU.
 pub fn asked(w: &World, source: Source, class: Class) -> Vec<Option<Risk>> {
+    asked_at(w, source, class, |e| Some(e))
+}
+
+/// The same with the answers of another month end, `from(e)`, for the placebo.
+pub fn asked_at(w: &World, source: Source, class: Class, from: impl Fn(usize) -> Option<usize>) -> Vec<Option<Risk>> {
     let plan = Plan { coins: class == Class::Coin, shift: 0 };
     (0..w.ends.len()).map(|e| {
         let open = w.open(e, &plan);
-        let parts: Vec<Option<Risk>> = w.asked[e].iter().filter(|q: &&Question| q.source == source && q.class == class).map(|q| w.answer(q, e, &open)).collect();
+        let parts: Vec<Option<Risk>> = w.asked[from(e)?].iter().filter(|q: &&Question| q.source == source && q.class == class).map(|q| w.answer(q, e, &open)).collect();
         blend(&parts, &w.corr[e])
+    }).collect()
+}
+
+/// Positions of several pieces added market by market, over the square root of their number.
+pub fn netted(pieces: &[&[Option<Risk>]]) -> Vec<Option<Risk>> {
+    let k = 1.0 / (pieces.len() as f64).sqrt();
+    (0..pieces[0].len()).map(|e| {
+        let mut a = [0.0; N];
+        let mut any = false;
+        for x in pieces.iter().filter_map(|p| p[e].as_ref()) {
+            any = true;
+            (0..N).for_each(|i| a[i] += k * x[i]);
+        }
+        any.then_some(a)
     }).collect()
 }
 
@@ -379,10 +411,8 @@ mod tests {
         let over = 0.66 / 1.06 - 0.6;
         assert!((d[1].threshold - over).abs() < 1e-12 && (d[1].calendar - over).abs() < 1e-12 && (over - 0.0226).abs() < 1e-4);
         assert!((d[1].w + 0.5 * over / 0.015).abs() < 1e-12);
-        // funds with a band up to 2.2% saw it at that close and come back the day after; the one with no band had come back at once
-        let still = d[2].threshold * 26.0 / over;
-        assert!((still - 25.0).abs() < 1e-9, "{still}");
-        assert!((d[3].threshold * 26.0 / over - 3.0).abs() < 1e-9, "{}", d[3].threshold * 26.0 / over);
+        // funds with a band up to 2.2% came back at that close; the three others still have too many shares
+        assert!((d[2].threshold * 26.0 / over - 3.0).abs() < 1e-9 && d[3].threshold == d[2].threshold, "{}", d[2].threshold * 26.0 / over);
         // the calendar fund keeps its excess until the month ends
         assert!((d[3].calendar - over).abs() < 1e-12 && d[3].w > d[1].w);
     }
@@ -433,5 +463,20 @@ mod tests {
         let x = a.iter().find(|d| d.date == day(2020, 6, 1)).unwrap();
         assert!((b[0].net - 2.0 * x.net).abs() < 1e-12 && b[1].net == 0.0);
         let _ = Economy::default();
+        // interest: a rate equal to the dividend costs nothing, a higher one is paid on what is held
+        let fair = Costs { times: 1.0, financing: Financing::Fair };
+        let (even, dear) = (f.within(day(2020, 1, 1), day(2020, 12, 31)).financed(|_| 3.0).paid(&fair, 0, None), f.within(day(2020, 1, 1), day(2020, 12, 31)).financed(|_| 5.0).paid(&fair, 0, None));
+        assert!(even.iter().all(|d| d.carry.abs() < 1e-12) && dear.iter().zip(&even).all(|(x, y)| (x.net - y.net).abs() <= x.gross * 0.02 / 252.0 + 1e-12));
+    }
+
+    #[test]
+    fn opposite_pieces_cancel() {
+        let mut a = [0.0; N];
+        a[0] = 1.0;
+        a[6] = 0.5;
+        let b = a.map(|x| -x);
+        let n = netted(&[&[Some(a), None, Some(a)], &[Some(b), None, None]]);
+        assert!(n[0].unwrap().iter().all(|x| *x == 0.0) && n[1].is_none());
+        assert!((n[2].unwrap()[0] - 0.5f64.sqrt()).abs() < 1e-12);
     }
 }

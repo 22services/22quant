@@ -6,8 +6,8 @@ use std::path::Path;
 
 use anyhow::{Context, Result};
 use chrono::{Datelike, NaiveDate};
-use q22_research::macro_book::{load_px, load_wide, run, Class, Costs, Day, Financing, Risk, Source, World, AS_REGISTERED, COSTS};
-use q22_research::payers::{asked, at_1610, book as together, hedgers, marks, season, shelter, value, Close, Funds};
+use q22_research::macro_book::{load_px, load_wide, month, run, Class, Costs, Day, Financing, Risk, Source, World, AS_REGISTERED, COSTS, MARKETS, N};
+use q22_research::payers::{asked, asked_at, at_1610, book as together, hedgers, marks, netted, season, shelter, value, Close, Funds, Marks};
 use q22_research::phases::{correlation, newey_west_t};
 use serde_json::{json, Value};
 
@@ -75,7 +75,7 @@ fn placebo(real: f64, mut fake: Vec<f64>) -> (f64, f64, f64, usize) {
     (p, fake[fake.len() / 2], fake[fake.len() - 1], fake.len())
 }
 
-pub fn book(data: &Path, minutes: &Path, out: &Path) -> Result<()> {
+fn read(data: &Path, minutes: &Path) -> Result<(World, Pieces, BTreeMap<NaiveDate, Marks>)> {
     let (w, es, nq) = std::thread::scope(|s| {
         let (a, b, c) = (s.spawn(|| load(data)), s.spawn(|| marks(&minutes.join("ES_c1_1m.csv"))), s.spawn(|| marks(&minutes.join("NQ_c1_1m.csv"))));
         (a.join().unwrap(), b.join().unwrap(), c.join().unwrap())
@@ -85,10 +85,15 @@ pub fn book(data: &Path, minutes: &Path, out: &Path) -> Result<()> {
     let y10 = load_wide(&data.join("y10.csv"))?.remove("yield").context("y10.csv: run `q22 fetch-macro`")?;
     let p = Pieces {
         monthly: [(0, asked(&w, Source::Paid, Class::Shares)), (1, asked(&w, Source::Paid, Class::Commodity)), (2, asked(&w, Source::Economic, Class::Currency)), (5, value(&w, &fx)), (6, shelter(&w)), (7, season(&w)), (8, asked(&w, Source::Price, Class::Coin))],
-        funds: Funds::new(&px["SPX"], &y10, *y10.keys().next().context("no yield")?),
+        funds: Funds::new(&px["SPX"], &y10, *y10.keys().next().context("no yield")?).financed(|d| w.eco.short_rate(0, month(d))),
         es: Close::new(&es),
         nq: Close::new(&nq),
     };
+    Ok((w, p, es))
+}
+
+pub fn book(data: &Path, minutes: &Path, out: &Path) -> Result<()> {
+    let (w, p, es) = read(data, minutes)?;
     let all = p.days(&w, &COSTS);
     let mut report = json!({});
     let last = w.days[w.days.len() - 1];
@@ -257,6 +262,69 @@ pub fn book(data: &Path, minutes: &Path, out: &Path) -> Result<()> {
     Ok(())
 }
 
+/// `q22 payers-why`, after the result: the same pieces with and without the interest a dealer would charge, the book without the piece
+/// that needs a free swap most, an edge cut in half, and the size of what is held.
+pub fn why(data: &Path, minutes: &Path) -> Result<()> {
+    let (w, p, _) = read(data, minutes)?;
+    let c = |financing| Costs { times: 1.0, financing };
+    let ways = [("free", c(Financing::Free)), ("as a future", c(Financing::Fair)), ("fair + 1%", c(Financing::Dealer(0.01))), ("fair + 3%", c(Financing::Dealer(0.03)))];
+    let v: Vec<Vec<Vec<Day>>> = ways.iter().map(|x| p.days(&w, &x.1)).collect();
+    println!("Sharpe by who finances the position, June 2010 - 9 July 2026, then July 1976 - 2026\n   {:<14}{}   |{}", "", ways.each_ref().map(|x| format!("{:>13}", x.0)).join(""), ways.each_ref().map(|x| format!("{:>13}", x.0)).join(""));
+    let last = w.days[w.days.len() - 1];
+    for k in [0, 1, 2, 5, 6, 8] {
+        let f = |a, b| (0..4).map(|j| format!("{:>+13.2}", sharpe(&net(&part(&v[j][k], a, b))))).collect::<Vec<_>>().join("");
+        println!("   {:<14}{}   |{}", PIECES[k], f(FROM, TO), f(START, last));
+    }
+    let books: [(&str, &[usize]); 4] = [("the six", &[0, 1, 2, 5, 6, 8]), ("no SHELTER", &[0, 1, 2, 5, 8]), ("no COINS", &[0, 1, 2, 5, 6]), ("neither", &[0, 1, 2, 5])];
+    let of = |v: &[Vec<Day>], keep: &[usize], a: NaiveDate, b: NaiveDate| together(&w.days.iter().copied().filter(|d| *d >= a && *d <= b).collect::<Vec<_>>(), &keep.iter().map(|&k| v[k].as_slice()).collect::<Vec<_>>());
+    for (n, keep) in books {
+        println!("   {n:<14}{}   |{}", (0..4).map(|j| format!("{:>+13.2}", sharpe(&net(&of(&v[j], keep, FROM, TO))))).collect::<Vec<_>>().join(""), (0..4).map(|j| format!("{:>+13.2}", sharpe(&net(&of(&v[j], keep, day(1997, 9, 10), last))))).collect::<Vec<_>>().join(""));
+    }
+    println!("   (books: June 2010 - July 2026, then September 1997 - 2026)");
+    head("books");
+    for (n, keep) in books {
+        line(&format!("{n}, 2010-26"), &of(&v[0], keep, FROM, TO));
+        line(&format!("{n}, 1997-2026"), &of(&v[0], keep, day(1997, 9, 10), last));
+        line(&format!("{n}, 2020-26"), &of(&v[0], keep, day(2020, 1, 1), TO));
+    }
+    let paid = part(&path(&w, &AS_REGISTERED, [true, false, false], &COSTS), START, last);
+    line("PAID alone, 1997-2026", &part(&paid, day(1997, 9, 10), last));
+    line("PAID alone, 1976-2026", &paid);
+    println!("\n   {:<44} {:>6} {:>8} {:>8} {:>8} {:>11}", "the account, June 2010 - July 2026", "funded", "paid", "lost", "weekdays", "EV");
+    for (n, keep) in &books[..2] {
+        for (what, j, cut) in [("", 0, 0.0), (", edge cut in half", 0, 0.5), (", edge cut by three quarters", 0, 0.75), (", as a future", 1, 0.0), (", fair + 1%", 2, 0.0), (", fair + 1%, edge in half", 2, 0.5)] {
+            let d = of(&v[j], keep, FROM, TO);
+            let (r, b) = account(&d, cut * mean(&net(&of(&v[0], keep, FROM, TO))), &FIRM, &POLICY);
+            show(&format!("{n}{what}, as they came"), &r);
+            show(&format!("{n}{what}, quarters at random"), &b);
+        }
+    }
+    // what is held: the pieces added together, in $ on an account of 100,000 $ at full risk
+    let k = POLICY.risk * FIRM.size;
+    println!("\nheld on {:.0} $ at {:.2}% a day, month ends of June 2010 - June 2026, by class: middle and largest, in thousands of $", FIRM.size, 100.0 * POLICY.risk);
+    for (n, keep) in &books[..2] {
+        let scale = k / (keep.len() as f64).sqrt() / 1000.0;
+        let mut rows: Vec<[f64; 6]> = vec![];
+        for e in (0..w.ends.len()).filter(|&e| w.days[w.ends[e].1] >= FROM && w.days[w.ends[e].1] <= TO) {
+            let mut a = [0.0; N];
+            for (_, want) in p.monthly.iter().filter(|m| keep.contains(&m.0)) {
+                if let Some(x) = &want[e] {
+                    (0..N).for_each(|i| a[i] += scale * x[i]);
+                }
+            }
+            let money: Vec<f64> = (0..N).map(|i| if a[i] == 0.0 { 0.0 } else { a[i] / w.vol[i][w.ends[e].1] }).collect();
+            let of = |c: Class| (0..N).filter(move |&i| MARKETS[i].class == c);
+            let fx: Vec<f64> = of(Class::Currency).map(|i| money[i]).collect();
+            // margin: 1:20 shares, 1:100 currencies, 1:40 metals, 1:5 coins
+            let margin = (0..N).map(|i| money[i].abs() / match MARKETS[i].class { Class::Shares => 20.0, Class::Currency => 100.0, Class::Commodity => 40.0, Class::Coin => 5.0 }).sum::<f64>();
+            rows.push([of(Class::Shares).map(|i| money[i]).sum(), of(Class::Commodity).map(|i| money[i]).sum(), fx.iter().map(|x| x.abs()).sum(), fx.iter().sum::<f64>().abs(), of(Class::Coin).map(|i| money[i].abs()).sum(), margin]);
+        }
+        let q = |c: usize, x: f64| { let mut y: Vec<f64> = rows.iter().map(|r| r[c]).collect(); y.sort_by(f64::total_cmp); y[(x * (y.len() - 1) as f64) as usize] };
+        println!("   {n:<12} {}", ["shares", "gold", "currencies, sum", "currencies, net against the dollar", "coins", "margin"].iter().enumerate().map(|(c, s)| format!("{s} {:.0} / {:.0}", q(c, 0.5), q(c, 1.0))).collect::<Vec<_>>().join("; "));
+    }
+    Ok(())
+}
+
 const PERIODS: [(i32, i32); 7] = [(1976, 1979), (1980, 1989), (1990, 1999), (2000, 2009), (2010, 2019), (2020, 2026), (2023, 2026)];
 
 fn ok(x: bool) -> &'static str {
@@ -265,4 +333,186 @@ fn ok(x: bool) -> &'static str {
     } else {
         "FAIL"
     }
+}
+
+/// Share of the stretches of `n` weekdays that end above zero.
+fn above(v: &[Day], n: usize) -> f64 {
+    let x = net(v);
+    let k = x.len() + 1 - n.min(x.len());
+    (0..k).filter(|&i| x[i..i + n.min(x.len())].iter().sum::<f64>() > 0.0).count() as f64 / k as f64
+}
+
+/// `q22 puzzle` (Addendum AW): the same pieces with the interest fairly charged; the book of those that stand, traded as one.
+pub fn puzzle(data: &Path, minutes: &Path, out: &Path) -> Result<()> {
+    let (w, p, _) = read(data, minutes)?;
+    let cost = |times, financing| Costs { times, financing };
+    let (free, fair) = (cost(1.0, Financing::Free), cost(1.0, Financing::Fair));
+    let last = w.days[w.days.len() - 1];
+    let all = p.days(&w, &fair);
+    let mut report = json!({});
+    println!("Addendum AW: every piece financed as a future, one unit of risk each, after costs; sized for 10% of volatility a year; data to {last}");
+
+    // first test
+    let mut pass = [false; 9];
+    let up = |v: &Value| v["a_year"].as_f64().unwrap() > 0.0;
+    head("on the paper's sample");
+    let mut first = vec![];
+    for (k, a, b) in PAPER {
+        first.push((k, line(PIECES[k], &part(&all[k], a, b))));
+    }
+    first.push((8, line("COINS, all days", &all[8])));
+    head("after it");
+    for (k, a) in &first {
+        let from = PAPER.iter().find(|x| x.0 == *k).map_or(day(2019, 1, 1), |x| x.2.succ_opt().unwrap());
+        let b = line(PIECES[*k], &part(&all[*k], from, last));
+        // REBALANCERS: my copy of the published version is not the paper's (Addendum AV)
+        pass[*k] = a["t_phases"].as_f64().unwrap() >= 2.0 && up(&b) && *k != REBALANCERS;
+        report["first_test"][PIECES[*k]] = json!({"first": a, "after": b, "pass": pass[*k]});
+    }
+    head("above zero twice");
+    for (k, a, b) in [(0, START, last), (1, START, last), (2, START, last), (SHELTER, day(1993, 1, 1), day(2008, 12, 31))] {
+        let from = if k == SHELTER { day(2009, 1, 1) } else { day(2010, 1, 1) };
+        let (x, y) = (line(&format!("{} {}-{}", PIECES[k], a.year(), b.year()), &part(&all[k], a, b)), line(&format!("{} {}-{}", PIECES[k], from.year(), last.year()), &part(&all[k], from, last)));
+        pass[k] = up(&x) && up(&y);
+        report["first_test"][PIECES[k]] = json!({"first": x, "after": y, "pass": pass[k]});
+    }
+    println!("\nFirst test: {}", (0..9).map(|k| format!("{} {}", PIECES[k], if pass[k] { "in" } else { "OUT" })).collect::<Vec<_>>().join(", "));
+    anyhow::ensure!(!pass[REBALANCERS] && !pass[HEDGERS], "a daily piece passed: the netted book has to be written for it");
+
+    // the book, traded as one
+    let monthly = |k: usize| p.monthly.iter().find(|m| m.0 == k).map(|m| m.1.as_slice()).unwrap();
+    let ins: Vec<usize> = (0..9).filter(|&k| pass[k]).collect();
+    let want = |keep: &[usize]| netted(&keep.iter().map(|&k| monthly(k)).collect::<Vec<_>>());
+    let trade = |keep: &[usize], c: &Costs, a, b| part(&run(&w, &want(keep), c, |_, _, _, _| {}), a, b);
+    let paid = |c: &Costs, a, b| part(&path(&w, &AS_REGISTERED, [true, false, false], c), a, b);
+    let mut gates = [true; 5];
+    println!("\n{}: fee {:.0} $, followed for two years; risk {:.2}% a day, less when under {:.0}% is left, out for the day at -{:.0}%", FIRM.name, FIRM.fee, 100.0 * POLICY.risk, 100.0 * POLICY.full_at, 100.0 * POLICY.stop);
+    let mut acc = |name: &str, v: &[Day], less: f64| -> [f64; 2] {
+        let (r, b) = account(v, less, &FIRM, &POLICY);
+        show(&format!("{name}, as they came"), &r);
+        show(&format!("{name}, quarters at random"), &b);
+        report["account"][name] = json!({"rolling": put(&r), "bootstrap": put(&b)});
+        [r.ev, b.ev]
+    };
+    let mut lines = json!({});
+    for (name, c) in [("free swap", &free), ("financed", &fair)] {
+        let (m, q) = (trade(&ins, c, FROM, TO), paid(c, FROM, TO));
+        head(&format!("June 2010 - 9 July 2026, {name}"));
+        lines[name]["book"] = line("THE BOOK", &m);
+        lines[name]["paid"] = line("PAID alone", &q);
+        for &k in &ins {
+            let rest: Vec<usize> = ins.iter().copied().filter(|&j| j != k).collect();
+            lines[name][format!("without {}", PIECES[k])] = line(&format!("without {}", PIECES[k]), &trade(&rest, c, FROM, TO));
+        }
+        lines[name]["from 1997"] = line("the book, 1997-2026", &trade(&ins, c, day(1997, 9, 10), last));
+        lines[name]["PAID from 1997"] = line("PAID alone, 1997-2026", &paid(c, day(1997, 9, 10), last));
+        lines[name]["from 1976"] = line("the book, 1976-2026", &trade(&ins, c, START, last));
+        lines[name]["2020-26"] = line("the book, 2020-26", &trade(&ins, c, day(2020, 1, 1), TO));
+        lines[name]["PAID 2020-26"] = line("PAID alone, 2020-26", &paid(c, day(2020, 1, 1), TO));
+        let (x, y) = (net(&m), net(&q));
+        let worst = |v: &[Day]| (2010..=2026).map(|k| v.iter().filter(|d| d.date.year() == k).map(|d| d.net).sum::<f64>()).fold(f64::INFINITY, f64::min) * TABLE;
+        println!("   worst calendar year: {:+.1}% against {:+.1}%", worst(&m), worst(&q));
+        lines[name]["worst_year"] = json!([worst(&m), worst(&q)]);
+        println!("\n   {:<44} {:>6} {:>8} {:>8} {:>8} {:>11}", format!("the account, {name}"), "funded", "paid", "lost", "weekdays", "EV");
+        let a = acc(&format!("the book, {name}"), &m, 0.0);
+        let a0 = acc(&format!("without its average, {name}"), &m, mean(&x));
+        let b = acc(&format!("PAID alone, {name}"), &q, 0.0);
+        let half = acc(&format!("half of the edge, {name}"), &m, mean(&x) / 2.0);
+        acc(&format!("a quarter of the edge, {name}"), &m, 0.75 * mean(&x));
+        acc(&format!("the book 2020-26, {name}"), &trade(&ins, c, day(2020, 1, 1), TO), 0.0);
+        acc(&format!("the book 1997-2026, {name}"), &trade(&ins, c, day(1997, 9, 10), last), 0.0);
+        let x3 = acc(&format!("costs x3, {name}"), &trade(&ins, &cost(3.0, c.financing), FROM, TO), 0.0);
+        gates[0] &= newey_west_t(&x, 90) >= 3.0;
+        gates[1] &= sharpe(&x) > sharpe(&y) && deepest(&x) < deepest(&y);
+        gates[2] &= worst(&m) > worst(&q);
+        gates[3] &= (0..2).all(|i| a[i] > 0.0 && a[i] > a0[i] && a[i] > b[i]);
+        gates[4] &= (0..2).all(|i| x3[i] > 0.0 && half[i] > 0.0);
+    }
+    println!();
+    let one = trade(&ins, &cost(1.0, Financing::Dealer(0.01)), FROM, TO);
+    lines["a dealer who takes 1%"] = line("a dealer who takes 1% a year", &one);
+    lines["a dealer who takes 3%"] = line("a dealer who takes 3% a year", &trade(&ins, &cost(1.0, Financing::Dealer(0.03)), FROM, TO));
+    let d = acc("a dealer who takes 1%", &one, 0.0);
+    acc("a dealer who takes 3%", &trade(&ins, &cost(1.0, Financing::Dealer(0.03)), FROM, TO), 0.0);
+    gates[4] &= d.iter().all(|x| *x > 0.0);
+    report["books"] = lines;
+
+    // odds, and who holds when shares fall
+    let (m, whole) = (trade(&ins, &free, FROM, TO), trade(&ins, &free, day(1997, 9, 10), last));
+    println!("\n   chance to be above zero after     1 day   1 month   3 months   6 months   1 year   2 years");
+    for (n, v) in [("the book, 2010-26", &m), ("the book, 1997-2026", &whole)] {
+        let o = [1, 22, 65, 130, 260, 520].map(|k| above(v, k));
+        println!("   {n:<28} {}", o.map(|x| format!("{:>8.0}%", 100.0 * x)).join(" "));
+        report["odds"][n] = json!(o);
+    }
+    let own = p.days(&w, &free);
+    let months = |v: &[Day]| -> BTreeMap<usize, f64> { let mut o = BTreeMap::new(); part(v, FROM, TO).iter().for_each(|d| *o.entry(month(d.date)).or_insert(0.0) += d.net * TABLE); o };
+    let by: Vec<BTreeMap<usize, f64>> = ins.iter().map(|&k| months(&own[k])).collect();
+    let total = months(&m);
+    let mut order: Vec<usize> = by[0].keys().copied().collect();
+    order.sort_by(|a, b| by[0][a].total_cmp(&by[0][b]));
+    println!("\n   average month, in %, by how SHARES did (fifths of {} months)\n   {:<14}{}  THE BOOK", order.len(), "", ins.iter().map(|&k| format!("{:>9}", PIECES[k])).collect::<Vec<_>>().join(""));
+    for f in 0..5 {
+        let s = &order[f * order.len() / 5..(f + 1) * order.len() / 5];
+        let avg = |x: &BTreeMap<usize, f64>| s.iter().filter_map(|k| x.get(k)).sum::<f64>() / s.len() as f64;
+        println!("   {:<14}{} {:>+9.2}", ["worst fifth", "second", "third", "fourth", "best fifth"][f], by.iter().map(|x| format!("{:>+9.2}", avg(x))).collect::<Vec<_>>().join(""), avg(&total));
+        report["by_shares"][f] = json!([by.iter().map(avg).collect::<Vec<_>>(), avg(&total)]);
+    }
+
+    // placebo: NEWS and COINS with the answers of another month
+    let ends: Vec<usize> = (0..w.ends.len()).filter(|&e| w.days[w.ends[e].1] >= day(2010, 5, 1) && w.days[w.ends[e].1] <= TO).collect();
+    let coin = monthly(8);
+    let coins: Vec<usize> = ends.iter().copied().filter(|&e| coin[e].is_some()).collect();
+    let turn = |v: &[usize], s: usize| -> BTreeMap<usize, usize> { (0..v.len()).map(|i| (v[i], v[(i + v.len() - s) % v.len()])).collect() };
+    let still: Vec<usize> = ins.iter().copied().filter(|k| ![2, 8].contains(k)).collect();
+    let fakes: Vec<f64> = std::thread::scope(|sc| {
+        let shifts: Vec<usize> = (12..ends.len() - 12).collect();
+        let h: Vec<_> = shifts.chunks(shifts.len().div_ceil(4)).map(|c| {
+            let (w, ends, coins, still, fair, monthly, turn) = (&w, &ends, &coins, &still, &fair, &monthly, &turn);
+            let c = c.to_vec();
+            sc.spawn(move || c.into_iter().map(|s| {
+                let (a, b) = (turn(ends, s), turn(coins, 12 + (s - 12) % (coins.len() - 24)));
+                let (x, y) = (asked_at(w, Source::Economic, Class::Currency, |e| a.get(&e).copied()), asked_at(w, Source::Price, Class::Coin, |e| b.get(&e).copied()));
+                let mut v: Vec<&[Option<Risk>]> = still.iter().map(|&k| monthly(k)).collect();
+                v.extend([x.as_slice(), y.as_slice()]);
+                sharpe(&net(&part(&run(w, &netted(&v), fair, |_, _, _, _| {}), FROM, TO)))
+            }).collect::<Vec<_>>())
+        }).collect();
+        h.into_iter().flat_map(|h| h.join().unwrap()).collect()
+    });
+    let real = sharpe(&net(&trade(&ins, &fair, FROM, TO)));
+    let q = placebo(real, fakes);
+    println!("\n   placebo, NEWS and COINS with the signals of another time, financed: Sharpe {:+.2} in the middle, {:+.2} at best, {} shifts; the real one {real:+.2}; p = {:.4}", q.1, q.2, q.3, q.0);
+    report["placebo"] = json!({"p": q.0, "middle": q.1, "best": q.2, "n": q.3, "real": real});
+
+    // orders and sizes
+    let mut orders = vec![0usize; N];
+    run(&w, &want(&ins), &free, |t, i, _, _| if w.days[t] >= FROM && w.days[t] <= TO { orders[i] += 1 });
+    let n_months = ends.len() as f64 - 1.0;
+    println!("   orders: {:.1} a month in all; {}", orders.iter().sum::<usize>() as f64 / n_months, (0..N).filter(|&i| orders[i] > 0).map(|i| format!("{} {:.1}", MARKETS[i].name, orders[i] as f64 / n_months)).collect::<Vec<_>>().join(", "));
+    report["orders_a_month"] = json!(orders.iter().sum::<usize>() as f64 / n_months);
+    println!("\n   year   THE BOOK (free swap)   {}", ins.iter().map(|&k| format!("{:>9}", PIECES[k])).collect::<Vec<_>>().join(""));
+    let year = |v: &[Day], y: i32| v.iter().filter(|d| d.date.year() == y && d.date >= FROM && d.date <= TO).map(|d| d.net).sum::<f64>() * TABLE;
+    let mut years = vec![];
+    for y in 2010..=2026 {
+        let o: Vec<f64> = ins.iter().map(|&k| year(&own[k], y)).collect();
+        println!("   {y}   {:>+7.1}%               {}", year(&m, y), o.iter().map(|x| format!("{x:>+9.1}")).collect::<Vec<_>>().join(""));
+        years.push(json!([y, year(&m, y), o]));
+    }
+    report["years"] = json!(years);
+    let mut low: Vec<&Day> = m.iter().collect();
+    low.sort_by(|a, b| a.net.total_cmp(&b.net));
+    println!("   worst days, in usual days: {}", low[..8].iter().map(|d| format!("{} {:+.1}", d.date, d.net)).collect::<Vec<_>>().join(", "));
+
+    println!("\nSecond test: 1 t >= 3 {}; 2 better and calmer than PAID {}; 3 better worst year {}; 4 the account {}; 5 the hard cases {}", ok(gates[0]), ok(gates[1]), ok(gates[2]), ok(gates[3]), ok(gates[4]));
+    report["gates"] = json!(gates);
+    report["pieces"] = json!(ins.iter().map(|&k| PIECES[k]).collect::<Vec<_>>());
+    let f = trade(&ins, &fair, START, last);
+    report["days"] = json!(trade(&ins, &free, START, last).iter().zip(&f).map(|(a, b)| json!([a.date, a.net, b.net, a.turn])).collect::<Vec<_>>());
+    if let Some(p) = out.parent() {
+        std::fs::create_dir_all(p)?;
+    }
+    std::fs::write(out, serde_json::to_string(&report)?)?;
+    println!("\n✓ {}", out.display());
+    Ok(())
 }

@@ -428,6 +428,22 @@ enum Cmd {
     },
     /// Addendum AU: which risk suits a two-step contract with a fixed floor, by arithmetic on imagined books (no market data).
     MacroPolicy,
+    /// Addendum AW: the pieces that the market pays with the interest fairly charged, traded as one book.
+    Puzzle {
+        #[arg(long, default_value = "data/macro")]
+        data: PathBuf,
+        #[arg(long, default_value = "data/databento")]
+        minutes: PathBuf,
+        #[arg(long, default_value = "results/puzzle_AW.json")]
+        out: PathBuf,
+    },
+    /// After Addendum AV: where each piece's profit comes from, what it needs from the dealer, and how much dollar it holds.
+    PayersWhy {
+        #[arg(long, default_value = "data/macro")]
+        data: PathBuf,
+        #[arg(long, default_value = "data/databento")]
+        minutes: PathBuf,
+    },
     /// Addendum AV: nine pieces with a payer, each asked to prove itself twice, and the book of those that do.
     Payers {
         #[arg(long, default_value = "data/macro")]
@@ -2862,6 +2878,8 @@ async fn main() -> Result<()> {
         Cmd::MacroData { data } => macro_cli::data(&data)?,
         Cmd::Macro { data, out } => macro_cli::book(&data, &out)?,
         Cmd::MacroPolicy => macro_cli::policy()?,
+        Cmd::Puzzle { data, minutes, out } => payers_cli::puzzle(&data, &minutes, &out)?,
+        Cmd::PayersWhy { data, minutes } => payers_cli::why(&data, &minutes)?,
         Cmd::Payers { data, minutes, out } => payers_cli::book(&data, &minutes, &out)?,
         Cmd::FetchShares { out } => shares_cli::fetch(&out).await?,
         Cmd::SharesToday { market, balance, held } => shares_cli::today(&market, balance, held).await?,

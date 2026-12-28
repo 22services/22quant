@@ -4599,3 +4599,73 @@ SHARES, GOLD and NEWS are in by AU (t 4.2, 3.2 and 4.4 over fifty years). t allo
 
 **What I already know.** SHARES, GOLD, NEWS and each currency by decade since 1976 (AU): the franc rose, the Australian and New Zealand dollars fell since 2010, which will flatter SHELTER after 2009. A cousin of HEDGERS on NQ in 2010–18 was profitable but short of the bar of Addendum F (t 2.8 at best among 54 variants), and P3, another cousin, had a Sharpe near 0.5 in 2019–26. Of REBALANCERS after March 2023, VALUE, SEASON and COINS I know nothing beyond "two coins added to AU raised its Sharpe".
 **Expectation stated beforehand.** REBALANCERS and HEDGERS pass, the second with little left after costs. VALUE fails its first half (the paper has a t of 2.5 with ten currencies). SEASON fails. COINS passes. SHELTER passes. The book: Sharpe near 1.1, evaluation worth $5,000 to $8,000.
+
+### Result of Addendum AV (run once, 2026-12-28; `q22 payers`, `results/payers_AV.{txt,json}` of commit fdbf81e)
+
+**First test: SHARES, GOLD, NEWS, VALUE, SHELTER and COINS are in. REBALANCERS, HEDGERS and SEASON are out.**
+
+| After costs, 10% of volatility a year | On the paper's sample: Sharpe (t) | After it: Sharpe (t) | |
+|---|---|---|---|
+| REBALANCERS | 0.38 (2.06) | −0.11 (−0.27) | out, and my copy of the published version gives 0.72 where the paper has 1.11 |
+| HEDGERS | 0.32 (0.76) | **−0.94 (−2.11)** | out: since the paper was written, the last half-hour goes *against* the day |
+| VALUE | 0.47 (2.35) | 0.16 (0.62) | in |
+| SEASON | 0.05 (0.28) | −0.07 (−0.30) | out |
+| COINS | 1.01 (2.68), all days | 0.65 (1.56), since 2019 | in |
+| SHELTER | +0.57 usual days on the 5% worst days of SHARES | +0.99; fifty years: 0.18 (1.08) | in |
+
+**Second test, June 2010 – 9 July 2026: all five gates PASS.**
+
+| | A year | Sharpe | t (phases) | Deepest loss | Worst year |
+|---|---|---|---|---|---|
+| **The book (six pieces)** | **+10.1%** | **1.03** | **4.19** | **17.6%** | **−3.9% (2018)** |
+| PAID alone | +8.0% | 0.81 | 3.32 | 20.1% | −11.1% (2018) |
+| All nine pieces, nothing chosen | +7.8% | 0.75 | 3.48 | 15.8% | |
+| The book from 1997 | +9.5% | 1.00 | 5.60 | 17.6% | |
+
+* **The account:** an evaluation of $562 is worth **+$6,554** on the days as they came and **+$6,098** on random quarters. Without the book's average: +$1,094 and +$575. PAID alone: +$4,053 and +$4,641. Three times the costs: +$4,646 and +$4,148. 56 to 59% are paid at least once, 12 to 14% lose the account within two years; first payout after about nine months.
+* **Placebos:** REBALANCERS p = 0.0085, HEDGERS p = 0.036. (Neither is in the book: the gate was empty.)
+
+**Checks after the run.**
+* Own Python from the raw files: SHARES, GOLD, NEWS, VALUE, COINS equal to 3·10⁻¹⁴ in every day. SHELTER differs on the 9 month ends since 2010 when two countries had the same rate to the last digit (Sharpe 0.331 against 0.323). Own version of the contract: +$6,568 and +$6,273.
+* **An error of mine in REBALANCERS.** I had read the paper's formula as "a fund out of its band comes back the day after". The paper's Table C.1 says otherwise: persistence of the signal 0.61 there, 0.73 in my version, 0.60 when the fund comes back at the same close. Corrected in the code, the published version reaches 0.84 with index and yields, 0.56 with futures (paper: 1.11). Below the registered tolerance either way: it stays out.
+* PAID alone is fragile in this account: 12 March 2020 cost it 3.98% at full risk, and the limit is 4%. One hundredth of a percent decides whether 39% or 51% of its accounts are lost.
+
+**What spoils it** (`q22 payers-why`, computed after the result):
+
+| Sharpe | Swap free, 2010–26 | Financed as a future | Free, 1976–2026 | As a future |
+|---|---|---|---|---|
+| SHARES | 0.57 | 0.67 | 0.73 | 0.49 |
+| GOLD | 0.57 | 0.46 | 0.47 | 0.18 |
+| NEWS | 0.28 | 0.26 | 0.63 | 0.64 |
+| VALUE | 0.00 | −0.12 | 0.20 | 0.17 |
+| **SHELTER** | **0.32** | **−0.07** | **0.18** | **−0.51** |
+| COINS | 1.06 | 1.05 | 1.01 | 1.01 |
+
+**5 whys.**
+1. *Why is this not good enough yet?* Financed as a future, the book falls from 1.03 to 0.79. A quarter of its quality is a swap that the firm does not charge.
+2. *Why so much?* SHELTER sells the currencies with the highest interest. Its whole profit is the interest it does not pay.
+3. *Why did it pass?* I asked it to protect on bad days and to be above zero, in an account that charges nothing. I never asked who would pay it if the swap were fair.
+4. *Why does that matter?* My own question was "who pays?". For SHELTER the answer is: the prop firm. A firm can call that abuse of a swap-free account and refuse the payout. My standing constraints forbid building on it.
+5. *Root cause:* **a piece must be paid by the market, not by the firm.** So every piece has to stand on its own with its interest fairly charged. The free swap may then come on top; it may not be the reason.
+
+## Addendum AW — paid by the market, not by the firm: the same pieces with fair interest (written 2026-12-28, before the book below was computed)
+
+**This is a repair, not new evidence.** Every day used here has been seen. The evidence for an edge is that of AU and AV; new evidence can only come from days that do not exist yet. What the repair removes is a dependence, and the rule that removes it is applied to all pieces alike.
+
+**One change to the first test.** Every piece is now financed as a future: currencies earn and pay the difference in three-month rates, gold and coins pay the dollar rate, shares pay their rate and receive 3% of dividends (nothing for the DAX, whose index contains them).
+* The six pieces of AV that were new keep AV's bars. SHELTER must also be above zero on both samples.
+* SHARES, GOLD, NEWS: above zero over the fifty years **and** since 2010.
+
+**One change to the book.** It is traded as a person would trade it: the positions of the pieces are added market by market, and only their sum is traded (one full day later, and only when it is more than 20% away). In AV each piece traded for itself.
+
+**Second test, June 2010 – 9 July 2026.** Each gate must hold **both** with a free swap and financed as a future, PAID being financed the same way.
+1. t ≥ 3.0 after costs, phases allowed for.
+2. Higher Sharpe and smaller deepest loss than PAID.
+3. A better worst calendar year than PAID.
+4. The account: worth more than its fee, more than the same book without its average, more than PAID alone; on the days as they came and on random quarters.
+5. The account is still worth more than its fee at three times the costs, with a dealer who takes 1% a year on every position, and **with half of the edge gone**.
+
+**Reported without a gate:** the book without each piece; from 1997; 2020–26; the edge cut by three quarters; a placebo in which NEWS and COINS get the signals of another time; orders a month; what is held, in dollars.
+
+**What I already know:** the table above, and that the six pieces without SHELTER have a Sharpe of 0.99 with a free swap and 0.91 financed as a future (June 2010 – July 2026).
+**Expectation stated beforehand.** SHELTER out, VALUE probably out too (−0.12 since 2010). The rest: Sharpe near 1.1, an evaluation worth about $6,000 free and $5,000 financed. All gates pass, the last one with the least room.
