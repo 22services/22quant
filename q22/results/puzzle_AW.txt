@@ -1,0 +1,141 @@
+Addendum AW: every piece financed as a future, one unit of risk each, after costs; sized for 10% of volatility a year; data to 2026-12-24
+
+   on the paper's sample               % a yr  Sharpe       t   deepest  same vol.    vol
+   REBALANCERS                          +6.49    0.58    3.23     30.7%      27.2%   1.13
+   HEDGERS                              +4.10    0.32    0.76     39.6%      31.2%   1.27
+   VALUE                                +5.01    0.46    2.22     47.9%      44.3%   1.08
+   SEASON                               -0.34   -0.03   -0.17     44.4%      40.2%   1.10
+   COINS, all days                     +10.83    1.01    2.67     23.8%      22.1%   1.08
+
+   after it                            % a yr  Sharpe       t   deepest  same vol.    vol
+   REBALANCERS                          +5.45    0.51    1.25     12.7%      11.9%   1.07
+   HEDGERS                             -10.02   -0.94   -2.11     70.2%      65.8%   1.07
+   VALUE                                +0.45    0.04    0.16     51.0%      49.3%   1.03
+   SEASON                               +0.75    0.06    0.26     40.8%      34.0%   1.20
+   COINS                                +6.87    0.64    1.55     23.8%      22.2%   1.07
+
+   above zero twice                    % a yr  Sharpe       t   deepest  same vol.    vol
+   SHARES 1976-2026                     +4.77    0.49    2.89     49.6%      51.2%   0.97
+   SHARES 2010-2026                     +5.62    0.61    2.53     18.9%      20.7%   0.91
+   GOLD 1976-2026                       +1.88    0.18    1.19    152.5%     145.0%   1.05
+   GOLD 2010-2026                       +4.50    0.43    1.76     38.4%      36.9%   1.04
+   NEWS 1976-2026                       +6.76    0.64    4.41     28.1%      26.5%   1.06
+   NEWS 2010-2026                       +3.02    0.29    1.35     22.5%      21.4%   1.05
+   SHELTER 1993-2008                    -7.92   -0.77   -2.68    177.1%     171.1%   1.03
+   SHELTER 2009-2026                    -1.43   -0.14   -0.71     40.4%      40.7%   0.99
+
+First test: SHARES in, GOLD in, NEWS in, REBALANCERS OUT, HEDGERS OUT, VALUE in, SHELTER OUT, SEASON OUT, COINS in
+
+BrightFunded 2-Step, $100K, swap-free: fee 562 $, followed for two years; risk 0.75% a day, less when under 4% is left, out for the day at -3%
+
+   June 2010 - 9 July 2026, free swap  % a yr  Sharpe       t   deepest  same vol.    vol
+   THE BOOK                             +9.93    1.02    4.00     18.3%      18.8%   0.97
+   PAID alone                           +7.96    0.81    3.32     20.1%      20.5%   0.98
+   without SHARES                       +8.52    0.86    3.65     17.3%      17.4%   0.99
+   without GOLD                         +8.12    0.87    3.02     23.4%      24.9%   0.94
+   without NEWS                         +9.27    0.93    3.23     23.2%      23.1%   1.00
+   without VALUE                       +10.72    1.12    4.53     16.8%      17.6%   0.96
+   without COINS                        +7.40    0.75    3.30     19.7%      20.1%   0.98
+   the book, 1997-2026                  +9.90    1.06    5.81     18.3%      19.6%   0.93
+   PAID alone, 1997-2026                +7.78    0.79    4.15     20.1%      20.5%   0.98
+   the book, 1976-2026                 +10.49    1.11    7.38     21.9%      23.0%   0.95
+   the book, 2020-26                    +8.91    0.88    2.16     15.9%      15.7%   1.01
+   PAID alone, 2020-26                 +10.53    1.04    2.76     18.2%      17.8%   1.02
+   worst calendar year: -6.0% against -11.1%
+
+   the account, free swap                       funded     paid     lost weekdays          EV
+   the book, free swap, as they came               60%      57%      20%      185     +6936 $
+   the book, free swap, quarters at random         65%      60%      24%      189     +6561 $
+   without its average, free swap, as they came    25%      24%      20%      161     +1748 $
+   without its average, free swap, quarters at random    26%      22%      24%      192      +791 $
+   PAID alone, free swap, as they came             49%      43%      39%      179     +4053 $
+   PAID alone, free swap, quarters at random       55%      50%      38%      184     +4641 $
+   half of the edge, free swap, as they came       40%      36%      20%      175     +3707 $
+   half of the edge, free swap, quarters at random    45%      41%      24%      200     +2853 $
+   a quarter of the edge, free swap, as they came    32%      30%      20%      169     +2425 $
+   a quarter of the edge, free swap, quarters at random    35%      31%      24%      199     +1631 $
+   the book 2020-26, free swap, as they came       53%      50%       5%      166     +5590 $
+   the book 2020-26, free swap, quarters at random    61%      56%      31%      184     +5761 $
+   the book 1997-2026, free swap, as they came     68%      64%      15%      202     +7230 $
+   the book 1997-2026, free swap, quarters at random    68%      63%      14%      200     +6653 $
+   costs x3, free swap, as they came               59%      55%      20%      190     +5969 $
+   costs x3, free swap, quarters at random         62%      57%      24%      193     +5201 $
+
+   June 2010 - 9 July 2026, financed   % a yr  Sharpe       t   deepest  same vol.    vol
+   THE BOOK                             +9.14    0.94    3.69     18.1%      18.6%   0.97
+   PAID alone                           +7.90    0.81    3.36     20.4%      20.7%   0.98
+   without SHARES                       +7.16    0.72    3.06     17.8%      18.0%   0.99
+   without GOLD                         +7.81    0.83    2.90     23.8%      25.3%   0.94
+   without NEWS                         +8.52    0.85    2.96     23.1%      23.1%   1.00
+   without VALUE                       +10.50    1.10    4.49     16.9%      17.6%   0.96
+   without COINS                        +6.55    0.67    2.95     18.9%      19.2%   0.98
+   the book, 1997-2026                  +8.46    0.91    4.86     18.1%      19.3%   0.93
+   PAID alone, 1997-2026                +6.80    0.69    3.62     23.5%      23.9%   0.98
+   the book, 1976-2026                  +7.97    0.84    5.45     22.2%      23.3%   0.95
+   the book, 2020-26                    +7.47    0.74    1.84     16.1%      15.9%   1.01
+   PAID alone, 2020-26                  +9.50    0.94    2.57     18.2%      17.8%   1.02
+   worst calendar year: -5.5% against -11.3%
+
+   the account, financed                        funded     paid     lost weekdays          EV
+   the book, financed, as they came                57%      54%      20%      181     +6059 $
+   the book, financed, quarters at random          62%      57%      24%      191     +5798 $
+   without its average, financed, as they came     24%      23%      20%      161     +1841 $
+   without its average, financed, quarters at random    26%      22%      24%      192      +792 $
+   PAID alone, financed, as they came              51%      44%      39%      179     +3278 $
+   PAID alone, financed, quarters at random        55%      49%      38%      185     +4418 $
+   half of the edge, financed, as they came        37%      34%      20%      166     +3894 $
+   half of the edge, financed, quarters at random    43%      39%      24%      198     +2630 $
+   a quarter of the edge, financed, as they came    29%      26%      20%      161     +2889 $
+   a quarter of the edge, financed, quarters at random    34%      30%      24%      197     +1554 $
+   the book 2020-26, financed, as they came        47%      44%       5%      152     +3415 $
+   the book 2020-26, financed, quarters at random    55%      50%      31%      188     +4422 $
+   the book 1997-2026, financed, as they came      62%      60%      15%      207     +6202 $
+   the book 1997-2026, financed, quarters at random    62%      56%      14%      203     +5392 $
+   costs x3, financed, as they came                56%      51%      20%      185     +5130 $
+   costs x3, financed, quarters at random          59%      53%      24%      195     +4517 $
+
+   a dealer who takes 1% a year         +6.21    0.64    2.51     20.2%      20.8%   0.97
+   a dealer who takes 3% a year         +0.35    0.04    0.14     35.4%      36.5%   0.97
+   a dealer who takes 1%, as they came             45%      41%      20%      179     +4270 $
+   a dealer who takes 1%, quarters at random       50%      45%      24%      196     +3554 $
+   a dealer who takes 3%, as they came             24%      22%      20%      155     +2041 $
+   a dealer who takes 3%, quarters at random       27%      23%      24%      192      +940 $
+
+   chance to be above zero after     1 day   1 month   3 months   6 months   1 year   2 years
+   the book, 2010-26                  53%       60%       68%       76%       81%       95%
+   the book, 1997-2026                53%       62%       70%       78%       85%       97%
+
+   average month, in %, by how SHARES did (fifths of 194 months)
+                    SHARES     GOLD     NEWS    VALUE    COINS  THE BOOK
+   worst fifth       -3.77    +0.71    +0.90    -0.86    +0.55     -1.08
+   second            -0.80    +0.56    -0.24    -0.47    +0.47     -0.21
+   third             +0.88    +0.03    +0.40    +0.58    +0.74     +1.19
+   fourth            +1.96    +0.24    +0.48    +0.48    +0.53     +1.69
+   best fifth        +3.78    +0.95    -0.33    +0.25    +0.78     +2.49
+
+   placebo, NEWS and COINS with the signals of another time, financed: Sharpe +0.44 in the middle, +1.10 at best, 170 shifts; the real one +0.94; p = 0.0468
+   orders: 18.5 a month in all; US500 0.9, UK100 0.9, GER40 0.9, FRA40 0.9, JPN225 1.0, AUS200 0.8, EURUSD 1.4, GBPUSD 1.3, JPYUSD 1.4, CHFUSD 1.3, CADUSD 1.3, AUDUSD 1.2, NZDUSD 1.2, SEKUSD 1.3, XAUUSD 0.9, BTCUSD 1.0, ETHUSD 0.7
+
+   year   THE BOOK (free swap)      SHARES     GOLD     NEWS    VALUE    COINS
+   2010      +9.5%                    +7.1    +14.6     +3.6     -3.6     -0.0
+   2011      -3.1%                    -9.3    +11.6     -5.1     -8.4     -0.0
+   2012     +12.5%                    +9.6     +4.2     -3.0    +16.9     -0.0
+   2013     +12.7%                   +18.1    -21.4    +21.0    +10.2     -0.0
+   2014      -1.2%                    -1.7     -2.4    +10.3     -8.5     -0.0
+   2015      +3.1%                    +0.0     -8.2    +12.8     +3.0     -0.0
+   2016     +23.0%                    +4.1     +3.3     +3.4    +12.8    +24.8
+   2017     +34.7%                   +15.9    +11.4     -2.2    +13.1    +39.3
+   2018      -6.0%                   -13.0     -1.9     +3.9     -1.5     +0.3
+   2019     +16.8%                   +14.4    +18.5     -3.0     -3.3    +12.6
+   2020      +9.9%                    -1.3    +16.2     +6.3     -5.6     +6.8
+   2021     +10.6%                   +11.4     -3.3     -8.8     +5.6    +16.0
+   2022      -1.8%                    -7.4     +0.2     +8.1     -6.2     +2.2
+   2023      +4.5%                   +11.1     +7.3     -6.9     -9.9     +4.4
+   2024     +14.2%                    +8.6    +18.4     -0.6    -11.0    +15.4
+   2025     +13.7%                    +9.7    +30.2     +2.3     -3.6     -8.7
+   2026      +7.3%                    +6.0     -2.4     +4.4     -0.0     +6.4
+   worst days, in usual days: 2020-03-12 -8.0, 2020-02-28 -6.4, 2011-03-15 -5.8, 2018-02-05 -4.2, 2011-07-11 -4.1, 2020-01-27 -4.0, 2025-05-08 -3.9, 2021-11-26 -3.8
+
+Second test: 1 t >= 3 PASS; 2 better and calmer than PAID PASS; 3 better worst year PASS; 4 the account PASS; 5 the hard cases PASS
+
+✓ results/puzzle_AW.json

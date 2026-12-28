@@ -4669,3 +4669,78 @@ SHARES, GOLD and NEWS are in by AU (t 4.2, 3.2 and 4.4 over fifty years). t allo
 
 **What I already know:** the table above, and that the six pieces without SHELTER have a Sharpe of 0.99 with a free swap and 0.91 financed as a future (June 2010 – July 2026).
 **Expectation stated beforehand.** SHELTER out, VALUE probably out too (−0.12 since 2010). The rest: Sharpe near 1.1, an evaluation worth about $6,000 free and $5,000 financed. All gates pass, the last one with the least room.
+
+### Result of Addendum AW (run once, 2026-12-28; `q22 puzzle`, `results/puzzle_AW.{txt,json}`)
+
+(The first run stopped while writing its report, on an empty table of the output file, after printing everything down to the odds. Only the writing was repaired; the second run repeats those lines byte for byte.)
+
+**First test, every piece paying and earning fair interest.** In: **SHARES** (fifty years: Sharpe 0.49; since 2010: 0.61), **GOLD** (0.18; 0.43), **NEWS** (0.64; 0.29), **VALUE** (to 2011: 0.46, t 2.22; after: 0.04), **COINS** (1.01, t 2.67; since 2019: 0.64). Out: **SHELTER** (−0.77; −0.14), HEDGERS, SEASON, REBALANCERS (see below).
+
+**Second test, June 2010 – 9 July 2026: all five gates PASS, both ways.**
+
+| After costs, 10% of volatility a year | A year | Sharpe | t (phases) | Deepest loss | Worst year | An evaluation is worth (as they came / random quarters) |
+|---|---|---|---|---|---|---|
+| **The book, free swap** | **+9.9%** | **1.02** | **4.00** | **18.3%** | −6.0% | **+$6,936 / +$6,561** |
+| PAID alone, free swap | +8.0% | 0.81 | 3.32 | 20.1% | −11.1% | +$4,053 / +$4,641 |
+| **The book, financed as a future** | **+9.1%** | **0.94** | **3.69** | **18.1%** | −5.5% | **+$6,059 / +$5,798** |
+| PAID alone, financed | +7.9% | 0.81 | 3.36 | 20.4% | −11.3% | +$3,278 / +$4,418 |
+
+| The hard cases | Free swap | Financed |
+|---|---|---|
+| without its average (what the contract gives to anybody) | +$1,748 / +$791 | +$1,841 / +$792 |
+| **half of the edge gone** | **+$3,707 / +$2,853** | **+$3,894 / +$2,630** |
+| three quarters of it gone | +$2,425 / +$1,631 | +$2,889 / +$1,554 |
+| costs × 3 | +$5,969 / +$5,201 | +$5,130 / +$4,517 |
+| a dealer who takes 1% a year on everything | | +$4,270 / +$3,554 |
+| a dealer who takes 3% | | +$2,041 / +$940, **Sharpe 0.04** |
+
+* Funded 60 to 65%, paid at least once 57 to 60%, lost within two years 20 to 24%; first payout after 185 to 189 weekdays in the middle case.
+* **Longer:** from September 1997 Sharpe 1.06 (t 5.81), from July 1976 1.11 (t 7.38), deepest loss 21.9%.
+* **Odds of being above zero:** after one day 53%, a month 60%, three months 68%, a year 81%, two years 95% (2010–26).
+* **When shares fall** (worst fifth of 194 months): SHARES −3.8%, GOLD +0.7%, NEWS +0.9%, COINS +0.6%, VALUE −0.9%, the book −1.1%.
+* **Placebo:** NEWS and COINS with the signals of another time, 170 shifts: Sharpe 0.44 in the middle, 1.10 at best, the real one 0.94, p = 0.047. Their timing is worth something; the evidence is not overwhelming.
+* **Without each piece** (free): without VALUE 1.12, SHARES 0.86, GOLD 0.87, NEWS 0.93, COINS 0.75. VALUE brought nothing since 2010. The rule keeps it, and I do not take it out after having seen this.
+* **2020–26: the book 0.88, PAID alone 1.04.** In the last years the puzzle did not earn more than shares and gold. It lost fewer accounts (5% against 32% on the days as they came, 31% against 49% on random quarters; PAID's are those of AV).
+
+**Checks after the run.**
+* Own Python from the raw files: both versions of the book equal to 1·10⁻¹⁴ on 13,170 days. Own version of the contract: +$7,059 / +$6,760.
+* **One clock:** the closes of Tokyo, Sydney and Europe come before New York's, an account sees all of them at once. With their next moves booked the evening before: Sharpe 1.04, +$7,470 / +$7,078.
+* **How often to trade** (random quarters): every day 18.5 orders a month, Sharpe 1.02, 24% lost; **on Tuesdays and after a month's end 15.4 orders on 4 evenings, 1.01, 24%**; once a month 9.6 orders, 1.04, but 34% lost.
+* **When to stop:** an account is lost before its first payout in 26% of cases with the full edge, 48% with half of it, 72% with none. Four in a row: 0.5%, 5%, 28%.
+
+**REBALANCERS, a candidate.** With my error corrected it has a Sharpe of 0.58 (t 3.23) on the paper's sample and +0.51 (t 1.25) after it. The published table (Sharpe 1.11) comes out of my data when the month-end bet is *held during* the last five days (1.13), not when its signal is read on them as the text says (0.84). I saw these numbers before I could register them, so the piece does not enter the book: it is judged on new days (Addendum AX).
+
+**5 whys.**
+1. *All gates pass. Why is it not proven?* The days that judge the book are days I had seen.
+2. *Why not take others?* There are none: all the public past of these markets is in the sample.
+3. *Why does it matter so much?* HEDGERS and SEASON were published with care, and earned nothing or less after their paper. Price trends had a century behind them and have lost since 2010.
+4. *Why trade it before it is proven, then?* The loss is capped at the fee and the gain is not. With half of the edge gone, an evaluation still returns about $3,400 for $562: the firm could refuse five payouts out of six before the average buyer loses.
+5. *Root cause:* **what is missing is not another idea. It is days that do not exist yet, and the firm's word that it pays for them.** The next iteration is not a backtest.
+
+## Addendum AX — the forward test of the puzzle (written 2026-12-28; no price, rate or result after 24 December 2026 has been read)
+
+**What is judged.** The book of Addendum AW, frozen: SHARES, GOLD, NEWS, VALUE, COINS, one unit of risk each over √5, positions added market by market, decided at each month's end, traded one full day later when more than 20% away, costs of AU, free swap, short dividends charged. **Changing any of it restarts the clock.** Beside it, on paper only: the same book financed as a future, and **REBALANCERS** (code of commit 8933c92, S&P 500, financed).
+
+**On which days.** From 25 December 2026. The past is not counted.
+
+**The rule**, for the book and for REBALANCERS separately. Looks every half-year, from 31 December 2027 (n = 261 weekdays) to 31 December 2031 (1,305); t allows for phases of 90 days:
+* **PROVEN** if t ≥ 2.42 × (1305/n)^¼ (3.62 after one year, 3.04 after two, 2.42 at the end);
+* **DEAD** if t ≤ −1.5: the book is dropped;
+* otherwise **OPEN**. The first of the two events decides.
+* REBALANCERS joins the book only if PROVEN.
+
+| The book's true Sharpe | proven | dead | open after five years |
+|---|---|---|---|
+| 0 (no edge) | **5%** | 26% | 69% |
+| 0.5 (half of what was measured) | 21% | 9% | 70% |
+| 1.0 (as measured) | 57% | 2% | 41% |
+
+(6,000 paths of the book's own days since 1997, average removed, in stretches of 65 days on average.)
+
+**The owner's own stop, in money.** Four accounts lost in a row without a payout: stop buying. That costs four fees (about €2,100) and happens in 0.5% of cases if the edge is what was measured, 5% if half of it is left, 28% if there is none.
+
+**What the first weeks can already tell**, long before any proof: whether the firm charges nothing on positions held for weeks, whether its spreads are those assumed (1 basis point one way on indices, gold and the main currencies), and whether it accepts such a book. These three decide more than any backtest: with a dealer who takes 3% a year the edge is gone.
+
+**Expectation stated beforehand:** a true Sharpe near 0.5, half of what was measured (McLean & Pontiff 2016, https://doi.org/10.1111/jofi.12365: returns fall by 26 to 58% once they are known). The most likely end is OPEN.
+
+**Tool:** `q22 puzzle-today`: the positions of the day for a given account, and the count of the new days.

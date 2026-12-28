@@ -452,6 +452,7 @@ pub fn puzzle(data: &Path, minutes: &Path, out: &Path) -> Result<()> {
     let mut order: Vec<usize> = by[0].keys().copied().collect();
     order.sort_by(|a, b| by[0][a].total_cmp(&by[0][b]));
     println!("\n   average month, in %, by how SHARES did (fifths of {} months)\n   {:<14}{}  THE BOOK", order.len(), "", ins.iter().map(|&k| format!("{:>9}", PIECES[k])).collect::<Vec<_>>().join(""));
+    report["by_shares"] = json!([null, null, null, null, null]);
     for f in 0..5 {
         let s = &order[f * order.len() / 5..(f + 1) * order.len() / 5];
         let avg = |x: &BTreeMap<usize, f64>| s.iter().filter_map(|k| x.get(k)).sum::<f64>() / s.len() as f64;
