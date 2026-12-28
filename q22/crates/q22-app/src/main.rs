@@ -31,6 +31,7 @@ mod zone_cli;
 mod lab;
 mod macro_cli;
 mod macro_fetch;
+mod payers_cli;
 mod runner;
 mod shares_cli;
 
@@ -412,6 +413,11 @@ enum Cmd {
         #[arg(long, default_value = "data/macro")]
         data: PathBuf,
     },
+    /// After Addendum AU's result: every class and question alone, by decade.
+    MacroWhy {
+        #[arg(long, default_value = "data/macro")]
+        data: PathBuf,
+    },
     /// Addendum AU: shares, currencies, gold, silver and oil moved by three sources (paid, price trends, economic trends), 50 years, and
     /// what an evaluation of it is worth.
     Macro {
@@ -422,6 +428,16 @@ enum Cmd {
     },
     /// Addendum AU: which risk suits a two-step contract with a fixed floor, by arithmetic on imagined books (no market data).
     MacroPolicy,
+    /// Addendum AV: nine pieces with a payer, each asked to prove itself twice, and the book of those that do.
+    Payers {
+        #[arg(long, default_value = "data/macro")]
+        data: PathBuf,
+        /// Folder of ES_c1_1m.csv and NQ_c1_1m.csv
+        #[arg(long, default_value = "data/databento")]
+        minutes: PathBuf,
+        #[arg(long, default_value = "results/payers_AV.json")]
+        out: PathBuf,
+    },
     /// Addendum AS data: the daily return of all US shares and the T-bill since 1926, and the lows of the S&P 500 since 1962.
     FetchShares {
         #[arg(long, default_value = "data/shares")]
@@ -2842,9 +2858,11 @@ async fn main() -> Result<()> {
         Cmd::FetchBybit { out } => bybit_fetch::run(&out).await?,
         Cmd::FetchFlow { out } => perp_fetch::flow(&out).await?,
         Cmd::FetchMacro { out } => macro_fetch::fetch(&out).await?,
+        Cmd::MacroWhy { data } => macro_cli::why(&data)?,
         Cmd::MacroData { data } => macro_cli::data(&data)?,
         Cmd::Macro { data, out } => macro_cli::book(&data, &out)?,
         Cmd::MacroPolicy => macro_cli::policy()?,
+        Cmd::Payers { data, minutes, out } => payers_cli::book(&data, &minutes, &out)?,
         Cmd::FetchShares { out } => shares_cli::fetch(&out).await?,
         Cmd::SharesToday { market, balance, held } => shares_cli::today(&market, balance, held).await?,
         Cmd::SharesAbove { data, shares, caps, out } => tokio::task::spawn_blocking(move || shares_cli::above(&data, &shares, &caps, &out)).await??,

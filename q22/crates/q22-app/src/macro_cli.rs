@@ -10,16 +10,16 @@ use q22_research::macro_book::{blend, load_px, load_wide, run, Costs, Day, Econo
 use q22_research::phases::{correlation, newey_west_t};
 use serde_json::{json, Value};
 
-const FIRM: Contract = BRIGHT_100K;
+pub const FIRM: Contract = BRIGHT_100K;
 /// Two years of weekdays, the horizon of every evaluation.
 const HORIZON: usize = 522;
 /// Weekdays drawn in a row by the bootstrap, on average: a quarter.
 const BLOCK: usize = 65;
 /// Chosen by `q22 macro-policy` on imagined books, before any market was looked at.
-const POLICY: Policy = Policy { risk: 0.0075, full_at: 0.04, stop: 0.03, keep: 0.0, pay_min: 0.005 };
-const YEAR: f64 = 260.0;
+pub const POLICY: Policy = Policy { risk: 0.0075, full_at: 0.04, stop: 0.03, keep: 0.0, pay_min: 0.005 };
+pub const YEAR: f64 = 260.0;
 /// First month with gold.
-const START: NaiveDate = NaiveDate::from_ymd_opt(1976, 7, 1).unwrap();
+pub const START: NaiveDate = NaiveDate::from_ymd_opt(1976, 7, 1).unwrap();
 
 /// `q22 macro-policy`: which risk suits this contract, by arithmetic on imagined books of a known Sharpe — no market data.
 pub fn policy() -> Result<()> {
@@ -47,7 +47,7 @@ pub fn load(data: &Path) -> Result<World> {
 }
 
 /// Positions of the book made of the sources `of` (paid, price, economic).
-fn wanted(w: &World, plan: &Plan, of: [bool; 3]) -> Vec<Option<Risk>> {
+pub fn wanted(w: &World, plan: &Plan, of: [bool; 3]) -> Vec<Option<Risk>> {
     (0..w.ends.len()).map(|e| {
         let s = w.sources(e, plan);
         let parts: Vec<Option<Risk>> = (0..3).filter(|&k| of[k]).map(|k| s[k]).collect();
@@ -55,21 +55,21 @@ fn wanted(w: &World, plan: &Plan, of: [bool; 3]) -> Vec<Option<Risk>> {
     }).collect()
 }
 
-fn path(w: &World, plan: &Plan, of: [bool; 3], c: &Costs) -> Vec<Day> {
+pub fn path(w: &World, plan: &Plan, of: [bool; 3], c: &Costs) -> Vec<Day> {
     run(w, &wanted(w, plan, of), c, |_, _, _, _| {})
 }
 
-fn net(v: &[Day]) -> Vec<f64> {
+pub fn net(v: &[Day]) -> Vec<f64> {
     v.iter().map(|d| d.net).collect()
 }
-fn mean(x: &[f64]) -> f64 {
+pub fn mean(x: &[f64]) -> f64 {
     x.iter().sum::<f64>() / x.len().max(1) as f64
 }
-fn sharpe(x: &[f64]) -> f64 {
+pub fn sharpe(x: &[f64]) -> f64 {
     let m = mean(x);
     m / (x.iter().map(|r| (r - m).powi(2)).sum::<f64>() / x.len().max(1) as f64).sqrt() * YEAR.sqrt()
 }
-fn deepest(x: &[f64]) -> f64 {
+pub fn deepest(x: &[f64]) -> f64 {
     let (mut s, mut top, mut worst) = (0.0f64, 0.0f64, 0.0f64);
     for r in x {
         s += r;
@@ -78,15 +78,15 @@ fn deepest(x: &[f64]) -> f64 {
     }
     worst
 }
-fn between(v: &[Day], a: i32, b: i32) -> Vec<Day> {
+pub fn between(v: &[Day], a: i32, b: i32) -> Vec<Day> {
     v.iter().copied().filter(|d| (a..=b).contains(&d.date.year())).collect()
 }
 
 /// A unit of risk is worth 10% of volatility a year in the tables of the book.
-const TABLE: f64 = 10.0 / 16.124_515_496_597_1;
+pub const TABLE: f64 = 10.0 / 16.124_515_496_597_1;
 
 /// Returns, in % a year at 10% of volatility.
-fn stats(v: &[Day]) -> Value {
+pub fn stats(v: &[Day]) -> Value {
     let x = net(v);
     let n = v.len().max(1) as f64;
     let sum = |f: &dyn Fn(&Day) -> f64| v.iter().map(f).sum::<f64>() / n * YEAR * TABLE;
@@ -106,15 +106,15 @@ fn units(v: &[Day], less: f64) -> Vec<Unit> {
     }).collect()
 }
 
-fn put(s: &Summary) -> Value {
+pub fn put(s: &Summary) -> Value {
     json!({"evaluations": s.n, "phase1": s.pass1, "funded": s.funded, "paid_once": s.any_payout, "lost": s.failed, "paid": s.paid, "ev": s.ev, "weekdays_to_funded": s.to_funded, "weekdays_to_payout": s.to_payout, "payouts": s.payouts, "error": s.error})
 }
-fn show(name: &str, s: &Summary) {
+pub fn show(name: &str, s: &Summary) {
     println!("   {name:<44} {:>5.0}% {:>7.0}% {:>7.0}% {:>8.0} {:>+9.0} $", 100.0 * s.funded, 100.0 * s.any_payout, 100.0 * s.failed, s.to_payout, s.ev);
 }
 
 /// An evaluation of these days: as they came (one started every week), and on quarters drawn at random.
-fn account(v: &[Day], less: f64, c: &Contract, p: &Policy) -> (Summary, Summary) {
+pub fn account(v: &[Day], less: f64, c: &Contract, p: &Policy) -> (Summary, Summary) {
     let u = units(v, less);
     let r: Vec<Outcome> = rolling(&u, HORIZON, 5, c, p);
     (summary(&r, c), summary(&bootstrap(&u, HORIZON, BLOCK, 20_000, 3, c, p), c))
@@ -272,6 +272,44 @@ pub fn data(data: &Path) -> Result<()> {
     for q in last {
         let n: Vec<String> = at.iter().map(|&e| format!("{:>5}", w.asked[e].iter().find(|x| x.name == q.name && x.class == q.class).map_or(0, |x| x.answers.iter().filter(|a| w.open(e, &Plan { coins: true, shift: 0 })[a.0]).count()))).collect();
         println!("{:<40} {}", format!("{:?}: {}", q.class, q.name), n.join(""));
+    }
+    Ok(())
+}
+
+/// `q22 macro-why`: every question and every class alone, after the result of the registered test, for the five whys.
+pub fn why(data: &Path) -> Result<()> {
+    use q22_research::macro_book::{unit, Class, Source};
+    let w = load(data)?;
+    let show = |name: String, want: Vec<Option<Risk>>| {
+        let v: Vec<Day> = run(&w, &want, &COSTS, |_, _, _, _| {}).into_iter().filter(|d| d.date >= START).collect();
+        println!("{name:<52} {:>6.2} {:>6.2}   {}", sharpe(&net(&v)), newey_west_t(&net(&v), 90), DECADES.map(|(a, b)| format!("{:>+7.2}", sharpe(&net(&between(&v, a, b))))).join(" "));
+    };
+    println!("{:<52} {:>6} {:>6}   {}", "alone, after costs", "Sharpe", "t", DECADES.map(|d| format!("{}-{:02}", d.0, d.1 % 100)).join(" "));
+    for s in [Source::Paid, Source::Price, Source::Economic] {
+        for c in [Class::Shares, Class::Currency, Class::Commodity] {
+            let names: Vec<(&str, bool)> = w.asked[w.asked.len() - 1].iter().filter(|q| q.source == s && q.class == c).map(|q| (q.name, q.ranked)).collect();
+            let of = |keep: &dyn Fn(&str) -> bool| -> Vec<Option<Risk>> {
+                (0..w.ends.len()).map(|e| {
+                    let open = w.open(e, &AS_REGISTERED);
+                    let parts: Vec<Option<Risk>> = w.asked[e].iter().filter(|q| q.source == s && q.class == c && keep(q.name)).map(|q| w.answer(q, e, &open)).collect();
+                    blend(&parts, &w.corr[e])
+                }).collect()
+            };
+            show(format!("{s:?} / {c:?}"), of(&|_| true));
+            if names.len() > 1 {
+                for (n, _) in &names {
+                    show(format!("      {n}"), of(&|x| x == *n));
+                }
+            }
+        }
+    }
+    println!("\none market held at constant risk");
+    for i in 0..N - 2 {
+        show(format!("      {}", MARKETS[i].name), (0..w.ends.len()).map(|e| {
+            let mut a = [0.0; N];
+            a[i] = w.open(e, &AS_REGISTERED)[i] as u8 as f64;
+            unit(&a, &w.corr[e])
+        }).collect());
     }
     Ok(())
 }

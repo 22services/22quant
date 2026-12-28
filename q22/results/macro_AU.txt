@@ -1,0 +1,71 @@
+Addendum AU: 17 markets, 1976-07-01 to 2026-12-24, after costs, sized for 10% of volatility a year
+
+                          % a year  Sharpe      t  t phases   deepest   costs     vol   Sharpe by period: 1976-79  1980-89  1990-99  2000-09  2010-19  2020-26  2017-26
+   all three                 +9.45    0.87   6.17      5.93     43.0%    0.36   10.9%                       +1.82    +1.48    +0.86    +0.93    +0.15    +0.44    +0.39
+   paid (shares, gold)       +8.46    0.84   5.98      5.30     28.6%    0.04   10.1%                       +1.91    +1.01    +0.38    +0.90    +0.63    +0.92    +1.02
+   price trends              +5.29    0.47   3.37      2.97     82.5%    0.46   11.2%                       +1.80    +1.14    +0.23    +0.58    -0.41    +0.19    -0.06
+   economic trends           +4.42    0.40   2.85      2.74     62.8%    0.36   11.1%                       +0.19    +0.56    +0.96    +0.37    +0.17    -0.13    -0.05
+   price + economic          +6.84    0.61   4.37      4.05     74.9%    0.43   11.1%                       +1.21    +1.24    +0.87    +0.62    -0.12    +0.07    -0.04
+   paid + price              +9.43    0.88   6.23      5.56     34.4%    0.34   10.8%                       +2.26    +1.50    +0.51    +0.94    +0.09    +0.78    +0.68
+   paid + economic           +9.61    0.89   6.31      6.61     25.7%    0.29   10.9%                       +1.09    +1.19    +0.96    +0.96    +0.59    +0.61    +0.71
+
+   daily correlations: paid/price +0.18, paid/economic +0.02, price/economic +0.26
+   years below zero: 8 of 51: 1981 (-0.6%), 2001 (-2.4%), 2014 (-3.9%), 2015 (-7.8%), 2016 (-16.9%), 2018 (-3.0%), 2021 (-3.1%), 2023 (-11.9%)
+   worst days, in usual days: 1987-10-20 -22.0, 2020-11-09 -7.5, 1995-01-23 -7.3, 2021-11-26 -6.8, 2020-02-28 -6.7, 2018-10-11 -5.9, 2025-04-04 -5.5, 1981-09-28 -5.4
+
+   costs and financing                          % a year  Sharpe  t phases   2010-26 Sharpe
+   no costs                                        +9.82    0.90      6.17      +0.30
+   costs x3                                        +8.73    0.80      5.45      +0.18
+   fair financing (as a future)                    +8.37    0.77      5.44      +0.34
+   fair financing + 1% a year for the dealer       +5.73    0.53      3.70      +0.08
+   fair financing + 3% a year for the dealer       +0.45    0.04      0.29      -0.44
+   bitcoin and ether added (price trends)         +10.07    0.92      6.34      +0.43
+
+   placebo, price + economic trends with the news of another time (623 shifts): Sharpe -0.05 (5% -0.34, 95% +0.28, best +0.57); the real one +0.61; p = 0.0016
+
+   probability that a market is higher a month later, by its position (fifths of 1976-2016)
+   position             to 2016      rose   average   from 2017      rose   average
+   most short              1392     50.1%    -0.056         444     55.4%    +0.084
+   short                   1393     49.8%    -0.006         397     53.9%    +0.070
+   small                   1393     54.5%    +0.128         420     49.3%    -0.021
+   long                    1393     56.5%    +0.174         367     55.6%    +0.085
+   most long               1393     57.4%    +0.165         395     57.0%    +0.150
+
+BrightFunded 2-Step, $100K, swap-free: fee 562 $, followed for two years; risk 0.75% a day, less when under 4% is left, out for the day at -3%
+                                                funded     paid     lost weekdays          EV
+   2010-26, days as they came                      31%      25%      45%      166      +586 $
+   2010-26, quarters at random                     33%      28%      46%      160     +1430 $
+   2010-26 without its average, days as they came    21%      15%      45%      146       -12 $
+   2010-26 without its average, quarters at random    24%      19%      46%      159      +651 $
+   2010-26, costs x3, days as they came            26%      19%      46%      169      +160 $
+   2010-26, costs x3, quarters at random           29%      23%      46%      161      +938 $
+   2010-26, dealer 3%, days as they came           11%       7%      50%      122      -285 $
+   2010-26, dealer 3%, quarters at random          14%      10%      51%      154       -25 $
+   2017-26, days as they came                      21%      15%      82%      137      -175 $
+   2017-26, quarters at random                     34%      29%      67%      166     +1443 $
+   2020-26, days as they came                      13%      10%      73%      119      -364 $
+   2020-26, quarters at random                     33%      29%      72%      156     +1622 $
+   all years, days as they came                    57%      52%      31%      158     +6163 $
+   all years, quarters at random                   58%      52%      34%      159     +5727 $
+   all years without its average, days as they came    29%      25%      32%      177     +1351 $
+   all years without its average, quarters at random    29%      23%      35%      166     +1107 $
+   2010-26, paid (shares, gold) alone, days as they came    51%      45%      49%      175     +4126 $
+   2010-26, paid (shares, gold) alone, quarters at random    53%      47%      45%      184     +4188 $
+   2010-26, price trends alone, days as they came    21%      17%      52%      167      +177 $
+   2010-26, price trends alone, quarters at random    23%      18%      45%      154      +613 $
+   2010-26, economic trends alone, days as they came    29%      19%      42%      162      +424 $
+   2010-26, economic trends alone, quarters at random    27%      21%      42%      162      +940 $
+   2010-26, no brake, days as they came            26%      21%      99%      139      +550 $
+   2010-26, no brake, quarters at random           32%      26%      98%      151     +1300 $
+   2010-26, no stop, days as they came             31%      26%      45%      168      +635 $
+   2010-26, no stop, quarters at random            33%      28%      46%      160     +1453 $
+   2010-26, risk 0.6%, days as they came           35%      30%      25%      257      +887 $
+   2010-26, risk 0.6%, quarters at random          33%      29%      30%      226     +1197 $
+   2010-26, risk 0.9%, days as they came           31%      21%      63%      107      +708 $
+   2010-26, risk 0.9%, quarters at random          32%      26%      67%      120     +1460 $
+
+✓ results/macro_AU.json
+
+real	0m3.763s
+user	0m12.539s
+sys	0m0.061s

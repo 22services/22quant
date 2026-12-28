@@ -255,6 +255,14 @@ async fn yields(out: &Path) -> Result<()> {
         Err(e) => println!("! {name}: {e:#}; the short rate of the OECD stands in for it"),
     };
     let head = |raw: &[u8], name: &str| String::from_utf8_lossy(raw).lines().find_map(|l| fields(l).iter().position(|x| x == name));
+    // ten years, by day: the bond of a 60/40 fund (Addendum AV)
+    if let Ok(r) = &us {
+        let v = column(r, ',', head(r, "RIFLGFCY10_N.B").unwrap_or(9), "%Y-%m-%d");
+        let mut o = String::from("date,yield\n");
+        v.iter().for_each(|(d, y)| o.push_str(&format!("{d},{y}\n")));
+        std::fs::write(out.join("y10.csv"), o)?;
+        println!("✓ y10.csv            {} days, {} → {}", v.len(), v.first().map_or(NaiveDate::MIN, |x| x.0), v.last().map_or(NaiveDate::MIN, |x| x.0));
+    }
     add(0, "Federal Reserve", us.map(|r| column(&r, ',', head(&r, "RIFLGFCY02_N.B").unwrap_or(5), "%Y-%m-%d")));
     add(2, "Bundesbank", de.map(|r| column(&r, ',', 1, "%Y-%m-%d")));
     add(1, "Bank of England", gb0.and_then(|a| boe(&[a, gb1?])));

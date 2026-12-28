@@ -4523,3 +4523,79 @@ Signs are the papers', not chosen here. Shares and currencies are asked each que
 
 **What I already know, and what I don't.** Gold and US shares rose a lot since 2010, so PAID will look good, and the account test on 2010–26 inherits that. The rest I do not know: gates 3 and 4 are there for it.
 **Expectation stated beforehand.** Sharpe 0.6 to 0.9 over fifty years, 0.4 to 0.7 since 2010 (the paper has 1.5 before costs for PRICE and ECONOMIC with bonds and three times the markets). Gates 1, 4 and 5 pass. Gate 2 is close to a coin toss for 2017–26. Gate 3 passes on fifty years.
+
+### Result of Addendum AU (run once, 2026-12-28; `q22 macro`, `results/macro_AU.{txt,json}`)
+
+**Gates 1, 2, 3 and 5 PASS. Gate 4 FAILS: the three together fell deeper than PAID alone.**
+
+| After costs, 10% of volatility a year, July 1976 – December 2026 | A year | Sharpe | t (phases) | Deepest loss | 1976–79 | 80s | 90s | 2000s | 2010s | 2020–26 | 2017–26 |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| **All three** | **+9.5%** | **0.87** | **5.93** | **43.0%** | 1.82 | 1.48 | 0.86 | 0.93 | 0.15 | 0.44 | 0.39 |
+| PAID (shares, gold) | +8.5% | 0.84 | 5.30 | 28.6% | 1.91 | 1.01 | 0.38 | 0.90 | 0.63 | 0.92 | 1.02 |
+| PRICE | +5.3% | 0.47 | 2.97 | 82.5% | 1.80 | 1.14 | 0.23 | 0.58 | −0.41 | 0.19 | −0.06 |
+| ECONOMIC | +4.4% | 0.40 | 2.74 | 62.8% | 0.19 | 0.56 | 0.96 | 0.37 | 0.17 | −0.13 | −0.05 |
+
+* **Gate 3:** PRICE + ECONOMIC with the news of another time (623 shifts): Sharpe −0.05 in the middle case, +0.57 at best; the real one +0.61. p = 0.0016.
+* 8 years of 51 below zero, six of them since 2014. Costs ×3: Sharpe 0.80. Financed like a future: 0.77. A dealer's margin of 3% a year: 0.04 — **the swap-free option is not a detail, it is a condition.**
+* **The account, days of 2010–26:** EV +$586 per $562 evaluation as they came, +$1,430 on random quarters (−$12 and +$651 without the average); 25 to 28% paid at least once. With PAID alone: +$4,126 and +$4,188, 45 to 47% paid.
+* **Probabilities:** a market in the fifth with the longest positions was higher a month later 57.4% of the time to 2016 and 57.0% from 2017; in the fifth with the shortest ones 50.1% and 55.4%. The long side kept its promise, the short side lost its own.
+* **Independent check:** own reading of the files, signals, sizing and costs in Python: largest difference in a day 2·10⁻¹⁴.
+
+**5 whys** (numbers of `q22 macro-why`, computed after the result).
+1. *Why does gate 4 fail?* From April 2015 to October 2023 the three together lost 43%. PAID alone never lost more than 28.6%.
+2. *Why so long?* PRICE was losing from August 2011 to January 2024, ECONOMIC from March 2015 to September 2024: two sources of three, at the same time.
+3. *Why at the same time?* Both bet that the last months go on, in the same famous markets. Price trends on the six indices have a Sharpe of −0.55 in 2010–19, on the eight currencies −0.18.
+4. *Why did that stop paying there?* Published in 2012 and 2017 and run by everyone where trading is cheapest. (Babu et al. 2020, https://www.aqr.com/Insights/Research/Journal-Article/You-Cant-Always-Trend-When-You-Want, blame smaller moves instead. I cannot tell which.) The one part with a payer to its name kept some value: economic news in currencies, Sharpe 0.63 over fifty years (t 4.41), 0.44 in 2010–19, 0.07 since.
+5. *Root cause:* **a forecast on a famous market is free to copy and dies. What stays is what somebody pays for because they have to: the holder of risk is paid by those who fear it; the first in the queue is paid by those who must trade at a given hour.** The puzzle has to be built from payers, not from forecasts.
+
+## Addendum AV — who pays, and why must they? Nine pieces, each with a payer or a century behind it, each asked to prove itself twice (written 2026-12-28, before any result of the six new pieces was computed; the results of SHARES, GOLD and NEWS are those of AU and are known)
+
+**Why.** AU's root cause. The account and its contract stay the same (BrightFunded, two steps, fixed floor, swap-free), and so do sizing, costs and the risk policy.
+
+| Piece | Who pays, or why it should last | Rule |
+|---|---|---|
+| SHARES | those who cannot bear a loss | the six indices of AU, always held |
+| GOLD | nobody charges its financing in this account; protection in bad times | always held |
+| NEWS | currencies are slow to take in the economy's news (Dahlquist & Hasseltoft 2020) | AU's ECONOMIC questions, currencies only |
+| **REBALANCERS** | pension funds that must sell what rose and buy what fell, about $16 billion a year (Harvey, Mazzoleni & Melone 2025, https://www.nber.org/papers/w33554) | below |
+| **HEDGERS** | option dealers and leveraged funds that must trade with the day's move before the close (Baltussen, Da, Lammers & Martens 2021, https://doi.org/10.1016/j.jfineco.2021.04.029) | below |
+| **VALUE** | trade and prices pull a currency back to its purchasing power (Asness, Moskowitz & Pedersen 2013, https://doi.org/10.1111/jofi.12021) | below |
+| **SHELTER** | francs and yen rise when shares fall (Ranaldo & Söderlind 2010, https://doi.org/10.1093/rof/rfq007). Elsewhere that insurance costs the difference in interest. Here it does not | below |
+| **SEASON** | the same markets do well in the same months (Keloharju, Linnainmaa & Nyberg 2016, https://doi.org/10.1111/jofi.12398; Baltussen, Swinkels & van Vliet 2021, https://doi.org/10.1016/j.jfineco.2021.06.030) | below |
+| **COINS** | a young market with few professionals (Liu & Tsyvinski 2021, https://doi.org/10.1093/rfs/hhaa113) | AU's price trends on bitcoin and ether |
+
+**Rules, all taken from the papers, nothing tuned.**
+* **REBALANCERS.** A 60/40 portfolio of the S&P 500 and the 10-year Treasury drifts. *Threshold*: its excess of shares when it is brought back to 60% after leaving a band of δ, averaged over δ = 0, 0.1 … 2.5%. *Calendar*: its excess when it is brought back on the last business day of each month. Position w = ½(−Threshold ÷ 1.5% + C), where C is the opposite sign of Calendar on the last five business days of the month, the sign Calendar had on the first of those five on the next business day, and 0 otherwise. Taken at the close on the S&P 500, held to the next close. The paper also trades the bond; this account has none. Bond return: a 10-year par bond at the Federal Reserve's daily yields. Size: w ÷ 0.32 units of risk (0.32: the usual size of w by the paper's Table C.1).
+* **HEDGERS.** S&P 500 and Nasdaq 100, half each. z = move from yesterday's 16:00 to today's 15:30 (New York) in usual days, at most ±2. Position z from 15:30 to 16:00, in units of the usual last half-hour. Minutes of ES and NQ. Full sessions only.
+* **VALUE.** At month end, fall of the real exchange rate against the dollar over five years: average spot rate of 4.5 to 5.5 years ago over today's, less the difference in inflation. Ranks of the eight currencies and the dollar.
+* **SHELTER.** At month end, ranks of the nine by three-month interest rate: lowest long, highest short.
+* **SEASON.** At month end, each market's average price change in the coming calendar month over the last 20 years (at least 10). Ranks inside shares, currencies (with the dollar) and commodities; the three classes at equal risk.
+
+One unit of risk per piece. Monthly pieces are traded one full day late, as in AU. **REBALANCERS is traded at the close that completes its signal**; the paper reports the same results with the price of 15:30, and I check it by trading ES at 16:10 instead. Costs one way: those of AU; for HEDGERS 0.5 bp, twice a day (published spread of the firm's US index: 0.3 bp of its price, no commission).
+
+**First test: does each piece deserve its place?**
+
+| Piece | On the paper's own sample | After it |
+|---|---|---|
+| REBALANCERS | with the bond, as published: Sharpe 1.11 ± 0.15 from 10 September 1997 to 17 March 2023 (checks my code); as traded here, after costs: t ≥ 2 | above zero, 20 March 2023 – 24 December 2026 |
+| HEDGERS | June 2010 – 1 May 2020: t ≥ 2 | above zero, May 2020 – 9 July 2026 |
+| VALUE | January 1979 – July 2011: t ≥ 2 | above zero since |
+| SEASON | to December 2011: t ≥ 2 | above zero since |
+| COINS | all days: t ≥ 2 | above zero since 2019 |
+| SHELTER | 1993–2008: gains on average on the 5% worst days of SHARES | the same since 2009, and not below zero over the fifty years |
+
+SHARES, GOLD and NEWS are in by AU (t 4.2, 3.2 and 4.4 over fifty years). t allows for phases (Newey–West, 90 days). Six new pieces that must pass twice: if none had any value, one would slip in about 7 times in 100.
+
+**The book:** the pieces that pass, one unit each, divided by the square root of their number. No other weights.
+
+**Second test: the book, June 2010 – 9 July 2026** (the days that have minutes).
+1. t ≥ 3.0 after costs, phases allowed for.
+2. **AU's failed gate:** higher Sharpe than PAID and a smaller deepest loss, on the same days.
+3. Its worst calendar year is better than PAID's.
+4. REBALANCERS and HEDGERS with the signal of other days (every shift of a year or more, by whole weeks): p ≤ 0.01 each, if they are in the book.
+5. **The account:** an evaluation worth more than its fee, more than the same book without its average, and more than PAID alone, on the days as they came and on random quarters; the first two also at three times the costs.
+
+**Reported without a gate:** all nine pieces whether they pass or not; the book without each of its pieces; from 1997 without HEDGERS; REBALANCERS before 1997, when the paper expects little; sign instead of size for HEDGERS; correlations; years; worst days.
+
+**What I already know.** SHARES, GOLD, NEWS and each currency by decade since 1976 (AU): the franc rose, the Australian and New Zealand dollars fell since 2010, which will flatter SHELTER after 2009. A cousin of HEDGERS on NQ in 2010–18 was profitable but short of the bar of Addendum F (t 2.8 at best among 54 variants), and P3, another cousin, had a Sharpe near 0.5 in 2019–26. Of REBALANCERS after March 2023, VALUE, SEASON and COINS I know nothing beyond "two coins added to AU raised its Sharpe".
+**Expectation stated beforehand.** REBALANCERS and HEDGERS pass, the second with little left after costs. VALUE fails its first half (the paper has a t of 2.5 with ten currencies). SEASON fails. COINS passes. SHELTER passes. The book: Sharpe near 1.1, evaluation worth $5,000 to $8,000.
