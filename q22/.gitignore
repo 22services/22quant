@@ -18,3 +18,8 @@
 /data/crypto_new/
 /data/shares/
 /positions.csv
+
+# Addendum AU: rebuilt by `q22 fetch-macro` (prices of Yahoo are not ours to publish)
+/data/macro/*
+!/data/macro/README.md
+!/data/macro/metals_hist.csv

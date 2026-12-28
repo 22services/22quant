@@ -29,6 +29,8 @@ mod rankings_cli;
 mod trend_cli_aa;
 mod zone_cli;
 mod lab;
+mod macro_cli;
+mod macro_fetch;
 mod runner;
 mod shares_cli;
 
@@ -399,6 +401,27 @@ enum Cmd {
         #[arg(long, default_value = "results/betas_AO.json")]
         out: PathBuf,
     },
+    /// Addendum AU data: currencies, share indexes, metals and oil by day; growth, inflation, yields and trade weights by month (BIS,
+    /// OECD, central banks, Yahoo).
+    FetchMacro {
+        #[arg(long, default_value = "data/macro")]
+        out: PathBuf,
+    },
+    /// Addendum AU: what the multi-market book has to work with (markets, first days, answers by question); no result of any rule.
+    MacroData {
+        #[arg(long, default_value = "data/macro")]
+        data: PathBuf,
+    },
+    /// Addendum AU: shares, currencies, gold, silver and oil moved by three sources (paid, price trends, economic trends), 50 years, and
+    /// what an evaluation of it is worth.
+    Macro {
+        #[arg(long, default_value = "data/macro")]
+        data: PathBuf,
+        #[arg(long, default_value = "results/macro_AU.json")]
+        out: PathBuf,
+    },
+    /// Addendum AU: which risk suits a two-step contract with a fixed floor, by arithmetic on imagined books (no market data).
+    MacroPolicy,
     /// Addendum AS data: the daily return of all US shares and the T-bill since 1926, and the lows of the S&P 500 since 1962.
     FetchShares {
         #[arg(long, default_value = "data/shares")]
@@ -2818,6 +2841,10 @@ async fn main() -> Result<()> {
         Cmd::FetchMarketCaps { out, fill } => if fill { perp_fetch::fill_caps(&out).await? } else { perp_fetch::market_caps(&out).await? },
         Cmd::FetchBybit { out } => bybit_fetch::run(&out).await?,
         Cmd::FetchFlow { out } => perp_fetch::flow(&out).await?,
+        Cmd::FetchMacro { out } => macro_fetch::fetch(&out).await?,
+        Cmd::MacroData { data } => macro_cli::data(&data)?,
+        Cmd::Macro { data, out } => macro_cli::book(&data, &out)?,
+        Cmd::MacroPolicy => macro_cli::policy()?,
         Cmd::FetchShares { out } => shares_cli::fetch(&out).await?,
         Cmd::SharesToday { market, balance, held } => shares_cli::today(&market, balance, held).await?,
         Cmd::SharesAbove { data, shares, caps, out } => tokio::task::spawn_blocking(move || shares_cli::above(&data, &shares, &caps, &out)).await??,

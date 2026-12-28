@@ -4465,3 +4465,61 @@ As expected. **Nothing guarantees that the next 36 years of America look like Am
 
 **Where the search stands.** The sources this account can trade in size have all been tested: shares (pass), crypto trend, momentum, funding, new supply, flow, ten rankings, trend on metals, oil and indices, arbitrage in five forms. Gold has no documented premium; bonds and currencies trade too little there.
 By the goal's own definition (expected payouts above expected fees, on real data, under the firm's rules) **shares meet it over a hundred years, and shares with the funding book over July 2021 to November 2026: +$8,737 to +$9,357 per $579 evaluation, against +$1,449 to +$1,600 without their average.** The pair is not proven: it lost in 2022 and its t is 2.3 to 2.4.
+
+## Addendum AU — a book like a hedge fund's: seventeen markets, three sources that do not depend on each other, sized for a prop account (written 2026-12-28, before any return, signal value or evaluation of this book was computed; only the coverage of the data, its largest price moves and the arithmetic of the contract on imagined books had been seen)
+
+**The owner's request.** "Think about the financial market like a probabilist environment and use macro data and stats … not only one basic trade with a pattern, this needs to be a puzzle of multiple things that will tend to an edge … think like a hedge fund but with prop firms."
+
+**5 whys that lead here.**
+1. *Why has no evaluation been proven worth buying with more than one source?* Shares pass over a hundred years, the funding book does not yet, and both lost in 2022.
+2. *Why only those two?* The account they were built for (coins and share contracts on Bybit) trades almost nothing else in size.
+3. *Why that account?* It was the one that allows positions to be held for months. Lucid and Topstep close everything every day.
+4. *Why did nobody look for one that holds every market overnight?* Addendum K had shown that breadth of independent sources is what raises the Sharpe (five of them: 1.07), and stopped at the firm's closing time.
+5. *Root cause:* **the sources that work are slow and live in many markets. They need an account that holds currencies, indices, gold and oil for weeks, without a floor that follows the profits.** Such contracts exist: two steps, fixed floor, swap-free.
+
+**The account.** BrightFunded, 2-Step Bright, $100,000, swap-free option, rules and prices read on 28 December 2026 (https://help.brightfunded.com/en/articles/18450320-2-step-bright-evaluation-rules, https://help.brightfunded.com/en/articles/18457137-how-does-my-reward-split-work-on-my-funded-account, https://brightfunded.com/terms-and-conditions): +8% then +5%, three days of at least +0.5% in each phase, lost at −8% of the first balance (fixed) or −4% in a day, no time limit, no consistency rule, nights and weekends allowed, first payout 14 days after the first funded trade and then every 14 days, 80% to the trader. €477 + 10% = €524.70 = $561.80.
+In a swap-free account **the result of a position is the change of the quoted price**: nothing is paid for holding shares or gold, nothing is earned on a currency with a high rate.
+*Not known:* whether the firm accepts several dollar pairs in the same direction (its rules forbid "overexposure" without a number), and its payout claims are its own.
+
+**Markets (17).** S&P 500, FTSE 100, DAX, CAC 40, Nikkei 225, S&P/ASX 200; EUR, GBP, JPY, CHF, CAD, AUD, NZD, SEK against the dollar; gold, silver, WTI oil. All quoted by the firm. No bonds: it has none, although they were the best class in the paper below.
+
+**Three sources, equal risk.**
+1. **PAID** — held because it is paid: the six indices, and gold, half the risk each. Shares: Addendum AS and a century of data. Gold: no premium is documented above the bill rate (Erb & Harvey 2013, https://doi.org/10.2469/faj.v69.n4.1), but it follows inflation in the long run and protects in bad times (Chicago Fed Letter 464, 2021, https://www.chicagofed.org/publications/chicago-fed-letter/2021/464), and here the bill rate is not charged.
+2. **PRICE** — the sign of the price change over 1, 3 and 12 months, in each class (Moskowitz, Ooi & Pedersen 2012, https://doi.org/10.1016/j.jfineco.2011.11.003; Hurst, Ooi & Pedersen 2017, https://doi.org/10.3905/jpm.2017.44.1.015).
+3. **ECONOMIC** — the one-year change of five things in each country (Brooks 2017, https://www.aqr.com/Insights/Research/White-Papers/A-Half-Century-of-Macro-Momentum; Brooks, Feilbogen, Ooi & Akant 2023, https://www.aqr.com/Insights/Research/White-Papers/Economic-Trend; for currencies Dahlquist & Hasseltoft 2020, https://econpapers.repec.org/RePEc:eee:jfinec:v:136:y:2020:i:1:p:152-167). A rise is good (+) or bad (−) for:
+
+| One-year change of | Shares | Currency | Oil | Gold, silver |
+|---|---|---|---|---|
+| growth of GDP | + | + | + | no vote |
+| inflation | − | + | + | + |
+| the currency's trade-weighted value | − | + | dollar: − | dollar: − |
+| the two-year yield | − | + | − | − |
+| shares of the country | + | + | + | no vote |
+
+Signs are the papers', not chosen here. Shares and currencies are asked each question twice: alone (sign) and against the others (ranks, Brooks 2017). Currencies use the country minus the United States. Oil and metals use the ten countries weighted by GDP of 2000. The one-year return of shares counts against its own average so far (Brooks 2017). Gold and silver have no vote on growth and shares because the sources disagree: "pessimism" lifts them.
+
+**Documented against.** Economic trend had a Sharpe of 0.4 in 2010–19 in the paper itself, and AQR sells such funds. Huang, Li, Wang & Zhou 2020 (https://doi.org/10.1016/j.jfineco.2019.08.004) find little evidence for the 12-month sign, market by market. McLean & Pontiff 2016 (https://doi.org/10.1111/jofi.12365): effects weaken once published. Addendum I (trend on 23 ETFs, 2007–26): Sharpe 0.25 and 0.02, failed.
+
+**What is known when.** GDP of a quarter from the end of the third month after it. Consumer prices from the end of the second month after theirs. Yields, currencies and shares at the end of the month. Two-year yield if it exists at both ends, else the 3-month rate, else the overnight rate. **Limit:** GDP is the series as revised today, not as first published.
+
+**Sizing.** Each market in units of its own volatility (RiskMetrics 0.94). Correlations from three years of overlapping weekly returns. Every question, class and source is scaled to the same risk, in that order. Positions are decided at each month end, resized daily when 20% away, and **traded one full day after they are known**.
+
+**Costs, one way:** 1 bp for S&P, FTSE, DAX, EUR, GBP, JPY, CHF, CAD, AUD and gold; 1.5 for CAC, Nikkei, ASX; 2 for NZD; 3 for SEK, silver, oil. The spreads published for the firm are several times smaller. A short index pays 3% a year of dividends (DAX: 0), a long one receives none.
+
+**Data** (`q22 fetch-macro`): BIS daily currencies since 1971 and trade-weighted indices; OECD GDP, prices, rates and share indices since 1960; two-year yields of the Fed, Bundesbank, Bank of England, Japan's finance ministry, Bank of Canada, Reserve Bank of Australia, Riksbank, Swiss National Bank; closes of the indices, gold, silver and oil from Yahoo; gold and silver before September 2000 from Carver's futures (https://github.com/robcarver17/pysystemtrade). Oil on 20–22 April 2020, when the expiring contract went below zero, follows the fund USO. Currencies count from the month they floated.
+**Test: 1 July 1976 (first month with gold) to 24 December 2026.** The indices enter with their data: S&P and Nikkei from the start, FTSE and ASX in 1985, DAX in 1989, CAC in 1991. SEK in 1994, oil in 2001.
+
+**Risk in the account**, chosen by arithmetic on imagined books of Sharpe 0 to 0.9 (`q22 macro-policy`), before looking at any market: a usual day of 0.75% of the first balance while at least 4% is left above the floor, less in proportion below that (Grossman & Zhou 1993, https://doi.org/10.1111/j.1467-9965.1993.tb00044.x); out for the day at −3%, sold at the close if that is worse; everything above the first balance is withdrawn every two weeks. On imagined books of Sharpe 0.6 the brake costs 2% of the value of an evaluation and cuts lost accounts from 88% to 22%.
+
+**Gates.**
+1. **The book:** t ≥ 3.0 after costs over the fifty years, phases allowed for (Newey–West, 90 days).
+2. **Not one lucky decade:** above zero in 1976–79, each decade since, 2020–26, and 2017–26 (after Brooks 2017).
+3. **The news matters:** PRICE + ECONOMIC beat themselves with the news of another time (every shift of two years or more), p ≤ 0.01.
+4. **The puzzle works:** the three together have a higher Sharpe than each alone, and a smaller deepest loss than PAID alone.
+5. **The account:** on the days of 2010–26, an evaluation followed for two years is worth more than its fee, and more than the same book without its average — on the days as they came and on quarters drawn at random, also at three times the costs.
+
+**All pass:** the book is frozen, gets a daily positions command, and is judged on new days. **Some fail:** 5 whys, next addendum.
+**Reported without a gate:** each source and pair alone, years, worst days, financing as in a future and with a dealer's margin of 1 and 3% a year, bitcoin and ether added, how often a market rose by size of its position (fifths of 1976–2016, checked on 2017–26), the account without brake, without stop, at 0.6 and 0.9%.
+
+**What I already know, and what I don't.** Gold and US shares rose a lot since 2010, so PAID will look good, and the account test on 2010–26 inherits that. The rest I do not know: gates 3 and 4 are there for it.
+**Expectation stated beforehand.** Sharpe 0.6 to 0.9 over fifty years, 0.4 to 0.7 since 2010 (the paper has 1.5 before costs for PRICE and ECONOMIC with bonds and three times the markets). Gates 1, 4 and 5 pass. Gate 2 is close to a coin toss for 2017–26. Gate 3 passes on fifty years.
