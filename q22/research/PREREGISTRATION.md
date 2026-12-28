@@ -4748,3 +4748,26 @@ SHARES, GOLD and NEWS are in by AU (t 4.2, 3.2 and 4.4 over fifty years). t allo
 **Expectation stated beforehand:** a true Sharpe near 0.5, half of what was measured (McLean & Pontiff 2016, https://doi.org/10.1111/jofi.12365: returns fall by 26 to 58% once they are known). The most likely end is OPEN.
 
 **Tool:** `q22 puzzle-today`: the positions of the day for a given account, and the count of the new days.
+
+## Addendum AY — what each layer of the puzzle is worth (written 2026-12-28, before any number below was computed)
+
+**Why.** The owner asked for "a puzzle": several things that save the account from a drawdown and several that add up. Addendum AW measured the whole. This measures the layers. **No gate, no choice:** whatever comes out, the book and its rules stay as Addendum AX froze them.
+
+**Same average risk everywhere.** The days of each variant are multiplied by one number, so that its volatility from June 2010 to 9 July 2026 is the book's. That number is known only afterwards; it serves to compare shapes, not to trade.
+
+**Layers that add up**, all protections on, in the order in which the pieces are listed in AW:
+1. the S&P 500 alone; 2. SHARES (six indices); 3. + GOLD; 4. + NEWS; 5. + VALUE; 6. + COINS, which is the book.
+
+**Layers that protect**, the whole book with one of them removed:
+* *a. sizes that follow the swings.* Without it: every market is sized by its average volatility since its first day in the data, as known at the time, instead of the last weeks';
+* *b. less risk near the floor.* Without it: 0.75% a day whatever is left (AW: in proportion when less than 4% is left);
+* *c. out for the day at −3%.* Without it: nothing is done, and the firm closes the account at −4%;
+* *d. none of the three*, for the book and for the S&P 500 alone.
+
+**Measured for each**, free swap, costs of AU: a year, Sharpe, deepest loss; for a $100,000 evaluation of $562 followed for two years, on the days as they came and on random quarters, with the whole average and with half of it: paid at least once, lost with nothing, still open, average result, result in the middle.
+
+**What I already know:** SHARES and GOLD together are worth +$4,053 / +$4,641 (AW). On the book of AU, a weaker one (Sharpe 0.30 in 2010–26 even before costs), removing the brake near the floor raised the accounts lost within two years from 45–46% to 98–99%, for nearly the same average result (+$586 / +$1,430 with it, +$550 / +$1,300 without); removing the stop for the day changed nothing visible (`results/macro_AU.txt`). The policy was chosen on imagined books, without market data.
+
+**Expectation stated beforehand.** The brake near the floor protects most: without it about 60 to 80% of the accounts are lost within two years, and the average result falls, since a lost account earns no more. The five sources come second: the S&P 500 alone loses with nothing about 25% of the accounts against 14%, for half of the average result. Sizes that follow the swings are worth 2 to 5 points of lost accounts. The stop at −3% changes one point or less.
+
+**Tool:** `q22 puzzle-layers` → `results/puzzle_layers_AY.{txt,json}`.
