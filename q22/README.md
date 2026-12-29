@@ -843,6 +843,9 @@ the morning of 29 December 2026 and commission, without slippage), as a share of
 
 (The tests below add slippage, half of the spread: 1.10 bp for US100, about 3 points.)
 
+In New York's first two hours (the same day, 15:30 to 17:22 in Paris, 72 readings) the order was the same and US100's lead larger: US100 0.34%,
+US30 0.45%, GER40 0.50%, US500 0.8%, JP225 0.9%, gold 1.0%, EURUSD 1.53%, GBPUSD 1.55%, USDJPY 1.6%.
+
 **Forex** is as cheap as an index per dollar traded and moves three to four times less. Three documented families, each before and after
 FTMO's costs: by the clock 0.96 → −0.81 (AZ), on the days when somebody must trade 0.99 → 0.33 (BA), the trend of the day 0.48 → −0.61 (BC).
 None is proven; the least bad days are Tokyo's payment days, the last London fixing of the month and the Fed's days.
@@ -878,7 +881,8 @@ q22 instant-study                                              # the numbers of 
 The first run fetches about 100 MB of public ticks (Exness); the next ones a few MB. `--open` is the price of US100 at 15:30 in Paris, `--close`
 that of 22:00 the day before, both from FTMO's platform. **PLAUSIBLE, not proven:** every day used has been seen, US30 failed the same test,
 and a verdict on new days needs one to five years. FTMO's spread was read on its page on one day only, 29 December 2026: US100 1.95 points in
-the morning, 1.45 after New York opened. 00:05 was not seen; at Exness the spread of the evening and of 00:05 is that of the morning.
+the morning, 1.45 at each of 72 readings between 15:30 and 17:22 in Paris. 00:05, the minute in which FTMO's US100 opens, was not seen yet; at
+Exness the spread of the evening and of 00:05 is that of the morning.
 
 ## 8. Earlier results on free data (2020–23 index CFDs, BTC)
 

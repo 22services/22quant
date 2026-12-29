@@ -5382,3 +5382,34 @@ With half of the average, 88 / 75% of the Instant accounts pay at least once in 
 5. *Root cause:* **Instant sells time, not better terms: no evaluation, for six times the price, a stricter rule and a limit that never returns.** With the same book the next euro is made by the choice of the account, not by another instrument.
 
 What follows: the instrument is US100; the account that suits it is the 1-Step: six of them cost what one Instant costs. The daily command serves both (`--account 1-step`).
+
+### Addendum BE — the spread at the hours when the rules trade (written 2026-12-29, 17:35 in Paris, before FTMO's spread at 22:45 and 00:05 was seen)
+
+**Why.** FTMO's US100 opens at 00:05 in Paris and closes at 22:50 (its public table of hours, https://ftmo.com/en/symbols/). HELD buys in the very first minute, when a spread is usually at its widest. The tests pay 1.10 basis points a trade in and out, about 3.1 points: the spread seen in the middle of a morning and half of it as slippage.
+
+**Already seen: New York's first two hours** (the same page, 29 December, 15:30 to 17:22 in Paris, 24 page loads, three readings each). US100 showed 1.45 points at every one of the 72 readings: 0.52 basis points, 0.78 with the slippage. AZ's order holds and US100's lead grows. One trade in and out, spread and commission, as a share of the instrument's usual day:
+
+| | the morning (AZ) | New York's first two hours |
+|---|---|---|
+| **US100** | 0.48% | **0.34%** |
+| US30 | 0.52% | 0.45% |
+| GER40 | 0.50% | 0.50% |
+| US500 | 0.89% | 0.81% |
+| JP225 | 0.86% | 0.86% |
+| gold | 0.82% | 0.96% |
+| EURUSD | 1.53% | 1.53% |
+| GBPUSD | 1.55% | 1.55% |
+| USDJPY | 1.46% | 1.60% |
+
+**What is read tonight:** US100 on the same page, every four seconds from 22:40 to 22:52 and from 00:03 to 00:24 in Paris.
+
+**What waiting costs** (described with one-minute prices of the future; January 2020 to July 2026, the 1,620 days on which every minute below has a price; a purchase some minutes after 00:05 against one at 00:05): one minute +0.03 basis points a day (error 0.10), five −0.14 (0.20), ten −0.39 (0.26), fifteen −0.32 (0.31), twenty-five −0.59 (0.35). Since 2010, 2,947 days: ten minutes −0.17 (0.17). Up to ten minutes cost at most about a point, and that cannot be told from luck.
+
+**What will be done with what is read, fixed now.** The hours of the frozen book do not change.
+* The price of a HELD trade is the mean of the two spreads, at 00:05 and at 22:45, and half of it again as slippage. If that is at most 3.1 points, nothing changes.
+* If it is more at 00:05 but at most 3.1 points again by 00:15, the numbers stay and the way to buy is: wait for the spread, at the latest until 00:15.
+* If it is still more at 00:20, HELD's cost is raised to what was seen, `q22 instant-study` is run again, and the numbers of README §7.17 and of the results page are replaced.
+
+The daily command prints the waiting rule whatever is seen tonight, because one evening says nothing of the others (Sunday's reopening, the nights of large news): above 3.1 points at 00:05, wait until the spread is back under it, at the latest until 00:15. The forward test goes on counting 00:05 and 1.10 basis points, or what the account really pays if that is more.
+
+One evening of a quiet holiday week is one evening. FTMO's free trial stays the real check.
