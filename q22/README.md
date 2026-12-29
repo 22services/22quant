@@ -855,7 +855,7 @@ None is proven; the least bad days are Tokyo's payment days, the last London fix
    ([Zarattini, Aziz & Barbon 2024](https://ideas.repec.org/p/chf/rpseri/rp2497.html), with an average price instead of the VWAP).
 
 The two are paid by different people (the fear of owning shares over a day; hedgers who must trade with the move) and their results are
-almost independent. After costs, 1 unit of risk each: Sharpe 1.59 in 2010–18, 1.54 in 2019–May 2024, 0.78 since; two years of seventeen
+almost independent. After costs, 1 unit of risk each: Sharpe 1.59 in 2010–18, 1.54 in 2019–May 2024, 0.78 since; two years of sixteen
 below zero (2016 −0.9%, 2022 −1.8% at 10% volatility). On a broker's own prices since mid-2020: 0.86.
 
 **What an account was worth** (two years, after the fee; the days in their order / quarters drawn at random):

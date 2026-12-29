@@ -4,6 +4,8 @@ US100 ALONE after FTMO's costs, June 2010 to November 2026 (Addendum BE; nothing
    held and followed, 2010-2018                     2057 days   +16.4% a year   Sharpe +1.59   t +4.46   deepest  8.1%
    held and followed, 2019 to May 2024              1414 days   +15.9% a year   Sharpe +1.54   t +3.58   deepest  7.8%
    held and followed, since June 2024                651 days    +9.2% a year   Sharpe +0.78   t +1.24   deepest  9.9%
+   by year, % at 10% volatility: 2011 +5.9  2012 +20.6  2013 +17.1  2014 +17.0  2015 +16.4  2016 -0.9  2017 +30.3  2018 +23.6  2019 +16.1  2020 +22.1  2021 +14.0  2022 -1.8  2023 +27.9  2024 +18.0  2025 +6.6  2026 +6.6
+   the same, before costs                           4122 days   +19.0% a year   Sharpe +1.79   t +7.14   deepest  8.9%
    the same, sizes one day old                      4121 days   +14.7% a year   Sharpe +1.38   t +5.50   deepest  9.4%
 
 THE ACCOUNTS, two years each, after costs and fee: the days in their order / quarters drawn at random

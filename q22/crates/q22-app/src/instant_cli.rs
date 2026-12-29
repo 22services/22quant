@@ -5,7 +5,7 @@ use std::io::Write;
 use std::path::Path;
 
 use anyhow::{Context, Result};
-use chrono::{DateTime, NaiveDate, TimeZone, Utc};
+use chrono::{DateTime, Datelike, NaiveDate, TimeZone, Utc};
 use chrono_tz::Europe::Paris;
 use q22_research::clock::{legs, weekdays, Series, Trade};
 use q22_research::crypto_trend::{resample, Rng};
@@ -16,7 +16,7 @@ use serde_json::{json, Value};
 
 use crate::cheapest_cli::{between, story, worth, World, PERIODS, TO};
 use crate::clock_cli::{accounts, say, t_of, POLICIES};
-use crate::macro_cli::{deepest, mean, sharpe};
+use crate::macro_cli::{deepest, mean, sharpe, TABLE};
 use crate::nights_cli::{largest, walk};
 
 const fn date(y: i32, m: u32, d: u32) -> NaiveDate {
@@ -99,6 +99,15 @@ fn read(file: &Path) -> Result<Vec<Day>> {
     }).collect()
 }
 
+/// Sum of each calendar year, in % of an account whose usual year moves by 10%.
+fn by_year(v: &[(NaiveDate, f64)]) -> Vec<(i32, f64)> {
+    let mut y = std::collections::BTreeMap::new();
+    for (d, x) in v {
+        *y.entry(d.year()).or_insert(0.0) += x * TABLE;
+    }
+    y.into_iter().collect()
+}
+
 /// Addendum BE's bounds: weekdays at each look, and the t that proves the book.
 fn looks() -> Vec<usize> {
     (2..=10).map(|h| (h as f64 * 130.5).round() as usize).collect()
@@ -145,6 +154,11 @@ pub fn study(data: &Path, minutes: &Path, table: &Path, days: &Path, out: &Path)
     for (name, from, to) in PERIODS {
         report["both"][name] = say(&format!("held and followed, {name}"), &between(&a, from, to));
     }
+    let years = by_year(&a);
+    println!("   by year, % at 10% volatility: {}", years.iter().map(|(y, r)| format!("{y} {r:+.1}")).collect::<Vec<_>>().join("  "));
+    report["years"] = json!(years);
+    let free: Vec<Day> = v.iter().map(|x| Day { cost: [0.0; 2], ..*x }).collect();
+    report["before_costs"] = say("the same, before costs", &between(&net(&free, 0), a[0].0, TO));
     let old = net(&v, 1);
     report["sizes_a_day_old"] = say("the same, sizes one day old", &between(&old, a[0].0, TO));
 
