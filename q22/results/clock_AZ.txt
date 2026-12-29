@@ -1,0 +1,109 @@
+DATA. Days with a price at both ends of the trade, of the weekdays of each year:
+   2012: 261 weekdays;  J1 258  J2 258  E1 260  E2 258  G1 260  G2 258
+   2013: 261 weekdays;  J1 257  J2 257  E1 259  E2 257  G1 259  G2 257
+   2014: 261 weekdays;  J1 257  J2 257  E1 259  E2 257  G1 259  G2 257
+   2015: 261 weekdays;  J1 258  J2 258  E1 258  E2 256  G1 258  G2 256
+   2016: 261 weekdays;  J1 258  J2 259  E1 259  E2 259  G1 259  G2 259
+   2017: 260 weekdays;  J1 256  J2 257  E1 258  E2 258  G1 258  G2 258
+   2018: 261 weekdays;  J1 257  J2 257  E1 259  E2 257  G1 259  G2 257
+   2019: 261 weekdays;  J1 257  J2 257  E1 259  E2 257  G1 259  G2 257
+   2020: 262 weekdays;  J1 259  J2 259  E1 260  E2 258  G1 260  G2 258
+   2021: 261 weekdays;  J1 260  J2 260  E1 260  E2 258  G1 260  G2 258
+   2022: 260 weekdays;  J1 260  J2 260  E1 260  E2 260  G1 260  G2 260
+   2023: 260 weekdays;  J1 252  J2 252  E1 254  E2 254  G1 253  G2 254
+   2024: 262 weekdays;  J1 243  J2 243  E1 244  E2 244  G1 244  G2 244
+   2025: 261 weekdays;  J1 235  J2 236  E1 237  E2 235  G1 237  G2 235
+   2026: 238 weekdays;  J1 236  J2 236  E1 237  E2 237  G1 237  G2 237
+
+TWO BROKERS (January, August to November 2026): difference between the results of the same trade, in basis points
+   J1 buy USD/JPY until the Tokyo fixing       101 days   average +0.006   usual 0.361   largest  1.21
+   J2 sell USD/JPY until Europe opens          101 days   average +0.055   usual 0.269   largest  0.60
+   E1 sell EUR/USD until the ECB fixing        101 days   average +0.031   usual 0.203   largest  0.64
+   E2 buy EUR/USD until New York closes        101 days   average +0.001   usual 0.227   largest  0.54
+   G1 sell GBP/USD until the London fixing     101 days   average -0.030   usual 0.317   largest  1.43
+   G2 buy GBP/USD until New York closes        101 days   average -0.061   usual 0.313   largest  1.36
+
+COSTS in FTMO's account: spread of 10:30 shown there, times the usual spread at the hour of the trade over that of 10:30 (FXCM since 2023)
+   J1 buy USD/JPY until the Tokyo fixing      spread x2.50 going in, x1.25 coming out
+   J2 sell USD/JPY until Europe opens         spread x1.25 going in, x1.25 coming out
+   E1 sell EUR/USD until the ECB fixing       spread x1.00 going in, x1.00 coming out
+   E2 buy EUR/USD until New York closes       spread x1.00 going in, x1.00 coming out
+   G1 sell GBP/USD until the London fixing    spread x1.00 going in, x0.75 coming out
+   G2 buy GBP/USD until New York closes       spread x0.75 going in, x1.25 coming out
+
+GATE 1. 2012-2018, the authors' own years
+   J1 buy USD/JPY until the Tokyo fixing      USDJPY  1801 trades  +0.36 bp a trade (t +1.00)   cost 1.78   left -1.42 (t -3.93)
+   J2 sell USD/JPY until Europe opens         USDJPY  1803 trades  +2.71 bp a trade (t +4.30)   cost 1.42   left +1.29 (t +2.05)
+   E1 sell EUR/USD until the ECB fixing       EURUSD  1812 trades  +2.59 bp a trade (t +3.71)   cost 0.68   left +1.91 (t +2.73)
+   E2 buy EUR/USD until New York closes       EURUSD  1802 trades  +2.32 bp a trade (t +2.55)   cost 0.68   left +1.63 (t +1.80)
+   G1 sell GBP/USD until the London fixing    GBPUSD  1812 trades  +1.88 bp a trade (t +1.88)   cost 0.73   left +1.15 (t +1.16)
+   G2 buy GBP/USD until New York closes       GBPUSD  1802 trades  +1.50 bp a trade (t +2.98)   cost 0.76   left +0.73 (t +1.46)
+   the book before costs                            1691 days   +22.3% a year   Sharpe +2.19   t +5.59   deepest 10.7%
+   the book after FTMO's costs                      1691 days    +4.3% a year   Sharpe +0.42   t +1.07   deepest 25.5%
+  at the paper's own hours
+   J1 buy USD/JPY until the Tokyo fixing      USDJPY  1800 trades  +0.50 bp a trade (t +1.21)   cost 3.96   left -3.46 (t -8.43)
+   J2 sell USD/JPY until Europe opens         USDJPY  1803 trades  +1.92 bp a trade (t +3.09)   cost 1.42   left +0.50 (t +0.81)
+   E1 sell EUR/USD until the ECB fixing       EURUSD  1812 trades  +3.13 bp a trade (t +4.40)   cost 0.68   left +2.45 (t +3.45)
+   E2 buy EUR/USD until New York closes       EURUSD  1802 trades  +2.53 bp a trade (t +2.76)   cost 0.91   left +1.62 (t +1.77)
+   G1 sell GBP/USD until the London fixing    GBPUSD  1812 trades  +2.05 bp a trade (t +2.04)   cost 0.80   left +1.25 (t +1.25)
+   G2 buy GBP/USD until New York closes       GBPUSD  1801 trades  +1.45 bp a trade (t +2.89)   cost 1.53   left -0.08 (t -0.16)
+   the book before costs                            1691 days   +19.7% a year   Sharpe +1.93   t +4.93   deepest 19.1%
+  gate 1 (six signs as expected, t of the book at least 3): PASSED
+
+THE YEARS THAT JUDGE, 2019 to November 2026
+   J1 buy USD/JPY until the Tokyo fixing      USDJPY  2002 trades  +0.84 bp a trade (t +2.40)   cost 1.53   left -0.69 (t -1.97)
+   J2 sell USD/JPY until Europe opens         USDJPY  2003 trades  +0.73 bp a trade (t +1.39)   cost 1.24   left -0.51 (t -0.96)
+   E1 sell EUR/USD until the ECB fixing       EURUSD  2011 trades  +1.02 bp a trade (t +1.79)   cost 0.74   left +0.28 (t +0.50)
+   E2 buy EUR/USD until New York closes       EURUSD  2003 trades  +0.11 bp a trade (t +0.16)   cost 0.74   left -0.62 (t -0.85)
+   G1 sell GBP/USD until the London fixing    GBPUSD  2010 trades  +0.03 bp a trade (t +0.03)   cost 0.82   left -0.79 (t -0.79)
+   G2 buy GBP/USD until New York closes       GBPUSD  2003 trades  +0.43 bp a trade (t +0.81)   cost 0.86   left -0.43 (t -0.81)
+   before costs, 2019-2026                          2011 days    +9.9% a year   Sharpe +0.96   t +2.68   deepest 13.6%
+   after FTMO's costs, 2019-2026                    2011 days    -8.4% a year   Sharpe -0.81   t -2.27   deepest 68.6%
+   before costs, 2019-2022                          1039 days   +13.0% a year   Sharpe +1.27   t +2.54   deepest  6.1%
+   after FTMO's costs, 2019-2022                    1039 days    -7.2% a year   Sharpe -0.70   t -1.40   deepest 40.3%
+   before costs, 2023-2026                           972 days    +6.5% a year   Sharpe +0.63   t +1.22   deepest 13.6%
+   after FTMO's costs, 2023-2026                     972 days    -9.6% a year   Sharpe -0.93   t -1.81   deepest 38.6%
+   spread and slippage twice as large               2011 days   -19.0% a year   Sharpe -1.85   t -5.13   deepest 149.7%
+   FXCM's own spreads instead                       2011 days    +4.5% a year   Sharpe +0.44   t +1.22   deepest 15.9%
+   the paper's own hours, before costs              2011 days    +4.3% a year   Sharpe +0.42   t +1.16   deepest 17.9%
+   by year, after costs: 2012 -6.2%  2013 +15.8%  2014 -7.7%  2015 +28.6%  2016 +7.1%  2017 +14.3%  2018 -24.0%  2019 -13.2%  2020 -9.0%  2021 -11.1%  2022 +4.4%  2023 -8.2%  2024 -0.4%  2025 -13.1%  2026 -14.1%
+
+THE CLOCK. Before costs: Sharpe +0.96 at the right hours; moved by 1 to 23 hours the same timetable is worse 100% of the time (middle -0.01, best +0.83 when moved by 17.5 h)
+  gate 2 (alive, before costs t at least 2): PASSED
+  gate 3 (tradable, after costs t at least 2 and both halves above zero): NOT PASSED
+  gate 4 (the clock): PASSED
+
+SECOND TRY: only what earned something after costs in 2012-2018: J2, E1, E2, G1, G2
+   after FTMO's costs, 2019-2026                    2011 days    -6.3% a year   Sharpe -0.61   t -1.71   deepest 54.1%
+  t at least 2.3: NOT PASSED
+
+SEVEN CURRENCIES AGAINST THE DOLLAR, sold into each fixing and bought after it (FXCM only, to April 2026); basis points a trade
+   2012-2018 into Tokyo    EUR +0.44 (t +1.9, cost 0.73)  GBP +0.58 (t +2.0, cost 1.04)  JPY +0.36 (t +1.0, cost 1.78)  CHF +0.27 (t +1.2, cost 1.48)  CAD +0.81 (t +4.0, cost 1.30)  AUD +1.05 (t +2.4, cost 1.34)  NZD +1.44 (t +3.2, cost 2.06)
+   2012-2018 after Tokyo   EUR +1.50 (t +3.9, cost 0.68)  GBP +0.93 (t +2.0, cost 0.87)  JPY +2.71 (t +4.3, cost 1.42)  CHF -0.04 (t -0.1, cost 1.18)  CAD +1.31 (t +4.1, cost 1.12)  AUD +2.35 (t +3.3, cost 1.17)  NZD +2.68 (t +4.0, cost 1.61)
+   2012-2018 into the ECB  EUR +2.59 (t +3.7, cost 0.68)  GBP +1.76 (t +2.3, cost 0.76)  JPY +1.42 (t +2.3, cost 1.42)  CHF +0.88 (t +0.8, cost 1.05)  CAD +1.36 (t +2.6, cost 0.99)  AUD +0.89 (t +1.2, cost 1.17)  NZD +0.56 (t +0.7, cost 1.61)
+   2012-2018 after London  EUR +2.09 (t +3.7, cost 0.68)  GBP +1.50 (t +3.0, cost 0.76)  JPY -2.06 (t -3.4, cost 1.35)  CHF +1.13 (t +1.7, cost 1.05)  CAD +0.85 (t +1.5, cost 0.99)  AUD +1.22 (t +1.9, cost 1.17)  NZD +1.33 (t +1.9, cost 1.50)
+   2012-2018, before costs                          1691 days   +20.3% a year   Sharpe +1.96   t +4.99   deepest 14.2%
+   2012-2018, after FTMO's costs                    1691 days   -10.5% a year   Sharpe -1.01   t -2.57   deepest 81.3%
+   2019-2026 into Tokyo    EUR +0.20 (t +0.9, cost 0.79)  GBP +0.41 (t +1.6, cost 1.18)  JPY +0.87 (t +2.4, cost 1.55)  CHF +0.30 (t +1.3, cost 1.53)  CAD +0.67 (t +3.3, cost 1.21)  AUD +0.58 (t +1.4, cost 1.62)  NZD +0.69 (t +1.6, cost 2.43)
+   2019-2026 after Tokyo   EUR +0.42 (t +1.4, cost 0.74)  GBP +0.45 (t +1.2, cost 0.98)  JPY +0.75 (t +1.4, cost 1.25)  CHF -0.09 (t -0.3, cost 1.21)  CAD +0.80 (t +2.6, cost 1.05)  AUD +2.03 (t +2.9, cost 1.42)  NZD +1.51 (t +2.2, cost 1.90)
+   2019-2026 into the ECB  EUR +0.96 (t +1.6, cost 0.74)  GBP +0.65 (t +0.9, cost 0.86)  JPY +1.05 (t +1.6, cost 1.25)  CHF +0.53 (t +0.8, cost 1.08)  CAD +1.09 (t +2.3, cost 0.93)  AUD +1.10 (t +1.4, cost 1.42)  NZD +0.90 (t +1.2, cost 1.90)
+   2019-2026 after London  EUR +0.18 (t +0.4, cost 0.74)  GBP +0.69 (t +1.2, cost 0.86)  JPY -1.92 (t -3.8, cost 1.19)  CHF -0.12 (t -0.2, cost 1.08)  CAD +0.59 (t +1.2, cost 0.93)  AUD +0.01 (t +0.0, cost 1.42)  NZD +0.09 (t +0.1, cost 1.77)
+   2019-2026, before costs                          1859 days   +11.3% a year   Sharpe +1.10   t +2.95   deepest 12.1%
+   2019-2026, after FTMO's costs                    1859 days   -22.5% a year   Sharpe -2.20   t -5.87   deepest 162.4%
+
+THE ACCOUNTS, days of 2019 to November 2026, two years each, after costs and fee. In the order of the days (one started every week) / on quarters drawn at random
+   FTMO Instant           whole average  average   -2819 /   -2678 $   in the middle   -3202 /   -3202   paid once  13 /  15%   lost with nothing   0 /   0%   lost in all   0 /   0%
+   FTMO Instant           half of it     average   -2465 /   -2056 $   in the middle   -3202 /   -3202   paid once  22 /  27%   lost with nothing   0 /   0%   lost in all   0 /   0%
+   FTMO Instant           none           average    -470 /    -703 $   in the middle    -226 /   -3202   paid once  58 /  46%   lost with nothing   0 /   0%   lost in all   0 /   0%
+   FTMO 1-Step            whole average  average    -533 /    -510 $   in the middle    -533 /    -533   paid once   0 /   1%   lost with nothing  91 /  75%   lost in all  91 /  76%
+   FTMO 1-Step            half of it     average    -528 /    -411 $   in the middle    -533 /    -533   paid once   0 /   3%   lost with nothing  64 /  60%   lost in all  64 /  61%
+   FTMO 1-Step            none           average    -407 /      -1 $   in the middle    -533 /    -533   paid once   4 /   9%   lost with nothing  53 /  49%   lost in all  54 /  52%
+   FTMO 2-Step            whole average  average    -577 /    -564 $   in the middle    -577 /    -577   paid once   0 /   0%   lost with nothing  79 /  61%   lost in all  79 /  61%
+   FTMO 2-Step            half of it     average    -568 /    -519 $   in the middle    -577 /    -577   paid once   0 /   1%   lost with nothing  59 /  45%   lost in all  59 /  45%
+   FTMO 2-Step            none           average    -454 /    -323 $   in the middle    -577 /    -577   paid once   4 /   5%   lost with nothing  50 /  36%   lost in all  54 /  38%
+
+written: results/clock_AZ.json
+
+real	0m5.012s
+user	0m4.937s
+sys	0m1.075s

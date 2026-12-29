@@ -4912,3 +4912,69 @@ Student days, six trades one after the other, no costs: the Sharpe ratio is what
 *The correction, the only one:* J1 ends and J2 starts at **9:55 Tokyo**; so do the two Tokyo windows of the seven-currency portfolio. The control at the paper's own hours keeps 10:00. What I already know of its effect on 2012–2018: J1 becomes +0.36 bp (t 1.0), J2 gains 0.67 bp.
 
 *Already visible, and not a surprise to hide:* after FTMO's costs the six legs together made nothing in 2012–2018 (−0.2% a year): J1 costs 1.8 bp a day for a third of a basis point. Gate 3 on all six is therefore unlikely, and the second try fixed beforehand (only what earned something after costs in 2012–2018) is where a tradable result can come from.
+
+### Addendum AZ, Part 2 — result (2026-12-29, run once on the judged years; `q22 clock`, `results/clock_AZ.{txt,json}`)
+
+**Gate 1, with the right minute: passed.** 2012–2018 before costs: J1 +0.36 bp (t 1.0), J2 +2.71 (4.3), E1 +2.59 (3.7), E2 +2.32 (2.6), G1 +1.88 (1.9), G2 +1.50 (3.0). The book: Sharpe 2.19, t 5.6. After FTMO's costs: 0.42.
+
+| 2019 – November 2026 | Before costs, bp a trade (t) | FTMO's cost | Left (t) |
+|---|---|---|---|
+| J1 buy USD/JPY until the Tokyo fixing | +0.84 (2.4) | 1.53 | −0.69 (−2.0) |
+| J2 sell USD/JPY until Europe opens | +0.73 (1.4) | 1.24 | −0.51 (−1.0) |
+| E1 sell EUR/USD until the ECB fixing | +1.02 (1.8) | 0.74 | +0.28 (0.5) |
+| E2 buy EUR/USD until New York closes | +0.11 (0.2) | 0.74 | −0.62 (−0.9) |
+| G1 sell GBP/USD until the London fixing | +0.03 (0.0) | 0.82 | −0.79 (−0.8) |
+| G2 buy GBP/USD until New York closes | +0.43 (0.8) | 0.86 | −0.43 (−0.8) |
+| **The book, a year at 10% of volatility** | **+9.9%, Sharpe 0.96, t 2.7** | | **−8.4%, Sharpe −0.81, t −2.3** |
+
+* **Gate 2 (alive): passed**, t 2.7. **Gate 4 (the clock): passed**, better than all 45 shifted timetables (the best of them 0.83, the middle −0.01).
+* **Gate 3 (tradable): not passed.** 2019–22 −7.2% a year, 2023–26 −9.6%. With FXCM's spreads and no commission or slippage: Sharpe +0.44.
+* **The second try (without J1): not passed**, Sharpe −0.61.
+* Seven currencies: before costs Sharpe 1.10 (t 3.0) after 2018; after costs −2.20. The yen does not follow the dollar's timetable after London (−1.9 bp, t −3.8).
+* **The accounts lose their fee:** Instant −$2,819 / −$2,678 on average with the whole average, −$470 / −$703 with none.
+* *Check:* own Python from the raw prices: the same number of trades, averages and costs to 0.001 bp for all six legs; Sharpe +0.96, −0.81, −0.61.
+
+**The expectation** was half of the effect left and 40% of chance for gate 3. A quarter is left.
+
+**5 whys.**
+1. *Why does the timetable lose money in this account?* The average trade earns 0.53 bp and costs 0.99.
+2. *Why so little?* The same trades earned 1.89 bp in 2012–2018. The pattern has kept its shape (all 45 other clocks are worse) and lost three quarters of its size.
+3. *Why has it shrunk?* It has been public since December 2019 and dealers face the same orders every day; I cannot prove which of the two it is.
+4. *Why does the size matter so much here?* The timetable trades twelve sides a day, whether there is much to absorb or nothing. The cost is the same on both days; the reward is not.
+5. *Root cause:* **a retail account pays about 1 bp per trade, so it can only live on trades that expect several times that. On an ordinary day nobody has to pay that much. On some days somebody must.** The next iteration trades the same fixings only on the days when a payer is known to be large.
+
+## Addendum BA — forex only on the days when somebody must trade (written 2026-12-29, before any price was read by payment day, month end or central-bank day)
+
+**The idea.** Who is forced to buy or sell a currency, on a day known in advance, at an hour known in advance? Four published cases. Each names its payer; each expects 4 to 18 bp a trade, against 1 to 2 bp of costs in FTMO's account.
+
+| Leg | Who must trade | Rule | Published on | Judged on |
+|---|---|---|---|---|
+| **P1** | Japanese importers pay their bills in dollars on dates divisible by five (*gotobi*) | on the 5th, 10th, 15th, 20th, 25th, 30th (the business day before, if it is a holiday), Tuesday to Friday: buy USD/JPY at 3:00 Tokyo, sell at 9:55 | hourly data, May 2003 – June 2019: +5.6 bp more than on other days for entry seven hours before, 1% level (Akiyama, Sugimoto, Sakemoto & Suzuki 2021, https://www.jstage.jst.go.jp/article/jafee/19/0/19_57/_article/-char/ja ); 2018–2020: 185 trades, 60% won, profits 1.46 × losses after the spread (Bessho, Sugimoto & Suzuki 2023, https://arxiv.org/abs/2301.13204 ) | 2021 – Nov 2026 |
+| **P2** | the same buyers are gone at 9:55 | on the same days, if USD/JPY stands higher at 9:00 than at 3:00: sell it from 9:55 to 12:00 | Bessho et al.: 113 trades, 57% won, 2.09 × | 2021 – Nov 2026 |
+| **P3** | payments before the weekend | on Fridays that are not payment days: as P1 | Akiyama et al.: +1.8 to +3.0 bp, 1% level for entry one to six hours before | July 2019 – Nov 2026 |
+| **F** | whoever holds currencies against the dollar over the Fed's decision wants to be paid for it | on the eight scheduled days: sell the dollar against seven currencies, equal amounts, from 00:05 Frankfurt to 16:00 New York | 1994–2010, 16:00 to 16:00: +12.4 bp (t 2.4), three quarters of it before the announcement (Mueller, Tahbaz-Salehi & Vedolin 2017, Journal of Finance 72, https://eprints.lse.ac.uk/77256/ ) | 2012 – Nov 2026 |
+| **B** | the same for the yen over the Bank of Japan's decision | on its scheduled days: sell the yen against the dollar and six currencies, equal amounts, same hours | same paper, 1998–2010: +18.2 bp (t about 2.6) | 2012 – Nov 2026 |
+| **M1** | funds that hedge foreign shares adjust their hedges at the last London fixing of the month | on the last day of the month when London and New York are both open: sell the currencies whose share market did better than the average of eight countries since the end of last month (closes of the day before), buy the others, in proportion; 15:00 to 16:00 London | 2004–2012: 14 bp of fall for 10% of outperformance, p < 0.001 (Melvin & Prins 2015, Journal of Financial Markets 22, https://ideas.repec.org/a/eee/finmar/v22y2015icp50-72.html ; ECB workshop version read) | 2013 – Nov 2026 |
+| **M2** | the hedgers are gone after the fixing | at 16:00 London: against each currency's move of the last hour (less the average), until 12:00 London of the next day; until 16:45 New York if the next day is a Saturday | same paper: 72% of the last hour's move comes back | 2013 – Nov 2026 |
+
+*What differs from the papers, and why:* F and B start at 00:05 Frankfurt instead of 16:00 New York the evening before, so that nothing is held at the hour of the overnight interest; seven currencies instead of nine (no NOK, SEK in the archive); eight countries instead of ten for M1.
+
+**Sizes.** Each leg on each of its days carries one unit of risk: 1 ÷ the usual size of *this very basket over the same hours* on the previous 120 weekdays (RiskMetrics weights, λ = 0.94; at least 60 days). Legs of the same day add up.
+
+**Costs.** As in AZ: commission $2.50 a lot and side, half of FTMO's spread of 29 December 2026 times the ratio of the usual spread at the trade's hour to that of 10:30 (FXCM since 2023), 0.1 pip of slippage a side. New: positions open at 17:00 New York (P1, P3, M2) pay FTMO's overnight charge of the same day (three nights on Wednesdays) when it is a charge; when it is a credit it is not counted. Controls: spread and slippage doubled; no costs.
+
+**Data.** FXCM and Exness as in AZ, Exness extended to the four other pairs. Share indices: Yahoo daily closes (S&P 500, Euro Stoxx 50, Nikkei, FTSE 100, TSX, ASX 200, SMI, NZX 50). Holidays: Cabinet Office of Japan (https://www8.cao.go.jp/chosei/shukujitsu/syukujitsu.csv ) plus 31 December to 3 January for banks. Meetings: Federal Reserve (already in `data/calendar`), Bank of Japan (https://www.boj.or.jp/en/mopo/mpmsche_minu/past.htm ), scheduled ones only.
+
+**Gates.**
+1. *Same thing as in the papers:* 185 ± 5 payment days in 2018–2020; P1 before costs in 2012–2020 above zero with t ≥ 2. If not, the calendar and the clock are searched first.
+2. **The book:** all seven legs, none left out, each from the first day its authors had not seen, after costs: **t ≥ 2 and above zero in 2012–2019 and in 2020–2026.**
+3. *The days matter:* before costs, better than 95% of 1,000 draws of other days (same legs, same hours, same number of days in each year and on each weekday, days of real events excluded).
+4. *The account:* above zero after the fee with half of the average, and better than with none.
+
+**If gate 2 fails**, one second try, fixed now: only the legs with t ≥ 2.4 after costs on their judged years (5% shared between seven, one side), as a book. *Described without a gate:* each leg; each year; P1 at entry 00:05 Frankfurt; F until five minutes before the statement (13:55 New York).
+
+**What I already know.** The averages of J1 and J2 over all days (AZ): USD/JPY gained 0.8 bp a day between 00:05 Frankfurt and 9:55 Tokyo in 2019–2026 and gave 0.7 back until 8:00 Frankfurt. Nothing by kind of day.
+
+**Expectation stated beforehand.** P1 has the best evidence and the simplest payer; it was explained to every retail trader in Japan, so half may be left. F: the same drift on shares has faded since 2015; I expect a third. B: large surprises since 2013 on both sides. M1: the rate has been averaged over five minutes instead of one since February 2015, so less. About 45% of chance for gate 2.
+
+**Tools:** `q22 fetch-fixings --ticks`, `q22 fetch-payers`, `q22 payer-days` → `results/payer_days_BA.{txt,json}`.
