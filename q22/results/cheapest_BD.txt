@@ -1,0 +1,125 @@
+DATA. Weekdays on which each instrument could be held / followed, by year
+   2010: US100 115 / 131    US30   0 /   0    GER40   0 /   0    US500 115 / 131
+   2011: US100 199 / 251    US30   0 /   0    GER40   0 /   0    US500 199 / 251
+   2012: US100 201 / 247    US30   0 /   0    GER40   0 /   0    US500 201 / 247
+   2013: US100 246 / 249    US30   0 /   0    GER40   0 /   0    US500 246 / 249
+   2014: US100 240 / 243    US30   0 /   0    GER40   0 /   0    US500 240 / 243
+   2015: US100 249 / 250    US30   0 /   0    GER40   0 /   0    US500 249 / 250
+   2016: US100 251 / 251    US30   0 /   0    GER40   0 /   0    US500 251 / 251
+   2017: US100 249 / 249    US30   0 /   0    GER40   0 /   0    US500 249 / 249
+   2018: US100 247 / 248    US30   0 /   0    GER40   0 /   0    US500 247 / 248
+   2019: US100 249 / 249    US30   0 /   0    GER40   0 /   0    US500 249 / 249
+   2020: US100 248 / 249    US30 247 / 236    GER40 214 / 241    US500 248 / 249
+   2021: US100 251 / 251    US30 246 / 247    GER40 253 / 252    US500 251 / 251
+   2022: US100 250 / 250    US30 250 / 250    GER40 257 / 256    US500 250 / 250
+   2023: US100 248 / 248    US30 248 / 248    GER40 255 / 255    US500 248 / 248
+   2024: US100 249 / 249    US30 242 / 247    GER40 251 / 254    US500 249 / 249
+   2025: US100 247 / 247    US30 244 / 246    GER40 253 / 252    US500 247 / 247
+   2026: US100 228 / 228    US30 225 / 226    GER40 234 / 234    US500 228 / 228
+
+COSTS at FTMO, basis points in and out, conversion not included
+   US100  held 1.10   followed 1.10   
+   US30   held 0.64   followed 0.59   
+   GER40  held 0.81   followed 0.81   and 0.7% of each result
+   US500  held 1.67   followed 1.34   
+
+GATE 1. US30, never looked at by the hour: held and followed, one unit of each, 2020 to November 2026
+   held, before costs                               1738 days    +5.6% a year   Sharpe +0.58   t +1.49   deepest 16.6%
+   held, after costs                                1738 days    +4.5% a year   Sharpe +0.46   t +1.19   deepest 18.6%
+   followed, before costs                           1688 days    +1.8% a year   Sharpe +0.21   t +0.54   deepest 19.1%
+   followed, after costs                            1688 days    -0.3% a year   Sharpe -0.04   t -0.10   deepest 21.3%
+   both, after costs                                1628 days    +1.1% a year   Sharpe +0.10   t +0.26   deepest 25.9%
+  gate 1 (t at least 1.65): NOT PASSED
+
+GATE 2. US100, US30 and GER40, held and followed, after costs
+   2010-2026                                        4122 days   +14.4% a year   Sharpe +1.37   t +5.47   deepest 17.7%
+   2010-2018                                        2057 days   +16.4% a year   Sharpe +1.59   t +4.46   deepest  8.1%
+   2019 to May 2024                                 1414 days   +12.4% a year   Sharpe +1.19   t +2.78   deepest 17.7%
+   since June 2024                                   651 days   +12.0% a year   Sharpe +1.11   t +1.75   deepest  7.0%
+   before costs                                     4122 days   +19.1% a year   Sharpe +1.83   t +7.28   deepest 13.4%
+   spread and slippage twice as large               4122 days    +9.8% a year   Sharpe +0.94   t +3.74   deepest 21.8%
+  gate 2 (t at least 3, every period above zero): PASSED
+
+GATE 3. Every order five minutes late
+   five minutes late, after costs                   4122 days   +11.1% a year   Sharpe +1.06   t +4.22   deepest 19.0%
+  gate 3 (t at least 2.5): PASSED
+
+GATE 4. THE ACCOUNTS, two years each, after costs and fee. In the order of the days (one started every week) / on quarters drawn at random
+  the six of Addendum BB held all day, same 4122 days
+     the six                                        4122 days    +5.4% a year   Sharpe +0.53   t +2.09   deepest 24.0%
+   FTMO Instant           whole average  average   +4851 /   +3897 $   in the middle   +5284 /   +3517   paid once  87 /  84%   lost with nothing   0 /   1%   lost in all   0 /   3%
+   FTMO Instant           half of it     average   +2513 /   +2069 $   in the middle   +3118 /   +1075   paid once  79 /  75%   lost with nothing   0 /   1%   lost in all   0 /   3%
+   FTMO Instant           none           average    +973 /    +629 $   in the middle    +429 /     +95   paid once  70 /  65%   lost with nothing   0 /   2%   lost in all   1 /   4%
+  the three cheapest, held and followed
+   FTMO Instant           whole average  average   +9806 /   +8928 $   in the middle   +9723 /   +8699   paid once  96 /  92%   lost with nothing   0 /   0%   lost in all   0 /   0%
+   FTMO Instant           half of it     average   +4252 /   +3412 $   in the middle   +4389 /   +2998   paid once  87 /  74%   lost with nothing   0 /   0%   lost in all   0 /   0%
+   FTMO Instant           none           average    -165 /    -624 $   in the middle   -3202 /   -3202   paid once  47 /  40%   lost with nothing   0 /   0%   lost in all   0 /   0%
+   FTMO 1-Step            whole average  average  +13855 /  +13174 $   in the middle  +14537 /  +12457   paid once  79 /  76%   lost with nothing  18 /  15%   lost in all  29 /  26%
+   FTMO 1-Step            half of it     average   +5119 /   +4334 $   in the middle   +3331 /    -533   paid once  53 /  44%   lost with nothing  23 /  24%   lost in all  29 /  30%
+   FTMO 1-Step            none           average    +700 /    +449 $   in the middle    -533 /    -533   paid once  13 /  13%   lost with nothing  34 /  36%   lost in all  34 /  38%
+   FTMO 2-Step            whole average  average   +9315 /   +8635 $   in the middle   +5965 /   +4550   paid once  66 /  59%   lost with nothing  17 /  15%   lost in all  26 /  22%
+   FTMO 2-Step            half of it     average   +1078 /   +1621 $   in the middle    -577 /    -577   paid once  23 /  23%   lost with nothing  25 /  25%   lost in all  29 /  29%
+   FTMO 2-Step            none           average    -527 /    -316 $   in the middle    -577 /    -577   paid once   1 /   4%   lost with nothing  36 /  34%   lost in all  36 /  35%
+  gate 4 (Instant with half of the average: above zero and better than the six; both ways of drawing the days): PASSED
+   largest sum of positions held at once in Instant: 2.9 times the account, on 2017-03-21
+
+DESCRIBED ONLY
+  how Instant usually goes with half of the average
+   in order   first payout within 1 / 3 / 6 / 12 / 24 months: 4 / 20 / 41 / 67 / 87%   payouts 1.5   fee earned back 86%   one account in ten under -3202 $, one in four under +1303, middle +4389, one in four over +6985, one in ten over +9578   days closed at the stop 0.4
+   at random  first payout within 1 / 3 / 6 / 12 / 24 months: 4 / 18 / 36 / 57 / 74%   payouts 1.4   fee earned back 72%   one account in ten under -3202 $, one in four under -3202, middle +2998, one in four over +6851, one in ten over +10834   days closed at the stop 0.3
+  with the whole average
+   in order   first payout within 1 / 3 / 6 / 12 / 24 months: 7 / 33 / 61 / 89 / 96%   payouts 3.0   fee earned back 95%   one account in ten under +1472 $, one in four under +6337, middle +9723, one in four over +14033, one in ten over +17314   days closed at the stop 0.4
+   at random  first payout within 1 / 3 / 6 / 12 / 24 months: 7 / 31 / 56 / 80 / 92%   payouts 2.7   fee earned back 91%   one account in ten under +356 $, one in four under +3998, middle +8698, one in four over +13679, one in ten over +18028   days closed at the stop 0.4
+  with none of it
+   in order   first payout within 1 / 3 / 6 / 12 / 24 months: 2 / 11 / 20 / 33 / 47%   payouts 0.6   fee earned back 45%   one account in ten under -3202 $, one in four under -3202, middle -3202, one in four over +2073, one in ten over +5167   days closed at the stop 0.3
+   at random  first payout within 1 / 3 / 6 / 12 / 24 months: 2 / 10 / 19 / 30 / 40%   payouts 0.5   fee earned back 38%   one account in ten under -3202 $, one in four under -3202, middle -3202, one in four over +1636, one in ten over +4941   days closed at the stop 0.3
+  the three, after costs
+   held, 2010-2026                                  4224 days    +7.8% a year   Sharpe +0.78   t +3.14   deepest 17.9%
+   followed, 2010-2026                              4182 days    +9.9% a year   Sharpe +1.06   t +4.25   deepest 13.8%
+   both, 2010-2026                                  4122 days   +14.4% a year   Sharpe +1.37   t +5.47   deepest 17.7%
+   held, 2010-2018                                  2159 days    +9.6% a year   Sharpe +0.98   t +2.83   deepest 11.4%
+   followed, 2010-2018                              2117 days   +10.0% a year   Sharpe +1.20   t +3.43   deepest 11.0%
+   both, 2010-2018                                  2057 days   +16.4% a year   Sharpe +1.59   t +4.46   deepest  8.1%
+   held, 2019 to May 2024                           1414 days    +7.0% a year   Sharpe +0.71   t +1.65   deepest 17.9%
+   followed, 2019 to May 2024                       1414 days    +8.0% a year   Sharpe +0.86   t +2.00   deepest 13.8%
+   both, 2019 to May 2024                           1414 days   +12.4% a year   Sharpe +1.19   t +2.78   deepest 17.7%
+   held, since June 2024                             651 days    +3.4% a year   Sharpe +0.31   t +0.50   deepest 12.3%
+   followed, since June 2024                         651 days   +13.4% a year   Sharpe +1.13   t +1.78   deepest 10.8%
+   both, since June 2024                             651 days   +12.0% a year   Sharpe +1.11   t +1.75   deepest  7.0%
+   both, by year: 2010 -0.0%  2011 +5.9%  2012 +20.6%  2013 +17.1%  2014 +17.0%  2015 +16.4%  2016 -0.9%  2017 +30.3%  2018 +23.6%  2019 +16.1%  2020 +18.6%  2021 +12.5%  2022 -1.7%  2023 +9.0%  2024 +21.1%  2025 +14.0%  2026 +7.9%
+  US100 alone, after costs
+   held, 2010-2026                                  4224 days    +7.8% a year   Sharpe +0.78   t +3.16   deepest 14.8%
+   followed, 2010-2026                              4182 days   +10.2% a year   Sharpe +1.22   t +4.91   deepest 11.0%
+   both, 2010-2026                                  4122 days   +15.1% a year   Sharpe +1.42   t +5.67   deepest  9.9%
+   held, 2010-2018                                  2159 days    +9.6% a year   Sharpe +0.98   t +2.83   deepest 11.4%
+   followed, 2010-2018                              2117 days   +10.0% a year   Sharpe +1.20   t +3.43   deepest 11.0%
+   both, 2010-2018                                  2057 days   +16.4% a year   Sharpe +1.59   t +4.46   deepest  8.1%
+   held, 2019 to May 2024                           1414 days    +8.4% a year   Sharpe +0.85   t +1.99   deepest 14.8%
+   followed, 2019 to May 2024                       1414 days   +10.2% a year   Sharpe +1.31   t +3.06   deepest  7.3%
+   both, 2019 to May 2024                           1414 days   +15.9% a year   Sharpe +1.54   t +3.58   deepest  7.8%
+   held, since June 2024                             651 days    +0.5% a year   Sharpe +0.05   t +0.07   deepest 14.0%
+   followed, since June 2024                         651 days   +10.9% a year   Sharpe +1.15   t +1.81   deepest  6.3%
+   both, since June 2024                             651 days    +9.2% a year   Sharpe +0.78   t +1.24   deepest  9.9%
+   both, by year: 2010 -0.0%  2011 +5.9%  2012 +20.6%  2013 +17.1%  2014 +17.0%  2015 +16.4%  2016 -0.9%  2017 +30.3%  2018 +23.6%  2019 +16.1%  2020 +22.1%  2021 +14.0%  2022 -1.8%  2023 +27.9%  2024 +18.0%  2025 +6.6%  2026 +6.6%
+   FTMO Instant           whole average  average  +10573 /   +9575 $   in the middle  +10772 /   +9411   paid once  99 /  94%   lost with nothing   0 /   0%   lost in all   0 /   0%
+   FTMO Instant           half of it     average   +4649 /   +3479 $   in the middle   +4888 /   +2991   paid once  88 /  75%   lost with nothing   0 /   0%   lost in all   0 /   0%
+   FTMO Instant           none           average    -737 /    -804 $   in the middle   -3202 /   -3202   paid once  38 /  37%   lost with nothing   0 /   0%   lost in all   0 /   0%
+  US500 in the place of US30, after costs
+   held, 2010-2026                                  4224 days    +6.7% a year   Sharpe +0.67   t +2.69   deepest 16.2%
+   followed, 2010-2026                              4182 days   +10.4% a year   Sharpe +1.07   t +4.28   deepest 14.8%
+   both, 2010-2026                                  4122 days   +14.1% a year   Sharpe +1.35   t +5.39   deepest 10.9%
+   held, 2010-2018                                  2159 days    +8.3% a year   Sharpe +0.84   t +2.43   deepest 13.1%
+   followed, 2010-2018                              2117 days    +9.0% a year   Sharpe +0.96   t +2.74   deepest 14.8%
+   both, 2010-2018                                  2057 days   +14.1% a year   Sharpe +1.36   t +3.83   deepest 10.6%
+   held, 2019 to May 2024                           1414 days    +6.8% a year   Sharpe +0.68   t +1.59   deepest 16.2%
+   followed, 2019 to May 2024                       1414 days   +11.5% a year   Sharpe +1.23   t +2.87   deepest  8.4%
+   both, 2019 to May 2024                           1414 days   +15.6% a year   Sharpe +1.51   t +3.53   deepest 10.9%
+   held, since June 2024                             651 days    +1.2% a year   Sharpe +0.11   t +0.18   deepest 13.2%
+   followed, since June 2024                         651 days   +12.6% a year   Sharpe +1.08   t +1.71   deepest 12.0%
+   both, since June 2024                             651 days   +10.9% a year   Sharpe +1.01   t +1.59   deepest  6.6%
+   both, by year: 2010 -0.0%  2011 +9.5%  2012 +18.5%  2013 +15.7%  2014 +13.5%  2015 +14.2%  2016 -4.0%  2017 +21.6%  2018 +22.6%  2019 +15.9%  2020 +23.1%  2021 +18.6%  2022 +4.2%  2023 +14.0%  2024 +20.9%  2025 +10.1%  2026 +5.4%
+   FTMO Instant           whole average  average  +10606 /   +9119 $   in the middle  +10355 /   +8945   paid once  99 /  94%   lost with nothing   0 /   0%   lost in all   0 /   0%
+   FTMO Instant           half of it     average   +4268 /   +3308 $   in the middle   +4380 /   +2886   paid once  85 /  76%   lost with nothing   0 /   0%   lost in all   0 /   0%
+   FTMO Instant           none           average    -275 /    -821 $   in the middle   -3202 /   -3202   paid once  49 /  40%   lost with nothing   0 /   0%   lost in all   0 /   0%
+
+written: results/cheapest_BD.json   (260 days a year in the Sharpe ratios)

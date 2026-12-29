@@ -5284,3 +5284,35 @@ So next: only the instruments where a trade costs at most half a percent of a us
 **Expectation stated beforehand.** Gate 1 45%, gate 2 75% (mostly known), gate 3 65%, gate 4 60%. US30 is the least volatile of the three American indices and its trend should look like that of the S&P 500: good until 2023, little since.
 
 **Tools:** `q22 fetch-cfd --symbol US30`, `q22 cheapest [--check]` → `results/cheapest_BD.{txt,json}`.
+
+### Addendum BD — result (2026-12-29, run once; `q22 cheapest`, `results/cheapest_BD.{txt,json}` of commit 88588dd; recomputed from the raw files with separate Python code: same Sharpe ratios to two decimals and more)
+
+**Gate 1, NOT PASSED: the one instrument never seen does not confirm it.** US30, 2020 to November 2026, after costs: held 0.46 (t 1.2), as shares usually are; **its trend of the day −0.04**, and only 0.21 before costs; both together 0.10 (t 0.3).
+
+**Gate 2, PASSED.** US100, US30 and GER40, held and followed, after costs: Sharpe **1.37 (t 5.5)**, June 2010 to November 2026; 1.59 in 2010–18, 1.19 in 2019–May 2024, 1.11 since June 2024 (t 1.75). With spread and slippage doubled 0.94 (t 3.7). Fourteen years above zero; 2010 and 2016 and 2022 at zero or a little under (−0.0, −0.9, −1.7% at 10% volatility).
+
+**Gate 3, PASSED.** Every order five minutes late: 1.06 (t 4.2).
+
+**Gate 4, PASSED.** Instant, two years, after the $3,202 fee, days in order / at random:
+
+| | Whole average | Half of it | None of it |
+|---|---|---|---|
+| Six held all day (BB), same days | +$4,851 / +$3,897 | +$2,513 / +$2,069 | +$973 / +$629 |
+| **The three cheapest, held and followed** | **+$9,806 / +$8,928** | **+$4,252 / +$3,412** | −$165 / −$624 |
+| The same in the 1-Step ($533) | +$13,855 / +$13,174 | +$5,119 / +$4,334 | +$700 / +$449 |
+| The same in the 2-Step ($577) | +$9,315 / +$8,635 | +$1,078 / +$1,621 | −$527 / −$316 |
+
+With half of the average, a first payout comes within three months for 20 / 18% of the accounts, within a year for 67 / 57%, within two years for 87 / 74%; the fee is earned back by 86 / 72%. No account in the test was lost to the limits before it had been paid.
+
+*Described.* **US100 alone does as well as the three: 1.42 (t 5.7); held 0.78, its trend 1.22 (t 4.9).** Since June 2024: held 0.05, its trend 1.15 (t 1.8). US500 in the place of US30: 1.35.
+
+**What this is worth.** The numbers are the best of all the tests made for this account, and they come from US100, which was known before. US30 was the only fair examiner and it said no. Holding: PLAUSIBLE. The trend of the day on US100: PLAUSIBLE, with the strongest evidence I have found for any rule here (the paper's own Nasdaq future, 2007–2024, Sharpe 1.23; mine after a retail account's costs, 2010–2026, 1.22; since the paper 1.15), and with a real doubt: it does not extend to the Dow, and only weakly to the S&P 500 since 2024. The figure to plan with stays the half.
+
+**5 whys.**
+1. *Why did US30 fail?* Its trend of the day pays 2% of a usual day where US100 pays 9%.
+2. *Why, with the same hours, the same news and lower costs?* What must trade with the day's move is not there. The documented payers are dealers in options and funds with leverage (Baltussen and others); the large ones follow the Nasdaq 100 and the S&P 500.
+3. *Why did I choose the Dow?* Because BC taught me that the price of a trade decides, and I took it for the whole answer.
+4. *Why did the book pass all the same?* US100 carries it. The others add neither gain nor harm.
+5. *Root cause:* **a low price is needed, not enough. The payer must be there as well.** For the trend of the day, on FTMO's list, that is US100, and US500 less and less.
+
+What follows for the account: US100 is the instrument; the others are company. No further rule is added: every one tried since AZ either costs more than it earns at FTMO or was already in US100. What is missing now is not another test on these years but days that do not exist yet.
