@@ -107,7 +107,7 @@ pub async fn fetch(out: &Path) -> Result<()> {
 pub async fn ticks(out: &Path, months: &[String]) -> Result<()> {
     std::fs::create_dir_all(out)?;
     let a = Archive(reqwest::Client::builder().user_agent("q22-research/1.0").timeout(Duration::from_secs(300)).build()?);
-    for pair in &PAIRS[..3] {
+    for pair in PAIRS {
         let to = out.join(format!("{pair}_exness.csv"));
         if to.exists() {
             println!("{pair} (Exness): already there");

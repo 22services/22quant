@@ -4978,3 +4978,19 @@ Student days, six trades one after the other, no costs: the Sharpe ratio is what
 **Expectation stated beforehand.** P1 has the best evidence and the simplest payer; it was explained to every retail trader in Japan, so half may be left. F: the same drift on shares has faded since 2015; I expect a third. B: large surprises since 2013 on both sides. M1: the rate has been averaged over five minutes instead of one since February 2015, so less. About 45% of chance for gate 2.
 
 **Tools:** `q22 fetch-fixings --ticks`, `q22 fetch-payers`, `q22 payer-days` → `results/payer_days_BA.{txt,json}`.
+
+### Addendum BA — policy and implementation notes (2026-12-29, before any price was read by kind of day)
+
+*Policy, on imagined books that trade on 48% of the weekdays (`q22 ftmo-policy --busy 0.48`):* **Instant 0.50% a trading day**, full while 3% is left (average over two years, fee included, at Sharpe 0 / 0.5 / 1: −$372 / +$2,110 / +$5,319); **1-Step 1.00%**, 3% (+$852 / +$3,121 / +$7,236); **2-Step 1.25%**, 5% (+$630 / +$2,760 / +$7,109). Closed for the day at −2%, paid out from 0.5% of profit, as in AZ.
+
+*Notes.*
+* **Placebo (gate 3).** The registered draw is impossible for P1 and P3: a Friday that is not a payment day is an event of P3. For P1, P2 and P3 the other days are the Tuesdays to Thursdays of the same year that are not payment days (the "ordinary days" of Akiyama et al.). F and B: days of the same year and weekday with no meeting of either bank. M1 and M2: days of the same year and weekday that are not a month's last; the signal is that of the drawn day.
+* **M2 before a closed market** (31 December): out at 16:45 New York, as before a weekend.
+* **Unscheduled meetings left out:** Federal Reserve as in `data/calendar/fomc.csv`; Bank of Japan 16 March 2020 (moved forward the same day) and 22 May 2020.
+* **A leg without a price at one end, or with fewer than 60 past days, is skipped.** B is traded as dollars against yen plus six currencies against the dollar, at the cost of all seven pairs.
+* **One day of the book** is the day on which the leg ends: Tokyo's date for P1 to P3, the next weekday for M2.
+* **Payment days as the 2023 paper lists them** (5, 10, 15, 20, 25, 30; February has no 30th): 183 fall on Tuesday to Friday in 2018–2020, the paper has 185.
+* **P3 and the "ordinary days" are business days in Japan:** on a holiday there is no fixing.
+* **M2's average counts the dollar** (which did not move against itself), as M1's average counts the American shares.
+* **Results are in dollars:** for "dollar/currency" pairs 1 − price in ÷ price out.
+* P2's drawn days are those drawn for P1; M2's those of M1.

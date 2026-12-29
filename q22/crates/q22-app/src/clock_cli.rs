@@ -16,14 +16,15 @@ use crate::macro_cli::{deepest, mean, put, sharpe, TABLE, YEAR};
 pub const HORIZON: usize = 522;
 
 /// `q22 ftmo-policy`: which risk suits each of FTMO's accounts, by arithmetic on imagined books of a known Sharpe — no market data.
-pub fn policy() -> Result<()> {
+pub fn policy(busy: f64) -> Result<()> {
     let sharpes = [0.0, 0.5, 1.0];
-    let books: Vec<Vec<Session>> = sharpes.iter().map(|&s| imagined(120_000, s, 11)).collect();
+    let books: Vec<Vec<Session>> = sharpes.iter().map(|&s| imagined(120_000, s, busy, 11)).collect();
+    println!("Books that trade on {:.0}% of the weekdays", 100.0 * busy);
     for c in [&INSTANT, &TWO_STEP, &ONE_STEP] {
         println!("\n{}: fee {:.0} $, followed for two years. Average result, and in the middle; share lost with nothing.", c.name, c.fee);
         println!("   risk/day  full risk at  taken out from   {}", sharpes.map(|s| format!("{:^34}", format!("Sharpe {s:.1}"))).join(""));
         let mut all: Vec<(Policy, Vec<Summary>)> = vec![];
-        for risk in [0.002, 0.003, 0.004, 0.005, 0.0065, 0.008, 0.01] {
+        for risk in [0.002, 0.003, 0.004, 0.005, 0.0065, 0.008, 0.01, 0.0125, 0.015].into_iter().skip(if busy < 1.0 { 2 } else { 0 }).take(7) {
             for full_at in [0.0, 0.03, 0.05] {
                 for pay_min in [0.005, 0.02, 0.035] {
                     let p = Policy { risk, full_at, stop: 0.02, pay_min };
@@ -65,12 +66,12 @@ const TO: NaiveDate = date(2026, 11, 30);
 /// Chosen by `q22 ftmo-policy` before any price was read.
 pub const POLICIES: [(Contract, Policy); 3] = [(INSTANT, Policy { risk: 0.004, full_at: 0.03, stop: 0.02, pay_min: 0.005 }), (ONE_STEP, Policy { risk: 0.0065, full_at: 0.03, stop: 0.02, pay_min: 0.005 }), (TWO_STEP, Policy { risk: 0.01, full_at: 0.05, stop: 0.02, pay_min: 0.005 })];
 
-const PIP: [f64; 7] = [1e-4, 1e-4, 1e-2, 1e-4, 1e-4, 1e-4, 1e-4];
-const DOLLAR_FIRST: [bool; 7] = [false, false, true, true, true, false, false];
+pub const PIP: [f64; 7] = [1e-4, 1e-4, 1e-2, 1e-4, 1e-4, 1e-4, 1e-4];
+pub const DOLLAR_FIRST: [bool; 7] = [false, false, true, true, true, false, false];
 /// Spreads that FTMO's public page showed on the morning of 29 December 2026, in pips (the higher of my reading and propspread.com).
 const SHOWN: [f64; 7] = [0.12, 0.41, 0.6, 0.325, 0.425, 0.275, 0.5];
 /// $ per lot and side.
-const COMMISSION: f64 = 2.5;
+pub const COMMISSION: f64 = 2.5;
 /// Pips lost on top of half the spread, each side.
 const SLIP: f64 = 0.1;
 
@@ -78,16 +79,16 @@ fn midnight(d: NaiveDate) -> i64 {
     d.and_hms_opt(0, 0, 0).unwrap().and_utc().timestamp()
 }
 
-/// FXCM's prices, Exness's from May 2026 for the first three pairs.
-fn prices(data: &Path, pairs: usize) -> Result<Vec<Series>> {
+/// FXCM's prices, Exness's from May 2026 for the first three pairs, or for `all`.
+pub fn prices(data: &Path, pairs: usize, all: bool) -> Result<Vec<Series>> {
     PAIRS[..pairs].iter().enumerate().map(|(i, p)| {
         let s = Series::load(&data.join(format!("{p}.csv")))?;
-        if i < 3 { Ok(s.between(0, midnight(SECOND)).then(Series::load(&data.join(format!("{p}_exness.csv")))?.between(midnight(SECOND), i64::MAX))) } else { Ok(s) }
+        if i < 3 || all { Ok(s.between(0, midnight(SECOND)).then(Series::load(&data.join(format!("{p}_exness.csv")))?.between(midnight(SECOND), i64::MAX))) } else { Ok(s) }
     }).collect()
 }
 
 /// The usual spread of a pair at an hour, on FXCM from 2023 to April 2026, over that of 10:30.
-struct Spreads<'a>(&'a [Series]);
+pub struct Spreads<'a>(pub &'a [Series]);
 impl Spreads<'_> {
     fn usual(&self, pair: usize, h: Hour) -> f64 {
         median(weekdays(date(2023, 1, 2), date(2026, 4, 30)).iter().filter_map(|d| self.0[pair].at(h.on(*d)).map(|x| x.1)).collect())
@@ -97,7 +98,11 @@ impl Spreads<'_> {
     }
     /// Costs of the two sides of a trade in FTMO's account, spread and slippage taken `worse` times.
     fn ftmo(&self, t: &Trade, worse: f64) -> [Side; 2] {
-        [t.from, t.to].map(|h| Side { commission: COMMISSION, price: worse * PIP[t.pair] * (SHOWN[t.pair] * self.times(t.pair, h) / 2.0 + SLIP) })
+        [t.from, t.to].map(|h| Side { commission: COMMISSION, price: self.price(t.pair, h, worse) })
+    }
+    /// Half of FTMO's spread at this hour and the slippage, in price.
+    pub fn price(&self, pair: usize, h: Hour, worse: f64) -> f64 {
+        worse * PIP[pair] * (SHOWN[pair] * self.times(pair, h) / 2.0 + SLIP)
     }
 }
 
@@ -149,17 +154,17 @@ impl Book {
     }
 }
 
-fn t_of(x: &[f64]) -> f64 {
+pub fn t_of(x: &[f64]) -> f64 {
     sharpe(x) / YEAR.sqrt() * (x.len() as f64).sqrt()
 }
-fn part(v: &[(NaiveDate, f64)], from: NaiveDate, to: NaiveDate) -> Vec<f64> {
+pub fn part(v: &[(NaiveDate, f64)], from: NaiveDate, to: NaiveDate) -> Vec<f64> {
     v.iter().filter(|x| (from..=to).contains(&x.0)).map(|x| x.1).collect()
 }
 /// In % a year at 10% of volatility.
-fn figures(x: &[f64]) -> Value {
+pub fn figures(x: &[f64]) -> Value {
     json!({"days": x.len(), "a_year": mean(x) * YEAR * TABLE, "sharpe": sharpe(x), "t": t_of(x), "deepest": deepest(x) * TABLE})
 }
-fn say(name: &str, x: &[f64]) -> Value {
+pub fn say(name: &str, x: &[f64]) -> Value {
     println!("   {name:<46} {:>6} days  {:>+6.1}% a year   Sharpe {:>+5.2}   t {:>+5.2}   deepest {:>4.1}%", x.len(), mean(x) * YEAR * TABLE, sharpe(x), t_of(x), deepest(x) * TABLE);
     figures(x)
 }
@@ -177,7 +182,7 @@ const LAST_OF_THEIRS: NaiveDate = date(2018, 12, 31);
 /// `q22 clock --check`: the data, the two brokers, the costs, and whether 2012–2018 shows what the authors found. Nothing after 2018 is read,
 /// but for the months in which the two brokers are compared, and of those only the differences.
 fn check(data: &Path) -> Result<(Vec<Series>, Value)> {
-    let s = prices(data, 3)?;
+    let s = prices(data, 3, false)?;
     let days = weekdays(FROM, TO);
     println!("DATA. Days with a price at both ends of the trade, of the weekdays of each year:");
     let l = legs(&s, &TIMETABLE, &days, 0);
@@ -295,7 +300,7 @@ pub fn run(data: &Path, only_check: bool, out: &Path) -> Result<()> {
 
     let v: Vec<Session> = chosen.iter().filter(|x| x.0 >= JUDGED).map(|x| x.1).collect();
     println!("\nTHE ACCOUNTS, days of 2019 to November 2026, two years each, after costs and fee. In the order of the days (one started every week) / on quarters drawn at random");
-    report["accounts"] = accounts(&v);
+    report["accounts"] = accounts(&v, &POLICIES);
     if let Some(d) = out.parent() {
         std::fs::create_dir_all(d)?;
     }
@@ -304,15 +309,15 @@ pub fn run(data: &Path, only_check: bool, out: &Path) -> Result<()> {
     Ok(())
 }
 
-fn yes(b: bool) -> &'static str {
+pub fn yes(b: bool) -> &'static str {
     if b { "PASSED" } else { "NOT PASSED" }
 }
 
 /// Days of a book in FTMO's three accounts: with its whole average, with half of it, without.
-pub fn accounts(v: &[Session]) -> Value {
+pub fn accounts(v: &[Session], policies: &[(Contract, Policy)]) -> Value {
     let m = v.iter().map(|d| d.net).sum::<f64>() / v.len() as f64;
     let mut out = json!({});
-    for (c, p) in &POLICIES {
+    for (c, p) in policies {
         for (name, off) in [("whole average", 0.0), ("half of it", 0.5), ("none", 1.0)] {
             let d = less(v, off * m);
             let (a, b) = (summary_of(&rolling(&d, HORIZON, 5, c, p), c.fee), summary_of(&bootstrap(&d, HORIZON, 65, 20_000, 3, c, p), c.fee));

@@ -33,6 +33,8 @@ mod zone_cli;
 mod lab;
 mod macro_cli;
 mod macro_fetch;
+mod payer_days_cli;
+mod payer_fetch;
 mod payers_cli;
 mod runner;
 mod shares_cli;
@@ -414,8 +416,31 @@ enum Cmd {
         #[arg(long, default_value = "results/clock_AZ.json")]
         out: PathBuf,
     },
+    /// Addendum BA: forex only on the days when somebody must trade: Tokyo's payment days, two central banks, the last fixing of a month.
+    PayerDays {
+        #[arg(long, default_value = "data/fixings")]
+        data: PathBuf,
+        #[arg(long, default_value = "data/calendar")]
+        calendars: PathBuf,
+        /// the calendars, the costs and the published years only
+        #[arg(long)]
+        check: bool,
+        #[arg(long, default_value = "results/payer_days_BA.json")]
+        out: PathBuf,
+    },
+    /// Addendum BA data: days on which somebody must trade currencies (holidays of Japan, meetings of its central bank) and eight share indices.
+    FetchPayers {
+        #[arg(long, default_value = "data/calendar")]
+        calendars: PathBuf,
+        #[arg(long, default_value = "data/fixings")]
+        prices: PathBuf,
+    },
     /// Addendum AZ: which risk suits FTMO's three accounts, on imagined books; no market data.
-    FtmoPolicy,
+    FtmoPolicy {
+        /// share of the weekdays on which the book trades
+        #[arg(long, default_value_t = 1.0)]
+        busy: f64,
+    },
     /// Addendum AZ data: seven currencies against the dollar every five minutes since 2012, bid and ask (FXCM's public candles), and with
     /// `--ticks 2026-01,2026-05,…` these months of Exness's public ticks for the euro, the pound and the yen.
     FetchFixings {
@@ -2917,7 +2942,9 @@ async fn main() -> Result<()> {
         Cmd::FetchBybit { out } => bybit_fetch::run(&out).await?,
         Cmd::FetchFlow { out } => perp_fetch::flow(&out).await?,
         Cmd::Clock { data, check, out } => clock_cli::run(&data, check, &out)?,
-        Cmd::FtmoPolicy => clock_cli::policy()?,
+        Cmd::PayerDays { data, calendars, check, out } => payer_days_cli::run(&data, &calendars, check, &out)?,
+        Cmd::FetchPayers { calendars, prices } => payer_fetch::fetch(&calendars, &prices).await?,
+        Cmd::FtmoPolicy { busy } => clock_cli::policy(busy)?,
         Cmd::FetchFixings { out, ticks } => if ticks.is_empty() { clock_fetch::fetch(&out).await? } else { clock_fetch::ticks(&out, &ticks).await? },
         Cmd::FetchMacro { out } => macro_fetch::fetch(&out).await?,
         Cmd::MacroWhy { data } => macro_cli::why(&data)?,

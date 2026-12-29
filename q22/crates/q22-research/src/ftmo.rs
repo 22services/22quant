@@ -2,7 +2,7 @@
 //! the account's first balance; days are weekdays.
 
 use crate::crypto_trend::{resample, Rng};
-use crate::evaluation::{normal, Outcome};
+use crate::evaluation::{normal, uniform, Outcome};
 
 /// What the lower limit hangs on.
 #[derive(Clone, Copy, PartialEq, Debug)]
@@ -163,15 +163,18 @@ pub fn less(days: &[Session], less: f64) -> Vec<Session> {
 }
 
 /// Days of an imagined book of yearly Sharpe `sharpe`: six trades one after the other, looked at every half-hour, days of unequal size
-/// (Student, five degrees of freedom).
-pub fn imagined(n: usize, sharpe: f64, seed: u64) -> Vec<Session> {
+/// (Student, five degrees of freedom). It trades on a share `busy` of the days, on each with one unit of risk.
+pub fn imagined(n: usize, sharpe: f64, busy: f64, seed: u64) -> Vec<Session> {
     const LOOKS: usize = 48;
     let mut rng = Rng(seed);
     (0..n)
         .map(|_| {
+            if busy < 1.0 && uniform(&mut rng) >= busy {
+                return Session::default();
+            }
             let chi: f64 = (0..5).map(|_| normal(&mut rng).powi(2)).sum();
             let size = (3.0f64 / 5.0).sqrt() / (chi / 5.0).sqrt() / (LOOKS as f64).sqrt();
-            let mean = sharpe / 260f64.sqrt() / LOOKS as f64;
+            let mean = sharpe / (260.0 * busy).sqrt() / LOOKS as f64;
             let mut d = Session::default();
             for i in 1..=LOOKS {
                 let step = mean + size * normal(&mut rng);
@@ -258,7 +261,7 @@ mod tests {
 
     #[test]
     fn without_an_average_the_firm_pays_what_the_account_loses() {
-        let v = imagined(300_000, 0.0, 9);
+        let v = imagined(300_000, 0.0, 1.0, 9);
         let (m, sd) = (v.iter().map(|d| d.net).sum::<f64>() / v.len() as f64, (v.iter().map(|d| d.net * d.net).sum::<f64>() / v.len() as f64).sqrt());
         assert!(m.abs() < 0.01 && (sd - 1.0).abs() < 0.02, "{m} {sd}");
         let mut rng = Rng(5);
@@ -268,6 +271,12 @@ mod tests {
         let (paid, left) = (r.iter().map(|x| x.0.paid).sum::<f64>() / n / INSTANT.size / INSTANT.split, r.iter().map(|x| x.1).sum::<f64>() / n);
         // a fair game: what left the account on average is what it is short of at the end
         assert!((paid + left).abs() < 0.003, "{paid} {left}");
+        // a book that trades on some days only: one unit of risk on each of them, the Sharpe ratio asked for
+        let b = imagined(300_000, 1.0, 0.4, 9);
+        let on: Vec<f64> = b.iter().filter(|d| d.net != 0.0).map(|d| d.net).collect();
+        let m = b.iter().map(|d| d.net).sum::<f64>() / b.len() as f64;
+        let sd = (b.iter().map(|d| (d.net - m).powi(2)).sum::<f64>() / b.len() as f64).sqrt();
+        assert!((on.len() as f64 / 300_000.0 - 0.4).abs() < 0.01 && (m / sd * 260f64.sqrt() - 1.0).abs() < 0.06, "{}", m / sd * 260f64.sqrt());
         let s = summary_of(&r.iter().map(|x| x.0).collect::<Vec<_>>(), INSTANT.fee);
         assert!((s.ev - (s.paid - INSTANT.fee)).abs() < 1e-6);
     }

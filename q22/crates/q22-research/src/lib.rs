@@ -26,6 +26,7 @@ pub mod leadlag;
 pub mod macro_book;
 pub mod pair;
 pub mod patience;
+pub mod payer_days;
 pub mod payers;
 pub mod phases;
 pub mod premia;
