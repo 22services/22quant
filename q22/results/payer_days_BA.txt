@@ -1,0 +1,90 @@
+DAYS. How many of each kind, 2012 to November 2026:
+   2012: P1 60  P3 21  F  8  B  14  M1 12
+   2013: P1 62  P3 21  F  8  B  14  M1 12
+   2014: P1 62  P3 20  F  8  B  14  M1 12
+   2015: P1 63  P3 18  F  8  B  14  M1 12
+   2016: P1 61  P3 19  F  8  B  8  M1 12
+   2017: P1 61  P3 19  F  8  B  8  M1 12
+   2018: P1 61  P3 22  F  8  B  8  M1 12
+   2019: P1 61  P3 20  F  8  B  8  M1 12
+   2020: P1 61  P3 20  F  7  B  7  M1 12
+   2021: P1 60  P3 19  F  8  B  8  M1 12
+   2022: P1 63  P3 17  F  8  B  8  M1 12
+   2023: P1 60  P3 20  F  8  B  8  M1 12
+   2024: P1 61  P3 22  F  8  B  8  M1 12
+   2025: P1 62  P3 21  F  8  B  8  M1 12
+   2026: P1 57  P3 17  F  7  B  7  M1 11
+
+GATE 1. The published years
+   payment days on Tuesdays to Fridays of 2018-2020: 183 (the paper: 185)
+   P1 before costs, 2018-2020                                  180 trades   profits 2.07 x losses   usual win 0.98 x usual loss   68% won
+   P1 after costs, 2018-2020 (paper: 185, 1.46, 0.94, 60%)     180 trades   profits 1.71 x losses   usual win 0.96 x usual loss   64% won
+   P2 before costs, 2018-2020                                  118 trades   profits 2.38 x losses   usual win 1.22 x usual loss   66% won
+   P2 after costs, 2018-2020 (paper: 113, 2.09, 1.51, 57%)     118 trades   profits 1.63 x losses   usual win 1.12 x usual loss   59% won
+   P3 buy USD/JPY until the fixing, other Fridays    143 trades   +3.85 bp (won 58%)  cost 1.34  left  +2.51 bp   in units of risk: +0.171 (t +2.04), left +0.106 (t +1.27)
+   P1 buy USD/JPY until the fixing, payment days     529 trades   +7.28 bp (won 67%)  cost 1.33  left  +5.95 bp   in units of risk: +0.328 (t +7.19), left +0.258 (t +5.65)
+   P2 sell USD/JPY after it, if it rose              345 trades   +3.51 bp (won 63%)  cost 1.41  left  +2.10 bp   in units of risk: +0.262 (t +5.09), left +0.158 (t +3.08)
+   M1 last London fixing of the month                 10 trades   +1.47 bp (won 50%)  cost 1.21  left  +0.26 bp   in units of risk: +0.192 (t +0.88), left -0.000 (t -0.00)
+   M2 the way back after it                            9 trades   -4.91 bp (won 44%)  cost 1.51  left  -6.42 bp   in units of risk: -0.005 (t -0.01), left -0.123 (t -0.32)
+  gate 1 (185 days give or take 5; P1 before costs t at least 2 in 2012-2020): PASSED
+
+THE YEARS THAT JUDGE, each leg from the first day its authors had not seen
+   P1 buy USD/JPY until the fixing, payment days     353 trades   +1.95 bp (won 62%)  cost 1.14  left  +0.81 bp   in units of risk: +0.122 (t +2.34), left +0.060 (t +1.16)
+   P2 sell USD/JPY after it, if it rose              199 trades   +2.44 bp (won 57%)  cost 1.20  left  +1.23 bp   in units of risk: +0.186 (t +2.56), left +0.092 (t +1.27)
+   P3 buy USD/JPY until the fixing, other Fridays    142 trades   -1.26 bp (won 52%)  cost 1.17  left  -2.43 bp   in units of risk: -0.033 (t -0.31), left -0.099 (t -0.92)
+   F  sell the dollar before the Fed's decision      115 trades   +6.90 bp (won 55%)  cost 1.38  left  +5.52 bp   in units of risk: +0.167 (t +1.15), left +0.127 (t +0.88)
+   B  sell the yen over the Bank of Japan's day      138 trades   -4.29 bp (won 48%)  cost 2.75  left  -7.03 bp   in units of risk: -0.016 (t -0.11), left -0.078 (t -0.55)
+   M1 last London fixing of the month                164 trades   +3.11 bp (won 60%)  cost 1.18  left  +1.92 bp   in units of risk: +0.378 (t +2.94), left +0.160 (t +1.23)
+   M2 the way back after it                          156 trades   +1.33 bp (won 56%)  cost 1.56  left  -0.23 bp   in units of risk: +0.154 (t +1.38), left +0.022 (t +0.20)
+  THE BOOK of all seven, none left out
+   before costs, 2012-2026                          3891 days    +7.4% a year   Sharpe +0.99   t +3.84   deepest 10.4%
+   after FTMO's costs, 2012-2026                    3891 days    +2.4% a year   Sharpe +0.33   t +1.29   deepest 16.9%
+   before costs, 2012-2019                          2087 days    +5.1% a year   Sharpe +0.83   t +2.34   deepest  8.6%
+   after FTMO's costs, 2012-2019                    2087 days    +2.3% a year   Sharpe +0.38   t +1.08   deepest 10.2%
+   before costs, 2020-2026                          1804 days   +10.1% a year   Sharpe +1.15   t +3.04   deepest 10.4%
+   after FTMO's costs, 2020-2026                    1804 days    +2.6% a year   Sharpe +0.30   t +0.80   deepest 16.9%
+   spread and slippage twice as large               3891 days    -0.3% a year   Sharpe -0.04   t -0.14   deepest 27.5%
+   by year, after costs: 2012 -2.7%  2013 +6.7%  2014 +1.5%  2015 +5.9%  2016 -2.6%  2017 +9.4%  2018 +2.0%  2019 -1.9%  2020 -4.7%  2021 -3.6%  2022 +24.1%  2023 +0.9%  2024 -1.0%  2025 +3.4%  2026 -0.9%
+   days with a trade: 22%
+
+THE DAYS. Before costs: t +3.84 on the right days; on other days of the same years the same legs give +1.09 in the middle, +2.41 for the best twentieth: the right days beat 99.9% of 1,000 draws
+  gate 2 (the book after costs: t at least 2, both halves above zero): NOT PASSED
+  gate 3 (the days matter): PASSED
+
+SECOND TRY: legs with t of 2.4 or more after costs: none
+
+DESCRIBED ONLY. P1 and P3 from 00:05 Frankfurt; the Fed's day until five minutes before the statement
+   P1 buy USD/JPY until the fixing, payment days     352 trades   +1.28 bp (won 59%)  cost 1.46  left  -0.19 bp   in units of risk: +0.133 (t +2.38), left +0.019 (t +0.35)
+   P3 buy USD/JPY until the fixing, other Fridays    142 trades   +0.96 bp (won 54%)  cost 1.52  left  -0.56 bp   in units of risk: +0.093 (t +0.91), left -0.026 (t -0.26)
+   F  sell the dollar before the Fed's decision      115 trades   +7.04 bp (won 57%)  cost 1.38  left  +5.66 bp   in units of risk: +0.202 (t +2.45), left +0.161 (t +1.95)
+  each leg by half: 
+   P1 buy USD/JPY until the fixing, payment days     353 trades   +1.95 bp (won 62%)  cost 1.14  left  +0.81 bp   in units of risk: +0.122 (t +2.34), left +0.060 (t +1.16)
+   P2 sell USD/JPY after it, if it rose              199 trades   +2.44 bp (won 57%)  cost 1.20  left  +1.23 bp   in units of risk: +0.186 (t +2.56), left +0.092 (t +1.27)
+   P3 buy USD/JPY until the fixing, other Fridays     10 trades   +1.43 bp (won 70%)  cost 1.31  left  +0.12 bp   in units of risk: +0.140 (t +0.49), left +0.042 (t +0.15)
+   P3 buy USD/JPY until the fixing, other Fridays    132 trades   -1.47 bp (won 51%)  cost 1.16  left  -2.63 bp   in units of risk: -0.047 (t -0.41), left -0.110 (t -0.96)
+   F  sell the dollar before the Fed's decision       62 trades   +3.32 bp (won 50%)  cost 1.35  left  +1.97 bp   in units of risk: +0.081 (t +0.38), left +0.040 (t +0.19)
+   F  sell the dollar before the Fed's decision       53 trades  +11.10 bp (won 60%)  cost 1.42  left  +9.68 bp   in units of risk: +0.267 (t +1.40), left +0.229 (t +1.20)
+   B  sell the yen over the Bank of Japan's day       85 trades  -15.57 bp (won 44%)  cost 2.80  left -18.37 bp   in units of risk: -0.235 (t -1.49), left -0.298 (t -1.89)
+   B  sell the yen over the Bank of Japan's day       53 trades  +13.80 bp (won 55%)  cost 2.66  left +11.14 bp   in units of risk: +0.336 (t +1.26), left +0.273 (t +1.03)
+   M1 last London fixing of the month                 83 trades   +5.03 bp (won 71%)  cost 1.16  left  +3.87 bp   in units of risk: +0.774 (t +5.03), left +0.567 (t +3.67)
+   M1 last London fixing of the month                 81 trades   +1.13 bp (won 48%)  cost 1.21  left  -0.08 bp   in units of risk: -0.027 (t -0.14), left -0.257 (t -1.28)
+   M2 the way back after it                           79 trades   +1.11 bp (won 58%)  cost 1.52  left  -0.42 bp   in units of risk: +0.192 (t +1.38), left +0.062 (t +0.44)
+   M2 the way back after it                           77 trades   +1.57 bp (won 55%)  cost 1.60  left  -0.03 bp   in units of risk: +0.114 (t +0.65), left -0.020 (t -0.11)
+
+THE ACCOUNTS with all seven legs (no leg passed), 2012 to November 2026, two years each, after costs and fee. In the order of the days (one started every week) / on quarters drawn at random
+   FTMO Instant           whole average  average   -1954 /   -1720 $   in the middle   -3202 /   -3202   paid once  21 /  22%   lost with nothing  33 /  45%   lost in all  39 /  54%
+   FTMO Instant           half of it     average   -2246 /   -2056 $   in the middle   -3202 /   -3202   paid once  17 /  17%   lost with nothing  34 /  47%   lost in all  39 /  54%
+   FTMO Instant           none           average   -2574 /   -2354 $   in the middle   -3202 /   -3202   paid once  11 /  13%   lost with nothing  35 /  48%   lost in all  39 /  54%
+   FTMO 1-Step            whole average  average    -403 /    -365 $   in the middle    -533 /    -533   paid once   1 /   2%   lost with nothing  99 /  98%   lost in all 100 / 100%
+   FTMO 1-Step            half of it     average    -438 /    -404 $   in the middle    -533 /    -533   paid once   1 /   1%   lost with nothing  99 /  99%   lost in all 100 / 100%
+   FTMO 1-Step            none           average    -457 /    -436 $   in the middle    -533 /    -533   paid once   1 /   1%   lost with nothing  99 /  99%   lost in all 100 / 100%
+   FTMO 2-Step            whole average  average    -516 /    -417 $   in the middle    -577 /    -577   paid once   2 /   3%   lost with nothing  84 /  93%   lost in all  85 /  95%
+   FTMO 2-Step            half of it     average    -516 /    -459 $   in the middle    -577 /    -577   paid once   2 /   2%   lost with nothing  88 /  94%   lost in all  90 /  96%
+   FTMO 2-Step            none           average    -565 /    -510 $   in the middle    -577 /    -577   paid once   0 /   1%   lost with nothing  91 /  95%   lost in all  91 /  96%
+   Sharpe of these days +0.33
+
+written: results/payer_days_BA.json
+
+real	0m3.631s
+user	0m6.756s
+sys	0m0.710s

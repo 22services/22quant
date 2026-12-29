@@ -26,3 +26,6 @@
 
 # Addendum AZ: rebuilt by `q22 fetch-fixings` (prices of FXCM and Exness are not ours to publish)
 /data/fixings/
+
+# Addendum AZ, part 1: FTMO's public table and the spreads its page showed (not ours to publish; see results/ftmo_costs_AZ.txt)
+/data/ftmo/

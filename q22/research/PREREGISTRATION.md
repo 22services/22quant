@@ -4994,3 +4994,34 @@ Student days, six trades one after the other, no costs: the Sharpe ratio is what
 * **M2's average counts the dollar** (which did not move against itself), as M1's average counts the American shares.
 * **Results are in dollars:** for "dollar/currency" pairs 1 − price in ÷ price out.
 * P2's drawn days are those drawn for P1; M2's those of M1.
+
+### Addendum BA — result (2026-12-29, run once; `q22 payer-days`, `results/payer_days_BA.{txt,json}` of commit 4a0be1e)
+
+**Gate 1 (same thing as in the papers): passed.** 183 payment days in 2018–2020 (paper: 185). After costs P1 won 64% of 180 trades, profits 1.71 × losses (paper: 60%, 1.46); P2 59% of 118, 1.63 × (paper: 57% of 113, 2.09 ×). In 2012–2020 P1 earned **+7.3 bp before costs (t 7.2)** and +5.9 after.
+
+**The years nobody had seen:**
+
+| Leg | Trades | Before costs, bp (t) | Cost | Left (t in units of risk) |
+|---|---|---|---|---|
+| P1 Tokyo payment days, before the fixing (2021–) | 353 | +1.95 (2.3) | 1.14 | +0.81 (1.2) |
+| P2 the way back (2021–) | 199 | +2.44 (2.6) | 1.20 | +1.23 (1.3) |
+| P3 other Fridays (mid-2019–) | 142 | −1.26 (−0.3) | 1.17 | −2.43 (−0.9) |
+| F Fed days (2012–) | 115 | +6.90 (1.2) | 1.38 | +5.52 (0.9) |
+| B Bank of Japan days (2012–) | 138 | −4.29 (−0.1) | 2.75 | −7.03 (−0.6) |
+| M1 last London fixing (2013–) | 164 | +3.11 (2.9) | 1.18 | +1.92 (1.2) |
+| M2 the way back (2013–) | 156 | +1.33 (1.4) | 1.56 | −0.23 (0.2) |
+| **The book, a year at 10% of volatility** | | **+7.4%, Sharpe 0.99, t 3.8** | | **+2.4%, Sharpe 0.33, t 1.3** |
+
+* **Gate 2 (the book after costs): NOT passed.** t 1.3 instead of 2; both halves above zero (+2.3%, +2.6%). Spread and slippage doubled: −0.3%.
+* **Gate 3 (the days matter): passed.** The same legs on other days of the same years: t 1.1 in the middle; the right days beat 99.9% of 1,000 draws.
+* **Second try: no leg reaches 2.4.** The accounts lose most of their fee (Instant −$1,954 / −$1,720).
+* *By half:* M1 +5.0 bp in 2013–19 (t 5.0), +1.1 in 2020–26 (t −0.1). *Described:* F stopped five minutes before the statement keeps the same +7.0 bp with less noise (t 2.5 before costs, 1.95 after): most of the gain comes before the news, as in the paper. It is one of three variants looked at after the test and proves nothing yet.
+* *Check:* own Python from the raw prices, own calendars, sizes and costs: all seven legs equal to 5·10⁻¹⁵, book 0.992 / 3.84 and 0.333 / 1.29.
+
+**5 whys.**
+1. *Why not good enough?* +2.4% a year for 10% of volatility. Costs take two thirds of what the trades earn.
+2. *Why do the trades earn so little?* The best documented one paid 7.3 bp until its authors wrote it down and 1.95 since. M1 went from 5.0 to 1.1.
+3. *Why do they shrink towards one basis point and not towards zero?* Somebody trades them until it no longer pays *him*. Banks and funds pay 0.1 to 0.3 bp.
+4. *Why can the big reasons not save the book?* The Fed and the Bank of Japan speak on 8 days a year. 115 trades in 15 years cannot show an average of 6 bp among moves of 50.
+5. *Root cause:* **in the major currencies every known edge has been worn down to the costs of the cheapest trader, and a retail account is not he. Nor is anybody obliged to pay a holder of currencies: value, trends and news of the economy keep nothing at FTMO's margins either.** What has been paid for a century is to *hold* what can hurt: shares, gold. So the next question is not "which signal" but "which of FTMO's instruments still pay for holding after its fees, inside the hours that Instant allows".
+* *Found after the run* (FTMO's page on worked examples, changed on 21 December 2026): when the instrument is not priced in the account's currency, **0.7% of the result of every trade is kept: "it reduces a profit and increases a loss"**. AZ and BA did not charge it on USD/JPY, USD/CHF and USD/CAD. It can only make both of them worse, so neither verdict changes. Everything from here on charges it.
