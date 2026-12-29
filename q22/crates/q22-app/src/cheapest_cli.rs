@@ -39,6 +39,8 @@ pub struct World {
     pub hold: [Trade; 4],
     pub trend: [Market; 4],
     pub followed: Vec<Followed>,
+    /// What US100 held costs going in and coming out, where FTMO's own page has been read at these hours (Addendum BE); none: the estimate of `c`
+    pub read: Option<[f64; 2]>,
     /// Addendum BB's six held all day
     six: Days,
     six_s: Vec<Series>,
@@ -63,13 +65,20 @@ impl World {
         let trend = [0, 1, 2, 3].map(|i| Market { name: trend[i].0, pair: i, ..MARKETS[trend[i].1] });
         let days = weekdays(FROM, TO);
         let followed = trend.iter().map(|m| trades(&s[m.pair], m, &days, PAST, 0, &changes[m.pair])).collect();
-        Ok(World { c: Costs::new(table, &CODES, &s)?, s, days, hold, trend, followed, six, six_s: p.s })
+        Ok(World { c: Costs::new(table, &CODES, &s)?, s, days, hold, trend, followed, read: None, six, six_s: p.s })
     }
 
     /// One unit of risk held all day in some of the instruments. `late`: seconds; `worse`: spread and slippage that many times, none for no costs.
     pub fn held(&self, which: &[usize], late: i64, worse: Option<f64>) -> Days {
         let table: Vec<Trade> = which.iter().map(|&i| self.hold[i]).collect();
-        Book::new(&self.s, &table, FROM, TO, late).held(worse.map(|w| self.c.of(&table, w)).as_deref())
+        let sides = worse.map(|w| {
+            let mut v = self.c.of(&table, w);
+            if let Some(way) = self.read {
+                v.iter_mut().zip(which).filter(|x| *x.1 == 0).for_each(|x| x.0.way = way.map(|c| w * c));
+            }
+            v
+        });
+        Book::new(&self.s, &table, FROM, TO, late).held(sides.as_deref())
     }
 
     /// One unit of risk in the trend of the day of some of the instruments.

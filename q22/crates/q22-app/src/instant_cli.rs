@@ -24,8 +24,16 @@ const fn date(y: i32, m: u32, d: u32) -> NaiveDate {
 }
 /// The first day that judges the book.
 const NEW: NaiveDate = date(2026, 12, 30);
-/// In and out, slippage included, as a share of the amount (Addendum BD).
-const COST: f64 = 1.10e-4;
+/// US100's spread on FTMO's page at the two hours of HELD, points: 00:05 on 30 December 2026, in the first seconds, and 22:45 the evening before; its
+/// price then (Addendum BE).
+const SPREAD: [f64; 2] = [2.93, 2.03];
+const PRICE: f64 = 27_750.0;
+/// A purchase and a sale of HELD, as shares of the amount: half of the spread of that hour, and half as much again for slippage.
+const SIDES: [f64; 2] = [0.75 * SPREAD[0] / PRICE, 0.75 * SPREAD[1] / PRICE];
+/// In and out, slippage included, as shares of the amount: HELD, and FOLLOWED with the spread of a morning (Addendum BD).
+const COST: [f64; 2] = [SIDES[0] + SIDES[1], 1.10e-4];
+/// The purchase of the night waits while the spread alone is above this share of the price (Addendum BE).
+const DEAR: f64 = 1.10e-4;
 /// How much one lot of US100.cash is worth, in dollars a point (https://ftmo.com/en/symbols/).
 const LOT: f64 = 1.0;
 /// How long the purchase of the night may wait for a usual spread, seconds: so far waiting has cost nothing that can be told from luck (Addendum BE).
@@ -76,7 +84,7 @@ fn days_of(s: &Series, after: NaiveDate, until: NaiveDate) -> Vec<Day> {
     let Some(last) = l.iter().rposition(|x| x[0].is_some()) else { return vec![] };
     (0..=last).filter(|&i| all[i] > after).map(|i| {
         let t = f[i].as_deref().unwrap_or_default();
-        Day { d: all[i], r: [l[i][0].map(|x| x.r), result(t, false)], cost: [if l[i][0].is_some() { COST } else { 0.0 }, COST * t.len() as f64] }
+        Day { d: all[i], r: [l[i][0].map(|x| x.r), result(t, false)], cost: [if l[i][0].is_some() { COST[0] } else { 0.0 }, COST[1] * t.len() as f64] }
     }).collect()
 }
 
@@ -138,20 +146,25 @@ fn verdicts(x: &[f64], kept: f64, block: usize) -> [f64; 3] {
 /// `q22 instant-study`: described only, nothing is chosen from it.
 pub fn study(data: &Path, minutes: &Path, table: &Path, days: &Path, out: &Path) -> Result<()> {
     let mut w = World::load(data, minutes, table)?;
+    w.read = Some(SIDES);
     let all = Some(1.0);
     let mut report = json!({});
     println!("US100 ALONE after FTMO's costs, June 2010 to November 2026 (Addendum BE; nothing is chosen from it)");
     let (l, f) = (legs(&w.s, &w.hold[..1], &w.days, 0), &w.followed[0]);
     let v: Vec<Day> = w.days.iter().zip(l.iter().zip(f)).map(|(d, (l, f))| {
         let t = f.as_deref().unwrap_or_default();
-        Day { d: *d, r: [l[0].map(|x| x.r), result(t, false)], cost: [if l[0].is_some() { COST } else { 0.0 }, COST * t.len() as f64] }
+        Day { d: *d, r: [l[0].map(|x| x.r), result(t, false)], cost: [if l[0].is_some() { COST[0] } else { 0.0 }, COST[1] * t.len() as f64] }
     }).collect();
     write(days, &v)?;
     let v = read(days)?;
     let both = w.both(&[0], 0, all);
-    // the file and the short code of the daily command give the book of Addendum BD
+    println!("   a trade in and out costs {:.2} basis points held, {:.2} followed", 1e4 * COST[0], 1e4 * COST[1]);
+    report["cost_bp"] = json!(COST.map(|c| 1e4 * c));
+    // the file and the short code of the daily command give the book of Addendum BD at these costs
     let (a, b) = (worth(&both), net(&v, 0));
     anyhow::ensure!(a.len() == b.len() && a.iter().zip(&b).all(|(a, b)| a.0 == b.0 && (a.1 - b.1).abs() < 5e-3), "not the book of Addendum BD");
+    let off = a.iter().zip(&b).map(|(a, b)| a.1 - b.1).sum::<f64>() / a.len() as f64;
+    anyhow::ensure!(off.abs() < 1e-4, "the two programs do not take the same costs: {off}");
     println!("   the daily command's own sizes against the program of BD: {} days, largest difference {:.4} of a usual day", a.len(), a.iter().zip(&b).map(|(a, b)| (a.1 - b.1).abs()).fold(0.0, f64::max));
     for (name, from, to) in PERIODS {
         report["both"][name] = say(&format!("held and followed, {name}"), &between(&a, from, to));
@@ -159,15 +172,18 @@ pub fn study(data: &Path, minutes: &Path, table: &Path, days: &Path, out: &Path)
     let years = by_year(&a);
     println!("   by year, % at 10% volatility: {}", years.iter().map(|(y, r)| format!("{y} {r:+.1}")).collect::<Vec<_>>().join("  "));
     report["years"] = json!(years);
-    let free: Vec<Day> = v.iter().map(|x| Day { cost: [0.0; 2], ..*x }).collect();
-    report["before_costs"] = say("the same, before costs", &between(&net(&free, 0), a[0].0, TO));
+    let times = |k: f64| net(&v.iter().map(|x| Day { cost: x.cost.map(|c| k * c), ..*x }).collect::<Vec<_>>(), 0);
+    report["before_costs"] = say("the same, before costs", &between(&times(0.0), a[0].0, TO));
+    report["costs_twice"] = say("the same, costs twice as large", &between(&times(2.0), a[0].0, TO));
     let old = net(&v, 1);
     report["sizes_a_day_old"] = say("the same, sizes one day old", &between(&old, a[0].0, TO));
 
     println!("\nTHE ACCOUNTS, two years each, after costs and fee: the days in their order / quarters drawn at random");
     for (key, name, days) in [("both", "held and followed", both.clone()), ("followed", "followed only: an evening's work, no night order", w.followed(&[0], 0, all)), ("held", "held only", w.held(&[0], 0, all))] {
         println!("  {name}");
-        say("", &worth(&days).iter().map(|x| x.1).collect::<Vec<_>>());
+        for (part, from, to) in PERIODS {
+            report["parts"][key][part] = say(part, &between(&worth(&days), from, to));
+        }
         let s = walk(&w.s, &days, &[false; 4]);
         report["accounts"][key] = accounts(&s, &POLICIES);
         println!("   Instant with half of the average");
@@ -280,7 +296,7 @@ fn plan(v: &[Day], s: &Series, d: NaiveDate, a: &Account) -> Result<Value> {
         println!("   Give --balance and --highest once the account has traded: with less than {:.0}% of room the sizes shrink.", 100.0 * p.full_at);
     }
     println!("\n1. HELD       buy {:.2} lots at {}, sell them at {}", lots[0], hour(held().from.on(d)), hour(held().to.on(d)));
-    let (dear, by) = (COST * price, hour(held().from.on(d) + WAIT));
+    let (dear, by) = (DEAR * price, hour(held().from.on(d) + WAIT));
     println!("              FTMO's US100 opens at that minute. A spread above {dear:.1} points: wait until it is back under that, and buy at {by} at the latest");
     let ts = market().moments(d);
     println!("2. FOLLOWED   {:.2} lots. Look at these minutes only; out at {} whatever happens", lots[1], hour(*ts.last().unwrap()));
@@ -377,7 +393,7 @@ mod tests {
         for x in &days {
             let i = all.iter().position(|d| *d == x.d).unwrap();
             assert_eq!(x.r[1], result(done[i].as_deref().unwrap(), false));
-            assert!((x.cost[1] - COST * done[i].as_ref().unwrap().len() as f64).abs() < 1e-15 && x.r[0].is_some());
+            assert!((x.cost[1] - COST[1] * done[i].as_ref().unwrap().len() as f64).abs() < 1e-15 && x.cost[0] == COST[0] && x.r[0].is_some());
         }
     }
 
@@ -396,7 +412,7 @@ mod tests {
     #[test]
     fn sizes_know_only_the_past() {
         let mut rng = Rng(9);
-        let v: Vec<Day> = weekdays(date(2024, 1, 1), date(2025, 12, 31)).into_iter().enumerate().map(|(i, d)| Day { d, r: [Some(0.01 * normal(&mut rng)), (i % 3 > 0).then(|| 0.005 * normal(&mut rng))], cost: [COST; 2] }).collect();
+        let v: Vec<Day> = weekdays(date(2024, 1, 1), date(2025, 12, 31)).into_iter().enumerate().map(|(i, d)| Day { d, r: [Some(0.01 * normal(&mut rng)), (i % 3 > 0).then(|| 0.005 * normal(&mut rng))], cost: COST }).collect();
         let w = amounts(&v);
         assert_eq!(w.len(), v.len() + 1);
         assert!(w[100].is_none() && w[200].is_some());
@@ -415,7 +431,7 @@ mod tests {
     fn lots_and_limits_of_an_account() {
         let s = series();
         let mut rng = Rng(3);
-        let v: Vec<Day> = weekdays(date(2026, 1, 1), date(2027, 7, 27)).into_iter().map(|d| Day { d, r: [Some(0.012 * normal(&mut rng)), Some(0.008 * normal(&mut rng))], cost: [COST; 2] }).collect();
+        let v: Vec<Day> = weekdays(date(2026, 1, 1), date(2027, 7, 27)).into_iter().map(|d| Day { d, r: [Some(0.012 * normal(&mut rng)), Some(0.008 * normal(&mut rng))], cost: COST }).collect();
         let d = date(2027, 7, 28);
         let of = |a: Account| plan(&v, &s, d, &Account { first: 50_000.0, open: Some(20_000.0), close: Some(20_100.0), ..a }).unwrap();
         let lots = |x: &Value| x["lots"][0].as_f64().unwrap();
@@ -442,6 +458,14 @@ mod tests {
         let two = of(Account { account: Kind::TwoStep, highest: Some(55_000.0), ..Default::default() });
         assert_eq!(two["limit"], 45_000.0);
         assert!(plan(&v, &s, d, &Account { first: 50_000.0, balance: Some(45_900.0), highest: Some(51_000.0), ..Default::default() }).is_err());
+    }
+
+    #[test]
+    fn held_pays_the_spreads_of_its_own_hours() {
+        // the register's rule: the mean of the two spreads and half of it again, 3.72 points
+        assert!((COST[0] * PRICE - 1.5 * (2.93 + 2.03) / 2.0).abs() < 1e-9);
+        assert_eq!(COST.map(|c| (1e6 * c).round()), [134.0, 110.0]);
+        assert!(SIDES[0] > SIDES[1]);
     }
 
     #[test]

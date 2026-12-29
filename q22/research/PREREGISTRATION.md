@@ -5413,3 +5413,27 @@ What follows: the instrument is US100; the account that suits it is the 1-Step: 
 The daily command prints the waiting rule whatever is seen tonight, because one evening says nothing of the others (Sunday's reopening, the nights of large news): above 3.1 points at 00:05, wait until the spread is back under it, at the latest until 00:15. The forward test goes on counting 00:05 and 1.10 basis points, or what the account really pays if that is more.
 
 One evening of a quiet holiday week is one evening. FTMO's free trial stays the real check.
+
+### Addendum BE — FTMO's spread at 22:45 and 00:05, read; the third case applies (written 2026-12-30, 00:29 in Paris, before the study was run again)
+
+**What was read:** US100 on FTMO's public page, 537 readings from 22:26 to 00:22 in Paris, no error; every four seconds around the two hours. Between 22:50 and 00:05 the market was closed and the page showed its last price.
+
+| hour of Paris | spread, points | readings |
+|---|---|---|
+| 22:26 to 22:49 | 2.03, always | 160 |
+| 00:05:00 to 00:05:12, the opening | **2.93** | 4 |
+| 00:05:16 to 00:06:44 | 2.83 | 23 |
+| 00:06:48 to 00:14:58 | 2.53 to 2.83 | 121 |
+| 00:15:02 to 00:19:18 | 2.23 to 2.43 | 65 |
+| 00:19:32 to 00:22 | 2.93 again | 37 |
+
+**What the rule says.** A HELD trade costs 1.5 × (2.93 + 2.03) / 2 = **3.72 points, 1.34 basis points.** The tests paid 3.1 points. It is still 3.35 with a purchase at 00:15, 3.72 with one at 00:20, and 3.20 at the best moment, 00:18. The third case applies: HELD's cost is raised, the study is run again, the numbers are replaced.
+
+**What changes, fixed before the new numbers are seen.**
+* HELD pays 1.34 basis points a trade, in every year and on both sources: 0.79 for the purchase, 0.55 for the sale.
+* FOLLOWED stays at 1.10, though New York's first two hours showed 0.78. The rule said nothing of lowering a cost, and nothing is lowered.
+* The forward test counts HELD at 1.34 from its first day, 30 December 2026: the freeze said 1.10, or what the account really pays if that is more. Hours, sizes and limits do not change.
+* The waiting rule does not change either: tonight's 2.93 points were under its 3.1, so the purchase would have been made at once. Waiting until 00:15 would have saved 0.4 points, slippage included, 0.14 basis points; what ten minutes cost on average is known only to 0.26 (above).
+* Expected: the Sharpe ratio of both rules together falls by about 0.02, of HELD alone by about 0.03, and the accounts lose a few percent of their value.
+
+**Why the tests were wrong about it.** They took FTMO's spread of a morning and Exness's profile over the day, which is flat for US100. FTMO's is not: 1.45 points while New York trades, 1.95 in the morning, 2.03 in the evening, 2.93 at the opening. Two brokers, two clocks.
