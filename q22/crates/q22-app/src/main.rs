@@ -34,6 +34,7 @@ mod zone_cli;
 mod lab;
 mod macro_cli;
 mod macro_fetch;
+mod nights_cli;
 mod payer_days_cli;
 mod payer_fetch;
 mod payers_cli;
@@ -427,6 +428,26 @@ enum Cmd {
         #[arg(long)]
         check: bool,
         #[arg(long, default_value = "results/payer_days_BA.json")]
+        out: PathBuf,
+    },
+    /// Addendum BB: share indices and gold bought while their home market sleeps, inside the hours of FTMO's Instant account.
+    Nights {
+        #[arg(long, default_value = "data/fixings")]
+        data: PathBuf,
+        /// minutes of the futures
+        #[arg(long, default_value = "data/databento")]
+        minutes: PathBuf,
+        #[arg(long, default_value = "data/ftmo/instruments.csv")]
+        table: PathBuf,
+        #[arg(long, default_value = "data/calendar")]
+        calendars: PathBuf,
+        /// daily results of the day-trading program on the NQ and the ES
+        #[arg(long, default_value = "reports/oos_P3_bps.json")]
+        bot: PathBuf,
+        /// the data and the costs only: shows no result
+        #[arg(long)]
+        check: bool,
+        #[arg(long, default_value = "results/nights_BB.json")]
         out: PathBuf,
     },
     /// Addendum AZ, part 1: what each of FTMO's instruments costs to trade and to hold, against how much it moves.
@@ -2971,6 +2992,7 @@ async fn main() -> Result<()> {
         Cmd::FetchFlow { out } => perp_fetch::flow(&out).await?,
         Cmd::Clock { data, check, out } => clock_cli::run(&data, check, &out)?,
         Cmd::PayerDays { data, calendars, check, out } => payer_days_cli::run(&data, &calendars, check, &out)?,
+        Cmd::Nights { data, minutes, table, calendars, bot, check, out } => nights_cli::run(&data, &minutes, &table, &calendars, &bot, check, &out)?,
         Cmd::FtmoCosts { table, out } => ftmo_costs::run(&table, &out).await?,
         Cmd::PuzzleAtFtmo { data, costs, out } => payers_cli::at_ftmo(&data, &costs, &out)?,
         Cmd::FetchCfd { symbol, from, to, out } => {

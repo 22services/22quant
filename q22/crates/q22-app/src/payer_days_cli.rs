@@ -173,12 +173,37 @@ fn like_the_paper(name: &str, v: &[(NaiveDate, &Done)], net: bool) -> Value {
     json!({"n": x.len(), "profit_factor": pf, "payoff": pay, "won": w.len() as f64 / x.len() as f64})
 }
 
-pub fn run(data: &Path, calendars: &Path, only_check: bool, out: &Path) -> Result<()> {
+fn world(data: &Path, calendars: &Path) -> Result<World> {
     let s = prices(data, 7, true)?;
     let sh = shares(&data.join("shares.csv"))?;
     let open = |c: usize| sh[c].iter().map(|x| x.0).collect::<BTreeSet<_>>();
     let cal = Calendar { japan: dates(&calendars.join("jp_holidays.csv"))?, fed: dates(&calendars.join("fomc.csv"))?, boj: dates(&calendars.join("boj.csv"))?, month_ends: month_ends(&open(0), &open(2)) };
-    let w = World { s, shares: sh, cal, days: weekdays(FROM, TO) };
+    Ok(World { s, shares: sh, cal, days: weekdays(FROM, TO) })
+}
+
+/// What the legs hold on each weekday, by the day on which it ends, since nobody had published on them.
+fn held(w: &World, all: &[Vec<Option<Done>>], ev: &[Vec<usize>], legs: &[usize]) -> Vec<Vec<Position>> {
+    let mut on: Vec<Vec<Position>> = vec![vec![]; w.days.len()];
+    for &k in legs {
+        for &i in ev[k].iter().filter(|i| w.days[**i] >= UNSEEN[k]) {
+            if let Some(x) = &all[k][i] {
+                on[x.ends].extend(&x.v);
+            }
+        }
+    }
+    on
+}
+
+/// The seven legs of Addendum BA for another book: prices of the pairs, and the positions of each weekday, costs included.
+pub fn seven(data: &Path, calendars: &Path) -> Result<(Vec<Series>, Vec<(NaiveDate, Vec<Position>)>)> {
+    let w = world(data, calendars)?;
+    let all = w.all(&REGISTERED, &Costs::new(&w.s, &[REGISTERED]), 1.0);
+    let on = held(&w, &all, &w.events(), &[0, 1, 2, 3, 4, 5, 6]);
+    Ok((w.s, w.days.into_iter().zip(on).collect()))
+}
+
+pub fn run(data: &Path, calendars: &Path, only_check: bool, out: &Path) -> Result<()> {
+    let w = world(data, calendars)?;
     let ev = w.events();
     println!("DAYS. How many of each kind, 2012 to November 2026:");
     for y in 2012..=2026 {
@@ -285,14 +310,7 @@ pub fn run(data: &Path, calendars: &Path, only_check: bool, out: &Path) -> Resul
 
     // the accounts, on the path inside each day
     let from = if chosen.is_empty() { &every } else { &chosen };
-    let mut on: Vec<Vec<Position>> = vec![vec![]; w.days.len()];
-    for &k in from {
-        for &i in ev[k].iter().filter(|i| w.days[**i] >= UNSEEN[k]) {
-            if let Some(x) = &all[k][i] {
-                on[x.ends].extend(&x.v);
-            }
-        }
-    }
+    let on = held(&w, &all, &ev, from);
     let v: Vec<Session> = on.iter().map(|p| path(&w.s, p, &DOLLAR_FIRST)).collect();
     println!("\nTHE ACCOUNTS with {}, 2012 to November 2026, two years each, after costs and fee. In the order of the days (one started every week) / on quarters drawn at random", if chosen.is_empty() { "all seven legs (no leg passed)" } else { "the legs that passed" });
     report["accounts"] = accounts(&v, &POLICIES);

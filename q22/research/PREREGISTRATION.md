@@ -5067,3 +5067,57 @@ Student days, six trades one after the other, no costs: the Sharpe ratio is what
 3. *Why pay it at all?* No reason: the market of the indices and of gold stops at 22:50 and starts again at 00:05. Whoever is out in that hour pays nothing but a second spread.
 4. *Why was that not seen before?* The puzzle trades once a month and was made for accounts without that fee.
 5. *Root cause:* **the unit of this account is the day, not the month.** What has to be found is what pays between 00:05 and 22:45, Monday to Friday, on the four or five instruments where one trade a day costs 0.08 to 0.25: US100, gold, US500, GER40, JP225.
+
+## Addendum BB — holding shares and gold while their home market sleeps, inside Instant's hours (written 2026-12-29, before any return below was computed; of the new files only sizes, dates and spreads had been seen)
+
+**The question** left by AZ: the unit of this account is the day; what pays between 00:05 and 22:45 in Paris, Monday to Friday, on the instruments where a trade costs least?
+
+**The hypothesis, in one sentence.** A stock index pays its holder while its home market is closed, little or nothing while it is open; the same holds for gold and the floor of COMEX; and this is left after FTMO's costs, with no night fee since nothing is held through the evening pause.
+
+**What is documented.**
+* Liu & Tse, *Overnight returns of stock indexes: Evidence from ETFs and futures* (International Review of Economics & Finance 48, 2017, https://doi.org/10.1016/j.iref.2017.01.005 ): 1999–2014, "overnight returns of US exchange-traded index funds and most international index futures are significantly positive, while returns during trading hours are negative", with less volatility at night.
+* Knuteson, *They Still Haven't Told You* (https://arxiv.org/abs/2201.00223 , figure 2), official opening and closing prices: DAX, December 1993 to 2021, nights +1,714%, days −59%; Nikkei, 1990 to 2021, nights +1,541%, days −95%; 20 of 21 indices alike, China the exception. No costs. (His explanation, manipulation, is his own.)
+* Lou, Polk & Skouras (LSE, FMG discussion paper 961, version of May 2026, https://www.fmg.ac.uk/sites/default/files/2026-07/DP961.pdf ): S&P 500, 1993–2023, +1.84% a quarter by night, +0.21% by day.
+* Boyarchenko, Larsen & Whelan (Review of Financial Studies 36, 2023, https://doi.org/10.1093/rfs/hhad020 ): who pays, and why: dealers who end the American day with other people's sales carry them until Europe opens, and want to be paid. **Against it:** the same authors on 1 July 2026 (https://libertystreeteconomics.newyorkfed.org/2026/07/the-disappearing-overnight-drift/ ): the hour from 2 to 3 in New York, 3.7% a year of it, "has averaged close to zero since 2021". They say nothing of the rest of the night.
+* Haghani, Ragulin & Dewey (Journal of Investment Management 22, 2024, https://joim.com/article/night-moves-is-the-overnight-drift-the-grandmother-of-all-market-anomalies/ ): found in most large markets since the 1990s; gone once trading and financing are paid. Here financing is zero and a trade costs 1 to 2 bp: that is the bet.
+* Gold: Blose & Gondhalekar (Applied Economics Letters 21, 2014, https://doi.org/10.1080/13504851.2014.922661 ): 1985–2012, COMEX, nights significantly positive, days significantly negative, "weakened substantially over the years, but … still present"; Blose, Gondhalekar & Kort (2018, https://doi.org/10.1007/s12197-017-9403-0 ): also in the London price, in mines and funds.
+
+**What I have already seen.** Nights of the S&P 500 and the Nasdaq from 18:01 to 09:29 in New York (Addenda K, L, N): Sharpe 0.62 and 0.79 in 2019–July 2026, 0.25 in 2010–18. I also know that all these markets rose from 2010 to 2026, gold most of all since 2024. **Never looked at: the hours of the DAX, the FTSE, the Nikkei and gold; the American nights after 9 July 2026.**
+
+**The timetable.** One rule: *every stretch of at least two hours in which the home market is closed, FTMO's is open, and the spread is at its usual size.* Exness's spread since July 2026 is flat day and night for the S&P, the Nasdaq, the Nikkei and gold; for the DAX it is eight times wider from 22:00 to 02:30 in Paris, for the FTSE eight times from 22:00 to 02:00 and three times until 08:00.
+
+| Leg | Instrument | In | Out | In Paris |
+|---|---|---|---|---|
+| U1, U2 | US500, US100 | 18:05 New York, the evening before | 09:25 New York | 00:05 – 15:25 |
+| D1 | GER40 | 17:35 Frankfurt | 21:55 Frankfurt | 17:35 – 21:55 |
+| D2 | GER40 | 02:35 Frankfurt | 08:55 Frankfurt | 02:35 – 08:55 |
+| K1 | UK100 | 16:35 London | 20:55 London | 17:35 – 21:55 |
+| J1 | JP225 | 15:35 Tokyo | 15:55 New York | 07:35 (summer 08:35) – 21:55 |
+| X1 | gold | 18:05 New York, the evening before | 08:10 New York | 00:05 – 14:10 |
+| X2 | gold | 13:35 New York | 16:45 New York | 19:35 – 22:45 |
+
+Home hours: New York 09:30–16:00, Frankfurt 09:00–17:30, London 08:00–16:30, Tokyo 09:00–15:30, COMEX floor 08:20–13:30. Always bought, never sold. Monday to Friday; flat from 22:45 to 00:05 and all weekend. No order falls within two minutes of an announcement on FTMO's list (gold leaves at 08:10, not 08:15, because of the ECB).
+
+*Correction of the same morning, before any return was computed (a test of the timetable found it):* in the three or four weeks a year when only America has changed its clocks, FTMO's pause begins at 21:50 in Frankfurt. D1 and K1 therefore leave at 15:55 in New York: 21:55 in Frankfurt all year, 20:55 in those weeks. The same for GER40 and UK100 held all day.
+
+*Second correction, same morning, before any return (`q22 nights --check` found it):* from April 2020 to June 2023 Exness closed its Nikkei at 16:00 in New York and opened it at 19:00; J1 had a price at its exit on 41 days of 2020 and none of 2021 and 2022. J1 therefore leaves at 15:55 in New York like D1 and K1, and JP225 "all day" runs from 08:55 in Tokyo to 15:55 in New York. The check also showed the two sources of the American nights agreeing: at the very same minutes, 880 nights of 2020–2026, the difference is +0.05 to +0.24 bp on average, 0.4 to 0.8 bp in the middle.
+
+**Sizes.** In each class (shares, gold) the same risk in every leg: 1 ÷ its volatility (RiskMetrics, λ = 0.94, own past days, at least 60). Each class is divided by the usual size of *this very basket* on the last 250 weekdays (weights 0.97 a day), so shares and gold carry the same risk; then the sum of the two likewise. A day is one unit of risk. A market joins when it has 60 days of its own.
+
+**Data.** S&P 500 and Nasdaq futures, one minute, June 2010 to 9 July 2026 (already here), then Exness's public ticks of US500 and USTEC to 30 November 2026; DAX, FTSE, Nikkei: Exness, January 2020 to November 2026; gold: Exness, January 2016 to November 2026. Middle of bid and ask at the first tick of the five minutes.
+
+**Costs,** the same in basis points for all years: FTMO's spread of the morning of 29 December 2026, times Exness's usual spread at the hour of the trade over that of 10:30 (since July 2026); **half a spread more for slippage**, in and out together; commission; 0.7% of each result where the instrument is not priced in dollars. Control: spread and slippage doubled.
+
+**Gates.**
+1. *It is there where I never looked:* D1, D2, K1 and J1 as one basket, 2020 to November 2026, before costs: t ≥ 1.65, and a higher Sharpe ratio than the same three indices in their home hours.
+2. *It pays:* the whole book after costs, 2010 to November 2026: t ≥ 2; above zero until December 2018 and since January 2019.
+3. *It is the hours, not only the rise:* after costs a higher Sharpe ratio than the same instruments held all day (US500, US100, JP225, gold 00:05–22:45; GER40 02:35–21:55; UK100 08:05–21:55 in Paris; one trade a day each).
+4. *The account:* the policy fixed in AZ for a book that trades every day (Instant 0.40% a usual day, 1-Step 0.65%, 2-Step 1.00%). In Instant, with half of the average: above zero after the fee, and better than with none.
+
+**If gate 2 fails,** one second try, fixed now: the book held all day of gate 3, with t ≥ 2.3.
+
+*Described, without a gate:* each leg; each year; the American nights since 10 July 2026; the timetable moved by half-hours; with the forex of BA added, since the owner likes forex; with the day-trading program on the NQ and ES added.
+
+**Expectation stated beforehand.** The Nikkei's Tokyo hours and gold's American morning are the best documented parts. Boyarchenko and others warn that one hour of the night is dead since 2021. I expect gate 1 with 60% of chance, gate 2 with 60%, gate 3 with 60%. Even if all pass, a book that only buys has ridden good years: a century gives shares a Sharpe ratio of 0.3 to 0.4 and gold less, so the figure to plan with is the half, not the whole.
+
+**Tools:** `q22 fetch-cfd`, `q22 nights [--check]` → `results/nights_BB.{txt,json}`.

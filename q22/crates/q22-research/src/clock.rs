@@ -177,18 +177,21 @@ pub fn legs(s: &[Series], table: &[Trade], days: &[NaiveDate], shift: i64) -> Ve
 
 /// Volatility of past days: average of the squares of the first sixty, then RiskMetrics.
 #[derive(Clone, Copy)]
-struct Usual {
+pub(crate) struct Usual {
     lambda: f64,
     n: u32,
     v: f64,
 }
 const FIRST: u32 = 60;
 impl Usual {
-    fn add(&mut self, r: f64) {
+    pub(crate) const fn new(lambda: f64) -> Usual {
+        Usual { lambda, n: 0, v: 0.0 }
+    }
+    pub(crate) fn add(&mut self, r: f64) {
         self.n += 1;
         self.v = if self.n <= FIRST { self.v + (r * r - self.v) / self.n as f64 } else { self.lambda * self.v + (1.0 - self.lambda) * r * r };
     }
-    fn get(&self) -> Option<f64> {
+    pub(crate) fn get(&self) -> Option<f64> {
         (self.n >= FIRST && self.v > 0.0).then(|| self.v.sqrt())
     }
 }
@@ -196,8 +199,8 @@ impl Usual {
 /// Amount of each trade for a day of one unit of risk, known before the day: the same risk in each, then divided by the usual size of the
 /// whole day. `None` until sixty and sixty days are known.
 pub fn sizes(l: &[Vec<Option<Leg>>]) -> Vec<Option<Vec<f64>>> {
-    let mut each = vec![Usual { lambda: 0.94, n: 0, v: 0.0 }; l.first().map_or(0, |x| x.len())];
-    let mut whole = Usual { lambda: 0.97, n: 0, v: 0.0 };
+    let mut each = vec![Usual::new(0.94); l.first().map_or(0, |x| x.len())];
+    let mut whole = Usual::new(0.97);
     l.iter()
         .map(|day| {
             let w: Option<Vec<f64>> = each.iter().map(|u| u.get().map(|s| 1.0 / s)).collect();
