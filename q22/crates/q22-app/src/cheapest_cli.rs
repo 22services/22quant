@@ -19,33 +19,33 @@ use crate::nights_cli::{largest, together, walk, Book, Costs, Prices, LISTED};
 const fn date(y: i32, m: u32, d: u32) -> NaiveDate {
     NaiveDate::from_ymd_opt(y, m, d).unwrap()
 }
-const FROM: NaiveDate = date(2010, 6, 7);
-const TO: NaiveDate = date(2026, 11, 30);
+pub const FROM: NaiveDate = date(2010, 6, 7);
+pub const TO: NaiveDate = date(2026, 11, 30);
 const ALL: NaiveDate = date(2020, 1, 1);
-const PERIODS: [(&str, NaiveDate, NaiveDate); 4] = [("2010-2026", FROM, TO), ("2010-2018", FROM, date(2018, 12, 31)), ("2019 to May 2024", date(2019, 1, 1), date(2024, 5, 31)), ("since June 2024", date(2024, 6, 1), TO)];
+pub const PERIODS: [(&str, NaiveDate, NaiveDate); 4] = [("2010-2026", FROM, TO), ("2010-2018", FROM, date(2018, 12, 31)), ("2019 to May 2024", date(2019, 1, 1), date(2024, 5, 31)), ("since June 2024", date(2024, 6, 1), TO)];
 
 /// The first three are chosen by cost; the fourth is only described.
 const CODES: [&str; 4] = ["US100.cash", "US30.cash", "GER40.cash", "US500.cash"];
 const THREE: [usize; 3] = [0, 1, 2];
 const US30: usize = 1;
 
-type Days = Vec<(NaiveDate, Vec<Position>)>;
+pub type Days = Vec<(NaiveDate, Vec<Position>)>;
 type Followed = Vec<Option<Vec<trend_day::Trade>>>;
 
-struct World {
-    s: Vec<Series>,
-    days: Vec<NaiveDate>,
-    c: Costs,
-    hold: [Trade; 4],
-    trend: [Market; 4],
-    followed: Vec<Followed>,
+pub struct World {
+    pub s: Vec<Series>,
+    pub days: Vec<NaiveDate>,
+    pub c: Costs,
+    pub hold: [Trade; 4],
+    pub trend: [Market; 4],
+    pub followed: Vec<Followed>,
     /// Addendum BB's six held all day
     six: Days,
     six_s: Vec<Series>,
 }
 
 impl World {
-    fn load(data: &Path, minutes: &Path, table: &Path) -> Result<World> {
+    pub fn load(data: &Path, minutes: &Path, table: &Path) -> Result<World> {
         let (p, dow) = std::thread::scope(|t| {
             let a = t.spawn(|| Prices::load(data, minutes));
             let b = t.spawn(|| Series::load(&data.join("US30_cfd.csv")));
@@ -67,13 +67,13 @@ impl World {
     }
 
     /// One unit of risk held all day in some of the instruments. `late`: seconds; `worse`: spread and slippage that many times, none for no costs.
-    fn held(&self, which: &[usize], late: i64, worse: Option<f64>) -> Days {
+    pub fn held(&self, which: &[usize], late: i64, worse: Option<f64>) -> Days {
         let table: Vec<Trade> = which.iter().map(|&i| self.hold[i]).collect();
         Book::new(&self.s, &table, FROM, TO, late).held(worse.map(|w| self.c.of(&table, w)).as_deref())
     }
 
     /// One unit of risk in the trend of the day of some of the instruments.
-    fn followed(&self, which: &[usize], by: i64, worse: Option<f64>) -> Days {
+    pub fn followed(&self, which: &[usize], by: i64, worse: Option<f64>) -> Days {
         let v: Vec<Followed> = which.iter().map(|&i| if by == 0 { self.followed[i].clone() } else { late(&self.followed[i], &self.s[i], by) }).collect();
         let side: Vec<Vec<f64>> = which.iter().map(|&i| self.trend[i].looks(TO).iter().map(|h| worse.map_or(0.0, |w| self.c.side(i, *h, w))).collect()).collect();
         let r: Vec<Vec<Option<f64>>> = (0..self.days.len()).map(|d| v.iter().map(|v| v[d].as_ref().and_then(|t| result(t, false))).collect()).collect();
@@ -86,15 +86,15 @@ impl World {
         }).collect()
     }
 
-    fn both(&self, which: &[usize], late: i64, worse: Option<f64>) -> Days {
+    pub fn both(&self, which: &[usize], late: i64, worse: Option<f64>) -> Days {
         together(&[&self.held(which, late, worse), &self.followed(which, late, worse)], &[false; 4])
     }
 }
 
-fn worth(v: &Days) -> Vec<(NaiveDate, f64)> {
+pub fn worth(v: &Days) -> Vec<(NaiveDate, f64)> {
     v.iter().map(|(d, p)| (*d, p.iter().map(|x| x.gross(false) - x.costs()).sum())).collect()
 }
-fn between(v: &[(NaiveDate, f64)], from: NaiveDate, to: NaiveDate) -> Vec<f64> {
+pub fn between(v: &[(NaiveDate, f64)], from: NaiveDate, to: NaiveDate) -> Vec<f64> {
     v.iter().filter(|x| (from..=to).contains(&x.0)).map(|x| x.1).collect()
 }
 
@@ -121,7 +121,7 @@ fn check(w: &World) -> Value {
 }
 
 /// How an account goes with a share of the average taken off: months to the first payout, payouts, what is left after the fee in two years.
-fn story(v: &[Session], c: &Contract, p: &Policy, off: f64) -> Value {
+pub fn story(v: &[Session], c: &Contract, p: &Policy, off: f64) -> Value {
     let d = less(v, off * v.iter().map(|x| x.net).sum::<f64>() / v.len() as f64);
     let mut out = json!({});
     for (how, o) in [("in_order", rolling(&d, HORIZON, 5, c, p)), ("at_random", bootstrap(&d, HORIZON, 65, 20_000, 3, c, p))] {

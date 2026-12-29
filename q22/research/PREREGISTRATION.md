@@ -5306,6 +5306,8 @@ With half of the average, a first payout comes within three months for 20 / 18% 
 
 *Described.* **US100 alone does as well as the three: 1.42 (t 5.7); held 0.78, its trend 1.22 (t 4.9).** Since June 2024: held 0.05, its trend 1.15 (t 1.8). US500 in the place of US30: 1.35.
 
+*A second source for US100, checked afterwards.* The numbers above come from the futures (Databento). FTMO sells a CFD; Exness's own CFD on the same index, January 2020 to 9 July 2026, same rules and costs: held (00:35 to 21:55) the two sources agree (daily results correlate at 0.9999, Sharpe 0.66 on both). **The trend of the day is weaker on the CFD: Sharpe 0.75 (t 1.9) against 1.00 (t 2.5) on the future, same 1,601 days.** The decisions are the same all day on 89% of the days; the rest are days on which the price stood within a hair of the line at a look. The gap (0.8 bp a day) is 1.6 times its own chance error: it may be luck, it may not. One more reason to plan with the half.
+
 **What this is worth.** The numbers are the best of all the tests made for this account, and they come from US100, which was known before. US30 was the only fair examiner and it said no. Holding: PLAUSIBLE. The trend of the day on US100: PLAUSIBLE, with the strongest evidence I have found for any rule here (the paper's own Nasdaq future, 2007–2024, Sharpe 1.23; mine after a retail account's costs, 2010–2026, 1.22; since the paper 1.15), and with a real doubt: it does not extend to the Dow, and only weakly to the S&P 500 since 2024. The figure to plan with stays the half.
 
 **5 whys.**
@@ -5316,3 +5318,28 @@ With half of the average, a first payout comes within three months for 20 / 18% 
 5. *Root cause:* **a low price is needed, not enough. The payer must be there as well.** For the trend of the day, on FTMO's list, that is US100, and US500 less and less.
 
 What follows for the account: US100 is the instrument; the others are company. No further rule is added: every one tried since AZ either costs more than it earns at FTMO or was already in US100. What is missing now is not another test on these years but days that do not exist yet.
+
+## Addendum BE — the Instant book, frozen, and its forward test (written 2026-12-29; no five-minute price after 30 November 2026 had been read, only the prices and spreads that FTMO's page and Yahoo showed on 28 and 29 December)
+
+**Why.** BD's last line: what is missing is days that do not exist yet. Before the owner puts money on this account, the rules are frozen and the judge is named.
+
+**What is judged: US100 alone, the two premiums of BD.**
+* *HELD:* bought at 00:05, sold at 22:45 in Paris (18:05 and 16:45 in New York), Monday to Friday.
+* *FOLLOWED:* at 16:00, 16:30 … 21:30 in Paris (10:00 to 15:30 in New York): bought above the usual noise and above the average price of the day, sold below both, otherwise out; out at 22:00.
+* One unit of risk each, their sum brought back to one unit by its own past; a usual day at full risk is 0.40% of the account; full risk while at least 3% are left above the limit, less in proportion under that; closed for the day at −2%; paid out from 0.5% of profit. **Changing any of it restarts the clock.**
+
+**Why alone,** when BD's gates were passed by three? BD's root cause: a trade must be cheap and the payer must be there, and that is US100. US30, the only instrument never seen, failed; GER40's trend leaves nothing. One person can trade one instrument. And the choice gains nothing on paper that could be luck: 1.42 alone, 1.37 the three. The three are kept beside it on paper, and so is each premium alone.
+
+**On which days.** From 30 December 2026. Prices: Exness's public ticks of USTEC, a CFD like FTMO's. Costs: 1.10 basis points a trade in and out, or what the account really pays if that is more.
+
+**The rule,** the bounds of Addendum AX: looks every half-year from 31 December 2027 (261 weekdays) to 31 December 2031 (1,305). **PROVEN** if t ≥ 2.42 × (1305/n)^¼; **DEAD** if t ≤ −1.5; otherwise **OPEN**. How often a book without an edge, with half of what was measured and with all of it gets each verdict is computed with the study below, before the first new day.
+
+**The owner's own stop, in money.** One Instant account at a time is all FTMO allows. If the first one has paid nothing after twelve months, no second one before the verdict PROVEN.
+
+**What the first weeks can tell,** in FTMO's free trial, before any money: the real spread of US100 between 16:00 and 22:00 and at 00:05 in Paris (assumed: about 2 points in and out, slippage included about 3), and whether the orders can be placed on time.
+
+**Described with the same program, no gate, nothing chosen from it** (`q22 instant-study` → `results/instant_BE.{txt,json}`): US100 alone in the three accounts; each premium alone (the trend alone is what a person can do in the evening without a night order); the same book on Exness's CFD prices since 2020; the verdict's error rates.
+
+**Expectation stated beforehand:** a true Sharpe near 0.7, half of what was measured; the most likely end after five years is OPEN.
+
+**Tools:** `q22 instant-today`: the plan of the day (lots, hours, lines), the account's limits, and the count of the new days.

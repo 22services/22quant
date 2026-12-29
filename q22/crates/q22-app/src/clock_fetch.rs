@@ -7,7 +7,7 @@ use std::path::Path;
 use std::time::Duration;
 
 use anyhow::{Context, Result};
-use chrono::NaiveDateTime;
+use chrono::{Datelike, NaiveDate, NaiveDateTime};
 use futures::StreamExt;
 
 use crate::perp_fetch::Archive;
@@ -142,6 +142,70 @@ fn second(s: &[u8]) -> Option<i64> {
     Some(d.signed_duration_since(chrono::NaiveDate::default()).num_days() * 86_400 + n(11, 13)? * 3600 + n(14, 16)? * 60 + n(17, 19)?)
 }
 
+/// Ticks of a file of the archive, a day or a month, as five-minute steps.
+fn unzip(z: Vec<u8>) -> Result<(u64, Steps)> {
+    let mut zip = zip::ZipArchive::new(std::io::Cursor::new(z))?;
+    let (mut r, mut l, mut n, mut steps) = (BufReader::with_capacity(1 << 20, zip.by_index(0)?), vec![], 0u64, Steps::default());
+    while { l.clear(); r.read_until(b'\n', &mut l)? } > 0 {
+        let mut p = l.split(|b| *b == b',').map(|x| x.trim_ascii()).map(|x| x.strip_prefix(b"\"").unwrap_or(x)).map(|x| x.strip_suffix(b"\"").unwrap_or(x)).skip(2);
+        let (Some(t), Some(b), Some(s)) = (p.next().and_then(second), p.next(), p.next()) else { continue };
+        let f = |x: &[u8]| std::str::from_utf8(x).ok()?.parse::<f64>().ok().filter(|x| *x > 0.0);
+        let (Some(b), Some(s)) = (f(b), f(s)) else { continue };
+        let mid = (b + s) / 2.0;
+        steps.add(t, Step { bid: b, ask: s, low: mid, high: mid, bid_end: b, ask_end: s });
+        n += 1;
+    }
+    Ok((n, steps))
+}
+
+/// Files of the archive that bring a file which ends on `last` up to the day before `today`: finished months whole (the archive drops their
+/// days), the days of the running month one by one.
+fn missing(last: NaiveDate, today: NaiveDate) -> Vec<String> {
+    let mut out = vec![];
+    for d in last.iter_days().skip(1).take_while(|d| *d < today) {
+        let (y, m) = (d.year(), d.month());
+        let f = if (y, m) == (today.year(), today.month()) { format!("{y}/{m:02}/{:02}/_{y}_{m:02}_{:02}", d.day(), d.day()) } else { format!("{y}/{m:02}/_{y}_{m:02}") };
+        if out.last() != Some(&f) {
+            out.push(f);
+        }
+    }
+    out
+}
+
+/// Addendum BE: brings the five-minute steps in `file` up to yesterday, from the first of `from`'s month on when there is no file yet.
+pub async fn recent(file: &Path, symbol: &str, from: NaiveDate, today: NaiveDate) -> Result<()> {
+    let mut all = Steps::default();
+    if file.exists() {
+        for l in std::fs::read_to_string(file)?.lines().skip(1) {
+            let v: Vec<f64> = l.split(',').map(str::parse).collect::<Result<_, _>>().with_context(|| l.to_string())?;
+            anyhow::ensure!(v.len() == 7, "{l}");
+            all.0.insert(v[0] as i64, (v[0] as i64, v[0] as i64, Some(Step { bid: v[1], ask: v[2], low: v[3], high: v[4], bid_end: v[5], ask_end: v[6] })));
+        }
+    }
+    let last = all.0.keys().next_back().and_then(|t| chrono::DateTime::from_timestamp(*t, 0)).map_or(from.with_day(1).unwrap().pred_opt().unwrap(), |t| t.date_naive());
+    let a = Archive(reqwest::Client::builder().user_agent("q22-research/1.0").timeout(Duration::from_secs(600)).build()?);
+    let mut new = 0;
+    for f in missing(last, today) {
+        let (dir, end) = f.split_once("_").unwrap();
+        match a.get(&format!("https://ticks.ex2archive.com/ticks/{symbol}/{dir}Exness_{symbol}_{end}.zip")).await {
+            // no file: a weekend, a holiday, or not there yet
+            Err(e) if e.to_string().contains("404") => {}
+            r => {
+                let z = r?;
+                all.0.extend(tokio::task::spawn_blocking(move || unzip(z)).await?.with_context(|| f.clone())?.1.0);
+                new += 1;
+            }
+        }
+    }
+    if new > 0 {
+        if let Some(d) = file.parent() {
+            std::fs::create_dir_all(d)?;
+        }
+        all.write(file)?;
+    }
+    Ok(())
+}
+
 /// `q22 fetch-cfd` (Addendum BB): Exness's public ticks of an index or of gold, month after month, as five-minute steps in `<symbol>_cfd.csv`.
 /// Months already there are kept: the file is written once, when all of them have been read.
 pub async fn cfd(out: &Path, symbol: &str, from: (i32, u32), to: (i32, u32)) -> Result<()> {
@@ -159,21 +223,8 @@ pub async fn cfd(out: &Path, symbol: &str, from: (i32, u32), to: (i32, u32)) -> 
                 Err(e) if e.to_string().contains("404") => return Ok((y, m, 0u64, Steps::default())),
                 r => r?,
             };
-            tokio::task::spawn_blocking(move || {
-                let mut zip = zip::ZipArchive::new(std::io::Cursor::new(z)).with_context(|| format!("{y}-{m:02}"))?;
-                let (mut r, mut l, mut n, mut steps) = (BufReader::with_capacity(1 << 20, zip.by_index(0)?), vec![], 0u64, Steps::default());
-                while { l.clear(); r.read_until(b'\n', &mut l)? } > 0 {
-                    let mut p = l.split(|b| *b == b',').map(|x| x.trim_ascii()).map(|x| x.strip_prefix(b"\"").unwrap_or(x)).map(|x| x.strip_suffix(b"\"").unwrap_or(x)).skip(2);
-                    let (Some(t), Some(b), Some(s)) = (p.next().and_then(second), p.next(), p.next()) else { continue };
-                    let f = |x: &[u8]| std::str::from_utf8(x).ok()?.parse::<f64>().ok().filter(|x| *x > 0.0);
-                    let (Some(b), Some(s)) = (f(b), f(s)) else { continue };
-                    let mid = (b + s) / 2.0;
-                    steps.add(t, Step { bid: b, ask: s, low: mid, high: mid, bid_end: b, ask_end: s });
-                    n += 1;
-                }
-                anyhow::Ok((y, m, n, steps))
-            })
-            .await?
+            let (n, steps) = tokio::task::spawn_blocking(move || unzip(z)).await?.with_context(|| format!("{y}-{m:02}"))?;
+            anyhow::Ok((y, m, n, steps))
         })
         .buffered(2);
     let (mut all, mut ticks, mut missing) = (Steps::default(), 0u64, vec![]);
@@ -201,6 +252,14 @@ mod tests {
             assert_eq!(second(format!("{s}Z").as_bytes()), Some(t(s)));
         }
         assert!(second(b"Timestamp").is_none() && second(b"").is_none());
+    }
+
+    #[test]
+    fn files_that_are_missing() {
+        let d = |y, m, d| NaiveDate::from_ymd_opt(y, m, d).unwrap();
+        assert_eq!(missing(d(2026, 10, 31), d(2027, 1, 3)), ["2026/11/_2026_11", "2026/12/_2026_12", "2027/01/01/_2027_01_01", "2027/01/02/_2027_01_02"]);
+        assert_eq!(missing(d(2027, 1, 2), d(2027, 1, 4)), ["2027/01/03/_2027_01_03"]);
+        assert!(missing(d(2027, 1, 3), d(2027, 1, 4)).is_empty() && missing(d(2027, 1, 4), d(2027, 1, 4)).is_empty());
     }
 
     #[test]

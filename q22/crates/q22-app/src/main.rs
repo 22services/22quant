@@ -35,6 +35,7 @@ mod lab;
 mod macro_cli;
 mod macro_fetch;
 mod cheapest_cli;
+mod instant_cli;
 mod nights_cli;
 mod trend_day_cli;
 mod payer_days_cli;
@@ -450,6 +451,33 @@ enum Cmd {
         #[arg(long)]
         check: bool,
         #[arg(long, default_value = "results/nights_BB.json")]
+        out: PathBuf,
+    },
+    /// FTMO's Instant account today: lots, hours and lines for US100, the account's limits, and the count of the new days (Addendum BE).
+    InstantToday {
+        #[command(flatten)]
+        account: instant_cli::Account,
+        /// results of the past days, written by `q22 instant-study`
+        #[arg(long, default_value = "data/instant/us100_days.csv")]
+        days: PathBuf,
+        /// recent prices, fetched when they are missing (the first time about 100 MB)
+        #[arg(long, default_value = "data/fixings/USTEC_live.csv")]
+        prices: PathBuf,
+        /// another moment than now, for example 2027-01-05T10:00:00Z
+        #[arg(long)]
+        at: Option<chrono::DateTime<chrono::Utc>>,
+    },
+    /// Addendum BE: what US100 alone was worth in FTMO's accounts, each premium alone, and on a second source.
+    InstantStudy {
+        #[arg(long, default_value = "data/fixings")]
+        data: PathBuf,
+        #[arg(long, default_value = "data/databento")]
+        minutes: PathBuf,
+        #[arg(long, default_value = "data/ftmo/instruments.csv")]
+        table: PathBuf,
+        #[arg(long, default_value = "data/instant/us100_days.csv")]
+        days: PathBuf,
+        #[arg(long, default_value = "results/instant_BE.json")]
         out: PathBuf,
     },
     /// Addendum BD: only the instruments where a trade costs next to nothing, held all day and followed, in FTMO's accounts.
@@ -3027,6 +3055,8 @@ async fn main() -> Result<()> {
         Cmd::Clock { data, check, out } => clock_cli::run(&data, check, &out)?,
         Cmd::PayerDays { data, calendars, check, out } => payer_days_cli::run(&data, &calendars, check, &out)?,
         Cmd::Nights { data, minutes, table, calendars, bot, check, out } => nights_cli::run(&data, &minutes, &table, &calendars, &bot, check, &out)?,
+        Cmd::InstantToday { account, days, prices, at } => instant_cli::today(&days, &prices, &account, at).await?,
+        Cmd::InstantStudy { data, minutes, table, days, out } => instant_cli::study(&data, &minutes, &table, &days, &out)?,
         Cmd::Cheapest { data, minutes, table, check, out } => cheapest_cli::run(&data, &minutes, &table, check, &out)?,
         Cmd::TrendDay { data, minutes, table, calendars, check, out } => trend_day_cli::run(&data, &minutes, &table, &calendars, check, &out)?,
         Cmd::FtmoCosts { table, out } => ftmo_costs::run(&table, &out).await?,
