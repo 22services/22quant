@@ -4883,3 +4883,20 @@ For comparison, the same days in FTMO's two other accounts of $100,000: *2-Step*
 **Expectation stated beforehand.** The effect has been public for years (the hours of Europe and America since 1995) and McLean & Pontiff (2016, https://doi.org/10.1111/jofi.12365 ) find that returns fall by 26 to 58% once known. I expect gate 1 to pass, half of the effect to be left after 2018, and about 40% of chance for gate 3. Part 3: nothing but NEWS survives FTMO's margins, and NEWS barely. The account: a fee five times that of the 2-Step for a limit that only rises should make Instant the poorer buy with the same book.
 
 **Tools:** `q22 ftmo-policy`, `q22 fetch-fixings`, `q22 ftmo-costs`, `q22 clock` → `results/clock_AZ.{txt,json}`.
+
+### Addendum AZ — the policy of each account (2026-12-29, `q22 ftmo-policy`, on imagined books; no price read)
+
+Student days, six trades one after the other, no costs: the Sharpe ratio is what is left after them. Average result over two years, fee included.
+
+| $100,000 account | Fee | Risk a day | Full risk while | Average at Sharpe 0 / 0.5 / 1 | In the middle at 0.5 / 1 | Lost with nothing at 0.5 |
+|---|---|---|---|---|---|---|
+| **Instant** | $3,202 | **0.40%** | 3% left | **+$442 / +$3,209 / +$6,987** | +$2,408 / +$6,448 | 0% |
+| Instant | $3,202 | 0.80% | 3% left | −$743 / +$632 / +$2,372 | −$3,202 / +$1,630 | 42% |
+| **1-Step** | $533 | **0.65%** | 3% left | **+$1,257 / +$3,800 / +$8,373** | −$533 / +$5,531 | 24% |
+| **2-Step** | $577 | **1.00%** | 5% left | **+$1,006 / +$3,371 / +$7,983** | −$577 / +$2,600 | 22% |
+
+*Kept for Part 4, in bold:* everything closed for the day at −2%; paid out as soon as allowed, from 0.5% of profit. Leaving profit inside brings nothing. Without the brake near the limit Instant's average is the same within the error (+$3,354 ± 91) but 15% of the accounts are lost with nothing.
+
+*What this already says, whatever the strategy:* Instant forgives little. At 0.4% a day it pays, at 0.8% it hardly does, because every new high eats room for good and one big day blocks the payout. Its fee buys time, not money: with the same book the 1-Step is worth more on average for one sixth of the price.
+
+*Data, seen from the list of files only:* FXCM's archive has no file for May to July 2026 but holds August to mid-December. The judged months stay as registered (Exness from May to November); January and August to November 2026, held by both, compare the two brokers. A few weeks are missing (the first of 2020, 2024 and 2025, 35 and 51–53 of 2024, 2, 29 and 30 of 2025): those days are left out.

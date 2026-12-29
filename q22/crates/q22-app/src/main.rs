@@ -19,6 +19,8 @@ mod contract_cli;
 mod crypto_cli;
 mod crypto_fetch;
 mod bybit_fetch;
+mod clock_cli;
+mod clock_fetch;
 mod carry_book_cli;
 mod carry_bybit_cli;
 mod issuance_cli;
@@ -401,6 +403,16 @@ enum Cmd {
         caps: String,
         #[arg(long, default_value = "results/betas_AO.json")]
         out: PathBuf,
+    },
+    /// Addendum AZ: which risk suits FTMO's three accounts, on imagined books; no market data.
+    FtmoPolicy,
+    /// Addendum AZ data: seven currencies against the dollar every five minutes since 2012, bid and ask (FXCM's public candles), and with
+    /// `--ticks 2026-01,2026-05,…` these months of Exness's public ticks for the euro, the pound and the yen.
+    FetchFixings {
+        #[arg(long, default_value = "data/fixings")]
+        out: PathBuf,
+        #[arg(long, value_delimiter = ',')]
+        ticks: Vec<String>,
     },
     /// Addendum AU data: currencies, share indexes, metals and oil by day; growth, inflation, yields and trade weights by month (BIS,
     /// OECD, central banks, Yahoo).
@@ -2894,6 +2906,8 @@ async fn main() -> Result<()> {
         Cmd::FetchMarketCaps { out, fill } => if fill { perp_fetch::fill_caps(&out).await? } else { perp_fetch::market_caps(&out).await? },
         Cmd::FetchBybit { out } => bybit_fetch::run(&out).await?,
         Cmd::FetchFlow { out } => perp_fetch::flow(&out).await?,
+        Cmd::FtmoPolicy => clock_cli::policy()?,
+        Cmd::FetchFixings { out, ticks } => if ticks.is_empty() { clock_fetch::fetch(&out).await? } else { clock_fetch::ticks(&out, &ticks).await? },
         Cmd::FetchMacro { out } => macro_fetch::fetch(&out).await?,
         Cmd::MacroWhy { data } => macro_cli::why(&data)?,
         Cmd::MacroData { data } => macro_cli::data(&data)?,

@@ -23,3 +23,6 @@
 /data/macro/*
 !/data/macro/README.md
 !/data/macro/metals_hist.csv
+
+# Addendum AZ: rebuilt by `q22 fetch-fixings` (prices of FXCM and Exness are not ours to publish)
+/data/fixings/

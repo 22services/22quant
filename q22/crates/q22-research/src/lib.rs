@@ -19,6 +19,7 @@ pub mod edges;
 pub mod evaluation;
 pub mod factory;
 pub mod forward;
+pub mod ftmo;
 pub mod funding_arb;
 pub mod leadlag;
 pub mod macro_book;
