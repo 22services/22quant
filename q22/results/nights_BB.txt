@@ -1,0 +1,153 @@
+DATA. Weekdays with a price at both ends of the trade:
+   2010: 150 weekdays;  U1 149  U2 149  D1   0  D2   0  K1   0  J1   0  X1   0  X2   0
+   2011: 260 weekdays;  U1 257  U2 257  D1   0  D2   0  K1   0  J1   0  X1   0  X2   0
+   2012: 261 weekdays;  U1 253  U2 253  D1   0  D2   0  K1   0  J1   0  X1   0  X2   0
+   2013: 261 weekdays;  U1 249  U2 249  D1   0  D2   0  K1   0  J1   0  X1   0  X2   0
+   2014: 261 weekdays;  U1 247  U2 247  D1   0  D2   0  K1   0  J1   0  X1   0  X2   0
+   2015: 261 weekdays;  U1 258  U2 257  D1   0  D2   0  K1   0  J1   0  X1   0  X2   0
+   2016: 261 weekdays;  U1 258  U2 258  D1   0  D2   0  K1   0  J1   0  X1 229  X2 228
+   2017: 260 weekdays;  U1 257  U2 257  D1   0  D2   0  K1   0  J1   0  X1 253  X2 249
+   2018: 261 weekdays;  U1 257  U2 257  D1   0  D2   0  K1   0  J1   0  X1 224  X2 249
+   2019: 261 weekdays;  U1 258  U2 258  D1   0  D2   0  K1   0  J1   0  X1 251  X2 249
+   2020: 262 weekdays;  U1 258  U2 258  D1 255  D2 214  K1 250  J1 223  X1 256  X2 250
+   2021: 261 weekdays;  U1 258  U2 258  D1 253  D2 254  K1 248  J1 248  X1 255  X2 248
+   2022: 260 weekdays;  U1 258  U2 258  D1 257  D2 257  K1 248  J1 250  X1 258  X2 250
+   2023: 260 weekdays;  U1 257  U2 257  D1 255  D2 255  K1 249  J1 248  X1 257  X2 249
+   2024: 262 weekdays;  U1 259  U2 259  D1 252  D2 253  K1 252  J1 249  X1 256  X2 246
+   2025: 261 weekdays;  U1 258  U2 258  D1 253  D2 253  K1 251  J1 249  X1 256  X2 249
+   2026: 238 weekdays;  U1 236  U2 236  D1 234  D2 234  K1 232  J1 228  X1 236  X2 228
+
+TWO SOURCES of the American nights, January (S&P: 2020) to 9 July 2026: difference between the results of the same trade, basis points
+   US500: 887 nights   average +0.093   usual 5.00   largest 130.3
+   US100: 131 nights   average +0.081   usual 1.04   largest 5.7
+
+COSTS at FTMO, basis points: spread shown on 29 December 2026 times Exness's spread at that hour over that of 10:30; slippage; commission
+   U1 US500 while New York sleeps     spread 0.89 bp, x1.50 going in, x1.00 coming out: 1.67 in and out
+   U2 US100 while New York sleeps     spread 0.74 bp, x1.00 going in, x1.00 coming out: 1.10 in and out
+   D1 GER40 in the evening            spread 0.54 bp, x1.00 going in, x1.00 coming out: 0.81 in and out, and 0.7% of the result
+   D2 GER40 before Frankfurt opens    spread 0.54 bp, x1.00 going in, x1.00 coming out: 0.81 in and out, and 0.7% of the result
+   K1 UK100 in the evening            spread 0.78 bp, x1.00 going in, x1.00 coming out: 1.17 in and out, and 0.7% of the result
+   J1 JP225 while Tokyo sleeps        spread 1.65 bp, x1.00 going in, x1.00 coming out: 2.47 in and out, and 0.7% of the result
+   X1 gold until America's morning    spread 1.37 bp, x1.08 going in, x1.00 coming out: 2.29 in and out
+   X2 gold after the floor closes     spread 1.37 bp, x1.00 going in, x1.00 coming out: 2.20 in and out
+   US500, New York's hours            spread 0.89 bp, x1.00 going in, x1.00 coming out: 1.34 in and out
+   US100, New York's hours            spread 0.74 bp, x1.00 going in, x1.00 coming out: 1.10 in and out
+   GER40, Frankfurt's hours           spread 0.54 bp, x1.00 going in, x1.00 coming out: 0.81 in and out, and 0.7% of the result
+   UK100, London's hours              spread 0.78 bp, x1.00 going in, x1.00 coming out: 1.17 in and out, and 0.7% of the result
+   JP225, Tokyo's hours               spread 1.65 bp, x1.09 going in, x1.00 coming out: 2.59 in and out, and 0.7% of the result
+   gold, the floor's hours            spread 1.37 bp, x1.00 going in, x1.00 coming out: 2.20 in and out
+   US500 all day                      spread 0.89 bp, x1.50 going in, x1.00 coming out: 1.67 in and out
+   US100 all day                      spread 0.74 bp, x1.00 going in, x1.00 coming out: 1.10 in and out
+   GER40 all day                      spread 0.54 bp, x1.00 going in, x1.00 coming out: 0.81 in and out, and 0.7% of the result
+   UK100 all day                      spread 0.78 bp, x1.00 going in, x1.00 coming out: 1.17 in and out, and 0.7% of the result
+   JP225 all day                      spread 1.65 bp, x1.09 going in, x1.00 coming out: 2.59 in and out, and 0.7% of the result
+   gold all day                       spread 1.37 bp, x1.08 going in, x1.00 coming out: 2.29 in and out
+
+GATE 1. The indices I had never looked at by the hour, 2020 to November 2026, before costs
+   D1 GER40 in the evening             1759 trades   +2.52 bp (t +2.12, Sharpe +0.82)   cost 1.01   left  +1.51 bp (t +1.27, Sharpe +0.49)
+   D2 GER40 before Frankfurt opens     1720 trades   +0.44 bp (t +0.39, Sharpe +0.15)   cost 1.01   left  -0.57 bp (t -0.50, Sharpe -0.20)
+   K1 UK100 in the evening             1730 trades   +2.02 bp (t +1.99, Sharpe +0.77)   cost 1.34   left  +0.68 bp (t +0.67, Sharpe +0.26)
+   J1 JP225 while Tokyo sleeps         1695 trades   +5.91 bp (t +2.36, Sharpe +0.93)   cost 2.98   left  +2.94 bp (t +1.17, Sharpe +0.46)
+   GER40, Frankfurt's hours            1760 trades   +0.71 bp (t +0.32, Sharpe +0.12)   cost 1.27   left  -0.56 bp (t -0.25, Sharpe -0.10)
+   UK100, London's hours               1731 trades   +0.51 bp (t +0.27, Sharpe +0.11)   cost 1.54   left  -1.03 bp (t -0.55, Sharpe -0.21)
+   JP225, Tokyo's hours                1782 trades   +0.79 bp (t +0.37, Sharpe +0.14)   cost 3.04   left  -2.26 bp (t -1.05, Sharpe -0.40)
+   home market closed, one basket                   1743 days   +10.9% a year   Sharpe +1.05   t +2.71   deepest 13.5%
+   home market open, one basket                     1743 days    +1.6% a year   Sharpe +0.16   t +0.41   deepest 13.6%
+  gate 1 (t at least 1.65, and better than the home hours): PASSED
+
+GATE 2. The whole book after FTMO's costs
+   U1 US500 while New York sleeps      4227 trades   +3.74 bp (t +4.02, Sharpe +1.00)   cost 1.67   left  +2.07 bp (t +2.22, Sharpe +0.55)
+   U2 US100 while New York sleeps      4226 trades   +4.93 bp (t +4.56, Sharpe +1.13)   cost 1.10   left  +3.83 bp (t +3.54, Sharpe +0.88)
+   D1 GER40 in the evening             1759 trades   +2.52 bp (t +2.12, Sharpe +0.82)   cost 1.01   left  +1.51 bp (t +1.27, Sharpe +0.49)
+   D2 GER40 before Frankfurt opens     1720 trades   +0.44 bp (t +0.39, Sharpe +0.15)   cost 1.01   left  -0.57 bp (t -0.50, Sharpe -0.20)
+   K1 UK100 in the evening             1730 trades   +2.02 bp (t +1.99, Sharpe +0.77)   cost 1.34   left  +0.68 bp (t +0.67, Sharpe +0.26)
+   J1 JP225 while Tokyo sleeps         1695 trades   +5.91 bp (t +2.36, Sharpe +0.93)   cost 2.98   left  +2.94 bp (t +1.17, Sharpe +0.46)
+   X1 gold until America's morning     2731 trades   +3.37 bp (t +2.67, Sharpe +0.82)   cost 2.29   left  +1.08 bp (t +0.86, Sharpe +0.26)
+   X2 gold after the floor closes      2695 trades   +0.32 bp (t +0.53, Sharpe +0.17)   cost 2.20   left  -1.88 bp (t -3.13, Sharpe -0.97)
+   before costs, 2010-2026                          4241 days   +14.3% a year   Sharpe +1.34   t +5.40   deepest 19.5%
+   after costs, 2010-2026                           4241 days    +2.5% a year   Sharpe +0.23   t +0.95   deepest 71.3%
+   before costs, 2010-2018                          2176 days   +13.5% a year   Sharpe +1.31   t +3.79   deepest 19.5%
+   after costs, 2010-2018                           2176 days    +4.4% a year   Sharpe +0.42   t +1.22   deepest 29.4%
+   before costs, 2019-2026                          2065 days   +15.1% a year   Sharpe +1.36   t +3.84   deepest 19.2%
+   after costs, 2019-2026                           2065 days    +0.6% a year   Sharpe +0.05   t +0.14   deepest 57.3%
+   spread and slippage twice as large               4241 days    -8.6% a year   Sharpe -0.80   t -3.24   deepest 187.0%
+   by year, after costs: 2010 +7.4%  2011 +10.2%  2012 +4.5%  2013 +17.7%  2014 +10.1%  2015 -0.0%  2016 -6.4%  2017 +13.0%  2018 -20.1%  2019 +8.0%  2020 -1.9%  2021 -8.9%  2022 -27.5%  2023 -6.4%  2024 +14.1%  2025 +27.9%  2026 -0.9%
+  gate 2 (t at least 2 after costs, both parts above zero): NOT PASSED
+
+GATE 3. The same instruments held all day, one trade a day each
+   US500 all day                       3967 trades   +6.14 bp (t +3.65, Sharpe +0.94)   cost 1.67   left  +4.47 bp (t +2.66, Sharpe +0.68)
+   US100 all day                       3967 trades   +7.73 bp (t +3.75, Sharpe +0.96)   cost 1.10   left  +6.63 bp (t +3.21, Sharpe +0.82)
+   GER40 all day                       1717 trades   +3.44 bp (t +1.24, Sharpe +0.48)   cost 1.36   left  +2.07 bp (t +0.75, Sharpe +0.29)
+   UK100 all day                       1731 trades   +2.78 bp (t +1.32, Sharpe +0.51)   cost 1.59   left  +1.19 bp (t +0.57, Sharpe +0.22)
+   JP225 all day                       1693 trades   +6.28 bp (t +1.87, Sharpe +0.73)   cost 3.27   left  +3.01 bp (t +0.90, Sharpe +0.35)
+   gold all day                        2626 trades   +2.45 bp (t +1.22, Sharpe +0.39)   cost 2.29   left  +0.17 bp (t +0.08, Sharpe +0.03)
+   all day, before costs, 2010-2026                 4224 days   +10.1% a year   Sharpe +1.00   t +4.02   deepest 16.7%
+   all day, after costs, 2010-2026                  4224 days    +5.9% a year   Sharpe +0.58   t +2.33   deepest 24.0%
+   all day, before costs, 2010-2018                 2159 days   +10.5% a year   Sharpe +1.08   t +3.10   deepest 13.2%
+   all day, after costs, 2010-2018                  2159 days    +6.9% a year   Sharpe +0.71   t +2.04   deepest 18.1%
+   all day, before costs, 2019-2026                 2065 days    +9.7% a year   Sharpe +0.92   t +2.60   deepest 16.7%
+   all day, after costs, 2019-2026                  2065 days    +4.8% a year   Sharpe +0.46   t +1.29   deepest 24.0%
+  gate 3 (the hours are better than the whole day, after costs): NOT PASSED
+
+SECOND TRY. Held all day, t at least 2.3 after costs: PASSED
+
+GATE 4. THE ACCOUNTS with the instruments held all day, two years each, after costs and fee. In the order of the days (one started every week) / on quarters drawn at random
+   FTMO Instant           whole average  average   +4881 /   +4175 $   in the middle   +5483 /   +3764   paid once  88 /  85%   lost with nothing   0 /   1%   lost in all   0 /   2%
+   FTMO Instant           half of it     average   +2279 /   +2105 $   in the middle   +2688 /   +1120   paid once  79 /  75%   lost with nothing   0 /   1%   lost in all   0 /   3%
+   FTMO Instant           none           average    +687 /    +546 $   in the middle    +337 /     +11   paid once  67 /  64%   lost with nothing   0 /   1%   lost in all   1 /   4%
+   FTMO 1-Step            whole average  average   +3434 /   +3129 $   in the middle    -533 /    -533   paid once  45 /  40%   lost with nothing  27 /  32%   lost in all  42 /  40%
+   FTMO 1-Step            half of it     average   +1335 /   +1479 $   in the middle    -533 /    -533   paid once  27 /  26%   lost with nothing  42 /  40%   lost in all  58 /  47%
+   FTMO 1-Step            none           average    +175 /    +507 $   in the middle    -533 /    -533   paid once  14 /  16%   lost with nothing  60 /  48%   lost in all  70 /  53%
+   FTMO 2-Step            whole average  average   +1691 /   +1909 $   in the middle    -577 /    -577   paid once  24 /  26%   lost with nothing  37 /  33%   lost in all  48 /  39%
+   FTMO 2-Step            half of it     average     +86 /    +675 $   in the middle    -577 /    -577   paid once  14 /  16%   lost with nothing  50 /  43%   lost in all  57 /  48%
+   FTMO 2-Step            none           average    -422 /      +6 $   in the middle    -577 /    -577   paid once   3 /   9%   lost with nothing  62 /  49%   lost in all  63 /  52%
+  gate 4 (Instant with half of the average: above zero after the fee, better than with none; both ways of drawing the days): PASSED
+   largest sum of positions held at once in Instant: 1.4 times the account, on 2017-05-17
+
+DESCRIBED ONLY
+  the home hours of all six, and the American nights since 10 July 2026
+   US500, New York's hours             4104 trades   +2.06 bp (t +1.60, Sharpe +0.40)   cost 1.34   left  +0.72 bp (t +0.56, Sharpe +0.14)
+   US100, New York's hours             4104 trades   +2.33 bp (t +1.43, Sharpe +0.36)   cost 1.10   left  +1.23 bp (t +0.76, Sharpe +0.19)
+   GER40, Frankfurt's hours            1760 trades   +0.71 bp (t +0.32, Sharpe +0.12)   cost 1.27   left  -0.56 bp (t -0.25, Sharpe -0.10)
+   UK100, London's hours               1731 trades   +0.51 bp (t +0.27, Sharpe +0.11)   cost 1.54   left  -1.03 bp (t -0.55, Sharpe -0.21)
+   JP225, Tokyo's hours                1782 trades   +0.79 bp (t +0.37, Sharpe +0.14)   cost 3.04   left  -2.26 bp (t -1.05, Sharpe -0.40)
+   gold, the floor's hours             2751 trades   -1.20 bp (t -0.94, Sharpe -0.29)   cost 2.20   left  -3.40 bp (t -2.67, Sharpe -0.82)
+   U1 US500 while New York sleeps       102 trades   +4.11 bp (t +0.67, Sharpe +1.08)   cost 1.67   left  +2.44 bp (t +0.40, Sharpe +0.64)
+   U2 US100 while New York sleeps       102 trades   -1.22 bp (t -0.12, Sharpe -0.19)   cost 1.10   left  -2.32 bp (t -0.22, Sharpe -0.36)
+  each trade, 2016-2019
+   U1 US500 while New York sleeps      1030 trades   +3.21 bp (t +2.29, Sharpe +1.15)   cost 1.67   left  +1.54 bp (t +1.10, Sharpe +0.55)
+   U2 US100 while New York sleeps      1030 trades   +3.79 bp (t +2.23, Sharpe +1.12)   cost 1.10   left  +2.68 bp (t +1.58, Sharpe +0.79)
+   X1 gold until America's morning      957 trades   +3.35 bp (t +2.14, Sharpe +1.12)   cost 2.29   left  +1.06 bp (t +0.68, Sharpe +0.35)
+   X2 gold after the floor closes       975 trades   -0.08 bp (t -0.09, Sharpe -0.05)   cost 2.20   left  -2.28 bp (t -2.70, Sharpe -1.39)
+  each trade, 2020-2022
+   U1 US500 while New York sleeps       774 trades   +4.91 bp (t +1.51, Sharpe +0.88)   cost 1.67   left  +3.24 bp (t +1.00, Sharpe +0.58)
+   U2 US100 while New York sleeps       774 trades   +4.97 bp (t +1.33, Sharpe +0.77)   cost 1.10   left  +3.86 bp (t +1.04, Sharpe +0.60)
+   D1 GER40 in the evening              765 trades   +0.26 bp (t +0.13, Sharpe +0.07)   cost 1.06   left  -0.80 bp (t -0.39, Sharpe -0.23)
+   D2 GER40 before Frankfurt opens      725 trades   +0.43 bp (t +0.19, Sharpe +0.11)   cost 1.07   left  -0.64 bp (t -0.28, Sharpe -0.17)
+   K1 UK100 in the evening              746 trades   -0.18 bp (t -0.09, Sharpe -0.06)   cost 1.39   left  -1.56 bp (t -0.84, Sharpe -0.50)
+   J1 JP225 while Tokyo sleeps          721 trades   +3.50 bp (t +0.99, Sharpe +0.60)   cost 2.94   left  +0.56 bp (t +0.16, Sharpe +0.10)
+   X1 gold until America's morning      769 trades   -0.74 bp (t -0.33, Sharpe -0.19)   cost 2.29   left  -3.03 bp (t -1.35, Sharpe -0.78)
+   X2 gold after the floor closes       748 trades   -0.07 bp (t -0.07, Sharpe -0.04)   cost 2.20   left  -2.27 bp (t -2.14, Sharpe -1.26)
+  each trade, 2023-2026
+   U1 US500 while New York sleeps      1010 trades   +3.04 bp (t +1.89, Sharpe +0.96)   cost 1.67   left  +1.37 bp (t +0.85, Sharpe +0.43)
+   U2 US100 while New York sleeps      1010 trades   +4.15 bp (t +1.86, Sharpe +0.94)   cost 1.10   left  +3.04 bp (t +1.36, Sharpe +0.69)
+   D1 GER40 in the evening              994 trades   +4.26 bp (t +3.05, Sharpe +1.56)   cost 0.98   left  +3.28 bp (t +2.36, Sharpe +1.21)
+   D2 GER40 before Frankfurt opens      995 trades   +0.45 bp (t +0.45, Sharpe +0.23)   cost 0.97   left  -0.52 bp (t -0.51, Sharpe -0.26)
+   K1 UK100 in the evening              984 trades   +3.69 bp (t +3.39, Sharpe +1.74)   cost 1.31   left  +2.38 bp (t +2.19, Sharpe +1.12)
+   J1 JP225 while Tokyo sleeps          974 trades   +7.70 bp (t +2.21, Sharpe +1.14)   cost 3.00   left  +4.69 bp (t +1.35, Sharpe +0.70)
+   X1 gold until America's morning     1005 trades   +6.53 bp (t +2.55, Sharpe +1.30)   cost 2.29   left  +4.25 bp (t +1.66, Sharpe +0.84)
+   X2 gold after the floor closes       972 trades   +1.02 bp (t +0.86, Sharpe +0.45)   cost 2.20   left  -1.18 bp (t -1.01, Sharpe -0.52)
+  the clock: before costs +1.34; the same timetable moved by half an hour to 23 hours and a half is worse 91% of the time (middle +0.86, best +1.81 moved by 3.0 h)
+  with the forex of Addendum BA, 2012 to November 2026
+   the nights alone, same days                      3831 days    +1.5% a year   Sharpe +0.14   t +0.53   deepest 71.3%
+   the nights and forex                             3831 days    +5.8% a year   Sharpe +0.56   t +2.14   deepest 18.1%
+   FTMO Instant           whole average  average   +3262 /   +2977 $   in the middle   +2747 /   +2345   paid once  80 /  74%   lost with nothing   4 /   6%   lost in all  16 /  15%
+   FTMO Instant           half of it     average   +1217 /   +1333 $   in the middle   +1179 /    +937   paid once  63 /  63%   lost with nothing  10 /   8%   lost in all  16 /  16%
+   FTMO Instant           none           average    -110 /     -28 $   in the middle   -2615 /   -2205   paid once  50 /  51%   lost with nothing  13 /   9%   lost in all  16 /  16%
+  with the day-trading program on the NQ and the ES (correlation -0.00), 2019 to 8 July 2026, daily results
+   the nights alone, same days                      1884 days    +1.0% a year   Sharpe +0.09   t +0.24   deepest 57.5%
+   the program alone                                1884 days    +9.4% a year   Sharpe +0.81   t +2.18   deepest 13.8%
+   one unit of each                                 1884 days   +10.4% a year   Sharpe +0.64   t +1.74   deepest 20.8%
+
+written: results/nights_BB.json   (260 days a year in the Sharpe ratios)
+

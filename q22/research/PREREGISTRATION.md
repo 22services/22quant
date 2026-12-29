@@ -5121,3 +5121,39 @@ Home hours: New York 09:30–16:00, Frankfurt 09:00–17:30, London 08:00–16:3
 **Expectation stated beforehand.** The Nikkei's Tokyo hours and gold's American morning are the best documented parts. Boyarchenko and others warn that one hour of the night is dead since 2021. I expect gate 1 with 60% of chance, gate 2 with 60%, gate 3 with 60%. Even if all pass, a book that only buys has ridden good years: a century gives shares a Sharpe ratio of 0.3 to 0.4 and gold less, so the figure to plan with is the half, not the whole.
 
 **Tools:** `q22 fetch-cfd`, `q22 nights [--check]` → `results/nights_BB.{txt,json}`.
+
+### Addendum BB — result (2026-12-29, run once; `q22 nights`, `results/nights_BB.{txt,json}` of commit f7c2b15; recomputed from the raw files with separate Python code, same Sharpe ratios to four decimals)
+
+**Gate 1, PASSED: the effect is there where I had never looked.** DAX, FTSE and Nikkei, March 2020 to November 2026, before costs: home market closed, Sharpe +1.05 (t 2.71); home market open, +0.16 (t 0.41).
+
+| Leg | Trades | Before costs | t | Cost | Left | t |
+|---|---|---|---|---|---|---|
+| U1 US500 while New York sleeps (since 2010) | 4,227 | +3.74 bp | 4.0 | 1.67 | +2.07 | 2.2 |
+| U2 US100 while New York sleeps (since 2010) | 4,226 | +4.93 | 4.6 | 1.10 | +3.83 | 3.5 |
+| D1 GER40 in the evening | 1,759 | +2.52 | 2.1 | 1.01 | +1.51 | 1.3 |
+| D2 GER40 before Frankfurt opens | 1,720 | +0.44 | 0.4 | 1.01 | −0.57 | −0.5 |
+| K1 UK100 in the evening | 1,730 | +2.02 | 2.0 | 1.34 | +0.68 | 0.7 |
+| J1 JP225 while Tokyo sleeps | 1,695 | +5.91 | 2.4 | 2.98 | +2.94 | 1.2 |
+| X1 gold until America's morning (since 2016) | 2,731 | +3.37 | 2.7 | 2.29 | +1.08 | 0.9 |
+| X2 gold after the floor closes (since 2016) | 2,695 | +0.32 | 0.5 | 2.20 | −1.88 | −3.1 |
+
+**Gate 2, NOT PASSED.** The whole book: Sharpe 1.34 before costs (t 5.4), **0.23 after (t 0.95)**; 2010–18 0.42, 2019–26 0.05. Costs take 11.8 of the 14.3 points a year.
+
+**Gate 3, NOT PASSED.** Held all day, one trade a day each: 1.00 before costs, **0.58 after**.
+
+**Second try, PASSED at the edge:** held all day, after costs, t 2.33 where 2.3 was asked. 2010–18 Sharpe 0.71 (t 2.0), 2019–26 0.46 (t 1.3). By instrument, after costs: US100 0.82, US500 0.68, JP225 0.35, GER40 0.29, UK100 0.22, gold 0.03.
+
+**Gate 4, PASSED** with the book of the second try. Instant, two years, after the fee, days in order / drawn at random: +$4,881 / +$4,175 with the whole average, **+$2,279 / +$2,105 with half of it**, +$687 / +$546 with none; lost in all 0 to 4%.
+
+*Described.* The timetable moved by half-hours is worse 91% of the time before costs (best: moved by three hours). The forex of BA added to the nights: 0.14 → 0.56 on the same days. With the day-trading program on the NQ and ES the correlation is −0.00. American nights since 10 July 2026: 102 nights, +4.1 and −1.2 bp before costs, too few to say anything.
+
+**What this is worth.** The night effect: real before costs, not tradable by itself on this account: NON PROUVÉ after costs. The six instruments held all day: PLAUSIBLE, no more: a second try, a t that barely passes, 1.3 since 2019, and a book that only buys in years in which everything rose. The figure to plan with is the half.
+
+**5 whys.**
+1. *Why did the nights fail?* Costs took 82% of what they earned.
+2. *Why so much?* Eight round trips a day. With the same risk in each leg the largest amounts go to the calmest hours: gold after the floor closes moves 30 bp and costs 2.2, that is 1.2 points of Sharpe for a leg that earns 0.2.
+3. *Why did I cut the day so finely?* Because the papers say that home hours lose. In my years they earned about nothing (+0.5 to +2.3 bp): leaving for them avoids no loss and pays a round trip.
+4. *Why does it matter so much here?* Because holding is one single premium. Slicing it adds trades, not returns.
+5. *Root cause:* **a premium that is paid for holding must be bought once a day. Whatever is added has to be paid by somebody else, and must not depend on it.**
+
+So next: hold the six all day, and look for a second payer who comes during the day. The day-trading program has one, and no correlation with this book: whoever must trade in the direction of the day's move (dealers who hedge options, leveraged funds). It has only ever been tried on the NQ and the ES. The DAX, the FTSE, the Nikkei, gold and the currencies are ground where I have never tested it (Addendum BC).
