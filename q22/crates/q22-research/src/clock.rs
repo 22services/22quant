@@ -109,7 +109,8 @@ pub struct Trade {
 }
 
 use City::*;
-const TOKYO_FIX: Hour = at(Tokyo, 10, 0);
+/// Banks take the rate at 9:55 and publish it at 10:00.
+const TOKYO_FIX: Hour = at(Tokyo, 9, 55);
 const LONDON_FIX: Hour = at(London, 16, 0);
 const ECB: Hour = at(Frankfurt, 14, 10);
 const CLOSE: Hour = at(NewYork, 16, 45);
@@ -128,7 +129,8 @@ pub const TIMETABLE: [Trade; 6] = [
 pub fn paper() -> Vec<Trade> {
     let eve = Hour { eve: true, ..at(NewYork, 17, 0) };
     let (open, ecb, close) = (at(NewYork, 2, 0), at(Frankfurt, 14, 15), at(NewYork, 17, 0));
-    let hours = [(eve, TOKYO_FIX), (TOKYO_FIX, open), (open, ecb), (ecb, close), (open, LONDON_FIX), (LONDON_FIX, close)];
+    let tokyo = at(Tokyo, 10, 0);
+    let hours = [(eve, tokyo), (tokyo, open), (open, ecb), (ecb, close), (open, LONDON_FIX), (LONDON_FIX, close)];
     TIMETABLE.iter().zip(hours).map(|(t, (from, to))| Trade { from, to, ..*t }).collect()
 }
 
@@ -305,7 +307,7 @@ mod tests {
     fn clocks_of_four_cities() {
         // winter, summer, and the two weeks of March when New York has changed its clocks and Europe has not
         let (w, s, m) = (day(2026, 1, 14), day(2026, 7, 14), day(2026, 3, 17));
-        for (d, ecb, london, close, tokyo) in [(w, (13, 10), (16, 0), (21, 45), (1, 0)), (s, (12, 10), (15, 0), (20, 45), (1, 0)), (m, (13, 10), (16, 0), (20, 45), (1, 0))] {
+        for (d, ecb, london, close, tokyo) in [(w, (13, 10), (16, 0), (21, 45), (0, 55)), (s, (12, 10), (15, 0), (20, 45), (0, 55)), (m, (13, 10), (16, 0), (20, 45), (0, 55))] {
             assert_eq!(ECB.on(d), utc(d, ecb.0, ecb.1));
             assert_eq!(LONDON_FIX.on(d), utc(d, london.0, london.1));
             assert_eq!(CLOSE.on(d), utc(d, close.0, close.1));

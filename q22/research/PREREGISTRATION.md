@@ -4900,3 +4900,15 @@ Student days, six trades one after the other, no costs: the Sharpe ratio is what
 *What this already says, whatever the strategy:* Instant forgives little. At 0.4% a day it pays, at 0.8% it hardly does, because every new high eats room for good and one big day blocks the payout. Its fee buys time, not money: with the same book the 1-Step is worth more on average for one sixth of the price.
 
 *Data, seen from the list of files only:* FXCM's archive has no file for May to July 2026 but holds August to mid-December. The judged months stay as registered (Exness from May to November); January and August to November 2026, held by both, compare the two brokers. A few weeks are missing (the first of 2020, 2024 and 2025, 35 and 51–53 of 2024, 2, 29 and 30 of 2025): those days are left out.
+
+### Addendum AZ — gate 1, first reading, and a fault in my clock (2026-12-29, `q22 clock --check`; no price after 2018 has been turned into a result, except the differences between the two brokers)
+
+*Data.* 256 to 260 of the 261 weekdays of a year have a price at both ends of each trade (235 to 244 in 2024 and 2025, where weeks are missing). Two brokers, 101 common days of 2026: the same trade differs by 0.2 to 0.3 bp on a usual day and by −0.06 to +0.03 bp on average. Exness can stand in for FXCM.
+
+*2012–2018, before costs, in basis points a trade (t):* J1 **−0.31 (−0.8)**, J2 +2.04 (3.3), E1 +2.59 (3.7), E2 +2.32 (2.6), G1 +1.88 (1.9), G2 +1.50 (3.0); the book +17.8% a year at 10% of volatility, Sharpe 1.74, t 4.4. At the paper's own hours all six signs are right (J1 +0.50, t 1.2) and the book's t is 4.9. **Gate 1 is not passed: J1 has the wrong sign.** As registered, the data and the clock were searched.
+
+*The fault.* An independent reading in Python (hour by hour, 2012–2018 only) gives the same averages, and shows USD/JPY falling by 0.67 bp in the five minutes between 9:55 and 10:00 Tokyo (t 7.3). **The Tokyo rate is taken at 9:55; 10:00 is the time of its publication** — in the paper itself ("transacted prices, which bank sample from its own customer transactions at 9:55:00 a.m.") and in Ito & Yamada, *Puzzles in the Forex Tokyo "Fixing"* (https://www.nber.org/papers/w22820 ). My timetable kept the dollar five minutes too long and sold it five minutes too late.
+
+*The correction, the only one:* J1 ends and J2 starts at **9:55 Tokyo**; so do the two Tokyo windows of the seven-currency portfolio. The control at the paper's own hours keeps 10:00. What I already know of its effect on 2012–2018: J1 becomes +0.36 bp (t 1.0), J2 gains 0.67 bp.
+
+*Already visible, and not a surprise to hide:* after FTMO's costs the six legs together made nothing in 2012–2018 (−0.2% a year): J1 costs 1.8 bp a day for a third of a basis point. Gate 3 on all six is therefore unlikely, and the second try fixed beforehand (only what earned something after costs in 2012–2018) is where a tradable result can come from.
