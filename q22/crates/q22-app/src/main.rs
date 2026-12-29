@@ -404,6 +404,16 @@ enum Cmd {
         #[arg(long, default_value = "results/betas_AO.json")]
         out: PathBuf,
     },
+    /// Addendum AZ: the dollar before and after the fixings of Tokyo, the ECB and London, and what trading it is worth in FTMO's accounts.
+    Clock {
+        #[arg(long, default_value = "data/fixings")]
+        data: PathBuf,
+        /// only the data, the costs and the authors' own years
+        #[arg(long)]
+        check: bool,
+        #[arg(long, default_value = "results/clock_AZ.json")]
+        out: PathBuf,
+    },
     /// Addendum AZ: which risk suits FTMO's three accounts, on imagined books; no market data.
     FtmoPolicy,
     /// Addendum AZ data: seven currencies against the dollar every five minutes since 2012, bid and ask (FXCM's public candles), and with
@@ -2906,6 +2916,7 @@ async fn main() -> Result<()> {
         Cmd::FetchMarketCaps { out, fill } => if fill { perp_fetch::fill_caps(&out).await? } else { perp_fetch::market_caps(&out).await? },
         Cmd::FetchBybit { out } => bybit_fetch::run(&out).await?,
         Cmd::FetchFlow { out } => perp_fetch::flow(&out).await?,
+        Cmd::Clock { data, check, out } => clock_cli::run(&data, check, &out)?,
         Cmd::FtmoPolicy => clock_cli::policy()?,
         Cmd::FetchFixings { out, ticks } => if ticks.is_empty() { clock_fetch::fetch(&out).await? } else { clock_fetch::ticks(&out, &ticks).await? },
         Cmd::FetchMacro { out } => macro_fetch::fetch(&out).await?,
