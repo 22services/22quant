@@ -135,9 +135,73 @@ pub async fn ticks(out: &Path, months: &[String]) -> Result<()> {
     Ok(())
 }
 
+/// Second of "2026-05-01 00:00:00.123Z", without a date library: there are hundreds of millions of them.
+fn second(s: &[u8]) -> Option<i64> {
+    let n = |a: usize, b: usize| s.get(a..b)?.iter().try_fold(0i64, |v, c| c.is_ascii_digit().then(|| v * 10 + (c - b'0') as i64));
+    let d = chrono::NaiveDate::from_ymd_opt(n(0, 4)? as i32, n(5, 7)? as u32, n(8, 10)? as u32)?;
+    Some(d.signed_duration_since(chrono::NaiveDate::default()).num_days() * 86_400 + n(11, 13)? * 3600 + n(14, 16)? * 60 + n(17, 19)?)
+}
+
+/// `q22 fetch-cfd` (Addendum BB): Exness's public ticks of an index or of gold, month after month, as five-minute steps in `<symbol>_cfd.csv`.
+/// Months already there are kept: the file is written once, when all of them have been read.
+pub async fn cfd(out: &Path, symbol: &str, from: (i32, u32), to: (i32, u32)) -> Result<()> {
+    std::fs::create_dir_all(out)?;
+    let file = out.join(format!("{symbol}_cfd.csv"));
+    if file.exists() {
+        println!("{symbol}: already there");
+        return Ok(());
+    }
+    let a = &Archive(reqwest::Client::builder().user_agent("q22-research/1.0").timeout(Duration::from_secs(600)).build()?);
+    let months: Vec<(i32, u32)> = (from.0..=to.0).flat_map(|y| (1..=12).map(move |m| (y, m))).filter(|x| *x >= from && *x <= to).collect();
+    let mut got = futures::stream::iter(months)
+        .map(|(y, m)| async move {
+            let z = match a.get(&format!("https://ticks.ex2archive.com/ticks/{symbol}/{y}/{m:02}/Exness_{symbol}_{y}_{m:02}.zip")).await {
+                Err(e) if e.to_string().contains("404") => return Ok((y, m, 0u64, Steps::default())),
+                r => r?,
+            };
+            tokio::task::spawn_blocking(move || {
+                let mut zip = zip::ZipArchive::new(std::io::Cursor::new(z)).with_context(|| format!("{y}-{m:02}"))?;
+                let (mut r, mut l, mut n, mut steps) = (BufReader::with_capacity(1 << 20, zip.by_index(0)?), vec![], 0u64, Steps::default());
+                while { l.clear(); r.read_until(b'\n', &mut l)? } > 0 {
+                    let mut p = l.split(|b| *b == b',').map(|x| x.trim_ascii()).map(|x| x.strip_prefix(b"\"").unwrap_or(x)).map(|x| x.strip_suffix(b"\"").unwrap_or(x)).skip(2);
+                    let (Some(t), Some(b), Some(s)) = (p.next().and_then(second), p.next(), p.next()) else { continue };
+                    let f = |x: &[u8]| std::str::from_utf8(x).ok()?.parse::<f64>().ok().filter(|x| *x > 0.0);
+                    let (Some(b), Some(s)) = (f(b), f(s)) else { continue };
+                    let mid = (b + s) / 2.0;
+                    steps.add(t, Step { bid: b, ask: s, low: mid, high: mid, bid_end: b, ask_end: s });
+                    n += 1;
+                }
+                anyhow::Ok((y, m, n, steps))
+            })
+            .await?
+        })
+        .buffered(2);
+    let (mut all, mut ticks, mut missing) = (Steps::default(), 0u64, vec![]);
+    while let Some(r) = got.next().await {
+        let (y, m, n, s) = r?;
+        if n == 0 {
+            missing.push(format!("{y}-{m:02}"));
+        }
+        ticks += n;
+        all.0.extend(s.0);
+    }
+    all.write(&file)?;
+    println!("{symbol}: {ticks} ticks, {} five-minute steps; not in the archive: {}", all.0.len(), missing.join(" "));
+    Ok(())
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn seconds_of_a_tick() {
+        let t = |s: &str| NaiveDateTime::parse_from_str(s, "%Y-%m-%d %H:%M:%S%.f").unwrap().and_utc().timestamp();
+        for s in ["2026-05-01 00:00:00.123", "2020-02-29 23:59:59.999", "2017-01-01 22:05:07"] {
+            assert_eq!(second(format!("{s}Z").as_bytes()), Some(t(s)));
+        }
+        assert!(second(b"Timestamp").is_none() && second(b"").is_none());
+    }
 
     #[test]
     fn five_minutes_from_candles_in_any_order() {

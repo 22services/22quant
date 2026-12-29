@@ -14,6 +14,7 @@ mod dashboard;
 mod datafiles;
 mod flow_cli;
 mod forward_cli;
+mod ftmo_costs;
 mod funding_arb_cli;
 mod contract_cli;
 mod crypto_cli;
@@ -426,6 +427,33 @@ enum Cmd {
         #[arg(long)]
         check: bool,
         #[arg(long, default_value = "results/payer_days_BA.json")]
+        out: PathBuf,
+    },
+    /// Addendum AZ, part 1: what each of FTMO's instruments costs to trade and to hold, against how much it moves.
+    FtmoCosts {
+        #[arg(long, default_value = "data/ftmo/instruments.csv")]
+        table: PathBuf,
+        #[arg(long, default_value = "results/ftmo_costs_AZ.json")]
+        out: PathBuf,
+    },
+    /// Addendum AZ, part 3: the frozen puzzle with the margins of FTMO, market by market.
+    PuzzleAtFtmo {
+        #[arg(long, default_value = "data/macro")]
+        data: PathBuf,
+        #[arg(long, default_value = "results/ftmo_costs_AZ.json")]
+        costs: PathBuf,
+        #[arg(long, default_value = "results/puzzle_at_ftmo_AZ.json")]
+        out: PathBuf,
+    },
+    /// Addendum BB data: Exness's public ticks of an index or of gold as five-minute steps, `--symbol DE30 --from 2020-01 --to 2026-11`.
+    FetchCfd {
+        #[arg(long)]
+        symbol: String,
+        #[arg(long)]
+        from: String,
+        #[arg(long)]
+        to: String,
+        #[arg(long, default_value = "data/fixings")]
         out: PathBuf,
     },
     /// Addendum BA data: days on which somebody must trade currencies (holidays of Japan, meetings of its central bank) and eight share indices.
@@ -2943,6 +2971,12 @@ async fn main() -> Result<()> {
         Cmd::FetchFlow { out } => perp_fetch::flow(&out).await?,
         Cmd::Clock { data, check, out } => clock_cli::run(&data, check, &out)?,
         Cmd::PayerDays { data, calendars, check, out } => payer_days_cli::run(&data, &calendars, check, &out)?,
+        Cmd::FtmoCosts { table, out } => ftmo_costs::run(&table, &out).await?,
+        Cmd::PuzzleAtFtmo { data, costs, out } => payers_cli::at_ftmo(&data, &costs, &out)?,
+        Cmd::FetchCfd { symbol, from, to, out } => {
+            let month = |s: &str| s.split_once('-').and_then(|(y, m)| Some((y.parse().ok()?, m.parse().ok()?))).ok_or_else(|| anyhow::anyhow!("a month is written 2026-05"));
+            clock_fetch::cfd(&out, &symbol, month(&from)?, month(&to)?).await?
+        }
         Cmd::FetchPayers { calendars, prices } => payer_fetch::fetch(&calendars, &prices).await?,
         Cmd::FtmoPolicy { busy } => clock_cli::policy(busy)?,
         Cmd::FetchFixings { out, ticks } => if ticks.is_empty() { clock_fetch::fetch(&out).await? } else { clock_fetch::ticks(&out, &ticks).await? },

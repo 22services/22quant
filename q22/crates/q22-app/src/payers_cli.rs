@@ -713,6 +713,64 @@ pub fn layers(data: &Path, out: &Path) -> Result<()> {
     Ok(())
 }
 
+/// The markets of the book under FTMO's names.
+const AT_FTMO: [&str; N] = ["US500.cash", "UK100.cash", "GER40.cash", "FRA40.cash", "JP225.cash", "AUS200.cash", "EURUSD", "GBPUSD", "USDJPY", "USDCHF", "USDCAD", "AUDUSD", "NZDUSD", "USDSEK", "XAUUSD", "XAGUSD", "USOIL.cash", "BTCUSD", "ETHUSD"];
+
+/// `q22 puzzle-at-ftmo` (Addendum AZ, part 3): the frozen pieces and their book with the overnight margin that FTMO takes on each market,
+/// then with one round trip a week on top, because nothing may be held over a weekend. The book itself is not touched.
+pub fn at_ftmo(data: &Path, costs: &Path, out: &Path) -> Result<()> {
+    let w = load(data)?;
+    let pieces = pieces(&w, &load_wide(&data.join("fx.csv"))?);
+    let table: Vec<Value> = serde_json::from_str(&std::fs::read_to_string(costs).context("run `q22 ftmo-costs`")?)?;
+    let of = |code: &str| table.iter().find(|x| x["code"] == code).with_context(|| format!("{code} is not in {}", costs.display()));
+    let (mut margin, mut trip, mut kept) = ([0.0; N], [0.0; N], [0.0; N]);
+    for (i, code) in AT_FTMO.iter().enumerate() {
+        let x = of(code)?;
+        margin[i] = x["margin_a_year"].as_f64().context("no margin")?;
+        // no spread was shown for the French index and the Swedish krona: the Euro Stoxx's, and the book's own cost
+        let spread = if *code == "FRA40.cash" { of("EU50.cash")? } else { x };
+        trip[i] = spread["trade_bp"].as_f64().map_or(2.0 * MARKETS[i].cost, |b| b / 1e4);
+        kept[i] = if x["converted"].as_bool().unwrap_or(false) { crate::ftmo_costs::CONVERSION } else { 0.0 };
+    }
+    let fair = Costs { times: 1.0, financing: Financing::Fair };
+    let at: BTreeMap<NaiveDate, usize> = w.days.iter().enumerate().map(|(t, d)| (*d, t)).collect();
+    let mut report = json!({});
+    println!("Addendum AZ, part 3: the frozen pieces at FTMO's prices, {FROM} to {}; ten years and more counted as if weekends could be held", w.days[w.days.len() - 1]);
+    let mut rows: Vec<(String, Vec<Option<Risk>>)> = BOOK.iter().zip(&pieces).map(|(b, p)| (b.0.to_string(), p.clone())).collect();
+    rows.push(("the book".into(), netted(&pieces.iter().map(|p| p.as_slice()).collect::<Vec<_>>())));
+    for (name, want) in &rows {
+        let mut trades: BTreeMap<usize, Vec<(usize, f64)>> = BTreeMap::new();
+        let v = run(&w, want, &fair, |t, i, new, _| trades.entry(t).or_default().push((i, new)));
+        let (mut held, mut nights, mut weeks) = ([0.0; N], v.clone(), v.clone());
+        let mut won = [0.0; N];
+        for k in 0..v.len() {
+            let t = at[&v[k].date];
+            for (i, new) in trades.get(&(t - 1)).into_iter().flatten() {
+                held[*i] = *new;
+            }
+            let night: f64 = (0..N).map(|i| held[i].abs() * margin[i]).sum::<f64>() / 260.0;
+            nights[k].net -= night;
+            weeks[k].net -= night;
+            let week = |k: usize| v[k].date.iso_week();
+            if k == 0 || week(k) != week(k - 1) {
+                weeks[k].net -= (0..N).map(|i| held[i].abs() * trip[i]).sum::<f64>();
+            }
+            (0..N).filter(|&i| held[i] != 0.0).for_each(|i| won[i] += held[i] * w.ret[i][t]);
+            if k + 1 == v.len() || week(k) != week(k + 1) {
+                weeks[k].net -= (0..N).map(|i| kept[i] * won[i].abs()).sum::<f64>();
+                won = [0.0; N];
+            }
+        }
+        let last = w.days[w.days.len() - 1];
+        head(name);
+        let r = [("a future's interest", &v), ("FTMO's nights", &nights), ("and one round trip a week", &weeks)].map(|(n, x)| line(n, &part(x, FROM, last)));
+        report[name] = json!({"fair": r[0], "nights": r[1], "weeks": r[2]});
+    }
+    std::fs::write(out, serde_json::to_string_pretty(&report)?)?;
+    println!("\n✓ {}", out.display());
+    Ok(())
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

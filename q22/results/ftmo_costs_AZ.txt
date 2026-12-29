@@ -1,0 +1,66 @@
+left out, no daily prices: COCOA.c
+Addendum AZ, part 1: what FTMO's instruments cost, account in dollars. Fees of FTMO's public table and the spreads its page showed on the morning of 29 December 2026;
+usual day = last 250 days (Yahoo). "Sharpe" = what the cost takes off the Sharpe ratio of a position held at all times. Cheapest to hold first.
+
+                           usual  a trade share of | a night:            firm's | one trade   Mon-Fri  out each |   pause overnight on
+instrument   class       day, bp       bp    a day | buyer bp   seller % a year |     a day  with fee   evening |   hours Instant
+US100        Index/oil       153     0.74     0.5% |    -2.57    +0.10      4.5 |      0.08      0.17      0.08 |    1.25 yes
+US30         Index/oil        93     0.48     0.5% |    -2.57    +0.10      4.5 |      0.08      0.27      0.08 |    1.25 yes
+XAUUSD       Metals          185     1.51     0.8% |    -2.08    -1.17      5.9 |      0.13      0.20      0.13 |    1.25 yes
+US500        Index/oil       100     0.89     0.9% |    -2.41    -0.06      4.5 |      0.14      0.27      0.14 |    1.25 yes
+XAGUSD       Metals          433    10.02     2.3% |    -2.85    -0.50      6.1 |      0.37      0.15      0.37 |    1.25 yes
+USOIL        Index/oil       369     9.86     2.7% |    +0.33    -2.86      4.6 |      0.42      0.15      0.43 |    1.25 yes
+GER40        Index/oil       107     0.54     0.5% |    -2.05    -0.11      3.9 |      0.17      0.25      0.17 |    1.25 yes
+JP225        Index/oil       192     1.65     0.9% |    +7.80    -9.97      4.0 |      0.22      0.18      0.23 |    1.25 yes
+GBPUSD       Forex            40     0.63     1.6% |    -0.40    -0.40      1.5 |      0.25      0.24      0.25 |    0.17 yes
+EURUSD       Forex            37     0.56     1.5% |    -0.74    +0.01      1.3 |      0.24      0.24      0.25 |    0.17 yes
+UK100        Index/oil        78     0.78     1.0% |    -2.53    +0.08      4.5 |      0.25      0.37      0.25 |    1.25 yes
+NZDUSD       Forex            56     1.67     3.0% |    -0.97    +0.03      1.7 |      0.47      0.26      0.48 |    0.17 yes
+USDJPY       Forex            47     0.68     1.5% |    +0.11    -1.09      1.8 |      0.32      0.29      0.33 |    0.17 yes
+AUDJPY       Forex            54     1.62     3.0% |    +0.31    -1.20      1.6 |      0.56      0.29      0.57 |    0.17 yes
+AUS200       Index/oil        82     1.10     1.3% |    -2.79    +0.15      4.8 |      0.30      0.40      0.31 |    2.00 yes
+US2000       Index/oil       121     4.32     3.6% |    -2.33    -0.15      4.5 |      0.57      0.31      0.58 |    1.25 yes
+AUDUSD       Forex            55     1.23     2.2% |    -0.44    -1.04      2.7 |      0.35      0.33      0.36 |    0.17 yes
+GBPJPY       Forex            42     1.28     3.0% |    +0.20    -1.13      1.7 |      0.57      0.35      0.58 |    0.17 yes
+UKOIL        Index/oil       368     8.03     2.2% |    +2.22   -11.03     16.1 |      0.35      0.30      0.35 |    3.25 NO
+EU50         Index/oil       105     2.16     2.1% |    -2.05    -0.11      3.9 |      0.42      0.31      0.42 |   10.17 NO
+BTCUSD       Crypto          248     6.71     2.7% |    -8.22    -8.22     30.0 |      0.43      0.73      0.44 |    0.17 yes
+USDCAD       Forex            28     0.81     2.9% |    +0.01    -0.92      1.7 |      0.55      0.45      0.56 |    0.17 yes
+USDCHF       Forex            46     1.19     2.6% |    +0.19    -1.80      2.9 |      0.50      0.46      0.51 |    0.17 yes
+ETHUSD       Crypto          292    10.37     3.6% |    -8.22    -8.22     30.0 |      0.56      0.66      0.57 |    0.17 yes
+EURGBP       Forex            20     1.13     5.6% |    -0.81    -0.05      1.6 |      0.98      0.63      1.00 |    0.17 yes
+COFFEE       Farm            253    10.68     4.2% |    +0.70    -4.47      6.9 |      0.67      0.28      0.68 |   14.83 NO
+ADAUSD       Crypto          374    30.74     8.2% |    -8.22    -8.22     30.0 |      1.30      0.69      1.32 |    0.17 yes
+HK50         Index/oil       117     4.50     3.8% |    -1.93    -0.52      4.5 |      0.70      0.37      0.71 |    6.33 NO
+XPTUSD       Metals          328    54.49    16.6% |    -3.02    -3.11     11.2 |      2.64      0.72      2.68 |    1.25 yes
+DOGEUSD      Crypto          327    25.66     7.8% |    -8.22    -8.22     30.0 |      1.24      0.74      1.26 |    0.17 yes
+XRPUSD       Crypto          312    26.19     8.4% |    -8.22    -8.22     30.0 |      1.33      0.78      1.35 |    0.17 yes
+LTCUSD       Crypto          300    44.06    14.7% |    -8.22    -8.22     30.0 |      2.33      1.00      2.37 |    0.17 yes
+XPDUSD       Metals          328    94.81    28.9% |    -4.46    -2.11     12.0 |      4.59      1.13      4.66 |    1.25 yes
+SOYBEAN      Farm            109    21.60    19.9% |    -0.83    -0.62      2.6 |      3.15      0.77      3.20 |    5.75 NO
+WHEAT        Farm            183    47.66    26.0% |    -4.38    +0.68      6.8 |      4.13      1.03      4.19 |    5.75 NO
+EURAUD       Forex            38        ?       ?% |    -0.80    +0.10      1.3 |         ?         ?         ? |    0.17 yes
+EURCAD       Forex            28        ?       ?% |    -0.04    -0.46      0.9 |         ?         ?         ? |    0.17 yes
+EURJPY       Forex            40        ?       ?% |    +0.10    -0.72      1.1 |         ?         ?         ? |    0.17 yes
+EURCHF       Forex            27        ?       ?% |    +0.29    -1.72      2.6 |         ?         ?         ? |    0.17 yes
+USDMXN       Exotics          62        ?       ?% |    -1.44    +0.03      2.6 |         ?         ?         ? |    0.17 yes
+USDSEK       Exotics          58        ?       ?% |    +0.08    -0.84      1.4 |         ?         ?         ? |    0.17 yes
+SPN35        Index/oil       110        ?       ?% |    -2.06    -0.11      4.0 |         ?         ?         ? |   12.08 NO
+FRA40        Index/oil        92        ?       ?% |    -2.06    -0.11      3.9 |         ?         ?         ? |   10.17 NO
+N25          Index/oil        86        ?       ?% |    -0.93    +0.10      1.5 |         ?         ?         ? |   10.17 NO
+NATGAS       Index/oil       623        ?       ?% |   +13.61   -60.56     85.7 |         ?         ?         ? |    1.25 yes
+DXY          Index/oil        34        ?       ?% |    -2.56    +0.10      4.5 |         ?         ?         ? |    3.25 NO
+DOTUSD       Crypto          386        ?       ?% |    -8.22    -8.22     30.0 |         ?         ?         ? |    0.17 yes
+CORN         Farm            138        ?       ?% |    -5.28    +0.89      8.0 |         ?         ?         ? |    5.75 NO
+XCUUSD       Metals          175        ?       ?% |    -2.96    +0.35      4.8 |         ?         ?         ? |    2.08 NO
+HEATOIL      Farm            378        ?       ?% |    +0.25    -2.58      4.2 |         ?         ?         ? |    2.08 NO
+COTTON       Farm            161        ?       ?% |    -7.30    +1.34     10.9 |         ?         ?         ? |    6.75 NO
+SUGAR        Farm            183        ?       ?% |    -5.21    +0.88      7.9 |         ?         ?         ? |   14.58 NO
+SOLUSD       Crypto          312        ?       ?% |    -8.22    -8.22     30.0 |         ?         ?         ? |    0.17 yes
+AVAUSD       Crypto          367        ?       ?% |    -8.22    -8.22     30.0 |         ?         ?         ? |    0.17 yes
+BCHUSD       Crypto          430        ?       ?% |    -8.22    -8.22     30.0 |         ?         ?         ? |    0.17 yes
+BNBUSD       Crypto          252        ?       ?% |    -8.22    -8.22     30.0 |         ?         ?         ? |    0.17 yes
+LNKUSD       Crypto          330        ?       ?% |    -8.22    -8.22     30.0 |         ?         ?         ? |    0.17 yes
+
+? = the page showed no spread that morning. Converted at 0.7% of each result (included): every instrument that is not priced in dollars.
+✓ results/ftmo_costs_AZ.json

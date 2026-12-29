@@ -5025,3 +5025,45 @@ Student days, six trades one after the other, no costs: the Sharpe ratio is what
 4. *Why can the big reasons not save the book?* The Fed and the Bank of Japan speak on 8 days a year. 115 trades in 15 years cannot show an average of 6 bp among moves of 50.
 5. *Root cause:* **in the major currencies every known edge has been worn down to the costs of the cheapest trader, and a retail account is not he. Nor is anybody obliged to pay a holder of currencies: value, trends and news of the economy keep nothing at FTMO's margins either.** What has been paid for a century is to *hold* what can hurt: shares, gold. So the next question is not "which signal" but "which of FTMO's instruments still pay for holding after its fees, inside the hours that Instant allows".
 * *Found after the run* (FTMO's page on worked examples, changed on 21 December 2026): when the instrument is not priced in the account's currency, **0.7% of the result of every trade is kept: "it reduces a profit and increases a loss"**. AZ and BA did not charge it on USD/JPY, USD/CHF and USD/CAD. It can only make both of them worse, so neither verdict changes. Everything from here on charges it.
+
+### Addendum AZ, parts 1 and 3 — results (2026-12-29; `q22 ftmo-costs`, `q22 puzzle-at-ftmo`; `results/ftmo_costs_AZ.*`, `results/puzzle_at_ftmo_AZ.*`)
+
+**Part 1.** 57 instruments: fees of FTMO's table, median of the spreads its page showed between 09:38 and 10:40 UTC on 29 December 2026 (a quiet week, the good hours of Europe). Percentages of commission are for in and out together: FTMO's own worked example charges a coin "0.0325%" at each end (https://ftmo.com/en/blog/trading-crypto-and-indices-examples-explained/ ). Account in dollars; 0.7% of every result kept when the instrument is not priced in dollars. *Points of Sharpe ratio* = what the cost takes off a position held at all times.
+
+| | A trade, bp | Share of a usual day | One trade a day costs, points of Sharpe | The firm's margin on nights, % a year | Mon–Fri with the night fee, points of Sharpe |
+|---|---|---|---|---|---|
+| US100 | 0.74 | 0.5% | **0.08** | 4.5 | 0.17 |
+| US30 | 0.48 | 0.5% | **0.08** | 4.5 | 0.27 |
+| Gold | 1.51 | 0.8% | **0.13** | 5.9 | 0.20 |
+| US500 | 0.89 | 0.9% | **0.14** | 4.5 | 0.27 |
+| GER40 | 0.54 | 0.5% | 0.17 | 3.9 | 0.25 |
+| JP225 | 1.65 | 0.9% | 0.22 | 4.0 | 0.18 |
+| EUR/USD | 0.56 | 1.5% | 0.24 | 1.3 | 0.24 |
+| GBP/USD | 0.63 | 1.6% | 0.25 | 1.5 | 0.24 |
+| UK100 | 0.78 | 1.0% | 0.25 | 4.5 | 0.37 |
+| USD/JPY | 0.68 | 1.5% | 0.32 | 1.8 | 0.29 |
+| AUD/USD | 1.23 | 2.2% | 0.35 | 2.7 | 0.33 |
+| Silver, oil | 10 | 2.3–2.7% | 0.37–0.42 | 4.6–6.1 | 0.15 |
+| Bitcoin | 6.7 | 2.7% | 0.43 | 30 | 0.73 |
+| USD/CHF, USD/CAD, NZD/USD | 0.8–1.7 | 2.6–3.0% | 0.47–0.55 | 1.7–2.9 | 0.26–0.46 |
+
+* **In basis points the euro is as cheap as an index. It moves four times less than the Nasdaq (37 against 153 a day), so the same bet costs three times as much.** Traders look at the spread; what counts is the spread against the movement.
+* **An index or gold costs half as much without its nights:** out before the evening pause (22:50 to 00:05 in Paris) and in again after it, no overnight fee is ever charged. Five round trips a week cost US100 0.08 instead of 0.17. To be measured: how wide the spread is around that pause.
+* Not to be held overnight on Instant (pause above two hours): France, Euro Stoxx, Spain, Netherlands, Hong Kong, Brent, the dollar index, all farm products, copper, heating oil.
+
+**Part 3.** June 2010 to 24 December 2026, today's margins for all years, weekends counted as if held:
+
+| Sharpe ratio | Shares | Gold | News | Value | Coins | The book |
+|---|---|---|---|---|---|---|
+| Financed like a future | 0.66 | 0.41 | 0.26 | −0.05 | 1.01 | **0.93** |
+| With FTMO's nights | 0.26 | 0.03 | −0.39 | −0.73 | 0.36 | **−0.06** |
+| And one round trip a week | 0.16 | −0.02 | −0.73 | −1.06 | 0.28 | **−0.37** |
+
+**No piece keeps 0.3: the frozen puzzle is not for this account.** It is for a firm that takes 1% a year or nothing on nights. My guess that NEWS would survive was wrong: it holds four to five times the account in currencies, and 1.5 to 2.9% a year is charged on all of it.
+
+**5 whys.**
+1. *Why does a book with a Sharpe ratio of 0.9 end below zero?* The firm keeps 4 to 6% a year on shares and gold, 30% on coins, 1.3 to 2.9% on currencies held several times over.
+2. *Why so much?* That fee is the price of *holding through 23:59*, not of the bet. It is charged once a day, at one instant.
+3. *Why pay it at all?* No reason: the market of the indices and of gold stops at 22:50 and starts again at 00:05. Whoever is out in that hour pays nothing but a second spread.
+4. *Why was that not seen before?* The puzzle trades once a month and was made for accounts without that fee.
+5. *Root cause:* **the unit of this account is the day, not the month.** What has to be found is what pays between 00:05 and 22:45, Monday to Friday, on the four or five instruments where one trade a day costs 0.08 to 0.25: US100, gold, US500, GER40, JP225.

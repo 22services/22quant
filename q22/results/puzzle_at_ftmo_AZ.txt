@@ -1,0 +1,33 @@
+Addendum AZ, part 3: the frozen pieces at FTMO's prices, 2010-06-07 to 2026-12-24; ten years and more counted as if weekends could be held
+
+   shares                              % a yr  Sharpe       t   deepest  same vol.    vol
+   a future's interest                  +5.96    0.66    2.65     18.9%      20.8%   0.91
+   FTMO's nights                        +2.33    0.26    1.05     24.3%      26.7%   0.91
+   and one round trip a week            +1.43    0.16    0.65     26.6%      29.2%   0.91
+
+   gold                                % a yr  Sharpe       t   deepest  same vol.    vol
+   a future's interest                  +4.29    0.41    1.64     38.4%      36.8%   1.04
+   FTMO's nights                        +0.33    0.03    0.12     63.1%      60.5%   1.04
+   and one round trip a week            -0.20   -0.02   -0.08     67.0%      64.2%   1.04
+
+   news                                % a yr  Sharpe       t   deepest  same vol.    vol
+   a future's interest                  +2.74    0.26    1.20     22.5%      21.4%   1.05
+   FTMO's nights                        -4.05   -0.39   -1.73     82.4%      78.5%   1.05
+   and one round trip a week            -7.62   -0.73   -3.19    132.7%     126.3%   1.05
+
+   value                               % a yr  Sharpe       t   deepest  same vol.    vol
+   a future's interest                  -0.56   -0.05   -0.21     51.0%      48.5%   1.05
+   FTMO's nights                        -7.66   -0.73   -2.83    138.7%     131.7%   1.05
+   and one round trip a week           -11.22   -1.06   -4.13    195.2%     184.9%   1.06
+
+   coins                               % a yr  Sharpe       t   deepest  same vol.    vol
+   a future's interest                 +10.83    1.01    2.67     23.8%      22.1%   1.08
+   FTMO's nights                        +3.91    0.36    0.93     37.1%      34.6%   1.07
+   and one round trip a week            +2.95    0.28    0.70     42.8%      39.9%   1.07
+
+   the book                            % a yr  Sharpe       t   deepest  same vol.    vol
+   a future's interest                  +9.06    0.93    3.75     18.1%      18.5%   0.97
+   FTMO's nights                        -0.54   -0.06   -0.22     46.4%      47.7%   0.97
+   and one round trip a week            -3.57   -0.37   -1.47     76.1%      78.2%   0.97
+
+✓ results/puzzle_at_ftmo_AZ.json
