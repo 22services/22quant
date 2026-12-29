@@ -7,7 +7,7 @@ use std::path::Path;
 use anyhow::{Context, Result};
 use chrono::{DateTime, Datelike, NaiveDate, TimeZone, Utc};
 use chrono_tz::Europe::Paris;
-use q22_research::clock::{legs, weekdays, Series, Trade};
+use q22_research::clock::{legs, weekdays, Series, Trade, STEP};
 use q22_research::crypto_trend::{resample, Rng};
 use q22_research::ftmo::Under;
 use q22_research::nights::{sizes, usual, ALL_DAY};
@@ -281,6 +281,7 @@ fn plan(v: &[Day], s: &Series, d: NaiveDate, a: &Account) -> Result<Value> {
     let ts = market().moments(d);
     println!("2. FOLLOWED   {:.2} lots. Look at these minutes only; out at {} whatever happens", lots[1], hour(*ts.last().unwrap()));
     println!("              over the first line and over the average price since {}: be bought   under the second and under the average: be sold   otherwise: be out", hour(ts[0]));
+    println!("              the average: on the 5-minute chart, a simple moving average of the closes over the number of candles given below");
     let open = a.open.unwrap_or(close);
     let (up, down) = (open.max(a.close.unwrap_or(close)), open.min(a.close.unwrap_or(close)));
     if a.open.is_none() || a.close.is_none() {
@@ -288,8 +289,9 @@ fn plan(v: &[Day], s: &Series, d: NaiveDate, a: &Account) -> Result<Value> {
     }
     let mut lines = vec![];
     for (t, x) in ts.iter().zip(&noise).skip(1) {
-        println!("              {}   bought over {:>8.1}   sold under {:>8.1}   ({:.2}% away)", hour(*t), up * (1.0 + x), down * (1.0 - x), 100.0 * x);
-        lines.push(json!({"at": hour(*t), "away": x, "bought_over": up * (1.0 + x), "sold_under": down * (1.0 - x)}));
+        let candles = (t - ts[0]) / STEP;
+        println!("              {}   bought over {:>8.1}   sold under {:>8.1}   ({:.2}% away)   average of {candles} candles", hour(*t), up * (1.0 + x), down * (1.0 - x), 100.0 * x);
+        lines.push(json!({"at": hour(*t), "away": x, "bought_over": up * (1.0 + x), "sold_under": down * (1.0 - x), "candles": candles}));
     }
     println!("\n3. PROTECT    close everything and stop for the day if the account falls to {:.0} $ (FTMO's own limit of the day: {:.0} $)", balance - p.stop * a.first, balance - c.daily * a.first);
     let points = |lots: f64| if lots > 0.0 { p.stop * a.first / (lots * LOT) } else { f64::INFINITY };
@@ -333,7 +335,6 @@ pub async fn today(days: &Path, prices: &Path, a: &Account, at: Option<DateTime<
 #[cfg(test)]
 mod tests {
     use super::*;
-    use q22_research::clock::STEP;
     use q22_research::evaluation::normal;
     use q22_research::trend_day::follow;
 
@@ -377,6 +378,18 @@ mod tests {
     }
 
     #[test]
+    fn the_average_can_be_read_on_a_five_minute_chart() {
+        let s = series();
+        let x = seen(&s, &market(), date(2027, 6, 30), 0).unwrap();
+        for k in [1, 5, 12] {
+            let end = s.t.partition_point(|t| *t < x.ts[k]);
+            let n = ((x.ts[k] - x.ts[0]) / STEP) as usize;
+            let own = s.v[end - n..end].iter().map(|v| (v[4] + v[5]) / 2.0).sum::<f64>() / n as f64;
+            assert!((own - x.mean[k]).abs() < 1e-6);
+        }
+    }
+
+    #[test]
     fn sizes_know_only_the_past() {
         let mut rng = Rng(9);
         let v: Vec<Day> = weekdays(date(2024, 1, 1), date(2025, 12, 31)).into_iter().enumerate().map(|(i, d)| Day { d, r: [Some(0.01 * normal(&mut rng)), (i % 3 > 0).then(|| 0.005 * normal(&mut rng))], cost: [COST; 2] }).collect();
@@ -414,6 +427,7 @@ mod tests {
         let x = l["away"].as_f64().unwrap();
         assert!((l["bought_over"].as_f64().unwrap() - 20_100.0 * (1.0 + x)).abs() < 1e-6 && (l["sold_under"].as_f64().unwrap() - 20_000.0 * (1.0 - x)).abs() < 1e-6);
         assert_eq!((full["lines"].as_array().unwrap().len(), full["lines"][0]["at"].as_str(), full["lines"][11]["at"].as_str()), (12, Some("16:00"), Some("21:30")));
+        assert_eq!((full["lines"][0]["candles"].as_i64(), full["lines"][11]["candles"].as_i64()), (Some(6), Some(72)));
         // the 1-Step takes more risk under the same limit, the 2-Step's limit stays under the first balance
         let one = of(Account { account: Kind::OneStep, highest: Some(51_000.0), ..Default::default() });
         assert_eq!(one["limit"], 46_000.0);

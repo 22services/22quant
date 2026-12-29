@@ -877,7 +877,8 @@ q22 instant-study                                              # the numbers of 
 
 The first run fetches about 100 MB of public ticks (Exness); the next ones a few MB. `--open` is the price of US100 at 15:30 in Paris, `--close`
 that of 22:00 the day before, both from FTMO's platform. **PLAUSIBLE, not proven:** every day used has been seen, US30 failed the same test,
-and a verdict on new days needs one to five years.
+and a verdict on new days needs one to five years. FTMO's spread was read on its page on one
+morning only (29 December 2026, US100 1.95 points in the middle); at Exness the spread of the evening and of 00:05 is that of the morning.
 
 ## 8. Earlier results on free data (2020–23 index CFDs, BTC)
 
