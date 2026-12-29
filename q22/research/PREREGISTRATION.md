@@ -5157,3 +5157,60 @@ Home hours: New York 09:30–16:00, Frankfurt 09:00–17:30, London 08:00–16:3
 5. *Root cause:* **a premium that is paid for holding must be bought once a day. Whatever is added has to be paid by somebody else, and must not depend on it.**
 
 So next: hold the six all day, and look for a second payer who comes during the day. The day-trading program has one, and no correlation with this book: whoever must trade in the direction of the day's move (dealers who hedge options, leveraged funds). It has only ever been tried on the NQ and the ES. The DAX, the FTSE, the Nikkei, gold and the currencies are ground where I have never tested it (Addendum BC).
+
+## Addendum BC — the trend of the day on ten markets where I never tested it, inside Instant's hours (written 2026-12-29, before any return below was computed; of the three new files only sizes and dates had been seen)
+
+**The question** left by BB: holding is one premium, bought once a day. Who else pays during the day, for something that does not hang on it?
+
+**The hypothesis, in one sentence.** When a market is further from its open than it usually is at that hour, it goes on the same way until its close, because dealers who sold options and leveraged funds must trade with the move; this is true of markets where I never looked, is left after FTMO's costs, and has nothing to do with the six instruments held all day.
+
+**What is documented.**
+* Zarattini, Aziz & Barbon, *Beat the Market* (Swiss Finance Institute 24-97, May 2024, https://ideas.repec.org/p/chf/rpseri/rp2497.html ): the fund on the S&P 500, 2007 to early 2024, Sharpe ratio 1.33 after costs, 1.8 trades a day. The same rule on 33 futures (commodities and share indices; no currencies), January 2007 to September 2024: two lose, 0.60 on average, 1.65 all together.
+* Baltussen, Da, Lammers & Martens (Journal of Financial Economics 142, 2021, https://doi.org/10.1016/j.jfineco.2021.04.029 ): who pays, and why. The last half-hour follows the rest of the day on more than 60 futures, 1974–2020, before costs: Sharpe 1.73 for share indices, 1.42 for commodities, 0.87 for currencies. For currencies that is 0.85% a year, 0.34 bp a trade (my division), less than FTMO takes. They warn themselves that it "might not be exploitable to many investors after accounting for transaction costs".
+* **Against it:** Mesfin (May 2026, https://arxiv.org/abs/2605.04004 ): fourteen families of day-trading signals on the micro Nasdaq future, 2021–2025: none passes after costs, eleven earn less than the cost of a trade. (The rule below is not among them.)
+
+**What I have already seen.** The NQ and the ES with this very rule and with a variant of it that waits for both (the program P3): good until 2023 (NQ, 2019–2023, +1.7 to +12.0 bp a trade in every year), nothing since: −0.7 bp in 2024, −1.2 in 2025. And its cousin, the last half-hour of the American indices, lost after its paper (HEDGERS, −0.94). **Never looked at with any rule of this kind: the DAX, the FTSE, the Nikkei, the Australian index, gold, silver, oil, EUR/USD, GBP/USD, USD/JPY.**
+
+**The rule,** the paper's, nothing adjusted. The day runs from the open to the close of the home market. At every half-hour after the open, the *usual noise* is the average over the last 14 sessions of the distance |price ÷ open − 1| at that hour. Upper edge: the higher of the open and yesterday's close, plus the noise; lower edge: the lower of the two, minus the noise. Above the upper edge *and* above the day's average price: bought. Below the lower edge *and* below the average price: sold. Otherwise out. Decided only at the half-hours; always out at the close. One thing differs: these prices come without volumes, so the average price counts every five minutes the same. A day without a price at every one of these moments (holidays, half days) is left out.
+
+| Markets | Class | Hours of the day | In Paris (winter) | Prices |
+|---|---|---|---|---|
+| US500, US100 (already seen) | shares | 09:30–16:00 New York | 15:30–22:00 | futures since June 2010, Exness since 10 July 2026 |
+| GER40 | shares | 09:00–17:30 Frankfurt | 09:00–17:30 | Exness since 2020 |
+| UK100 | shares | 08:00–16:30 London | 09:00–17:30 | Exness since 2020 |
+| JP225 | shares | 09:00–15:00 Tokyo, 15:30 since 5 November 2024 (https://www.jpx.co.jp/english/corporate/news/news-releases/1030/20241105-01.html ) | 01:00–07:30 | Exness since 2020 |
+| AUS200 | shares | 10:00–16:00 Sydney | 00:00–06:00 | Exness since 2020 |
+| gold | metals and oil | 08:20–13:30 New York | 14:20–19:30 | Exness since 2016 |
+| silver | metals and oil | 08:25–13:25 New York | 14:25–19:25 | Exness since 2016 |
+| USOIL | metals and oil | 09:00–14:30 New York | 15:00–20:30 | Exness since 2020 |
+| EUR/USD, GBP/USD, USD/JPY | currencies | 08:20–15:00 New York (Chicago's old floor) | 14:20–21:00 | FXCM since 2012, Exness since May 2026 |
+
+**Sizes** as in BB: in each class the same risk in every market (1 ÷ RiskMetrics volatility of the rule's own past results there, at least 60), the same risk in each class, one unit for a usual day of the whole.
+
+**Costs** as in BB and BA: FTMO's spread of 29 December 2026 times the usual spread at that hour over that of 10:30, half as much again for slippage, commission, 0.7% of each result where the instrument is not priced in dollars (here USD/JPY too).
+
+**Gates,** all on January 2020 to November 2026, the years in which every market is there.
+1. *It is there where I never looked:* the ten markets as one book, before costs: t ≥ 1.65.
+2. *It pays:* the same after FTMO's costs: t ≥ 2, and above zero both until May 2024 and since June 2024, when everybody could read the paper.
+3. *It adds something:* one unit of HOLD (the six held all day, as BB left it) and one unit of this trend, brought back to one unit: after costs a higher Sharpe ratio than HOLD alone on the same days.
+4. *The account:* the policy of AZ, unchanged. Instant, with half of the average: above zero after the fee and better than HOLD alone with half of its average, both in the order of the days and at random.
+
+For gates 3 and 4 the trend is that of all twelve markets.
+
+**If gate 2 fails,** one second try, fixed now and by cost alone, not by result: only the markets where a trade costs FTMO's client at most 1% of a usual day (table of AZ: GER40 0.5, gold 0.8, JP225 0.9, UK100 1.0; the others 1.3 to 2.7), t ≥ 2.3, both periods above zero. Gates 3 and 4 then take these four and US100 (0.5) and US500 (0.9).
+
+**Forex gets its own answer,** because the owner likes it: the three pairs as one book, all years since 2012, before and after costs. It is called good on this account only with t ≥ 2 after costs.
+
+*Described, without a gate:* each market; each year; bought and sold apart; 5 to 90 days of noise instead of 14; the timetable moved by half-hours; 2012–2019 and 2016–2019 where there are prices; with the forex of BA added.
+
+*Not simulated:* FTMO allows no order within two minutes of a listed announcement on that instrument. The American indices are looked at at 10:00 and 14:00, when some come out; such an order would wait three minutes.
+
+*Corrections of the same day, before any result (`q22 trend-day --check` and a comparison of the two sources of the S&P 500, sides only, found them):*
+1. The two American futures change contract four times a year, always at 18:00 in New York, and the new one is 75 to 105 bp dearer in 2025–26. Yesterday's close is moved to the new contract. (Addendum BB is not touched: it buys at 18:05, no trade was held through a change.)
+2. Exness opened the Australian index at 11:00 in Sydney during the northern winters of 2020 to 2023: those days are missing, and after them the usual noise was months old. The rule now decides only when the last close is at most a week old and the 14 sessions at most six weeks.
+
+The futures and Exness's S&P 500 decide alike on 98.5% of the half-hours, all day long on 87% of the days; the rest are prices at the very edge (their moves since the open differ by 0.7 bp in the middle). A day's trades cost, in share of a usual day of the rule: US100 1.3%, GER40 1.7, US500 2.1, UK100 2.7, EUR/USD 3.0, GBP/USD 3.1, gold 3.1, JP225 3.7, AUS200 4.1, USD/JPY 4.4, USOIL 8.4, silver 9.8.
+
+**Expectation stated beforehand.** The rule died on the Nasdaq when the paper came out, and Baltussen's version costs more than it earns on currencies. I expect gate 1 with 65% of chance, gate 2 with 25%, the second try with 30%, gate 3 with 45%, gate 4 with 35%, and forex good with 5%.
+
+**Tools:** `q22 fetch-cfd --symbol AUS200|XAGUSD|USOIL`, `q22 trend-day [--check]` → `results/trend_day_BC.{txt,json}`.

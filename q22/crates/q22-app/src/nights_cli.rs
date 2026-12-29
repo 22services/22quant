@@ -6,7 +6,7 @@ use anyhow::{Context, Result};
 use chrono::{Datelike, NaiveDate};
 use q22_research::clock::{at, legs, median, weekdays, City, Hour, Leg, Series, Trade};
 use q22_research::ftmo::Session;
-use q22_research::nights::{classes, futures, positions, sizes, usual, ALL_DAY, HOME, INSTRUMENTS, NEW, NIGHTS};
+use q22_research::nights::{classes, futures, positions, results, sizes, usual, ALL_DAY, HOME, INSTRUMENTS, NEW, NIGHTS};
 use q22_research::payer_days::{path, Position};
 use serde_json::{json, Value};
 
@@ -23,7 +23,7 @@ const TO: NaiveDate = date(2026, 11, 30);
 const SECOND: NaiveDate = date(2026, 7, 10);
 const HALVES: [(&str, NaiveDate, NaiveDate); 2] = [("2010-2018", FROM, date(2018, 12, 31)), ("2019-2026", date(2019, 1, 1), TO)];
 /// Names in FTMO's table.
-const LISTED: [&str; 6] = ["US500.cash", "US100.cash", "GER40.cash", "UK100.cash", "JP225.cash", "XAUUSD"];
+pub const LISTED: [&str; 6] = ["US500.cash", "US100.cash", "GER40.cash", "UK100.cash", "JP225.cash", "XAUUSD"];
 
 /// The market is closed at this hour in New York, the evening before `d`.
 fn pause(d: NaiveDate) -> i64 {
@@ -35,6 +35,8 @@ pub struct Prices {
     pub s: Vec<Series>,
     /// Exness's own two American indices, to compare
     second: Vec<Series>,
+    /// moments from which the prices of the two American indices are those of another contract, and what to add to older ones
+    pub changes: Vec<Vec<(i64, f64)>>,
 }
 
 impl Prices {
@@ -46,9 +48,15 @@ impl Prices {
             let own: Vec<_> = ["US500", "USTEC", "DE30", "UK100", "JP225", "XAUUSD"].map(cfd).into_iter().map(|h| h.join().unwrap()).collect::<Result<_>>()?;
             let cut = pause(SECOND);
             let first = [es, nq].into_iter().map(|h| h.join().unwrap()).collect::<Result<Vec<_>>>()?;
-            let mut s: Vec<Series> = first.into_iter().zip(&own).map(|(a, b)| a.between(0, cut).then(b.between(cut, i64::MAX))).collect();
+            let last = at(City::NewYork, 16, 0).on(SECOND.pred_opt().unwrap());
+            let (mut s, mut changes) = (vec![], vec![]);
+            for ((a, mut c), b) in first.into_iter().zip(&own) {
+                c.push((cut, b.at(last).context("no price")?.0 - a.at(last).context("no price")?.0));
+                changes.push(c);
+                s.push(a.between(0, cut).then(b.between(cut, i64::MAX)));
+            }
             s.extend_from_slice(&own[2..]);
-            Ok(Prices { s, second: own[..2].to_vec() })
+            Ok(Prices { s, second: own[..2].to_vec(), changes })
         })
     }
 }
@@ -61,12 +69,14 @@ pub struct Costs {
     commission: Vec<f64>,
     s: Vec<Series>,
 }
+
 impl Costs {
-    pub fn new(table: &Path, s: &[Series]) -> Result<Costs> {
+    /// `names`: the instruments of `s` in FTMO's table.
+    pub fn new(table: &Path, names: &[&str], s: &[Series]) -> Result<Costs> {
         let l = listed(table)?;
         let of = |c: &str| l.iter().find(|x| x.code == c).with_context(|| format!("{c} is not in the table"));
-        let spread = LISTED.iter().map(|c| { let x = of(c)?; Ok(x.spread.with_context(|| format!("no spread for {c}"))? / x.price) }).collect::<Result<_>>()?;
-        let commission = LISTED.iter().map(|c| { let x = of(c)?; anyhow::ensure!(!x.flat, "{c}: a share is expected"); Ok(x.commission / 100.0) }).collect::<Result<_>>()?;
+        let spread = names.iter().map(|c| { let x = of(c)?; Ok(x.spread.with_context(|| format!("no spread for {c}"))? / x.price) }).collect::<Result<_>>()?;
+        let commission = names.iter().map(|c| { let x = of(c)?; anyhow::ensure!(!x.flat, "{c}: a share is expected"); Ok(x.commission / 100.0) }).collect::<Result<_>>()?;
         Ok(Costs { spread, commission, s: s.iter().map(|x| x.between(pause(date(2026, 7, 13)), i64::MAX)).collect() })
     }
     /// Exness's usual spread at this hour since 13 July 2026, over that of 10:30 in Frankfurt.
@@ -74,10 +84,13 @@ impl Costs {
         let at_hour = |h: Hour| median(weekdays(date(2026, 7, 13), TO).iter().filter_map(|d| self.s[pair].at(h.on(*d)).map(|x| x.1)).collect());
         at_hour(h) / at_hour(at(City::Frankfurt, 10, 30))
     }
-    /// Costs going in and coming out of each trade of a table: half of the spread at that hour and half as much again for slippage, `worse`
-    /// times; half of the commission.
+    /// One side of a trade: half of the spread at that hour and half as much again for slippage, `worse` times; half of the commission.
+    pub fn side(&self, pair: usize, h: Hour, worse: f64) -> f64 {
+        worse * 0.75 * self.spread[pair] * self.times(pair, h) + self.commission[pair] / 2.0
+    }
+    /// Costs going in and coming out of each trade of a table.
     pub fn of(&self, table: &[Trade], worse: f64) -> Vec<[f64; 2]> {
-        table.iter().map(|t| [t.from, t.to].map(|h| worse * 0.75 * self.spread[t.pair] * self.times(t.pair, h) + self.commission[t.pair] / 2.0)).collect()
+        table.iter().map(|t| [t.from, t.to].map(|h| self.side(t.pair, h, worse))).collect()
     }
 }
 
@@ -97,7 +110,7 @@ impl Book {
     pub fn new(s: &[Series], table: &[Trade], from: NaiveDate, to: NaiveDate, shift: i64) -> Book {
         let days = weekdays(from, to);
         let legs = legs(s, table, &days, shift);
-        Book { sizes: sizes(&legs, &classes(table)), table: table.to_vec(), days, legs }
+        Book { sizes: sizes(&results(&legs), &classes(table)), table: table.to_vec(), days, legs }
     }
     /// In and out. The conversion is taken with the way out.
     fn cost(&self, sides: Option<&[[f64; 2]]>, i: usize, l: &Leg) -> [f64; 2] {
@@ -130,7 +143,7 @@ impl Book {
     }
 }
 
-fn values(v: &[(NaiveDate, f64)]) -> Vec<f64> {
+pub fn values(v: &[(NaiveDate, f64)]) -> Vec<f64> {
     v.iter().map(|x| x.1).collect()
 }
 
@@ -168,17 +181,37 @@ fn check(p: &Prices, c: &Costs) -> Value {
 }
 
 /// Largest sum of amounts held at once, in times the account, for a usual day of `risk`.
-fn largest(v: &[(NaiveDate, Vec<Position>)], risk: f64) -> (NaiveDate, f64) {
+pub fn largest(v: &[(NaiveDate, Vec<Position>)], risk: f64) -> (NaiveDate, f64) {
     v.iter().filter_map(|(d, p)| p.iter().map(|a| p.iter().filter(|b| b.from <= a.from && a.from < b.to).map(|b| b.amount.abs() * risk).sum::<f64>()).max_by(f64::total_cmp).map(|x| (*d, x))).max_by(|a, b| a.1.total_cmp(&b.1)).unwrap_or((TO, 0.0))
 }
 
-fn walk(s: &[Series], v: &[(NaiveDate, Vec<Position>)], dollar_first: &[bool]) -> Vec<Session> {
+/// The same positions when `by` other instruments come before theirs.
+pub fn moved_by(v: &[(NaiveDate, Vec<Position>)], by: usize) -> Vec<(NaiveDate, Vec<Position>)> {
+    v.iter().map(|(d, p)| (*d, p.iter().map(|x| Position { pair: x.pair + by, ..*x }).collect())).collect()
+}
+
+/// One unit of risk of each book, the sum brought back to one unit by its own past; only days on which every book has a size.
+pub fn together(books: &[&[(NaiveDate, Vec<Position>)]], dollar_first: &[bool]) -> Vec<(NaiveDate, Vec<Position>)> {
+    let of: Vec<std::collections::BTreeMap<NaiveDate, &Vec<Position>>> = books[1..].iter().map(|b| b.iter().map(|x| (x.0, &x.1)).collect()).collect();
+    let (mut sums, mut out): (Vec<f64>, Vec<_>) = (vec![], vec![]);
+    for (d, first) in books[0] {
+        let Some(rest) = of.iter().map(|b| b.get(d).copied()).collect::<Option<Vec<_>>>() else { continue };
+        let day: Vec<Position> = first.iter().chain(rest.into_iter().flatten()).copied().collect();
+        if let Some(u) = usual(sums.iter().rev().map(|x| Some(*x))).filter(|_| sums.len() >= 60) {
+            out.push((*d, day.iter().map(|x| Position { amount: x.amount / u, ..*x }).collect()));
+        }
+        sums.push(day.iter().map(|x| x.gross(dollar_first[x.pair])).sum());
+    }
+    out
+}
+
+pub fn walk(s: &[Series], v: &[(NaiveDate, Vec<Position>)], dollar_first: &[bool]) -> Vec<Session> {
     v.iter().map(|(_, p)| path(s, p, dollar_first)).collect()
 }
 
 pub fn run(data: &Path, minutes: &Path, table: &Path, calendars: &Path, bot: &Path, only_check: bool, out: &Path) -> Result<()> {
     let p = Prices::load(data, minutes)?;
-    let c = Costs::new(table, &p.s)?;
+    let c = Costs::new(table, &LISTED, &p.s)?;
     let mut report = json!({"check": check(&p, &c)});
     if only_check {
         return Ok(());
@@ -266,20 +299,9 @@ pub fn run(data: &Path, minutes: &Path, table: &Path, calendars: &Path, bot: &Pa
 
     // forex on heavy days: a unit of each on its day, the sum brought back to one
     let (fx, fx_days) = crate::payer_days_cli::seven(data, calendars)?;
-    let first: std::collections::BTreeMap<NaiveDate, &Vec<Position>> = v.iter().map(|x| (x.0, &x.1)).collect();
     let both: Vec<Series> = s.iter().chain(&fx).cloned().collect();
     let first_dollar: Vec<bool> = [false; 6].into_iter().chain(DOLLAR_FIRST).collect();
-    let worth = |p: &[Position]| p.iter().map(|x| x.gross(first_dollar[x.pair])).sum::<f64>();
-    let mut sums: Vec<f64> = vec![];
-    let mut mixed: Vec<(NaiveDate, Vec<Position>)> = vec![];
-    for (d, f) in fx_days {
-        let Some(n) = first.get(&d) else { continue };
-        let day: Vec<Position> = n.iter().copied().chain(f.into_iter().map(|x| Position { pair: x.pair + 6, ..x })).collect();
-        if let Some(u) = usual(sums.iter().rev().map(|x| Some(*x))).filter(|_| sums.len() >= 60) {
-            mixed.push((d, day.iter().map(|x| Position { amount: x.amount / u, ..*x }).collect()));
-        }
-        sums.push(worth(&day));
-    }
+    let mixed = together(&[&v, &moved_by(&fx_days, 6)], &first_dollar);
     let m = walk(&both, &mixed, &first_dollar);
     println!("  with the forex of Addendum BA, 2012 to November 2026");
     let same: Vec<f64> = net.iter().filter(|x| x.0 >= mixed[0].0).map(|x| x.1).collect();

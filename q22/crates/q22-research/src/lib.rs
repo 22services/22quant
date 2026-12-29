@@ -39,6 +39,7 @@ pub mod smt;
 pub mod smtx;
 pub mod studies;
 pub mod trend;
+pub mod trend_day;
 
 use std::collections::BTreeMap;
 

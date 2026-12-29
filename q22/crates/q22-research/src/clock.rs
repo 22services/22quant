@@ -6,7 +6,7 @@ use std::path::Path;
 
 use anyhow::{Context, Result};
 use chrono::{Datelike, NaiveDate, TimeZone, Weekday};
-use chrono_tz::{America::New_York, Asia, Europe};
+use chrono_tz::{America::New_York, Asia, Australia, Europe};
 
 use crate::ftmo::Session;
 
@@ -69,6 +69,7 @@ pub enum City {
     London,
     NewYork,
     Tokyo,
+    Sydney,
 }
 
 /// An hour on the wall of a city; `eve`: the evening before.
@@ -92,6 +93,7 @@ impl Hour {
             City::London => Europe::London,
             City::NewYork => New_York,
             City::Tokyo => Asia::Tokyo,
+            City::Sydney => Australia::Sydney,
         };
         zone.from_local_datetime(&d.and_hms_opt(self.h, self.m, 0).unwrap()).earliest().expect("no clock change at these hours").timestamp()
     }

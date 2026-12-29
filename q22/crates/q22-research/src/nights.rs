@@ -65,9 +65,10 @@ pub fn classes(table: &[Trade]) -> Vec<usize> {
 }
 
 /// One-minute candles of `q22 databento` as five-minute steps, at the prices that were traded (the file moves old contracts up or down).
-pub fn futures(file: &Path) -> Result<Series> {
+/// Also the moments at which another contract begins, and what must be added to an older price to compare it with a new one.
+pub fn futures(file: &Path) -> Result<(Series, Vec<(i64, f64)>)> {
     let f = std::fs::File::open(file).with_context(|| file.display().to_string())?;
-    let mut s = Series::default();
+    let (mut s, mut changes, mut last) = (Series::default(), vec![], None);
     for l in std::io::BufReader::with_capacity(1 << 20, f).lines().skip(1) {
         let l = l?;
         let v: Vec<&str> = l.split(',').collect();
@@ -75,6 +76,9 @@ pub fn futures(file: &Path) -> Result<Series> {
         let n = |i: usize| v[i].parse::<f64>().with_context(|| l.clone());
         let (t, moved) = (v[0].parse::<i64>()? / STEP * STEP, n(7)?);
         let (o, h, low, c) = (n(1)? - moved, n(2)? - moved, n(3)? - moved, n(4)? - moved);
+        if let Some(old) = last.replace(moved).filter(|x| *x != moved) {
+            changes.push((t, old - moved));
+        }
         match s.v.last_mut().filter(|_| s.t.last() == Some(&t)) {
             Some(x) => *x = [x[0], x[1], x[2].min(low), x[3].max(h), c, c],
             None => {
@@ -84,7 +88,7 @@ pub fn futures(file: &Path) -> Result<Series> {
             }
         }
     }
-    Ok(s)
+    Ok((s, changes))
 }
 
 /// Usual size of past results, the newest first: 250 weekdays, weights falling by 3% a day. A day without a result is passed over.
@@ -101,32 +105,37 @@ pub fn usual(past: impl Iterator<Item = Option<f64>>) -> Option<f64> {
 }
 
 /// Result of a basket on a day, before costs; `None` when none of its trades took place.
-fn basket(day: &[Option<Leg>], w: &[f64]) -> Option<f64> {
-    day.iter().zip(w).filter(|(_, w)| **w != 0.0).filter_map(|(x, w)| x.map(|x| w * x.r)).fold(None, |s, x| Some(s.unwrap_or(0.0) + x))
+fn basket(day: &[Option<f64>], w: &[f64]) -> Option<f64> {
+    day.iter().zip(w).filter(|(_, w)| **w != 0.0).filter_map(|(x, w)| x.map(|x| w * x)).fold(None, |s, x| Some(s.unwrap_or(0.0) + x))
+}
+
+/// Results of the legs of each day, before costs.
+pub fn results(l: &[Vec<Option<Leg>>]) -> Vec<Vec<Option<f64>>> {
+    l.iter().map(|day| day.iter().map(|x| x.map(|x| x.r)).collect()).collect()
 }
 
 /// Amount of each trade for a day of one unit of risk, known before the day: the same risk in each leg of a class, the same in each class.
-/// A leg takes part when it has sixty results of its own.
-pub fn sizes(l: &[Vec<Option<Leg>>], class: &[usize]) -> Vec<Option<Vec<f64>>> {
+/// `r`: results of each leg on each day, before costs. A leg takes part when it has sixty of its own.
+pub fn sizes(r: &[Vec<Option<f64>>], class: &[usize]) -> Vec<Option<Vec<f64>>> {
     let mut each = vec![Usual::new(0.94); class.len()];
     let n = class.iter().max().map_or(0, |x| x + 1);
-    l.iter()
+    r.iter()
         .enumerate()
         .map(|(t, day)| {
             let a: Vec<f64> = each.iter().map(|u| u.get().map_or(0.0, |s| 1.0 / s)).collect();
             for (u, x) in each.iter_mut().zip(day) {
                 if let Some(x) = x {
-                    u.add(x.r);
+                    u.add(*x);
                 }
             }
             let mut b = vec![0.0; a.len()];
             for c in 0..n {
                 let own: Vec<f64> = a.iter().zip(class).map(|(a, k)| if *k == c { *a } else { 0.0 }).collect();
-                if let Some(u) = usual(l[..t].iter().rev().map(|day| basket(day, &own))) {
+                if let Some(u) = usual(r[..t].iter().rev().map(|day| basket(day, &own))) {
                     b.iter_mut().zip(&own).for_each(|(b, x)| *b += x / u);
                 }
             }
-            usual(l[..t].iter().rev().map(|day| basket(day, &b))).map(|u| b.iter().map(|x| x / u).collect())
+            usual(r[..t].iter().rev().map(|day| basket(day, &b))).map(|u| b.iter().map(|x| x / u).collect())
         })
         .collect()
 }
@@ -168,17 +177,18 @@ mod tests {
     fn minutes_become_five_at_traded_prices() {
         let p = std::env::temp_dir().join(format!("q22_nights_{}.csv", std::process::id()));
         std::fs::write(&p, "unix_timestamp,open,high,low,close,volume,contract,offset\n600,110,112,109,111,1,A,10\n660,111,115,108,114,1,A,10\n900,50,51,49,50,1,B,0\n").unwrap();
-        let s = futures(&p).unwrap();
+        let (s, changes) = futures(&p).unwrap();
         std::fs::remove_file(&p).unwrap();
+        // the old contract ended at 104, which is 114 in the file: ten more than its price
+        assert_eq!(changes, vec![(900, 10.0)]);
         assert_eq!((s.t, s.v), (vec![600, 900], vec![[100.0, 100.0, 98.0, 105.0, 104.0, 104.0], [50.0, 50.0, 49.0, 51.0, 50.0, 50.0]]));
     }
 
     #[test]
     fn same_risk_in_each_class_and_one_unit_in_all() {
         // three legs of very different size, the last one alone in its class and starting late; results never on the same day of three
-        let leg = |r: f64| Some(Leg { from: 0, to: 0, p: [1.0; 2], spread: [0.0; 2], r });
         let sign = |k: usize| if k % 2 == 0 { 1.0 } else { -1.0 };
-        let l: Vec<Vec<Option<Leg>>> = (0..900).map(|t| vec![(t % 3 == 0).then(|| leg(0.01 * sign(t / 3))).flatten(), (t % 3 == 1).then(|| leg(0.03 * sign(t / 3))).flatten(), (t % 3 == 2 && t > 300).then(|| leg(0.002 * sign(t / 3))).flatten()]).collect();
+        let l: Vec<Vec<Option<f64>>> = (0..900).map(|t| vec![(t % 3 == 0).then(|| 0.01 * sign(t / 3)), (t % 3 == 1).then(|| 0.03 * sign(t / 3)), (t % 3 == 2 && t > 300).then(|| 0.002 * sign(t / 3))]).collect();
         let w = sizes(&l, &[0, 0, 1]);
         // the sixtieth result of the first leg falls on day 177
         assert!(w[177].is_none() && w[178].is_some());
@@ -191,7 +201,7 @@ mod tests {
         assert!((x[2] * 0.002 - x[0] * 0.01).abs() < 1e-9);
         // the size of a day known before it does not hang on that day
         let mut m = l.clone();
-        m[899] = vec![leg(9.0), None, None];
+        m[899] = vec![Some(9.0), None, None];
         assert_eq!(sizes(&m, &[0, 0, 1])[899], w[899]);
         // one unit: the usual day of the whole is 1
         assert!((usual(l[..899].iter().rev().map(|day| basket(day, x))).unwrap() - 1.0).abs() < 1e-12);
