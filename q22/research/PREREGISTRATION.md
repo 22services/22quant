@@ -4810,3 +4810,76 @@ With half of each line's average removed the order is the same: lost with nothin
 5. *Root cause:* **the money of this book rests on two sources, gold and coins, and its survival on one rule, the brake near the floor.** The brake works only if the program knows what the account is worth, and `q22 puzzle-today` took it as still at its start when nobody said otherwise. It now says so. A third source as good as those two is what the book lacks; the only candidate, REBALANCERS, is on trial on new days (AX).
 
 Nothing in the frozen book changes.
+
+## Addendum AZ — forex by the clock, and FTMO's Instant account (written 2026-12-29, before any price below was read; of the forex archive only file names, sizes and the first lines of two files had been seen)
+
+**The owner's question.** "I will use instant funded from FTMO, and I will need to know which instruments are the best, maybe forex, I do like forex."
+
+**The contract** (FTMO's own pages, read on 29 December 2026: https://ftmo.com/en/instant-account/ , https://ftmo.com/en/trading-objectives/ , https://ftmo.com/en/faq/how-do-i-withdraw-my-profits/ , https://ftmo.com/en/faq/can-i-hold-positions-overnight-or-over-the-weekend/ , https://ftmo.com/en/faq/can-i-trade-news/ , https://ftmo.com/en/forbidden-trading-practices/ ):
+* $100,000 for €2,999 (about $3,202), never refunded; no target; 90% of the profit; the whole profit leaves at each payout.
+* Lost when the account's value falls 3% of the first balance under the *closed* balance of the last midnight (Prague), or 10% under the highest closed balance ever reached. **That second limit follows every new high and does not come back after a payout**: above 110% a payout would lose the account.
+* A payout can be asked from the 14th day after the first trade, when no day made more than 30% of the profit since the last one.
+* Flat before every market break longer than two hours: no weekend; the French index and the Euro Stoxx (10 hours closed) not even overnight. No order within two minutes of the main announcements of a currency. Programs are allowed.
+* Overnight interest set by the firm.
+
+**What this account asks for:** something that earns by day, on the cheapest markets, with results spread over many days. Everything this project holds so far (SHARES, GOLD, NEWS, VALUE, COINS) earns by *holding*.
+
+### Part 1 — what each instrument costs there (arithmetic, no hypothesis)
+
+From FTMO's public table (https://ftmo.com/en/symbols/ , 29 December 2026: overnight points for both directions, commission, hours) and the spreads the same page shows:
+* *a trade* = (spread + commission, in and out) ÷ a usual day's move (last 250 days);
+* *a night* = the firm's own margin: the average of what the two directions pay. The fair interest is what one side pays and the other receives, so it drops out. In % a year ÷ the usual move of a year = what it takes off a Sharpe ratio.
+
+### Part 2 — the hypothesis: the dollar rises before the big fixings and falls after them
+
+**Two papers, two sets of data.**
+* Krohn, Mueller & Whelan, *Foreign Exchange Fixings and Returns around the Clock* (Journal of Finance 79, 2024, https://doi.org/10.1111/jofi.13306 ; tables of the version of December 2019, https://www.aeaweb.org/conference/2020/preliminary/paper/2dedYfDH ): 1999–2018, nine currencies. The dollar gains into the fixings of Tokyo, of the ECB and of London and gives it back after each. Their three timetables made **13.8% (EUR), 11.2% (GBP) and 12.9% a year (JPY)** before costs, Sharpe 1.5, 1.3 and 2.3; with half of the quoted spreads 6.6, 4.2 and 3.4%; with whole spreads nothing.
+* Breedon & Ranaldo, *Intraday Patterns in FX Returns and Order Flow* (Journal of Money, Credit and Banking 45, 2013; https://www.snb.ch/en/mmr/papers/id/working_paper_2011_04 ): 1997–2007, dealers' own platform. A currency falls in its own working hours: EUR/USD −8.4% a year in European hours, +10.0% in American hours; after the platform's spreads the two trades had Sharpe ratios of 1.3 and 0.9.
+
+*Who pays, and why must they?* Funds and firms that buy dollars in their own working hours and want the published rate; dealers who must warehouse it.
+
+**Why here.** The whole effect is 2 to 3 basis points a trade. A retail spread eats it. FTMO charges about 0.5 to 0.9 on these three pairs.
+
+**The timetable**, that of the authors' Table 6. Hours of Frankfurt, Paris and Prague unless stated, summer time followed:
+
+| Leg | Trade | In | Out |
+|---|---|---|---|
+| J1 | buy USD/JPY | 00:05 | 10:00 Tokyo |
+| J2 | sell USD/JPY | 10:00 Tokyo | 08:00 |
+| E1 | sell EUR/USD | 08:05 | 14:10 |
+| E2 | buy EUR/USD | 14:10 | 16:45 New York |
+| G1 | sell GBP/USD | 08:05 | 16:00 London |
+| G2 | buy GBP/USD | 16:00 London | 16:45 New York |
+
+Four hours differ from the paper, because of FTMO's rules and not of any result: 08:05 for 08:00 (British inflation comes out at that minute), 14:10 for 14:15 (since 2022 the ECB announces its rate at 14:15), 00:05 for the reopening and 16:45 for the close in New York (wide spreads, overnight interest). The paper's own hours are a control. Monday to Friday; nothing is held at midnight or over a weekend.
+
+**Sizes.** Each leg carries the same risk: 1 ÷ its volatility (RiskMetrics, λ = 0.94, its own past days); the sum is divided by the usual size of the whole day (λ = 0.97, past days). A day is then one unit of risk.
+
+**Data.** FXCM's public archive of one-minute candles, bid and ask (`candledata.fxcorporate.com`), first week of 2012 to April 2026; the price is the middle of bid and ask at the minute. May to November 2026: Exness's public ticks (`ticks.ex2archive.com`), after a check of one common month. None is kept in the repository.
+
+**Costs.** Commission $2.50 per lot and side; half of the spread per side: FTMO's spread of the morning of 29 December 2026 (0.12, 0.41 and 0.6 pip for EUR, GBP, JPY; the higher of my reading and https://www.propspread.com/live ) times the ratio, on FXCM since 2023, of the usual spread at the hour of the trade to that of 10:30; plus 0.1 pip of slippage per side. Today's costs for all years. Controls: spread and slippage doubled; FXCM's own spreads.
+
+**Which years judge.** 2012–2018 lie inside the authors' sample: they only tell whether my clock and my data find what they found. **2019 to November 2026 judge**, once; the first version of the paper is of December 2019.
+
+**Gates.**
+1. *Same thing as in the paper:* 2012–2018, before costs, all six legs of the expected sign and t ≥ 3 for the book. If not, the data and the clock are searched for a fault before anything else is read.
+2. *Alive:* 2019–2026, before costs, t ≥ 2.
+3. *Tradable:* 2019–2026, after costs, t ≥ 2 and above zero in 2019–2022 and in 2023–2026.
+4. *The clock matters:* before costs the book beats 95% of the same timetable moved by 1, 1½ … 23 hours.
+5. *The account:* Part 4.
+
+**If gate 2 passes and gate 3 fails**, one second try, fixed now: only the legs that earned something after costs in 2012–2018, judged on 2019–2026 with t ≥ 2.3. *Described, without a gate:* each leg; each year; the authors' portfolio of seven currencies against the dollar over their four windows (00:05 → Tokyo sell, → 08:00 buy, 08:05 → 14:10 sell, 16:00 London → 16:45 New York buy).
+
+### Part 3 — the five pieces of the puzzle at FTMO's prices
+
+SHARES, GOLD, NEWS, VALUE, COINS and the book, June 2010 to 24 December 2026, with fair interest, with the margin of Part 1 per market, and with one round trip a week on top. Weekends are counted as if they could be held, which flatters them. A piece that keeps no Sharpe ratio of 0.3 is not followed further in this account.
+
+### Part 4 — the account
+
+The rules above, day by day, with the lowest point of the day taken from the five-minute prices, every closed trade raising the limit at once, three weekdays without trading at each payout, and two years at most. **Risk, stop and payout are chosen on imagined books, before any price is read, and written here first.** Accounts started every week on the days as they came, and on quarters drawn at random. With the whole average, with half of it, with none. Gate 5: above zero after the fee with half of the average, and better than with none.
+
+For comparison, the same days in FTMO's two other accounts of $100,000: *2-Step* (€540, given back with the first payout; +10% then +5%, four days each; 5% a day; 10% under the first balance, never moving; 80%) and *1-Step* (€499, not given back; +10%; 3% a day; 10% under the highest balance of any midnight, starting again after each payout; 90%; no day above 50% of the profit).
+
+**Expectation stated beforehand.** The effect has been public for years (the hours of Europe and America since 1995) and McLean & Pontiff (2016, https://doi.org/10.1111/jofi.12365 ) find that returns fall by 26 to 58% once known. I expect gate 1 to pass, half of the effect to be left after 2018, and about 40% of chance for gate 3. Part 3: nothing but NEWS survives FTMO's margins, and NEWS barely. The account: a fee five times that of the 2-Step for a limit that only rises should make Instant the poorer buy with the same book.
+
+**Tools:** `q22 ftmo-policy`, `q22 fetch-fixings`, `q22 ftmo-costs`, `q22 clock` → `results/clock_AZ.{txt,json}`.
