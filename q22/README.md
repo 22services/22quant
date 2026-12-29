@@ -829,8 +829,8 @@ Trade on Tuesday evenings and on the evening of a month's first weekday, about 2
 Instant has no evaluation; 3% may be lost in a day and 10% under the highest balance ever reached, and that limit does not come back
 after a payout; everything is closed before every break longer than two hours; the best day may be at most 30% of the profit paid.
 
-**Which instruments** (`q22 ftmo-costs`, [`results/ftmo_costs_AZ.txt`](results/ftmo_costs_AZ.txt)). Price of one trade, in and out, slippage
-included, as a share of the instrument's usual day:
+**Which instruments** (`q22 ftmo-costs`, [`results/ftmo_costs_AZ.txt`](results/ftmo_costs_AZ.txt)). Price of one trade, in and out (spread of
+the morning of 29 December 2026 and commission, without slippage), as a share of the instrument's usual day:
 
 | | one trade | usual day | share |
 |---|---|---|---|
@@ -841,7 +841,7 @@ included, as a share of the instrument's usual day:
 | UK100, AUS200 | 0.8 to 1.1 bp | 0.8% | 1.0 to 1.3% |
 | EURUSD, GBPUSD, USDJPY | 0.6 to 0.7 bp | 0.37 to 0.47% | 1.5 to 1.6% |
 
-(US100 costs 1.10 bp when it is bought at the reopening, whose spread is wider; that is what the tests below pay.)
+(The tests below add slippage, half of the spread: 1.10 bp for US100, about 3 points.)
 
 **Forex** is as cheap as an index per dollar traded and moves three to four times less. Three documented families, each before and after
 FTMO's costs: by the clock 0.96 → −0.81 (AZ), on the days when somebody must trade 0.99 → 0.33 (BA), the trend of the day 0.48 → −0.61 (BC).
@@ -877,8 +877,8 @@ q22 instant-study                                              # the numbers of 
 
 The first run fetches about 100 MB of public ticks (Exness); the next ones a few MB. `--open` is the price of US100 at 15:30 in Paris, `--close`
 that of 22:00 the day before, both from FTMO's platform. **PLAUSIBLE, not proven:** every day used has been seen, US30 failed the same test,
-and a verdict on new days needs one to five years. FTMO's spread was read on its page on one
-morning only (29 December 2026, US100 1.95 points in the middle); at Exness the spread of the evening and of 00:05 is that of the morning.
+and a verdict on new days needs one to five years. FTMO's spread was read on its page on one day only, 29 December 2026: US100 1.95 points in
+the morning, 1.45 after New York opened. 00:05 was not seen; at Exness the spread of the evening and of 00:05 is that of the morning.
 
 ## 8. Earlier results on free data (2020–23 index CFDs, BTC)
 
