@@ -852,7 +852,8 @@ None is proven; the least bad days are Tokyo's payment days, the last London fix
 
 **What to do with US100** (hours of Paris):
 
-1. *Held:* bought at 00:05, sold at 22:45, Monday to Friday.
+1. *Held:* bought at 00:05, sold at 22:45, Monday to Friday. FTMO's US100 opens at 00:05: if its spread is above the 3.1 points that the tests
+   pay, wait until it is back under them, ten minutes at most. Waiting that long has cost nothing that can be told from luck.
 2. *Followed:* looked at every half-hour from 16:00 to 21:30. Bought above its usual noise and above the average price of the day, sold
    below both, otherwise out; out at 22:00
    ([Zarattini, Aziz & Barbon 2024](https://ideas.repec.org/p/chf/rpseri/rp2497.html), with an average price instead of the VWAP).

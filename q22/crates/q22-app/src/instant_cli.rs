@@ -28,6 +28,8 @@ const NEW: NaiveDate = date(2026, 12, 30);
 const COST: f64 = 1.10e-4;
 /// How much one lot of US100.cash is worth, in dollars a point (https://ftmo.com/en/symbols/).
 const LOT: f64 = 1.0;
+/// How long the purchase of the night may wait for a usual spread, seconds: so far waiting has cost nothing that can be told from luck (Addendum BE).
+const WAIT: i64 = 600;
 
 /// Bought at 18:05 the evening before, sold at 16:45, New York.
 fn held() -> Trade {
@@ -278,6 +280,8 @@ fn plan(v: &[Day], s: &Series, d: NaiveDate, a: &Account) -> Result<Value> {
         println!("   Give --balance and --highest once the account has traded: with less than {:.0}% of room the sizes shrink.", 100.0 * p.full_at);
     }
     println!("\n1. HELD       buy {:.2} lots at {}, sell them at {}", lots[0], hour(held().from.on(d)), hour(held().to.on(d)));
+    let (dear, by) = (COST * price, hour(held().from.on(d) + WAIT));
+    println!("              FTMO's US100 opens at that minute. A spread above {dear:.1} points: wait until it is back under that, and buy at {by} at the latest");
     let ts = market().moments(d);
     println!("2. FOLLOWED   {:.2} lots. Look at these minutes only; out at {} whatever happens", lots[1], hour(*ts.last().unwrap()));
     println!("              over the first line and over the average price since {}: be bought   under the second and under the average: be sold   otherwise: be out", hour(ts[0]));
@@ -317,7 +321,7 @@ fn plan(v: &[Day], s: &Series, d: NaiveDate, a: &Account) -> Result<Value> {
         println!("   {n} new days, {:+.1}% of the account at full risk, deepest {:.1}%, Sharpe {:+.2}, t {t:+.2} (proven at {:.2}, dead at -1.50): {}", 100.0 * p.risk * x.iter().sum::<f64>(), 100.0 * p.risk * deepest(&x), sharpe(&x), bar(n.max(261)), if n < 261 { "too early for a verdict" } else if t >= bar(n) { "PROVEN" } else if t <= -1.5 { "DEAD" } else { "OPEN" });
     }
     println!("   PLAUSIBLE, NOT PROVEN. Plan with half of what was measured.");
-    Ok(json!({"day": d, "prices_to": last, "lots": lots, "share_of_account": w.map(|w| k * p.risk * w), "lines": lines, "limit": limit, "stop_of_the_day": balance - p.stop * a.first}))
+    Ok(json!({"day": d, "prices_to": last, "lots": lots, "wait_above": dear, "buy_by": by, "share_of_account": w.map(|w| k * p.risk * w), "lines": lines, "limit": limit, "stop_of_the_day": balance - p.stop * a.first}))
 }
 
 /// `q22 instant-today`: fetches the days that are missing and prints the plan.
@@ -418,6 +422,9 @@ mod tests {
         let full = of(Account::default());
         assert_eq!(full["limit"], 45_000.0);
         assert_eq!(full["stop_of_the_day"], 49_000.0);
+        // the night's purchase waits for the spread the tests pay, ten minutes at most
+        assert!((full["wait_above"].as_f64().unwrap() - 2.2).abs() < 1e-9);
+        assert_eq!(full["buy_by"], "00:15");
         // half of the last 3% left: half the size; the limit hangs under the highest balance
         let half = of(Account { balance: Some(46_750.0), highest: Some(51_000.0), ..Default::default() });
         assert_eq!(half["limit"], 46_000.0);
