@@ -5214,3 +5214,45 @@ The futures and Exness's S&P 500 decide alike on 98.5% of the half-hours, all da
 **Expectation stated beforehand.** The rule died on the Nasdaq when the paper came out, and Baltussen's version costs more than it earns on currencies. I expect gate 1 with 65% of chance, gate 2 with 25%, the second try with 30%, gate 3 with 45%, gate 4 with 35%, and forex good with 5%.
 
 **Tools:** `q22 fetch-cfd --symbol AUS200|XAGUSD|USOIL`, `q22 trend-day [--check]` → `results/trend_day_BC.{txt,json}`.
+
+### Addendum BC — result (2026-12-29, run once; `q22 trend-day`, `results/trend_day_BC.{txt,json}` of commit aa4361d; recomputed from the raw files with separate Python code: same trades and costs on all twelve markets, Sharpe ratios of the books equal to two decimals or better)
+
+**Gate 1, PASSED: the trend of the day is there where I had never looked.** Ten markets as one book, 2020 to November 2026, before costs: Sharpe **+1.05 (t 2.76)**; shares +0.88 (t 2.25), metals and oil +0.39, currencies +0.60 (t 1.57). It did not die with the paper: +1.10 until May 2024, +0.98 since.
+
+**Gate 2, NOT PASSED, by far.** After FTMO's costs **−1.47 (t −3.9)**.
+
+**Second try, NOT PASSED.** GER40, UK100, JP225 and gold: 0.99 before costs, **−0.12 after**.
+
+**Forex, NOT PASSED.** 2012–2026: +0.48 before costs (t 1.85), **−0.61 after (t −2.3)**. Only USD/JPY has something before costs (+0.79 bp a trade, t 2.3), and a trade costs 1.35.
+
+| Since 2020, in share of the rule's usual day | Pays | Costs | Left |
+|---|---|---|---|
+| US100 (seen before) | 8.9% | 1.7% | **+7.2%** |
+| US500 (seen before) | 6.8% | 2.7% | **+4.1%** |
+| GER40 | 2.3% | 2.2% | +0.1% |
+| USD/JPY | 4.7% | 6.0% | −1.3% |
+| JP225 | 3.8% | 5.2% | −1.4% |
+| gold | 1.6% | 4.1% | −2.5% |
+| GBP/USD | 1.4% | 4.0% | −2.6% |
+| UK100 | −0.1% | 3.4% | −3.5% |
+| EUR/USD | −0.2% | 3.8% | −4.0% |
+| AUS200 | 0.6% | 5.4% | −4.8% |
+| silver | 2.5% | 13.2% | −10.7% |
+| USOIL | −0.9% | 10.9% | −11.9% |
+
+**Gate 3, PASSED.** The trend of the six cheapest added to the six held all day, 2020 to November 2026, after costs: 0.29 alone, **0.68 together (t 1.8)**, correlation −0.15.
+
+**Gate 4, NOT PASSED.** Instant with half of the average: +$889 in the order of the days against +$2,112 for the six held all day alone; +$2,160 at random against +$1,470. Both ways were asked.
+
+*Described.* The home hours are the right ones: the timetable moved by half an hour to four hours is worse in all 16 cases (+1.05 against −0.88 to +0.67). The memory of the noise hardly matters (5 to 90 sessions: 0.93 to 1.02 before costs). **US100 is an exception: +3.64 bp a trade after costs over all years (Sharpe 1.03, t 4.1), +4.26 since June 2024 (0.97, t 1.5), above zero in every year since 2017.** This is the paper's rule as printed. The program P3, which adds resting stops and waits for the S&P, made nothing in 2024 and 2025: the additions hurt.
+
+**What this is worth.** The trend of the day: real before costs on markets not used to find it. On forex and on eight of the ten new markets a retail account cannot trade it: NON PROUVÉ after costs, and measured as losing. On US100: PLAUSIBLE, no more, since that market was known before the test.
+
+**5 whys.**
+1. *Why did it fail?* The ten markets pay 1.6% of a usual day on average (7 of 10 above zero) and cost 5.8%.
+2. *Why did ten markets not help?* Diversification multiplies what is left. When something is lost on each, it multiplies the loss.
+3. *Why is something lost on each?* A spread and a commission are fixed; the toll is a small share of the day's move. A currency or an ounce of silver moves too little for what a trade costs.
+4. *Why does US100 keep most of it?* It is the cheapest of FTMO's 57 instruments against its own moves (AZ, part 1), and there the toll is five times as large. (Leveraged funds and options on the Nasdaq are the obvious suspects; not tested.)
+5. *Root cause:* **on this account the price of a trade decides, not the number of markets. What does not pay for its own trade must go, however well it diversifies.**
+
+So next: only the instruments where a trade costs at most half a percent of a usual day in AZ's table, written before BB and BC: US100, US30, GER40; on each both premiums, holding and the trend of the day (Addendum BD).

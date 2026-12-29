@@ -1,0 +1,185 @@
+DATA. Weekdays with a price at every look, by year:
+          US500  US100  GER40  UK100  JP225 XAUUSD AUS200 XAGUSD  USOIL EURUSD GBPUSD USDJPY
+   2010     131    131      0      0      0      0      0      0      0      0      0      0
+   2011     251    251      0      0      0      0      0      0      0      0      0      0
+   2012     247    247      0      0      0      0      0      0      0    244    244    244
+   2013     249    249      0      0      0      0      0      0      0    257    257    257
+   2014     243    243      0      0      0      0      0      0      0    257    257    257
+   2015     250    250      0      0      0      0      0      0      0    256    256    256
+   2016     251    251      0      0      0    231      0    216      0    259    259    259
+   2017     249    249      0      0      0    251      0    251      0    258    258    258
+   2018     248    248      0      0      0    252      0    251      0    257    257    257
+   2019     249    249      0      0      0    250      0    250      0    257    257    257
+   2020     249    249    241    237    243    251    195    251    237    258    258    258
+   2021     251    251    252    247    258    249    152    248    249    259    259    259
+   2022     250    250    256    247    257    254    147    256    250    260    259    260
+   2023     248    248    255    249    258    253    190    253    249    253    253    253
+   2024     249    249    254    252    258    255    247    255    250    243    243    243
+   2025     247    247    252    250    257    256    250    255    249    219    219    219
+   2026     228    228    234    232    237    234    233    232    228    237    237    237
+
+TWO SOURCES. The S&P 500 of the futures and of Exness, 2020 to 9 July 2026: the same decisions all day long on 1394 of 1601 days (87%)
+
+COSTS at FTMO. Basis points of a trade in and out, average over the looks at which the rule traded since 2020; trades a day; a usual day of the rule there, before costs
+   US500   shares            1.34 bp   0.90 trades a day   usual day   58 bp   one day's trades cost 2.1% of it
+   US100   shares            1.10 bp   0.88 trades a day   usual day   75 bp   one day's trades cost 1.3% of it
+   GER40   shares            1.01 bp   1.08 trades a day   usual day   63 bp   one day's trades cost 1.7% of it
+   UK100   shares            1.32 bp   1.10 trades a day   usual day   54 bp   one day's trades cost 2.7% of it
+   JP225   shares            2.76 bp   0.75 trades a day   usual day   55 bp   one day's trades cost 3.7% of it
+   XAUUSD  metals and oil    2.20 bp   0.75 trades a day   usual day   54 bp   one day's trades cost 3.1% of it
+   AUS200  shares            1.78 bp   0.80 trades a day   usual day   35 bp   one day's trades cost 4.1% of it
+   XAGUSD  metals and oil   14.95 bp   0.73 trades a day   usual day  112 bp   one day's trades cost 9.8% of it
+   USOIL   metals and oil   14.79 bp   0.81 trades a day   usual day  143 bp   one day's trades cost 8.4% of it
+   EURUSD  currencies        0.74 bp   0.87 trades a day   usual day   22 bp   one day's trades cost 3.0% of it
+   GBPUSD  currencies        0.84 bp   0.90 trades a day   usual day   24 bp   one day's trades cost 3.1% of it
+   USDJPY  currencies        1.26 bp   0.79 trades a day   usual day   22 bp   one day's trades cost 4.4% of it
+
+GATE 1. The ten markets where this rule had never been tried, one book, 2020 to November 2026, before costs
+   ten markets                                      1804 days   +12.4% a year   Sharpe +1.05   t +2.76   deepest 10.9%
+     shares alone                                   1698 days   +10.0% a year   Sharpe +0.88   t +2.25   deepest 13.6%
+     metals and oil alone                           1804 days    +4.1% a year   Sharpe +0.39   t +1.02   deepest 19.2%
+     currencies alone                               1804 days    +6.0% a year   Sharpe +0.60   t +1.57   deepest 11.3%
+  gate 1 (t at least 1.65): PASSED
+
+GATE 2. The same after FTMO's costs
+   after costs, 2020-2026                           1804 days   -17.5% a year   Sharpe -1.47   t -3.88   deepest 134.7%
+   after costs, before the paper                    1153 days   -16.1% a year   Sharpe -1.43   t -3.01   deepest 82.1%
+   after costs, since June 2024                      651 days   -20.0% a year   Sharpe -1.55   t -2.45   deepest 57.7%
+   spread and slippage twice as large               1804 days   -43.4% a year   Sharpe -3.61   t -9.52   deepest 306.4%
+  gate 2 (t at least 2, both periods above zero): NOT PASSED
+
+SECOND TRY. Only the markets where a trade costs at most 1% of a usual day: GER40, UK100, JP225, gold
+   after costs, 2020-2026                           1804 days    -1.4% a year   Sharpe -0.12   t -0.32   deepest 40.8%
+   after costs, before the paper                    1153 days    -3.1% a year   Sharpe -0.29   t -0.62   deepest 36.7%
+   after costs, since June 2024                      651 days    +1.6% a year   Sharpe +0.13   t +0.21   deepest 16.6%
+   spread and slippage twice as large               1804 days   -12.8% a year   Sharpe -1.12   t -2.96   deepest 109.3%
+  second try (t at least 2.3, both periods above zero): NOT PASSED
+
+FOREX, the three pairs as one book
+   before costs, 2012-2026                          3783 days    +4.9% a year   Sharpe +0.48   t +1.85   deepest 23.1%
+   after costs, 2012-2026                           3783 days    -6.2% a year   Sharpe -0.61   t -2.34   deepest 97.1%
+   before costs, 2012-2019                          1979 days    +3.9% a year   Sharpe +0.38   t +1.06   deepest 23.1%
+   after costs, 2012-2019                           1979 days    -7.7% a year   Sharpe -0.75   t -2.07   deepest 67.1%
+   before costs, 2020-2026                          1804 days    +6.0% a year   Sharpe +0.60   t +1.57   deepest 11.3%
+   after costs, 2020-2026                           1804 days    -4.6% a year   Sharpe -0.46   t -1.21   deepest 43.3%
+  forex good on this account (t at least 2 after costs): NOT PASSED
+
+GATE 3. With the six instruments held all day, 2020 to November 2026, after costs. The trend: US500, US100, GER40, UK100, JP225, XAUUSD
+   held all day                                     1804 days    +3.1% a year   Sharpe +0.29   t +0.76   deepest 24.0%
+   the trend                                        1804 days    +5.0% a year   Sharpe +0.44   t +1.15   deepest 17.6%
+   one unit of each                                 1804 days    +7.1% a year   Sharpe +0.68   t +1.80   deepest 17.3%
+   correlation -0.15
+  gate 3 (better than held all day alone): PASSED
+
+GATE 4. THE ACCOUNTS, two years each, after costs and fee. In the order of the days (one started every week) / on quarters drawn at random
+  held all day, alone
+   FTMO Instant           whole average  average   +2938 /   +2267 $   in the middle   +1163 /   +1119   paid once  67 /  74%   lost with nothing   0 /   3%   lost in all   0 /   8%
+   FTMO Instant           half of it     average   +2112 /   +1470 $   in the middle    +897 /    +404   paid once  65 /  69%   lost with nothing   0 /   3%   lost in all   0 /   9%
+   FTMO Instant           none           average    +791 /    +624 $   in the middle     -97 /    -387   paid once  63 /  62%   lost with nothing   0 /   4%   lost in all   1 /  10%
+   FTMO 1-Step            whole average  average   +3244 /   +1892 $   in the middle    -533 /    -533   paid once  29 /  27%   lost with nothing  18 /  50%   lost in all  18 /  58%
+   FTMO 1-Step            half of it     average   +2832 /   +1296 $   in the middle    -533 /    -533   paid once  28 /  22%   lost with nothing  33 /  56%   lost in all  49 /  65%
+   FTMO 1-Step            none           average    +968 /    +809 $   in the middle    -533 /    -533   paid once  15 /  18%   lost with nothing  60 /  60%   lost in all  74 /  68%
+   FTMO 2-Step            whole average  average    +395 /    +989 $   in the middle    -577 /    -577   paid once   9 /  17%   lost with nothing  35 /  50%   lost in all  38 /  56%
+   FTMO 2-Step            half of it     average    +178 /    +553 $   in the middle    -577 /    -577   paid once   8 /  13%   lost with nothing  41 /  53%   lost in all  43 /  58%
+   FTMO 2-Step            none           average    -345 /    +210 $   in the middle    -577 /    -577   paid once   4 /  11%   lost with nothing  60 /  63%   lost in all  61 /  68%
+  held all day and the trend
+   FTMO Instant           whole average  average   +2022 /   +4295 $   in the middle   +1504 /   +3718   paid once  63 /  76%   lost with nothing   0 /   0%   lost in all   0 /   0%
+   FTMO Instant           half of it     average    +889 /   +2160 $   in the middle    -531 /   +1248   paid once  53 /  64%   lost with nothing   0 /   0%   lost in all   0 /   0%
+   FTMO Instant           none           average    -440 /    +497 $   in the middle   -3202 /    -765   paid once  46 /  52%   lost with nothing   0 /   0%   lost in all   0 /   0%
+   FTMO 1-Step            whole average  average    +687 /   +3127 $   in the middle    -533 /    -533   paid once  11 /  33%   lost with nothing  50 /  35%   lost in all  53 /  47%
+   FTMO 1-Step            half of it     average    +341 /   +1639 $   in the middle    -533 /    -533   paid once  10 /  24%   lost with nothing  52 /  41%   lost in all  54 /  49%
+   FTMO 1-Step            none           average    -275 /    +664 $   in the middle    -533 /    -533   paid once   5 /  15%   lost with nothing  61 /  49%   lost in all  62 /  55%
+   FTMO 2-Step            whole average  average    +971 /   +2338 $   in the middle    -577 /    -577   paid once  18 /  28%   lost with nothing  30 /  17%   lost in all  31 /  20%
+   FTMO 2-Step            half of it     average    +267 /    +873 $   in the middle    -577 /    -577   paid once  12 /  17%   lost with nothing  32 /  22%   lost in all  32 /  24%
+   FTMO 2-Step            none           average     -46 /    +170 $   in the middle    -577 /    -577   paid once   9 /  10%   lost with nothing  42 /  29%   lost in all  42 /  31%
+  gate 4 (Instant with half of the average: above zero and better than held all day alone; both ways of drawing the days): NOT PASSED
+   largest sum of positions held at once in Instant: 4.7 times the account, on 2020-01-24
+
+DESCRIBED ONLY
+  each market, all years
+   US500            4090 days  3698 trades   +2.85 bp each   Sharpe +1.03 (t +4.08)   cost  1.34   after  +1.52 bp   Sharpe +0.54 (t +2.16)
+   US100            4090 days  3533 trades   +4.75 bp each   Sharpe +1.34 (t +5.32)   cost  1.10   after  +3.64 bp   Sharpe +1.03 (t +4.08)
+   GER40            1744 days  1888 trades   +1.06 bp each   Sharpe +0.37 (t +0.95)   cost  1.01   after  +0.05 bp   Sharpe +0.02 (t +0.05)
+   UK100            1714 days  1888 trades   -0.04 bp each   Sharpe -0.02 (t -0.05)   cost  1.32   after  -1.37 bp   Sharpe -0.56 (t -1.44)
+   JP225            1768 days  1329 trades   +2.01 bp each   Sharpe +0.61 (t +1.59)   cost  2.76   after  -0.74 bp   Sharpe -0.22 (t -0.58)
+   XAUUSD           2736 days  2013 trades   +0.73 bp each   Sharpe +0.24 (t +0.79)   cost  2.20   after  -1.47 bp   Sharpe -0.49 (t -1.58)
+   AUS200           1414 days  1130 trades   +0.19 bp each   Sharpe +0.09 (t +0.22)   cost  1.78   after  -1.59 bp   Sharpe -0.78 (t -1.81)
+   XAGUSD           2718 days  1967 trades   +3.08 bp each   Sharpe +0.49 (t +1.59)   cost 14.95   after -11.87 bp   Sharpe -1.86 (t -6.00)
+   USOIL            1712 days  1380 trades   -1.26 bp each   Sharpe -0.15 (t -0.39)   cost 14.79   after -16.05 bp   Sharpe -1.88 (t -4.82)
+   EURUSD           3774 days  3245 trades   +0.08 bp each   Sharpe +0.07 (t +0.27)   cost  0.71   after  -0.63 bp   Sharpe -0.52 (t -1.98)
+   GBPUSD           3773 days  3303 trades   +0.05 bp each   Sharpe +0.04 (t +0.14)   cost  0.80   after  -0.76 bp   Sharpe -0.61 (t -2.32)
+   USDJPY           3774 days  3032 trades   +0.79 bp each   Sharpe +0.60 (t +2.30)   cost  1.35   after  -0.56 bp   Sharpe -0.43 (t -1.63)
+  each market, 2020 to May 2024
+   US500            1103 days   974 trades   +4.86 bp each   Sharpe +1.45 (t +2.98)   cost  1.34   after  +3.53 bp   Sharpe +1.05 (t +2.16)
+   US100            1103 days   986 trades   +6.04 bp each   Sharpe +1.57 (t +3.23)   cost  1.10   after  +4.94 bp   Sharpe +1.28 (t +2.64)
+   GER40            1110 days  1186 trades   +0.05 bp each   Sharpe +0.02 (t +0.03)   cost  1.03   after  -0.97 bp   Sharpe -0.30 (t -0.62)
+   UK100            1085 days  1202 trades   -0.38 bp each   Sharpe -0.14 (t -0.29)   cost  1.34   after  -1.73 bp   Sharpe -0.64 (t -1.32)
+   JP225            1124 days   826 trades   +3.08 bp each   Sharpe +1.05 (t +2.19)   cost  2.74   after  +0.33 bp   Sharpe +0.11 (t +0.24)
+   XAUUSD           1114 days   813 trades   +1.47 bp each   Sharpe +0.46 (t +0.95)   cost  2.20   after  -0.74 bp   Sharpe -0.23 (t -0.47)
+   AUS200            785 days   622 trades   +0.82 bp each   Sharpe +0.35 (t +0.62)   cost  1.80   after  -0.98 bp   Sharpe -0.43 (t -0.74)
+   XAGUSD           1115 days   803 trades   +1.49 bp each   Sharpe +0.25 (t +0.51)   cost 14.95   after -13.47 bp   Sharpe -2.17 (t -4.50)
+   USOIL            1090 days   882 trades   -0.99 bp each   Sharpe -0.10 (t -0.21)   cost 14.79   after -15.78 bp   Sharpe -1.62 (t -3.32)
+   EURUSD           1139 days   980 trades   +0.36 bp each   Sharpe +0.28 (t +0.59)   cost  0.74   after  -0.38 bp   Sharpe -0.30 (t -0.62)
+   GBPUSD           1138 days  1013 trades   +0.47 bp each   Sharpe +0.32 (t +0.68)   cost  0.85   after  -0.39 bp   Sharpe -0.27 (t -0.56)
+   USDJPY           1139 days   915 trades   +1.37 bp each   Sharpe +1.06 (t +2.21)   cost  1.31   after  +0.06 bp   Sharpe +0.04 (t +0.09)
+  each market, since June 2024
+   US500             619 days   575 trades   +0.94 bp each   Sharpe +0.36 (t +0.55)   cost  1.34   after  -0.40 bp   Sharpe -0.15 (t -0.23)
+   US100             619 days   523 trades   +5.37 bp each   Sharpe +1.22 (t +1.88)   cost  1.10   after  +4.26 bp   Sharpe +0.97 (t +1.49)
+   GER40             634 days   702 trades   +2.77 bp each   Sharpe +1.25 (t +1.95)   cost  0.98   after  +1.79 bp   Sharpe +0.81 (t +1.26)
+   UK100             629 days   686 trades   +0.56 bp each   Sharpe +0.29 (t +0.44)   cost  1.29   after  -0.74 bp   Sharpe -0.38 (t -0.59)
+   JP225             644 days   503 trades   +0.26 bp each   Sharpe +0.07 (t +0.11)   cost  2.77   after  -2.51 bp   Sharpe -0.66 (t -1.03)
+   XAUUSD            638 days   498 trades   -0.08 bp each   Sharpe -0.02 (t -0.03)   cost  2.20   after  -2.28 bp   Sharpe -0.64 (t -1.01)
+   AUS200            629 days   508 trades   -0.57 bp each   Sharpe -0.34 (t -0.53)   cost  1.77   after  -2.34 bp   Sharpe -1.38 (t -2.15)
+   XAGUSD            635 days   481 trades   +5.19 bp each   Sharpe +0.62 (t +0.97)   cost 14.95   after  -9.76 bp   Sharpe -1.16 (t -1.81)
+   USOIL             622 days   498 trades   -1.74 bp each   Sharpe -0.31 (t -0.47)   cost 14.79   after -16.53 bp   Sharpe -2.81 (t -4.34)
+   EURUSD            590 days   525 trades   -0.75 bp each   Sharpe -0.75 (t -1.13)   cost  0.73   after  -1.48 bp   Sharpe -1.46 (t -2.19)
+   GBPUSD            590 days   538 trades   -0.00 bp each   Sharpe -0.00 (t -0.01)   cost  0.83   after  -0.83 bp   Sharpe -0.83 (t -1.25)
+   USDJPY            590 days   445 trades   +0.20 bp each   Sharpe +0.15 (t +0.23)   cost  1.15   after  -0.95 bp   Sharpe -0.71 (t -1.08)
+  bought and sold, since 2020
+   US500   bought   1722 days   804 trades   +3.44 bp each   Sharpe +0.98 (t +2.52)   cost  1.34   after  +2.10 bp   Sharpe +0.60 (t +1.54)
+   US500   sold     1722 days   745 trades   +3.37 bp each   Sharpe +0.65 (t +1.66)   cost  1.34   after  +2.03 bp   Sharpe +0.39 (t +1.00)
+   US100   bought   1722 days   779 trades   +6.06 bp each   Sharpe +1.12 (t +2.88)   cost  1.10   after  +4.96 bp   Sharpe +0.92 (t +2.36)
+   US100   sold     1722 days   730 trades   +5.53 bp each   Sharpe +0.91 (t +2.34)   cost  1.10   after  +4.43 bp   Sharpe +0.73 (t +1.88)
+   GER40   bought   1744 days   980 trades   +1.52 bp each   Sharpe +0.43 (t +1.12)   cost  0.99   after  +0.54 bp   Sharpe +0.15 (t +0.40)
+   GER40   sold     1744 days   908 trades   +0.57 bp each   Sharpe +0.12 (t +0.31)   cost  1.03   after  -0.47 bp   Sharpe -0.10 (t -0.26)
+   UK100   bought   1714 days   981 trades   +0.27 bp each   Sharpe +0.10 (t +0.25)   cost  1.31   after  -1.04 bp   Sharpe -0.37 (t -0.96)
+   UK100   sold     1714 days   907 trades   -0.38 bp each   Sharpe -0.09 (t -0.24)   cost  1.34   after  -1.72 bp   Sharpe -0.42 (t -1.09)
+   JP225   bought   1768 days   684 trades   +2.09 bp each   Sharpe +0.51 (t +1.32)   cost  2.75   after  -0.66 bp   Sharpe -0.16 (t -0.41)
+   JP225   sold     1768 days   645 trades   +1.93 bp each   Sharpe +0.37 (t +0.97)   cost  2.76   after  -0.84 bp   Sharpe -0.16 (t -0.42)
+   XAUUSD  bought   1752 days   702 trades   -0.31 bp each   Sharpe -0.08 (t -0.22)   cost  2.20   after  -2.51 bp   Sharpe -0.68 (t -1.77)
+   XAUUSD  sold     1752 days   609 trades   +2.25 bp each   Sharpe +0.39 (t +1.02)   cost  2.20   after  +0.04 bp   Sharpe +0.01 (t +0.02)
+   AUS200  bought   1414 days   570 trades   -0.67 bp each   Sharpe -0.25 (t -0.59)   cost  1.77   after  -2.44 bp   Sharpe -0.91 (t -2.13)
+   AUS200  sold     1414 days   560 trades   +1.07 bp each   Sharpe +0.35 (t +0.81)   cost  1.80   after  -0.73 bp   Sharpe -0.23 (t -0.54)
+   XAGUSD  bought   1750 days   659 trades   +2.91 bp each   Sharpe +0.38 (t +0.97)   cost 14.95   after -12.04 bp   Sharpe -1.51 (t -3.91)
+   XAGUSD  sold     1750 days   625 trades   +2.83 bp each   Sharpe +0.24 (t +0.63)   cost 14.95   after -12.12 bp   Sharpe -1.02 (t -2.65)
+   USOIL   bought   1712 days   708 trades   -4.91 bp each   Sharpe -0.47 (t -1.20)   cost 14.79   after -19.70 bp   Sharpe -1.82 (t -4.68)
+   USOIL   sold     1712 days   672 trades   +2.57 bp each   Sharpe +0.20 (t +0.50)   cost 14.79   after -12.22 bp   Sharpe -0.92 (t -2.35)
+   EURUSD  bought   1729 days   724 trades   -0.24 bp each   Sharpe -0.13 (t -0.33)   cost  0.73   after  -0.97 bp   Sharpe -0.53 (t -1.36)
+   EURUSD  sold     1729 days   781 trades   +0.16 bp each   Sharpe +0.11 (t +0.27)   cost  0.74   after  -0.57 bp   Sharpe -0.37 (t -0.96)
+   GBPUSD  bought   1728 days   745 trades   +0.24 bp each   Sharpe +0.13 (t +0.34)   cost  0.84   after  -0.60 bp   Sharpe -0.33 (t -0.86)
+   GBPUSD  sold     1728 days   806 trades   +0.36 bp each   Sharpe +0.19 (t +0.50)   cost  0.85   after  -0.48 bp   Sharpe -0.26 (t -0.67)
+   USDJPY  bought   1729 days   703 trades   +1.24 bp each   Sharpe +0.76 (t +1.96)   cost  1.24   after  -0.01 bp   Sharpe -0.00 (t -0.01)
+   USDJPY  sold     1729 days   657 trades   +0.71 bp each   Sharpe +0.34 (t +0.88)   cost  1.27   after  -0.56 bp   Sharpe -0.27 (t -0.68)
+  ten markets, by year before / after costs: 2012 -2/-10%  2013 +8/-3%  2014 +1/-13%  2015 +16/+6%  2016 +0/-12%  2017 -2/-26%  2018 +9/-21%  2019 +19/-10%  2020 +29/+8%  2021 +5/-30%  2022 +10/-16%  2023 +12/-16%  2024 +10/-26%  2025 +7/-30%  2026 +14/-11%
+  all twelve, by year before / after costs: 2010 -2/-3%  2011 +21/+18%  2012 +15/+6%  2013 +10/-2%  2014 +11/-4%  2015 +28/+17%  2016 -2/-16%  2017 +1/-23%  2018 +29/+0%  2019 +21/-7%  2020 +33/+12%  2021 +12/-24%  2022 +14/-12%  2023 +20/-7%  2024 +16/-20%  2025 +7/-28%  2026 +15/-9%
+  the six cheapest, by year before / after costs: 2010 -2/-3%  2011 +21/+18%  2012 +20/+16%  2013 +6/+0%  2014 +13/+8%  2015 +20/+15%  2016 -2/-9%  2017 -1/-13%  2018 +41/+30%  2019 +9/-1%  2020 +33/+24%  2021 +17/+3%  2022 +18/+6%  2023 +13/-1%  2024 +16/-1%  2025 +19/+6%  2026 +8/-4%
+  another memory of the noise, ten markets since 2020, before / after costs
+    5 sessions: Sharpe +1.02 / -1.67
+   10 sessions: Sharpe +1.03 / -1.54
+   20 sessions: Sharpe +0.95 / -1.54
+   30 sessions: Sharpe +0.99 / -1.44
+   60 sessions: Sharpe +1.02 / -1.40
+   90 sessions: Sharpe +0.93 / -1.45
+  the timetable moved, ten markets since 2020, before costs (0 = the home hours)
+   -4.0 h +0.52   -3.5 h +0.37   -3.0 h +0.54   -2.5 h +0.47   -2.0 h +0.67   -1.5 h +0.66   -1.0 h +0.54   -0.5 h +0.67   +0.0 h +1.05   +0.5 h +0.53   +1.0 h +0.41   +1.5 h +0.21   +2.0 h -0.17   +2.5 h -0.36   +3.0 h -0.75   +3.5 h -0.88   +4.0 h -0.86
+  with the forex of Addendum BA
+   held all day and forex                           1804 days    +3.6% a year   Sharpe +0.35   t +0.92   deepest 18.1%
+   FTMO Instant           whole average  average    +842 /   +1336 $   in the middle    +599 /    +839   paid once  63 /  65%   lost with nothing  11 /  14%   lost in all  41 /  32%
+   FTMO Instant           half of it     average    -122 /    +530 $   in the middle   -3202 /    -453   paid once  49 /  58%   lost with nothing  21 /  16%   lost in all  41 /  32%
+   FTMO Instant           none           average   -1121 /    -221 $   in the middle   -3202 /   -2151   paid once  35 /  50%   lost with nothing  29 /  18%   lost in all  41 /  33%
+   held all day, trend and forex                    1804 days    +6.4% a year   Sharpe +0.62   t +1.63   deepest 14.5%
+   FTMO Instant           whole average  average   +1354 /   +2957 $   in the middle   +1517 /   +1963   paid once  63 /  71%   lost with nothing  20 /  14%   lost in all  41 /  26%
+   FTMO Instant           half of it     average    -480 /   +1079 $   in the middle   -3202 /    +494   paid once  46 /  58%   lost with nothing  27 /  16%   lost in all  41 /  26%
+   FTMO Instant           none           average   -1883 /    -395 $   in the middle   -3202 /   -3202   paid once  26 /  44%   lost with nothing  36 /  18%   lost in all  41 /  26%
+
+written: results/trend_day_BC.json   (260 days a year in the Sharpe ratios)
