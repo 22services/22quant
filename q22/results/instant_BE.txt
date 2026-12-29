@@ -1,31 +1,39 @@
 US100 ALONE after FTMO's costs, June 2010 to November 2026 (Addendum BE; nothing is chosen from it)
-   the daily command's own sizes against the program of BD: 4122 days, largest difference 0.0007 of a usual day
-   held and followed, 2010-2026                     4122 days   +15.1% a year   Sharpe +1.42   t +5.67   deepest  9.9%
-   held and followed, 2010-2018                     2057 days   +16.4% a year   Sharpe +1.59   t +4.46   deepest  8.1%
-   held and followed, 2019 to May 2024              1414 days   +15.9% a year   Sharpe +1.54   t +3.58   deepest  7.8%
-   held and followed, since June 2024                651 days    +9.2% a year   Sharpe +0.78   t +1.24   deepest  9.9%
-   by year, % at 10% volatility: 2011 +5.9  2012 +20.6  2013 +17.1  2014 +17.0  2015 +16.4  2016 -0.9  2017 +30.3  2018 +23.6  2019 +16.1  2020 +22.1  2021 +14.0  2022 -1.8  2023 +27.9  2024 +18.0  2025 +6.6  2026 +6.6
+   a trade in and out costs 1.34 basis points held, 1.10 followed
+   the daily command's own sizes against the program of BD: 4122 days, largest difference 0.0006 of a usual day
+   held and followed, 2010-2026                     4122 days   +14.8% a year   Sharpe +1.40   t +5.56   deepest 10.0%
+   held and followed, 2010-2018                     2057 days   +16.1% a year   Sharpe +1.55   t +4.37   deepest  8.2%
+   held and followed, 2019 to May 2024              1414 days   +15.6% a year   Sharpe +1.51   t +3.53   deepest  7.8%
+   held and followed, since June 2024                651 days    +9.0% a year   Sharpe +0.76   t +1.20   deepest 10.0%
+   by year, % at 10% volatility: 2011 +5.8  2012 +20.3  2013 +16.8  2014 +16.6  2015 +16.1  2016 -1.2  2017 +29.7  2018 +23.3  2019 +15.8  2020 +21.9  2021 +13.7  2022 -2.0  2023 +27.7  2024 +17.7  2025 +6.3  2026 +6.3
    the same, before costs                           4122 days   +19.0% a year   Sharpe +1.79   t +7.14   deepest  8.9%
-   the same, sizes one day old                      4121 days   +14.7% a year   Sharpe +1.38   t +5.50   deepest  9.4%
+   the same, costs twice as large                   4122 days   +10.6% a year   Sharpe +1.00   t +3.99   deepest 11.2%
+   the same, sizes one day old                      4121 days   +14.4% a year   Sharpe +1.35   t +5.39   deepest  9.5%
 
 THE ACCOUNTS, two years each, after costs and fee: the days in their order / quarters drawn at random
   held and followed
-                                                    4122 days   +15.1% a year   Sharpe +1.42   t +5.67   deepest  9.9%
-   FTMO Instant           whole average  average  +10573 /   +9575 $   in the middle  +10772 /   +9411   paid once  99 /  94%   lost with nothing   0 /   0%   lost in all   0 /   0%
-   FTMO Instant           half of it     average   +4649 /   +3479 $   in the middle   +4888 /   +2991   paid once  88 /  75%   lost with nothing   0 /   0%   lost in all   0 /   0%
-   FTMO Instant           none           average    -737 /    -804 $   in the middle   -3202 /   -3202   paid once  38 /  37%   lost with nothing   0 /   0%   lost in all   0 /   0%
-   FTMO 1-Step            whole average  average  +15870 /  +13166 $   in the middle  +17644 /  +12429   paid once  80 /  75%   lost with nothing  15 /  15%   lost in all  27 /  25%
-   FTMO 1-Step            half of it     average   +5432 /   +4282 $   in the middle   +2717 /    -533   paid once  54 /  42%   lost with nothing  23 /  25%   lost in all  27 /  31%
-   FTMO 1-Step            none           average    +652 /    +407 $   in the middle    -533 /    -533   paid once  14 /  12%   lost with nothing  34 /  37%   lost in all  35 /  39%
-   FTMO 2-Step            whole average  average   +9931 /   +8360 $   in the middle   +7015 /   +3415   paid once  61 /  55%   lost with nothing  12 /  11%   lost in all  12 /  16%
-   FTMO 2-Step            half of it     average   +1856 /   +1610 $   in the middle    -577 /    -577   paid once  23 /  22%   lost with nothing  16 /  18%   lost in all  16 /  21%
-   FTMO 2-Step            none           average    -431 /    -263 $   in the middle    -577 /    -577   paid once   4 /   5%   lost with nothing  25 /  27%   lost in all  25 /  28%
+   2010-2026                                        4122 days   +14.8% a year   Sharpe +1.40   t +5.56   deepest 10.0%
+   2010-2018                                        2057 days   +16.1% a year   Sharpe +1.55   t +4.37   deepest  8.2%
+   2019 to May 2024                                 1414 days   +15.6% a year   Sharpe +1.51   t +3.53   deepest  7.8%
+   since June 2024                                   651 days    +9.0% a year   Sharpe +0.76   t +1.20   deepest 10.0%
+   FTMO Instant           whole average  average  +10640 /   +9340 $   in the middle  +10546 /   +9152   paid once  99 /  94%   lost with nothing   0 /   0%   lost in all   0 /   0%
+   FTMO Instant           half of it     average   +4522 /   +3378 $   in the middle   +4230 /   +2920   paid once  87 /  75%   lost with nothing   0 /   0%   lost in all   0 /   0%
+   FTMO Instant           none           average    -751 /    -807 $   in the middle   -3202 /   -3202   paid once  37 /  37%   lost with nothing   0 /   0%   lost in all   0 /   0%
+   FTMO 1-Step            whole average  average  +15430 /  +12716 $   in the middle  +17305 /  +11829   paid once  80 /  74%   lost with nothing  15 /  15%   lost in all  27 /  26%
+   FTMO 1-Step            half of it     average   +5265 /   +4175 $   in the middle   +2555 /    -533   paid once  53 /  42%   lost with nothing  23 /  25%   lost in all  27 /  31%
+   FTMO 1-Step            none           average    +601 /    +403 $   in the middle    -533 /    -533   paid once  13 /  12%   lost with nothing  34 /  37%   lost in all  35 /  39%
+   FTMO 2-Step            whole average  average   +9562 /   +8028 $   in the middle   +6088 /   +3193   paid once  60 /  54%   lost with nothing  12 /  11%   lost in all  13 /  16%
+   FTMO 2-Step            half of it     average   +1741 /   +1551 $   in the middle    -577 /    -577   paid once  22 /  22%   lost with nothing  16 /  18%   lost in all  16 /  21%
+   FTMO 2-Step            none           average    -427 /    -265 $   in the middle    -577 /    -577   paid once   4 /   5%   lost with nothing  25 /  27%   lost in all  25 /  28%
    Instant with half of the average
-   in order   first payout within 1 / 3 / 6 / 12 / 24 months: 3 / 18 / 37 / 67 / 88%   payouts 1.6   fee earned back 88%   one account in ten under -3202 $, one in four under +1568, middle +4888, one in four over +7295, one in ten over +10967   days closed at the stop 0.4
-   at random  first payout within 1 / 3 / 6 / 12 / 24 months: 3 / 17 / 35 / 57 / 75%   payouts 1.4   fee earned back 74%   one account in ten under -3202 $, one in four under -1213, middle +2990, one in four over +6903, one in ten over +10852   days closed at the stop 0.3
+   in order   first payout within 1 / 3 / 6 / 12 / 24 months: 3 / 18 / 36 / 66 / 87%   payouts 1.5   fee earned back 86%   one account in ten under -3202 $, one in four under +1541, middle +4230, one in four over +7260, one in ten over +10944   days closed at the stop 0.4
+   at random  first payout within 1 / 3 / 6 / 12 / 24 months: 3 / 17 / 34 / 56 / 75%   payouts 1.4   fee earned back 73%   one account in ten under -3202 $, one in four under -3202, middle +2920, one in four over +6818, one in ten over +10744   days closed at the stop 0.3
    largest sum of positions held at once in Instant: 2.9 times the account, on 2017-03-21
   followed only: an evening's work, no night order
-                                                    4182 days   +10.2% a year   Sharpe +1.22   t +4.91   deepest 11.0%
+   2010-2026                                        4182 days   +10.2% a year   Sharpe +1.22   t +4.91   deepest 11.0%
+   2010-2018                                        2117 days   +10.0% a year   Sharpe +1.20   t +3.43   deepest 11.0%
+   2019 to May 2024                                 1414 days   +10.2% a year   Sharpe +1.31   t +3.06   deepest  7.3%
+   since June 2024                                   651 days   +10.9% a year   Sharpe +1.15   t +1.81   deepest  6.3%
    FTMO Instant           whole average  average   +5437 /   +5076 $   in the middle   +5557 /   +5107   paid once  89 /  84%   lost with nothing   0 /   0%   lost in all   0 /   0%
    FTMO Instant           half of it     average    +846 /   +1010 $   in the middle   +1430 /    +705   paid once  60 /  56%   lost with nothing   0 /   0%   lost in all   0 /   0%
    FTMO Instant           none           average   -1943 /   -1740 $   in the middle   -3202 /   -3202   paid once  23 /  23%   lost with nothing   0 /   0%   lost in all   0 /   0%
@@ -40,40 +48,43 @@ THE ACCOUNTS, two years each, after costs and fee: the days in their order / qua
    at random  first payout within 1 / 3 / 6 / 12 / 24 months: 0 / 7 / 17 / 33 / 56%   payouts 0.8   fee earned back 53%   one account in ten under -3202 $, one in four under -3202, middle +704, one in four over +4341, one in ten over +6715   days closed at the stop 0.1
    largest sum of positions held at once in Instant: 1.8 times the account, on 2017-05-17
   held only
-                                                    4224 days    +7.8% a year   Sharpe +0.78   t +3.16   deepest 14.8%
-   FTMO Instant           whole average  average   +5776 /   +5356 $   in the middle   +5400 /   +4973   paid once  98 /  91%   lost with nothing   0 /   0%   lost in all   0 /   0%
-   FTMO Instant           half of it     average   +2200 /   +2330 $   in the middle   +1601 /   +1653   paid once  86 /  79%   lost with nothing   0 /   0%   lost in all   0 /   0%
-   FTMO Instant           none           average    -294 /     +90 $   in the middle    -868 /    -386   paid once  62 /  62%   lost with nothing   0 /   0%   lost in all   0 /   0%
-   FTMO 1-Step            whole average  average   +3854 /   +4169 $   in the middle    -533 /    -533   paid once  47 /  45%   lost with nothing  37 /  38%   lost in all  50 /  50%
-   FTMO 1-Step            half of it     average    +900 /   +1661 $   in the middle    -533 /    -533   paid once  22 /  28%   lost with nothing  47 /  48%   lost in all  55 /  57%
-   FTMO 1-Step            none           average     -62 /    +344 $   in the middle    -533 /    -533   paid once   9 /  15%   lost with nothing  52 /  58%   lost in all  55 /  63%
-   FTMO 2-Step            whole average  average   +1531 /   +2640 $   in the middle    -577 /    -577   paid once  26 /  32%   lost with nothing  33 /  38%   lost in all  41 /  49%
-   FTMO 2-Step            half of it     average    +255 /    +870 $   in the middle    -577 /    -577   paid once  14 /  19%   lost with nothing  39 /  46%   lost in all  42 /  52%
-   FTMO 2-Step            none           average    -464 /     -85 $   in the middle    -577 /    -577   paid once   3 /   8%   lost with nothing  41 /  54%   lost in all  43 /  57%
+   2010-2026                                        4224 days    +7.5% a year   Sharpe +0.75   t +3.03   deepest 15.0%
+   2010-2018                                        2159 days    +9.3% a year   Sharpe +0.94   t +2.71   deepest 11.5%
+   2019 to May 2024                                 1414 days    +8.1% a year   Sharpe +0.82   t +1.92   deepest 15.0%
+   since June 2024                                   651 days    +0.2% a year   Sharpe +0.02   t +0.03   deepest 14.2%
+   FTMO Instant           whole average  average   +5502 /   +5072 $   in the middle   +4979 /   +4652   paid once  97 /  90%   lost with nothing   0 /   0%   lost in all   0 /   0%
+   FTMO Instant           half of it     average   +2068 /   +2217 $   in the middle   +1401 /   +1499   paid once  85 /  78%   lost with nothing   0 /   0%   lost in all   0 /   0%
+   FTMO Instant           none           average    -304 /     +79 $   in the middle    -842 /    -397   paid once  62 /  62%   lost with nothing   0 /   0%   lost in all   0 /   0%
+   FTMO 1-Step            whole average  average   +3542 /   +3878 $   in the middle    -533 /    -533   paid once  45 /  44%   lost with nothing  38 /  40%   lost in all  50 /  52%
+   FTMO 1-Step            half of it     average    +882 /   +1580 $   in the middle    -533 /    -533   paid once  22 /  28%   lost with nothing  47 /  49%   lost in all  53 /  57%
+   FTMO 1-Step            none           average     -70 /    +338 $   in the middle    -533 /    -533   paid once   9 /  14%   lost with nothing  52 /  58%   lost in all  56 /  63%
+   FTMO 2-Step            whole average  average   +1477 /   +2451 $   in the middle    -577 /    -577   paid once  26 /  31%   lost with nothing  33 /  39%   lost in all  39 /  49%
+   FTMO 2-Step            half of it     average     +18 /    +680 $   in the middle    -577 /    -577   paid once  12 /  17%   lost with nothing  40 /  47%   lost in all  42 /  53%
+   FTMO 2-Step            none           average    -465 /     -94 $   in the middle    -577 /    -577   paid once   3 /   8%   lost with nothing  42 /  54%   lost in all  43 /  57%
    Instant with half of the average
-   in order   first payout within 1 / 3 / 6 / 12 / 24 months: 15 / 38 / 54 / 72 / 86%   payouts 1.8   fee earned back 70%   one account in ten under -3202 $, one in four under -279, middle +1601, one in four over +4836, one in ten over +7380   days closed at the stop 0.7
-   at random  first payout within 1 / 3 / 6 / 12 / 24 months: 15 / 38 / 53 / 67 / 79%   payouts 2.0   fee earned back 66%   one account in ten under -3202 $, one in four under -1093, middle +1653, one in four over +5263, one in ten over +8684   days closed at the stop 0.7
+   in order   first payout within 1 / 3 / 6 / 12 / 24 months: 15 / 38 / 53 / 71 / 85%   payouts 1.8   fee earned back 69%   one account in ten under -3202 $, one in four under -328, middle +1401, one in four over +4515, one in ten over +6989   days closed at the stop 0.7
+   at random  first payout within 1 / 3 / 6 / 12 / 24 months: 15 / 38 / 52 / 67 / 78%   payouts 1.9   fee earned back 65%   one account in ten under -3202 $, one in four under -1208, middle +1499, one in four over +5078, one in ten over +8459   days closed at the stop 0.7
    largest sum of positions held at once in Instant: 0.9 times the account, on 2017-05-17
 
 HOW OFTEN the forward test says what, from the book's own days: drawn one by one / in stretches of a quarter
-   no edge                      true Sharpe 0.00:   proven 4.9 / 1.4%   dead 20.9 / 10.1%   open after five years 74.2 / 88.5%
-   half of what was measured    true Sharpe 0.71:   proven 46.4 / 42.4%   dead 2.7 / 0.4%   open after five years 50.9 / 57.2%
-   all of it                    true Sharpe 1.42:   proven 93.6 / 96.5%   dead 0.2 / 0.0%   open after five years 6.2 / 3.4%
+   no edge                      true Sharpe 0.00:   proven 4.9 / 1.4%   dead 20.9 / 10.1%   open after five years 74.2 / 88.6%
+   half of what was measured    true Sharpe 0.70:   proven 45.2 / 40.8%   dead 2.8 / 0.4%   open after five years 52.0 / 58.8%
+   all of it                    true Sharpe 1.40:   proven 92.8 / 95.9%   dead 0.3 / 0.0%   open after five years 6.9 / 4.1%
 
 A SECOND SOURCE: the same days and hours (held 00:35 to 21:55 in Paris), 2020 to November 2026
   the future
-   held                                             1674 days    +1.2% a year   Sharpe +0.12   t +0.31   deepest 17.9%
+   held                                             1674 days    +0.9% a year   Sharpe +0.09   t +0.23   deepest 18.2%
    followed                                         1674 days   +11.0% a year   Sharpe +1.29   t +3.29   deepest  7.3%
-   both                                             1674 days   +10.3% a year   Sharpe +0.93   t +2.36   deepest 12.0%
-   FTMO Instant           whole average  average   +6767 /   +4639 $   in the middle   +6780 /   +3794   paid once  99 /  83%   lost with nothing   0 /   0%   lost in all   0 /   0%
-   FTMO Instant           half of it     average   +2800 /   +1243 $   in the middle   +1821 /   +1498   paid once  90 /  63%   lost with nothing   0 /   0%   lost in all   0 /   0%
-   FTMO Instant           none           average    -943 /   -1172 $   in the middle   -3202 /   -3202   paid once  45 /  36%   lost with nothing   0 /   0%   lost in all   0 /   0%
+   both                                             1674 days   +10.1% a year   Sharpe +0.91   t +2.31   deepest 12.1%
+   FTMO Instant           whole average  average   +6679 /   +4465 $   in the middle   +6664 /   +3359   paid once  99 /  82%   lost with nothing   0 /   0%   lost in all   0 /   0%
+   FTMO Instant           half of it     average   +2676 /   +1167 $   in the middle   +1758 /   +1296   paid once  90 /  62%   lost with nothing   0 /   0%   lost in all   0 /   0%
+   FTMO Instant           none           average   -1031 /   -1176 $   in the middle   -3202 /   -3202   paid once  42 /  36%   lost with nothing   0 /   0%   lost in all   0 /   0%
   Exness's own CFD
-   held                                             1674 days    +1.6% a year   Sharpe +0.16   t +0.40   deepest 17.5%
+   held                                             1674 days    +1.3% a year   Sharpe +0.13   t +0.33   deepest 17.7%
    followed                                         1673 days    +9.9% a year   Sharpe +1.16   t +2.93   deepest  8.2%
-   both                                             1613 days    +9.6% a year   Sharpe +0.86   t +2.13   deepest 11.8%
-   FTMO Instant           whole average  average   +6375 /   +4301 $   in the middle   +5493 /   +3101   paid once 100 /  81%   lost with nothing   0 /   0%   lost in all   0 /   0%
-   FTMO Instant           half of it     average   +2525 /   +1242 $   in the middle   +1724 /   +1124   paid once  85 /  63%   lost with nothing   0 /   0%   lost in all   0 /   0%
-   FTMO Instant           none           average    -189 /    -952 $   in the middle    +370 /   -3202   paid once  56 /  39%   lost with nothing   0 /   0%   lost in all   0 /   0%
+   both                                             1613 days    +9.3% a year   Sharpe +0.83   t +2.08   deepest 11.9%
+   FTMO Instant           whole average  average   +6148 /   +4103 $   in the middle   +5656 /   +2704   paid once 100 /  80%   lost with nothing   0 /   0%   lost in all   0 /   0%
+   FTMO Instant           half of it     average   +2469 /   +1170 $   in the middle   +1708 /   +1082   paid once  85 /  62%   lost with nothing   0 /   0%   lost in all   0 /   0%
+   FTMO Instant           none           average    -257 /    -958 $   in the middle    +360 /   -3202   paid once  55 /  39%   lost with nothing   0 /   0%   lost in all   0 /   0%
 
 written: results/instant_BE.json and data/instant/us100_days.csv

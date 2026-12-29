@@ -44,9 +44,9 @@ dashboard using TradingView Lightweight Charts.
 > * FTMO makes you close everything every evening on Instant, so what decides is how far an instrument moves in a day against the
 >   price of a trade. **US100 is the best of the 35 instruments whose spread it shows; forex costs three times as much for the same
 >   bet**, and three families of forex ideas left nothing proven after costs.
-> * US100 held all day and followed when it leaves its usual noise, June 2010 to November 2026, after costs: **Sharpe 1.42** (0.9 since
->   mid-2020). An Instant $100K ($3,202) was worth **+$3,500 to +$4,600** over two years with half of the edge gone; a 1-Step ($533)
->   **+$4,300 to +$5,400**.
+> * US100 held all day and followed when it leaves its usual noise, June 2010 to November 2026, after costs: **Sharpe 1.40** (0.8 to 0.9
+>   since mid-2020). An Instant $100K ($3,202) was worth **+$3,400 to +$4,500** over two years with half of the edge gone; a 1-Step
+>   ($533) **+$4,200 to +$5,300**.
 > * **Label: PLAUSIBLE, not proven.** The one instrument never seen before (US30) failed. The forward test starts on 30 December 2026.
 > * `q22 instant-today` prints the day: lots, hours in Paris, lines, limits.
 >
@@ -841,7 +841,8 @@ the morning of 29 December 2026 and commission, without slippage), as a share of
 | UK100, AUS200 | 0.8 to 1.1 bp | 0.8% | 1.0 to 1.3% |
 | EURUSD, GBPUSD, USDJPY | 0.6 to 0.7 bp | 0.37 to 0.47% | 1.5 to 1.6% |
 
-(The tests below add slippage, half of the spread: 1.10 bp for US100, about 3 points.)
+(The tests below add slippage, half of the spread. US100 bought at 00:05 and sold at 22:45 pays what FTMO showed at those two minutes:
+1.34 bp, 3.7 points. The rule that trades between 16:00 and 22:00 pays 1.10 bp, 3.1 points.)
 
 In New York's first two hours (the same day, 15:30 to 17:22 in Paris, 72 readings) the order was the same and US100's lead larger: US100 0.34%,
 US30 0.45%, GER40 0.50%, US500 0.8%, JP225 0.9%, gold 1.0%, EURUSD 1.53%, GBPUSD 1.55%, USDJPY 1.6%.
@@ -852,25 +853,27 @@ None is proven; the least bad days are Tokyo's payment days, the last London fix
 
 **What to do with US100** (hours of Paris):
 
-1. *Held:* bought at 00:05, sold at 22:45, Monday to Friday. FTMO's US100 opens at 00:05: if its spread is above the 3.1 points that the tests
-   pay, wait until it is back under them, ten minutes at most. Waiting that long has cost nothing that can be told from luck.
+1. *Held:* bought at 00:05, sold at 22:45, Monday to Friday. FTMO's US100 opens at 00:05, and that is when its spread was widest (2.9
+   points on 30 December 2026). Above 3.1 points, wait until it is back under them, ten minutes at most: waiting that long has cost nothing
+   that can be told from luck.
 2. *Followed:* looked at every half-hour from 16:00 to 21:30. Bought above its usual noise and above the average price of the day, sold
    below both, otherwise out; out at 22:00
    ([Zarattini, Aziz & Barbon 2024](https://ideas.repec.org/p/chf/rpseri/rp2497.html), with an average price instead of the VWAP).
 
 The two are paid by different people (the fear of owning shares over a day; hedgers who must trade with the move) and their results are
-almost independent. After costs, 1 unit of risk each: Sharpe 1.59 in 2010–18, 1.54 in 2019–May 2024, 0.78 since; two years of sixteen
-below zero (2016 −0.9%, 2022 −1.8% at 10% volatility). On a broker's own prices since mid-2020: 0.86.
+almost independent. After costs, 1 unit of risk each: Sharpe 1.55 in 2010–18, 1.51 in 2019–May 2024, 0.76 since; two years of sixteen
+below zero (2016 −1.2%, 2022 −2.0% at 10% volatility). On a broker's own prices since mid-2020: 0.83. The held half is the weak one of late:
+0.75 over all the years but 0.02 since June 2024, against 1.22 and 1.15 for the other half.
 
 **What an account was worth** (two years, after the fee; the days in their order / quarters drawn at random):
 
 | | the whole average | half of it | none of it |
 |---|---|---|---|
-| Instant $100K, $3,202 | +$10,573 / +$9,575 | **+$4,649 / +$3,479** | −$737 / −$804 |
-| 1-Step $100K, $533 | +$15,870 / +$13,166 | **+$5,432 / +$4,282** | +$652 / +$407 |
-| 2-Step $100K, $577 | +$9,931 / +$8,360 | +$1,856 / +$1,610 | −$431 / −$263 |
+| Instant $100K, $3,202 | +$10,640 / +$9,340 | **+$4,522 / +$3,378** | −$751 / −$807 |
+| 1-Step $100K, $533 | +$15,430 / +$12,716 | **+$5,265 / +$4,175** | +$601 / +$403 |
+| 2-Step $100K, $577 | +$9,562 / +$8,028 | +$1,741 / +$1,551 | −$427 / −$265 |
 
-With half of the average, 75 to 88 of 100 Instant accounts pay at least once in two years, about a fifth of them within three months; 42 to 54 of
+With half of the average, 75 to 87 of 100 Instant accounts pay at least once in two years, about a fifth of them within three months; 42 to 53 of
 100 1-Step accounts do. Instant is dearer because it sells time, not better terms (Addendum BE).
 
 ```bash
@@ -881,9 +884,9 @@ q22 instant-study                                              # the numbers of 
 
 The first run fetches about 100 MB of public ticks (Exness); the next ones a few MB. `--open` is the price of US100 at 15:30 in Paris, `--close`
 that of 22:00 the day before, both from FTMO's platform. **PLAUSIBLE, not proven:** every day used has been seen, US30 failed the same test,
-and a verdict on new days needs one to five years. FTMO's spread was read on its page on one day only, 29 December 2026: US100 1.95 points in
-the morning, 1.45 at each of 72 readings between 15:30 and 17:22 in Paris. 00:05, the minute in which FTMO's US100 opens, was not seen yet; at
-Exness the spread of the evening and of 00:05 is that of the morning.
+and a verdict on new days needs one to five years. FTMO's spread was read on its page on one day and one night only, 29 and 30 December 2026: US100
+1.95 points in the morning, 1.45 at each of 72 readings between 15:30 and 17:22 in Paris, 2.03 at 22:45, 2.93 in the first seconds after 00:05 and
+2.2 to 2.9 during the next 17 minutes. With costs twice as large the Sharpe ratio would be 1.00.
 
 ## 8. Earlier results on free data (2020–23 index CFDs, BTC)
 

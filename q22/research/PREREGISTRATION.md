@@ -5414,7 +5414,7 @@ The daily command prints the waiting rule whatever is seen tonight, because one 
 
 One evening of a quiet holiday week is one evening. FTMO's free trial stays the real check.
 
-### Addendum BE — FTMO's spread at 22:45 and 00:05, read; the third case applies (written 2026-12-30, 00:29 in Paris, before the study was run again)
+### Addendum BE — FTMO's spread at 22:45 and 00:05, read; the third case applies (written 2026-12-30, 00:28 in Paris, before the study was run again)
 
 **What was read:** US100 on FTMO's public page, 537 readings from 22:26 to 00:22 in Paris, no error; every four seconds around the two hours. Between 22:50 and 00:05 the market was closed and the page showed its last price.
 
@@ -5437,3 +5437,34 @@ One evening of a quiet holiday week is one evening. FTMO's free trial stays the 
 * Expected: the Sharpe ratio of both rules together falls by about 0.02, of HELD alone by about 0.03, and the accounts lose a few percent of their value.
 
 **Why the tests were wrong about it.** They took FTMO's spread of a morning and Exness's profile over the day, which is flat for US100. FTMO's is not: 1.45 points while New York trades, 1.95 in the morning, 2.03 in the evening, 2.93 at the opening. Two brokers, two clocks.
+
+### Addendum BE — the study with HELD's own cost (2026-12-30; `q22 instant-study`, `results/instant_BE.{txt,json}`)
+
+| after costs | HELD at 1.10 bp | **HELD at 1.34 bp** |
+|---|---|---|
+| Sharpe ratio, both rules, February 2011 to November 2026 | 1.42 (t 5.7) | **1.40 (t 5.6)** |
+| 2010–18 / 2019 to May 2024 / since June 2024 | 1.59 / 1.54 / 0.78 | **1.55 / 1.51 / 0.76** |
+| both, all costs twice as large | 1.06 | **1.00** |
+| both since July 2020, future / Exness's CFD | 0.93 / 0.86 | **0.91 / 0.83** |
+| HELD alone, all years / since June 2024 | 0.78 / 0.05 | **0.75 / 0.02** |
+| FOLLOWED alone, all years / since June 2024 | 1.22 / 1.15 | 1.22 / 1.15 |
+| Instant $100K, two years, half of the average | +$4,649 / +$3,479 | **+$4,522 / +$3,378** |
+| 1-Step, half | +$5,432 / +$4,282 | **+$5,265 / +$4,175** |
+| 2-Step, half | +$1,856 / +$1,610 | **+$1,741 / +$1,551** |
+| Instant, the whole average / none of it | +$10,573 / +$9,575; −$737 / −$804 | **+$10,640 / +$9,340; −$751 / −$807** |
+| 1-Step, the whole average / none of it | +$15,870 / +$13,166; +$652 / +$407 | **+$15,430 / +$12,716; +$601 / +$403** |
+
+(Accounts: days in order / quarters at random, after the fee. Instant's whole average rises in one of the two counts because a payout falls on another day: that is noise, not gain.) Two years of sixteen stay below zero: 2016 −1.2%, 2022 −2.0% at 10% volatility. The fall is what was expected, 0.02 and 0.03 of Sharpe ratio.
+
+*Checked with separate code* (Python, raw prices and the text of the rules): Sharpe ratio 1.398; Instant +$10,821, +$4,677, −$750 and 1-Step +$17,808, +$5,705, +$675 with the whole, half and none of the average, days in order. The program's cautious numbers stay.
+
+*The forward test's error rates* hardly move: a book without an edge is called PROVEN in 4.9 / 1.4% of cases, one with half of what was measured in 45 / 41%, one with all of it in 93 / 96%.
+
+**5 whys.**
+1. *Why did the numbers fall?* A HELD trade costs 3.7 points at FTMO, not 3.1.
+2. *Why?* At 00:05, the minute in which FTMO's US100 opens, its spread is 2.9 points: twice that of New York's first hours.
+3. *Why did the tests not pay it?* They took the spread of a morning and laid another broker's profile of the day over it, and that profile is flat.
+4. *Why another broker's?* FTMO shows its spread of the moment and publishes no history, and I had looked by day only.
+5. *Root cause:* **the price of a trade belongs to the broker and to the hour, not to the instrument. It has to be read there and then, before the test, not after it.**
+
+What follows. Both rules now pay for the dearest spread seen at or near their own hours: HELD its two; FOLLOWED 2.05 points, as much as the page showed at 22:26, soon after its last trade (2.03), and more than from 15:30 to 17:22 (1.45). The cost is settled as far as a public page can settle it; the free trial shows the rest. The open question is again the edge, and it is HELD that needs it most: after costs it has earned nothing since June 2024 (0.02, chance error 0.6). That cannot be told from bad luck, and a frozen book is not changed for it: the forward test keeps each premium alone beside the book, on paper, and will say which half carries it.
