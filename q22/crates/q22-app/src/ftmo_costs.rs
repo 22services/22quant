@@ -119,7 +119,7 @@ impl Cost {
 }
 
 /// Is the result of a trade in dollars?
-fn in_dollars(code: &str) -> bool {
+pub fn in_dollars(code: &str) -> bool {
     let others = ["GER40", "FRA40", "EU50", "SPN35", "N25", "UK100", "JP225", "AUS200", "HK50"];
     match code.len() == 6 && code.bytes().all(|b| b.is_ascii_uppercase()) {
         true => code.ends_with("USD"),

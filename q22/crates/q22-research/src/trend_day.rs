@@ -156,6 +156,15 @@ pub fn trades(s: &Series, m: &Market, days: &[NaiveDate], past: usize, shift: i6
         .collect()
 }
 
+/// The same trades with every order `by` seconds late; where there is no price then, at the price of the look.
+pub fn late(v: &[Option<Vec<Trade>>], s: &Series, by: i64) -> Vec<Option<Vec<Trade>>> {
+    let one = |t: &Trade| {
+        let ts = t.ts.map(|x| x + by);
+        Trade { ts, p: [0, 1].map(|i| s.at(ts[i]).map_or(t.p[i], |x| x.0)), ..*t }
+    };
+    v.iter().map(|d| d.as_ref().map(|t| t.iter().map(one).collect())).collect()
+}
+
 /// Result of a day's trades before costs, as a share of the amount; `None` when there was none.
 pub fn result(v: &[Trade], dollar_first: bool) -> Option<f64> {
     (!v.is_empty()).then(|| v.iter().map(|t| t.side * gain(t.p[0], t.p[1], dollar_first)).sum())
@@ -246,6 +255,13 @@ mod tests {
         assert_eq!(v[..d], w[..d]);
         let before = |x: &Option<Vec<Trade>>| x.as_ref().unwrap().iter().filter(|t| t.k[0] < 5).map(|t| (t.side, t.k[0], t.p[0])).collect::<Vec<_>>();
         assert_eq!(before(&v[d]), before(&w[d]));
+
+        // five minutes late: the same decisions at the next step's opening price, a trade that ends where another begins still does
+        let slow = late(&v, &s, STEP);
+        for (a, b) in v.iter().flatten().flatten().zip(slow.iter().flatten().flatten()) {
+            let next = |t: i64| s.v[s.t.partition_point(|x| *x < t) + 1][0];
+            assert!((a.side, a.k) == (b.side, b.k) && b.ts == a.ts.map(|t| t + STEP) && b.p == a.ts.map(next));
+        }
 
         // another contract, five points dearer, from the evening before day 40: the same decisions once the last close is moved, not without
         let decisions = |v: &[Option<Vec<Trade>>]| v[d].as_ref().unwrap().iter().map(|t| (t.side, t.k)).collect::<Vec<_>>();

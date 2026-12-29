@@ -34,6 +34,7 @@ mod zone_cli;
 mod lab;
 mod macro_cli;
 mod macro_fetch;
+mod cheapest_cli;
 mod nights_cli;
 mod trend_day_cli;
 mod payer_days_cli;
@@ -449,6 +450,21 @@ enum Cmd {
         #[arg(long)]
         check: bool,
         #[arg(long, default_value = "results/nights_BB.json")]
+        out: PathBuf,
+    },
+    /// Addendum BD: only the instruments where a trade costs next to nothing, held all day and followed, in FTMO's accounts.
+    Cheapest {
+        #[arg(long, default_value = "data/fixings")]
+        data: PathBuf,
+        /// minutes of the futures
+        #[arg(long, default_value = "data/databento")]
+        minutes: PathBuf,
+        #[arg(long, default_value = "data/ftmo/instruments.csv")]
+        table: PathBuf,
+        /// the data and the costs only: shows no result
+        #[arg(long)]
+        check: bool,
+        #[arg(long, default_value = "results/cheapest_BD.json")]
         out: PathBuf,
     },
     /// Addendum BC: the trend of the day on twelve markets, with the six instruments held all day, in FTMO's accounts.
@@ -3011,6 +3027,7 @@ async fn main() -> Result<()> {
         Cmd::Clock { data, check, out } => clock_cli::run(&data, check, &out)?,
         Cmd::PayerDays { data, calendars, check, out } => payer_days_cli::run(&data, &calendars, check, &out)?,
         Cmd::Nights { data, minutes, table, calendars, bot, check, out } => nights_cli::run(&data, &minutes, &table, &calendars, &bot, check, &out)?,
+        Cmd::Cheapest { data, minutes, table, check, out } => cheapest_cli::run(&data, &minutes, &table, check, &out)?,
         Cmd::TrendDay { data, minutes, table, calendars, check, out } => trend_day_cli::run(&data, &minutes, &table, &calendars, check, &out)?,
         Cmd::FtmoCosts { table, out } => ftmo_costs::run(&table, &out).await?,
         Cmd::PuzzleAtFtmo { data, costs, out } => payers_cli::at_ftmo(&data, &costs, &out)?,

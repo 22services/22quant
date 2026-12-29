@@ -11,7 +11,7 @@ use q22_research::payer_days::{path, Position};
 use serde_json::{json, Value};
 
 use crate::clock_cli::{accounts, part, say, t_of, yes, DOLLAR_FIRST, POLICIES};
-use crate::ftmo_costs::{listed, CONVERSION};
+use crate::ftmo_costs::{in_dollars, listed, CONVERSION};
 use crate::macro_cli::{mean, sharpe, TABLE, YEAR};
 
 const fn date(y: i32, m: u32, d: u32) -> NaiveDate {
@@ -67,7 +67,15 @@ pub struct Costs {
     spread: Vec<f64>,
     /// in and out together
     commission: Vec<f64>,
+    /// share of each result that the conversion into dollars takes
+    pub kept: Vec<f64>,
     s: Vec<Series>,
+}
+/// What one trade of a table costs: going in, coming out, and the share of its result that the conversion takes.
+#[derive(Clone, Copy)]
+pub struct Sides {
+    pub way: [f64; 2],
+    pub kept: f64,
 }
 
 impl Costs {
@@ -77,7 +85,8 @@ impl Costs {
         let of = |c: &str| l.iter().find(|x| x.code == c).with_context(|| format!("{c} is not in the table"));
         let spread = names.iter().map(|c| { let x = of(c)?; Ok(x.spread.with_context(|| format!("no spread for {c}"))? / x.price) }).collect::<Result<_>>()?;
         let commission = names.iter().map(|c| { let x = of(c)?; anyhow::ensure!(!x.flat, "{c}: a share is expected"); Ok(x.commission / 100.0) }).collect::<Result<_>>()?;
-        Ok(Costs { spread, commission, s: s.iter().map(|x| x.between(pause(date(2026, 7, 13)), i64::MAX)).collect() })
+        let kept = names.iter().map(|c| if in_dollars(c) { 0.0 } else { CONVERSION }).collect();
+        Ok(Costs { spread, commission, kept, s: s.iter().map(|x| x.between(pause(date(2026, 7, 13)), i64::MAX)).collect() })
     }
     /// Exness's usual spread at this hour since 13 July 2026, over that of 10:30 in Frankfurt.
     fn times(&self, pair: usize, h: Hour) -> f64 {
@@ -89,14 +98,9 @@ impl Costs {
         worse * 0.75 * self.spread[pair] * self.times(pair, h) + self.commission[pair] / 2.0
     }
     /// Costs going in and coming out of each trade of a table.
-    pub fn of(&self, table: &[Trade], worse: f64) -> Vec<[f64; 2]> {
-        table.iter().map(|t| [t.from, t.to].map(|h| self.side(t.pair, h, worse))).collect()
+    pub fn of(&self, table: &[Trade], worse: f64) -> Vec<Sides> {
+        table.iter().map(|t| Sides { way: [t.from, t.to].map(|h| self.side(t.pair, h, worse)), kept: self.kept[t.pair] }).collect()
     }
-}
-
-/// The indices that are not priced in dollars: 0.7% of each result.
-fn converted(pair: usize) -> bool {
-    matches!(pair, 2..=4)
 }
 
 pub struct Book {
@@ -113,24 +117,24 @@ impl Book {
         Book { sizes: sizes(&results(&legs), &classes(table)), table: table.to_vec(), days, legs }
     }
     /// In and out. The conversion is taken with the way out.
-    fn cost(&self, sides: Option<&[[f64; 2]]>, i: usize, l: &Leg) -> [f64; 2] {
-        sides.map_or([0.0; 2], |c| [c[i][0], c[i][1] + if converted(self.table[i].pair) { CONVERSION * l.r.abs() } else { 0.0 }])
+    fn cost(sides: Option<&[Sides]>, i: usize, l: &Leg) -> [f64; 2] {
+        sides.map_or([0.0; 2], |c| [c[i].way[0], c[i].way[1] + c[i].kept * l.r.abs()])
     }
     /// Every weekday from the first one with a size, in units of risk; a day without a trade is nothing.
-    pub fn daily(&self, sides: Option<&[[f64; 2]]>) -> Vec<(NaiveDate, f64)> {
+    pub fn daily(&self, sides: Option<&[Sides]>) -> Vec<(NaiveDate, f64)> {
         self.days.iter().zip(&self.legs).zip(&self.sizes).filter_map(|((d, l), w)| {
             let w = w.as_ref()?;
-            Some((*d, l.iter().enumerate().filter_map(|(i, x)| x.map(|x| w[i] * (x.r - self.cost(sides, i, &x).iter().sum::<f64>()))).sum()))
+            Some((*d, l.iter().enumerate().filter_map(|(i, x)| x.map(|x| w[i] * (x.r - Self::cost(sides, i, &x).iter().sum::<f64>()))).sum()))
         }).collect()
     }
-    pub fn held(&self, sides: Option<&[[f64; 2]]>) -> Vec<(NaiveDate, Vec<Position>)> {
-        self.days.iter().zip(&self.legs).zip(&self.sizes).filter_map(|((d, l), w)| Some((*d, positions(&self.table, l, w.as_ref()?, |i, l| self.cost(sides, i, l))))).collect()
+    pub fn held(&self, sides: Option<&[Sides]>) -> Vec<(NaiveDate, Vec<Position>)> {
+        self.days.iter().zip(&self.legs).zip(&self.sizes).filter_map(|((d, l), w)| Some((*d, positions(&self.table, l, w.as_ref()?, |i, l| Self::cost(sides, i, l))))).collect()
     }
     /// Results of one trade in basis points of its amount: before costs, and its costs.
-    fn one(&self, i: usize, from: NaiveDate, to: NaiveDate, sides: &[[f64; 2]]) -> (Vec<f64>, Vec<f64>) {
-        self.days.iter().zip(&self.legs).filter(|x| (from..=to).contains(x.0)).filter_map(|(_, l)| l[i]).map(|l| (1e4 * l.r, 1e4 * self.cost(Some(sides), i, &l).iter().sum::<f64>())).unzip()
+    fn one(&self, i: usize, from: NaiveDate, to: NaiveDate, sides: &[Sides]) -> (Vec<f64>, Vec<f64>) {
+        self.days.iter().zip(&self.legs).filter(|x| (from..=to).contains(x.0)).filter_map(|(_, l)| l[i]).map(|l| (1e4 * l.r, 1e4 * Self::cost(Some(sides), i, &l).iter().sum::<f64>())).unzip()
     }
-    fn say(&self, from: NaiveDate, to: NaiveDate, sides: &[[f64; 2]]) -> Value {
+    fn say(&self, from: NaiveDate, to: NaiveDate, sides: &[Sides]) -> Value {
         self.table.iter().enumerate().filter_map(|(i, t)| {
             let (g, c) = self.one(i, from, to, sides);
             if g.is_empty() {
@@ -173,8 +177,8 @@ fn check(p: &Prices, c: &Costs) -> Value {
     let mut costs = vec![];
     for t in [NIGHTS.as_slice(), &HOME, &ALL_DAY] {
         for (t, x) in t.iter().zip(c.of(t, 1.0)) {
-            println!("   {:<34} spread {:.2} bp, x{:.2} going in, x{:.2} coming out: {:.2} in and out{}", t.name, 1e4 * c.spread[t.pair], c.times(t.pair, t.from), c.times(t.pair, t.to), 1e4 * (x[0] + x[1]), if converted(t.pair) { ", and 0.7% of the result" } else { "" });
-            costs.push(json!({"trade": t.name, "in_and_out_bp": 1e4 * (x[0] + x[1])}));
+            println!("   {:<34} spread {:.2} bp, x{:.2} going in, x{:.2} coming out: {:.2} in and out{}", t.name, 1e4 * c.spread[t.pair], c.times(t.pair, t.from), c.times(t.pair, t.to), 1e4 * x.way.iter().sum::<f64>(), if x.kept > 0.0 { ", and 0.7% of the result" } else { "" });
+            costs.push(json!({"trade": t.name, "in_and_out_bp": 1e4 * x.way.iter().sum::<f64>()}));
         }
     }
     json!({"days_with_prices": cover, "two_sources": two, "costs": costs})

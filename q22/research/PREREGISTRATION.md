@@ -5246,13 +5246,41 @@ The futures and Exness's S&P 500 decide alike on 98.5% of the half-hours, all da
 
 *Described.* The home hours are the right ones: the timetable moved by half an hour to four hours is worse in all 16 cases (+1.05 against −0.88 to +0.67). The memory of the noise hardly matters (5 to 90 sessions: 0.93 to 1.02 before costs). **US100 is an exception: +3.64 bp a trade after costs over all years (Sharpe 1.03, t 4.1), +4.26 since June 2024 (0.97, t 1.5), above zero in every year since 2017.** This is the paper's rule as printed. The program P3, which adds resting stops and waits for the S&P, made nothing in 2024 and 2025: the additions hurt.
 
-**What this is worth.** The trend of the day: real before costs on markets not used to find it. On forex and on eight of the ten new markets a retail account cannot trade it: NON PROUVÉ after costs, and measured as losing. On US100: PLAUSIBLE, no more, since that market was known before the test.
+**What this is worth.** The trend of the day: real before costs on markets not used to find it. After FTMO's costs nine of the ten new markets lose, all of forex among them, and the tenth (GER40) makes nothing: NON PROUVÉ after costs. On US100: PLAUSIBLE, no more, since that market was known before the test.
 
 **5 whys.**
 1. *Why did it fail?* The ten markets pay 1.6% of a usual day on average (7 of 10 above zero) and cost 5.8%.
 2. *Why did ten markets not help?* Diversification multiplies what is left. When something is lost on each, it multiplies the loss.
 3. *Why is something lost on each?* A spread and a commission are fixed; the toll is a small share of the day's move. A currency or an ounce of silver moves too little for what a trade costs.
-4. *Why does US100 keep most of it?* It is the cheapest of FTMO's 57 instruments against its own moves (AZ, part 1), and there the toll is five times as large. (Leveraged funds and options on the Nasdaq are the obvious suspects; not tested.)
+4. *Why does US100 keep most of it?* It is the cheapest against its own moves of the 35 instruments whose spread FTMO showed (AZ, part 1), and there the toll is more than five times as large. (Leveraged funds and options on the Nasdaq are the obvious suspects; not tested.)
 5. *Root cause:* **on this account the price of a trade decides, not the number of markets. What does not pay for its own trade must go, however well it diversifies.**
 
 So next: only the instruments where a trade costs at most half a percent of a usual day in AZ's table, written before BB and BC: US100, US30, GER40; on each both premiums, holding and the trend of the day (Addendum BD).
+
+## Addendum BD — only the cheapest instruments, both premiums on each (written 2026-12-29, before any return of US30 was computed and before any book below was)
+
+**The question** left by BC: what is a book worth that keeps only the instruments whose moves are large against the price of a trade?
+
+**The hypothesis, in one sentence.** Holding a share index inside the day and following its trend of the day are two premiums with different payers (fear of owning shares; hedgers who must trade with the move); on the instruments where a trade costs FTMO's client next to nothing both survive, and together they are worth more to the Instant account than six instruments held all day.
+
+**The choice is made by cost alone,** from the table of AZ, part 1, written before BB and BC: a trade costs at most 0.5% of a usual day. That gives **US100 (0.5%), US30 (0.5%) and GER40 (0.5%)**; the next is gold at 0.8%. The choice is not the one that the results would make: US500, which did well in BB and BC, is out (0.9%), and GER40, whose trend left nothing, is in.
+
+**What I have already seen.** US100: held (BB, 0.82 after costs) and its trend (BC, 1.03). GER40 since 2020: held 0.29, its trend 0.02. **US30: nothing, by the hour, in any addendum.** I also know that its sisters did well: US500 held 0.68, its trend 0.54 over all years and −0.15 since June 2024.
+
+**The rules** are those of BB and BC, nothing changed. *HOLD:* bought US100 and US30 from 00:05 to 22:45 in Paris, GER40 from 02:35 to 21:55 (BB's table). *TREND:* the noise area, decided at the half-hours of the home market (US100 and US30 16:00 to 21:30 in Paris, out at 22:00; GER40 09:30 to 17:00, out at 17:30). Same risk in each instrument within a premium, one unit of risk for each premium, one unit for the whole. Costs as before (US30: FTMO's spread of 29 December 2026, 2.43 points, no commission). US30: Exness's public ticks, January 2020 to November 2026.
+
+**Gates.**
+1. *The one never seen:* US30 alone, HOLD and TREND together, after costs, 2020 to November 2026: t ≥ 1.65.
+2. *The book of the three,* after costs, June 2010 to November 2026: t ≥ 3 (a higher bar, since two of the three are known), and above zero in 2010–2018, in 2019–May 2024 and since June 2024.
+3. *A person is not a machine, and FTMO forbids orders within two minutes of the news:* every order of both premiums executed five minutes late: still t ≥ 2.5.
+4. *The account:* the policy of AZ, unchanged. Instant with half of the average, June 2010 to November 2026: above zero after the fee and better than BB's six held all day on the same days, in the order of the days and at random.
+
+**No second try.** If it fails, BB's six held all day stay the answer for this account, with their weak proof.
+
+*Described, without a gate:* each premium alone; US100 alone; US500 in the place of US30; each year; spread and slippage doubled; the 1-Step and the 2-Step; how the account usually goes: days to the first payout, payouts, deepest day.
+
+*Correction of the same day, before any result (`q22 cheapest --check` found it):* from mid-April 2020 to mid-June 2023 Exness closed US30 at 16:00 in New York and opened it at 18:30; held from 00:05 to 22:45 it would have had no price in 2021 and 2022. US30 is therefore held from 18:35 to 15:55 in New York, 00:35 to 21:55 in Paris (like the Nikkei in BB). *Second source:* Exness's US30 at 16:00 in New York against the closing level of the Dow Jones (Yahoo), 860 common days: daily moves correlate at 0.9995 and differ by 2.8 bp in the middle, 0.00 on average. Costs of a trade in and out: US100 1.10 bp, US30 0.59 to 0.72, GER40 0.81 and 0.7% of the result.
+
+**Expectation stated beforehand.** Gate 1 45%, gate 2 75% (mostly known), gate 3 65%, gate 4 60%. US30 is the least volatile of the three American indices and its trend should look like that of the S&P 500: good until 2023, little since.
+
+**Tools:** `q22 fetch-cfd --symbol US30`, `q22 cheapest [--check]` → `results/cheapest_BD.{txt,json}`.
