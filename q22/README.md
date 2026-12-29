@@ -40,7 +40,17 @@ dashboard using TradingView Lightweight Charts.
 >   than Topstep's monthly billing.
 > * Nothing here makes money *quickly*. Run `signals` first, then `assist`, before `auto`.
 >
-> **The system to use: a puzzle of five sources in 17 markets ([§7.16](#716-the-puzzle-five-sources-17-markets-one-account-addenda-auay))**
+> **For an FTMO account: US100 alone, two rules ([§7.17](#717-ftmo-which-instruments-and-what-to-do-with-them-addenda-azbe))**
+> * FTMO makes you close everything every evening on Instant, so what decides is how far an instrument moves in a day against the
+>   price of a trade. **US100 is the best of the 35 instruments whose spread it shows; forex costs three times as much for the same
+>   bet**, and three families of forex ideas left nothing proven after costs.
+> * US100 held all day and followed when it leaves its usual noise, June 2010 to November 2026, after costs: **Sharpe 1.42** (0.9 since
+>   mid-2020). An Instant $100K ($3,202) was worth **+$3,500 to +$4,600** over two years with half of the edge gone; a 1-Step ($533)
+>   **+$4,300 to +$5,400**.
+> * **Label: PLAUSIBLE, not proven.** The one instrument never seen before (US30) failed. The forward test starts on 30 December 2026.
+> * `q22 instant-today` prints the day: lots, hours in Paris, lines, limits.
+>
+> **For an account that lets you hold for weeks: a puzzle of five sources in 17 markets ([§7.16](#716-the-puzzle-five-sources-17-markets-one-account-addenda-auay))**
 > * Shares, gold, economic news, currency value and coin trends, held together at small sizes in one prop account that
 >   allows positions for weeks (BrightFunded, two steps, swap-free). June 2010 to July 2026, after costs: +9.9% a year at 10%
 >   volatility, **Sharpe 1.02**, deepest loss 18%, worst year −6%.
@@ -110,6 +120,8 @@ signal, every block and its reason, fills, the account buffer and the equity cur
 | `q22 fetch-markets` · `q22 trend` | Multi-market trend following (23 ETFs) with vol-target and drawdown-control overlays (Addendum I). |
 | `q22 lab [--bind 127.0.0.1:8822]` | **Strategy Lab web app** (Chrome, EN/FR): 2,160 strategies through 8 agents, kill funnel, leaderboard, finalists, prop simulation. `q22 factory` runs it headless. |
 | `q22 broker-check -c …` | Connects to the configured broker (ProjectX, Rithmic, Tradovate, Bybit) and prints the account, positions and recent bars. **Read-only.** |
+| `q22 instant-today [--account instant\|1-step\|2-step] [--first 100000] [--balance …] [--highest …] [--open …] [--close …] [--best …]` | **FTMO** (§7.17): US100's lots, hours in Paris and lines for the day, the account's limits, and the count of its forward test. |
+| `q22 instant-study` · `cheapest` · `trend-day` · `nights` · `payer-days` · `clock` · `ftmo-costs` · `fetch-fixings` · `fetch-cfd` | The tests behind it (Addenda BE, BD, BC, BB, BA, AZ) and their data. |
 | `q22 puzzle-today [--balance 100000] [--equity 101500] [--held "GBPUSD=-0.64,XAUUSD=0.06"]` | **The puzzle** (§7.16): what to hold today in each market, in lots, which piece asks for it, what to change, and the count of its forward test. |
 | `q22 fetch-macro` · `macro` · `payers` · `payers-why` · `puzzle` · `puzzle-layers` | Its data (prices, rates and economic series of ten countries), and the tests of §7.16 (AU, AV, AW, AY). |
 | `q22 shares-today [--balance 100000] [--held 60000] [--market SPY]` | **The shares book** (§7.15): how much SPY to hold after New York's last close, and whether to trade. |
@@ -809,6 +821,63 @@ q22 puzzle-today --balance 25000 --equity 25000     # what to hold, in lots; equ
 q22 puzzle-today --balance 25000 --equity 25400 --held "GBPUSD=-0.16,XAUUSD=0.01"     # what to change
 ```
 Trade on Tuesday evenings and on the evening of a month's first weekday, about 21:00 to 22:00 in Paris: 15 orders on 4 evenings a month.
+
+### 7.17 FTMO: which instruments, and what to do with them (Addenda AZ–BE)
+
+**The rules that decide** (read on ftmo.com on 28 and 29 December 2026; [objectives](https://ftmo.com/en/trading-objectives/),
+[Instant](https://ftmo.com/en/instant-account/), [holding](https://ftmo.com/en/faq/can-i-hold-positions-overnight-or-over-the-weekend/)):
+Instant has no evaluation; 3% may be lost in a day and 10% under the highest balance ever reached, and that limit does not come back
+after a payout; everything is closed before every break longer than two hours; the best day may be at most 30% of the profit paid.
+
+**Which instruments** (`q22 ftmo-costs`, [`results/ftmo_costs_AZ.txt`](results/ftmo_costs_AZ.txt)). Price of one trade, in and out, slippage
+included, as a share of the instrument's usual day:
+
+| | one trade | usual day | share |
+|---|---|---|---|
+| **US100** | 0.74 bp | 1.53% | **0.5%** |
+| US30, GER40 | 0.5 bp | 0.9 to 1.1% | 0.5% |
+| gold | 1.5 bp | 1.85% | 0.8% |
+| US500, JP225 | 0.9 to 1.7 bp | 1.0 to 1.9% | 0.9% |
+| UK100, AUS200 | 0.8 to 1.1 bp | 0.8% | 1.0 to 1.3% |
+| EURUSD, GBPUSD, USDJPY | 0.6 to 0.7 bp | 0.37 to 0.47% | 1.5 to 1.6% |
+
+(US100 costs 1.10 bp when it is bought at the reopening, whose spread is wider; that is what the tests below pay.)
+
+**Forex** is as cheap as an index per dollar traded and moves three to four times less. Three documented families, each before and after
+FTMO's costs: by the clock 0.96 → −0.81 (AZ), on the days when somebody must trade 0.99 → 0.33 (BA), the trend of the day 0.48 → −0.61 (BC).
+None is proven; the least bad days are Tokyo's payment days, the last London fixing of the month and the Fed's days.
+
+**What to do with US100** (hours of Paris):
+
+1. *Held:* bought at 00:05, sold at 22:45, Monday to Friday.
+2. *Followed:* looked at every half-hour from 16:00 to 21:30. Bought above its usual noise and above the average price of the day, sold
+   below both, otherwise out; out at 22:00
+   ([Zarattini, Aziz & Barbon 2024](https://ideas.repec.org/p/chf/rpseri/rp2497.html), with an average price instead of the VWAP).
+
+The two are paid by different people (the fear of owning shares over a day; hedgers who must trade with the move) and their results are
+almost independent. After costs, 1 unit of risk each: Sharpe 1.59 in 2010–18, 1.54 in 2019–May 2024, 0.78 since; two years of seventeen
+below zero (2016 −0.9%, 2022 −1.8% at 10% volatility). On a broker's own prices since mid-2020: 0.86.
+
+**What an account was worth** (two years, after the fee; the days in their order / quarters drawn at random):
+
+| | the whole average | half of it | none of it |
+|---|---|---|---|
+| Instant $100K, $3,202 | +$10,573 / +$9,575 | **+$4,649 / +$3,479** | −$737 / −$804 |
+| 1-Step $100K, $533 | +$15,870 / +$13,166 | **+$5,432 / +$4,282** | +$652 / +$407 |
+| 2-Step $100K, $577 | +$9,931 / +$8,360 | +$1,856 / +$1,610 | −$431 / −$263 |
+
+With half of the average, 75 to 88 of 100 Instant accounts pay at least once in two years, about a fifth of them within three months; 42 to 54 of
+100 1-Step accounts do. Instant is dearer because it sells time, not better terms (Addendum BE).
+
+```bash
+q22 instant-today                                              # an Instant of $100K that starts today
+q22 instant-today --account 1-step --first 10000 --balance 10180 --highest 10210 --open 27980 --close 27949 --best 95
+q22 instant-study                                              # the numbers of this section
+```
+
+The first run fetches about 100 MB of public ticks (Exness); the next ones a few MB. `--open` is the price of US100 at 15:30 in Paris, `--close`
+that of 22:00 the day before, both from FTMO's platform. **PLAUSIBLE, not proven:** every day used has been seen, US30 failed the same test,
+and a verdict on new days needs one to five years.
 
 ## 8. Earlier results on free data (2020–23 index CFDs, BTC)
 

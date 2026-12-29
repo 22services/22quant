@@ -9,6 +9,7 @@ use chrono::{DateTime, NaiveDate, TimeZone, Utc};
 use chrono_tz::Europe::Paris;
 use q22_research::clock::{legs, weekdays, Series, Trade};
 use q22_research::crypto_trend::{resample, Rng};
+use q22_research::ftmo::Under;
 use q22_research::nights::{sizes, usual, ALL_DAY};
 use q22_research::trend_day::{result, seen, trades, Market, MARKETS, PAST};
 use serde_json::{json, Value};
@@ -98,21 +99,21 @@ fn read(file: &Path) -> Result<Vec<Day>> {
     }).collect()
 }
 
-/// Addendum AX's bounds: weekdays at each look, and the t that proves the book.
+/// Addendum BE's bounds: weekdays at each look, and the t that proves the book.
 fn looks() -> Vec<usize> {
     (2..=10).map(|h| (h as f64 * 130.5).round() as usize).collect()
 }
 fn bar(n: usize) -> f64 {
-    2.42 * (1305.0 / n as f64).powf(0.25)
+    1.85 * (1305.0 / n as f64).powf(0.25)
 }
 
-/// How often a book like this one gets each verdict when `kept` of its average is real. Its own days, in stretches of 65 on average.
-fn verdicts(x: &[f64], kept: f64) -> [f64; 3] {
+/// How often a book like this one gets each verdict when `kept` of its average is real. Its own days, in stretches of `block` on average.
+fn verdicts(x: &[f64], kept: f64, block: usize) -> [f64; 3] {
     const PATHS: usize = 20_000;
     let off = (1.0 - kept) * mean(x);
     let (mut rng, mut n) = (Rng(22), [0usize; 3]);
     for _ in 0..PATHS {
-        let day: Vec<f64> = resample(x.len(), 1305, 65, &mut rng).into_iter().map(|i| x[i] - off).collect();
+        let day: Vec<f64> = resample(x.len(), 1305, block, &mut rng).into_iter().map(|i| x[i] - off).collect();
         let end = looks().into_iter().find_map(|n| match t_of(&day[..n]) {
             t if t >= bar(n) => Some(0),
             t if t <= -1.5 => Some(1),
@@ -160,12 +161,12 @@ pub fn study(data: &Path, minutes: &Path, table: &Path, days: &Path, out: &Path)
         report["largest_exposure"][key] = json!(m);
     }
 
-    println!("\nHOW OFTEN the forward test says what, from the book's own days");
+    println!("\nHOW OFTEN the forward test says what, from the book's own days: drawn one by one / in stretches of a quarter");
     let x: Vec<f64> = a.iter().map(|x| x.1).collect();
     for (key, name, kept) in [("none", "no edge", 0.0), ("half", "half of what was measured", 0.5), ("whole", "all of it", 1.0)] {
-        let p = verdicts(&x, kept);
-        println!("   {name:<28} true Sharpe {:.2}:   proven {:.0}%   dead {:.0}%   open after five years {:.0}%", kept * sharpe(&x), p[0], p[1], p[2]);
-        report["verdicts"][key] = json!({"sharpe": kept * sharpe(&x), "proven": p[0], "dead": p[1], "open": p[2]});
+        let (p, q) = (verdicts(&x, kept, 1), verdicts(&x, kept, 65));
+        println!("   {name:<28} true Sharpe {:.2}:   proven {:.1} / {:.1}%   dead {:.1} / {:.1}%   open after five years {:.1} / {:.1}%", kept * sharpe(&x), p[0], q[0], p[1], q[1], p[2], q[2]);
+        report["verdicts"][key] = json!({"sharpe": kept * sharpe(&x), "one_by_one": {"proven": p[0], "dead": p[1], "open": p[2]}, "in_stretches": {"proven": q[0], "dead": q[1], "open": q[2]}});
     }
 
     println!("\nA SECOND SOURCE: the same days and hours (held 00:35 to 21:55 in Paris), 2020 to November 2026");
@@ -191,16 +192,29 @@ pub fn study(data: &Path, minutes: &Path, table: &Path, days: &Path, out: &Path)
     Ok(())
 }
 
+#[derive(clap::ValueEnum, Clone, Copy, Debug, Default, PartialEq)]
+pub enum Kind {
+    #[default]
+    Instant,
+    #[value(name = "1-step")]
+    OneStep,
+    #[value(name = "2-step")]
+    TwoStep,
+}
+
 /// What the owner says of the account; prices are those of the platform.
 #[derive(clap::Args, Debug, Clone, Default)]
 pub struct Account {
+    /// Which of FTMO's accounts it is
+    #[arg(long, value_enum, default_value_t = Kind::Instant)]
+    pub account: Kind,
     /// What the account started with, $
     #[arg(long, default_value_t = 100_000.0)]
     pub first: f64,
     /// Balance at the last midnight, $
     #[arg(long)]
     pub balance: Option<f64>,
-    /// Highest balance the account has ever had after a closed trade, $
+    /// Highest balance the account has ever had, $: Instant after any closed trade; 1-Step at midnight, since the last payout
     #[arg(long)]
     pub highest: Option<f64>,
     /// Best day since the last payout, $
@@ -228,11 +242,11 @@ fn next_day(now: DateTime<Utc>) -> NaiveDate {
 }
 
 fn plan(v: &[Day], s: &Series, d: NaiveDate, a: &Account) -> Result<Value> {
-    let (c, p) = (&POLICIES[0].0, &POLICIES[0].1);
+    let (c, p) = &POLICIES[a.account as usize];
     let hour = |t: i64| Paris.timestamp_opt(t, 0).unwrap().format("%H:%M").to_string();
     let balance = a.balance.unwrap_or(a.first);
     let highest = a.highest.unwrap_or(balance).max(balance).max(a.first);
-    let limit = highest - c.floor * a.first;
+    let limit = if c.under == Under::FirstBalance { a.first } else { highest } - c.floor * a.first;
     anyhow::ensure!(balance > limit, "{balance:.0} $ is under the limit of {limit:.0} $: this account is lost");
     let room = (balance - limit) / a.first;
     let k = (room / p.full_at).min(1.0);
@@ -241,13 +255,13 @@ fn plan(v: &[Day], s: &Series, d: NaiveDate, a: &Account) -> Result<Value> {
     let (noise, session, close) = noise(s, d).context("no fourteen sessions before this day: prices are missing")?;
     let price = a.open.or(a.close).unwrap_or(close);
     let lots = w.map(|w| (100.0 * k * p.risk * w * a.first / (price * LOT)).floor() / 100.0);
-    println!("FTMO INSTANT, US100.cash, {}. Hours of Paris. Prices to {last} (Exness's USTEC).", d.format("%A %-d %B %Y"));
+    println!("{}, US100.cash, {}. Hours of Paris. Prices to {last} (Exness's USTEC).", c.name.trim_end_matches(", $100K"), d.format("%A %-d %B %Y"));
     if weekdays(last, d).len() > 3 {
         println!("   CAREFUL: these prices are old, the sizes and the lines with them.");
     }
     println!("   account {balance:.0} $, started with {:.0} $, highest {highest:.0} $: it is lost at {limit:.0} $, {:.1}% away; risk {:.0}% of full, a usual day about {:.0} $", a.first, 100.0 * room, 100.0 * k, k * p.risk * a.first);
     if a.balance.is_none() || a.highest.is_none() {
-        println!("   Give --balance and --highest once the account has traded: under 3% of room the sizes shrink.");
+        println!("   Give --balance and --highest once the account has traded: with less than {:.0}% of room the sizes shrink.", 100.0 * p.full_at);
     }
     println!("\n1. HELD       buy {:.2} lots at {}, sell them at {}", lots[0], hour(held().from.on(d)), hour(held().to.on(d)));
     let ts = market().moments(d);
@@ -264,13 +278,18 @@ fn plan(v: &[Day], s: &Series, d: NaiveDate, a: &Account) -> Result<Value> {
         lines.push(json!({"at": hour(*t), "away": x, "bought_over": up * (1.0 + x), "sold_under": down * (1.0 - x)}));
     }
     println!("\n3. PROTECT    close everything and stop for the day if the account falls to {:.0} $ (FTMO's own limit of the day: {:.0} $)", balance - p.stop * a.first, balance - c.daily * a.first);
-    println!("              everything is closed before 22:50 every day, Friday included; no order within two minutes of listed news");
+    let points = |lots: f64| if lots > 0.0 { p.stop * a.first / (lots * LOT) } else { f64::INFINITY };
+    println!("              as an order, not in your head: that is {:.0} points against 1. alone, {:.0} against 1. and 2. on the same side", points(lots[0]), points(lots[0] + lots[1]));
+    println!("              everything is closed before 22:50 every day, Friday included; news at a look (often 16:00, the Fed at 20:00): wait until three minutes after it");
     let profit = balance - a.first;
+    if !c.steps.is_empty() {
+        println!("   TARGET     {} of profit, then the account that pays", c.steps.iter().map(|x| format!("{:.0}%", 100.0 * x)).collect::<Vec<_>>().join(", then "));
+    }
     match a.best {
         Some(b) if b > 0.0 => println!("4. PAYOUT     profit {profit:.0} $, best day {b:.0} $: FTMO pays from {:.0} $ of profit on, 14 days after the first trade{}", (b / c.best).max(p.pay_min * a.first), if profit >= (b / c.best).max(p.pay_min * a.first) { ". ASK FOR IT" } else { "" }),
-        _ => println!("4. PAYOUT     14 days after the first trade, from {:.0} $ of profit, when the best day (--best) is at most {:.0}% of it. Ask as soon as it is allowed: the limit never comes back down", p.pay_min * a.first, 100.0 * c.best),
+        _ => println!("4. PAYOUT     14 days after the first trade, from {:.0} $ of profit, when the best day (--best) is at most {:.0}% of it. {}", p.pay_min * a.first, 100.0 * c.best, if c.again { "The limit starts again after it" } else { "Ask as soon as it is allowed: the limit never comes back" }),
     }
-    if highest >= a.first * (1.0 + 0.8 * c.floor) {
+    if c.under == Under::HighestClose && highest >= a.first * (1.0 + 0.8 * c.floor) {
         println!("   CAREFUL: once the balance has been at {:.0} $, a payout would put the account under its limit. Take the profit before.", a.first * (1.0 + c.floor));
     }
     let x: Vec<f64> = net(v, 0).iter().filter(|x| x.0 >= NEW).map(|x| x.1).collect();
@@ -381,6 +400,12 @@ mod tests {
         let x = l["away"].as_f64().unwrap();
         assert!((l["bought_over"].as_f64().unwrap() - 20_100.0 * (1.0 + x)).abs() < 1e-6 && (l["sold_under"].as_f64().unwrap() - 20_000.0 * (1.0 - x)).abs() < 1e-6);
         assert_eq!((full["lines"].as_array().unwrap().len(), full["lines"][0]["at"].as_str(), full["lines"][11]["at"].as_str()), (12, Some("16:00"), Some("21:30")));
+        // the 1-Step takes more risk under the same limit, the 2-Step's limit stays under the first balance
+        let one = of(Account { account: Kind::OneStep, highest: Some(51_000.0), ..Default::default() });
+        assert_eq!(one["limit"], 46_000.0);
+        assert!((lots(&one) / lots(&full) - 1.625).abs() < 0.05);
+        let two = of(Account { account: Kind::TwoStep, highest: Some(55_000.0), ..Default::default() });
+        assert_eq!(two["limit"], 45_000.0);
         assert!(plan(&v, &s, d, &Account { first: 50_000.0, balance: Some(45_900.0), highest: Some(51_000.0), ..Default::default() }).is_err());
     }
 

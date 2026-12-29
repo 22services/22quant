@@ -1,0 +1,1345 @@
+{
+  "accounts": {
+    "both": {
+      "FTMO 1-Step, $100K": {
+        "half of it": {
+          "at_random": {
+            "error": 51.505131381806216,
+            "ev": 4281.589009453728,
+            "evaluations": 20000,
+            "funded": 0.57315,
+            "lost": 0.306,
+            "middle": -532.7324000000001,
+            "nothing": 0.25005,
+            "paid": 4814.321409453728,
+            "paid_once": 0.42175,
+            "payouts": 1.1347,
+            "phase1": 0.57315,
+            "weekdays_to_funded": 155.0,
+            "weekdays_to_payout": 232.0
+          },
+          "in_order": {
+            "error": 275.0004419684652,
+            "ev": 5431.966758433145,
+            "evaluations": 721,
+            "funded": 0.694868238557559,
+            "lost": 0.26629680998613037,
+            "middle": 2717.388350406526,
+            "nothing": 0.2260748959778086,
+            "paid": 5964.6991584331445,
+            "paid_once": 0.5353675450762829,
+            "payouts": 1.3536754507628295,
+            "phase1": 0.694868238557559,
+            "weekdays_to_funded": 176.0,
+            "weekdays_to_payout": 260.0
+          }
+        },
+        "none": {
+          "at_random": {
+            "error": 21.22214290611534,
+            "ev": 407.37848839783135,
+            "evaluations": 20000,
+            "funded": 0.2495,
+            "lost": 0.3919,
+            "middle": -532.7324000000001,
+            "nothing": 0.37425,
+            "paid": 940.1108883978314,
+            "paid_once": 0.1239,
+            "payouts": 0.22195,
+            "phase1": 0.2495,
+            "weekdays_to_funded": 163.0,
+            "weekdays_to_payout": 236.0
+          },
+          "in_order": {
+            "error": 125.9872679976188,
+            "ev": 652.405728750417,
+            "evaluations": 721,
+            "funded": 0.2260748959778086,
+            "lost": 0.34951456310679613,
+            "middle": -532.7324000000001,
+            "nothing": 0.34396671289875175,
+            "paid": 1185.138128750417,
+            "paid_once": 0.13730929264909847,
+            "payouts": 0.24965325936199723,
+            "phase1": 0.2260748959778086,
+            "weekdays_to_funded": 153.0,
+            "weekdays_to_payout": 249.0
+          }
+        },
+        "whole average": {
+          "at_random": {
+            "error": 82.20713836896756,
+            "ev": 13165.986344072895,
+            "evaluations": 20000,
+            "funded": 0.8291,
+            "lost": 0.2541,
+            "middle": 12429.053552486863,
+            "nothing": 0.14955,
+            "paid": 13698.718744072896,
+            "paid_once": 0.74985,
+            "payouts": 3.324,
+            "phase1": 0.8291,
+            "weekdays_to_funded": 125.0,
+            "weekdays_to_payout": 191.0
+          },
+          "in_order": {
+            "error": 429.9501678743287,
+            "ev": 15869.838382502061,
+            "evaluations": 721,
+            "funded": 0.8668515950069348,
+            "lost": 0.26629680998613037,
+            "middle": 17644.28808780787,
+            "nothing": 0.14701803051317613,
+            "paid": 16402.57078250206,
+            "paid_once": 0.8044382801664355,
+            "payouts": 3.900138696255201,
+            "phase1": 0.8668515950069348,
+            "weekdays_to_funded": 118.0,
+            "weekdays_to_payout": 186.0
+          }
+        }
+      },
+      "FTMO 2-Step, $100K": {
+        "half of it": {
+          "at_random": {
+            "error": 37.014571637512184,
+            "ev": 1609.5792203579085,
+            "evaluations": 20000,
+            "funded": 0.30845,
+            "lost": 0.2056,
+            "middle": -576.504,
+            "nothing": 0.18265,
+            "paid": 2186.0832203579084,
+            "paid_once": 0.22025,
+            "payouts": 0.7244,
+            "phase1": 0.5179,
+            "weekdays_to_funded": 162.0,
+            "weekdays_to_payout": 197.0
+          },
+          "in_order": {
+            "error": 198.8610774557389,
+            "ev": 1855.7111766338562,
+            "evaluations": 721,
+            "funded": 0.2857142857142857,
+            "lost": 0.1622746185852982,
+            "middle": -576.504,
+            "nothing": 0.1622746185852982,
+            "paid": 2432.215176633856,
+            "paid_once": 0.2302357836338419,
+            "payouts": 0.768377253814147,
+            "phase1": 0.6282940360610264,
+            "weekdays_to_funded": 152.0,
+            "weekdays_to_payout": 189.0
+          }
+        },
+        "none": {
+          "at_random": {
+            "error": 11.807180213823338,
+            "ev": -263.1117555192094,
+            "evaluations": 20000,
+            "funded": 0.08645,
+            "lost": 0.27985,
+            "middle": -576.504,
+            "nothing": 0.2732,
+            "paid": 313.3922444807906,
+            "paid_once": 0.0496,
+            "payouts": 0.10235,
+            "phase1": 0.2262,
+            "weekdays_to_funded": 148.0,
+            "weekdays_to_payout": 180.0
+          },
+          "in_order": {
+            "error": 28.88131326861497,
+            "ev": -431.0013444654944,
+            "evaluations": 721,
+            "funded": 0.06934812760055478,
+            "lost": 0.24826629680998613,
+            "middle": -576.504,
+            "nothing": 0.24826629680998613,
+            "paid": 145.50265553450558,
+            "paid_once": 0.038834951456310676,
+            "payouts": 0.05409153952843273,
+            "phase1": 0.217753120665742,
+            "weekdays_to_funded": 166.0,
+            "weekdays_to_payout": 153.0
+          }
+        },
+        "whole average": {
+          "at_random": {
+            "error": 79.78370106368907,
+            "ev": 8359.706271965228,
+            "evaluations": 20000,
+            "funded": 0.64995,
+            "lost": 0.1556,
+            "middle": 3415.093735476537,
+            "nothing": 0.10965,
+            "paid": 8936.210271965228,
+            "paid_once": 0.55245,
+            "payouts": 2.94715,
+            "phase1": 0.78825,
+            "weekdays_to_funded": 147.0,
+            "weekdays_to_payout": 190.0
+          },
+          "in_order": {
+            "error": 421.7281132454215,
+            "ev": 9931.247973671252,
+            "evaluations": 721,
+            "funded": 0.7337031900138696,
+            "lost": 0.12205270457697642,
+            "middle": 7014.592366092052,
+            "nothing": 0.11650485436893204,
+            "paid": 10507.751973671253,
+            "paid_once": 0.6116504854368932,
+            "payouts": 3.1525658807212205,
+            "phase1": 0.869625520110957,
+            "weekdays_to_funded": 148.0,
+            "weekdays_to_payout": 204.0
+          }
+        }
+      },
+      "FTMO Instant, $100K": {
+        "half of it": {
+          "at_random": {
+            "error": 37.73623536739162,
+            "ev": 3478.505851721899,
+            "evaluations": 20000,
+            "funded": 1.0,
+            "lost": 0.0,
+            "middle": 2990.6981461696364,
+            "nothing": 0.0,
+            "paid": 6680.238251721899,
+            "paid_once": 0.7529,
+            "payouts": 1.38495,
+            "phase1": 1.0,
+            "weekdays_to_funded": 0.0,
+            "weekdays_to_payout": 145.0
+          },
+          "in_order": {
+            "error": 170.02081801303197,
+            "ev": 4648.664337859733,
+            "evaluations": 721,
+            "funded": 1.0,
+            "lost": 0.0,
+            "middle": 4887.9857238099685,
+            "nothing": 0.0,
+            "paid": 7850.396737859733,
+            "paid_once": 0.8848821081830791,
+            "payouts": 1.5769764216366158,
+            "phase1": 1.0,
+            "weekdays_to_funded": 0.0,
+            "weekdays_to_payout": 159.0
+          }
+        },
+        "none": {
+          "at_random": {
+            "error": 25.05709113156028,
+            "ev": -804.4743082341388,
+            "evaluations": 20000,
+            "funded": 1.0,
+            "lost": 0.0,
+            "middle": -3201.7324000000003,
+            "nothing": 0.0,
+            "paid": 2397.2580917658615,
+            "paid_once": 0.37445,
+            "payouts": 0.4955,
+            "phase1": 1.0,
+            "weekdays_to_funded": 0.0,
+            "weekdays_to_payout": 146.0
+          },
+          "in_order": {
+            "error": 137.30551747691106,
+            "ev": -737.0891691278471,
+            "evaluations": 721,
+            "funded": 1.0,
+            "lost": 0.0,
+            "middle": -3201.7324000000003,
+            "nothing": 0.0,
+            "paid": 2464.6432308721533,
+            "paid_once": 0.37725381414701803,
+            "payouts": 0.47711511789181693,
+            "phase1": 1.0,
+            "weekdays_to_funded": 0.0,
+            "weekdays_to_payout": 151.0
+          }
+        },
+        "whole average": {
+          "at_random": {
+            "error": 47.432117551201095,
+            "ev": 9575.285075643065,
+            "evaluations": 20000,
+            "funded": 1.0,
+            "lost": 0.0,
+            "middle": 9410.586013375701,
+            "nothing": 0.0,
+            "paid": 12777.017475643066,
+            "paid_once": 0.9396,
+            "payouts": 2.79795,
+            "phase1": 1.0,
+            "weekdays_to_funded": 0.0,
+            "weekdays_to_payout": 103.0
+          },
+          "in_order": {
+            "error": 203.6867261678748,
+            "ev": 10572.813273503432,
+            "evaluations": 721,
+            "funded": 1.0,
+            "lost": 0.0,
+            "middle": 10771.641491113573,
+            "nothing": 0.0,
+            "paid": 13774.545673503433,
+            "paid_once": 0.9944521497919556,
+            "payouts": 2.9944521497919556,
+            "phase1": 1.0,
+            "weekdays_to_funded": 0.0,
+            "weekdays_to_payout": 103.0
+          }
+        }
+      }
+    },
+    "followed": {
+      "FTMO 1-Step, $100K": {
+        "half of it": {
+          "at_random": {
+            "error": 32.43493098430878,
+            "ev": 2006.0607371968333,
+            "evaluations": 20000,
+            "funded": 0.5486,
+            "lost": 0.1452,
+            "middle": -532.7324000000001,
+            "nothing": 0.1331,
+            "paid": 2538.7931371968334,
+            "paid_once": 0.31955,
+            "payouts": 0.57185,
+            "phase1": 0.5486,
+            "weekdays_to_funded": 231.0,
+            "weekdays_to_payout": 322.0
+          },
+          "in_order": {
+            "error": 119.5152389004731,
+            "ev": 1254.643493735781,
+            "evaluations": 733,
+            "funded": 0.5184174624829468,
+            "lost": 0.19781718963165076,
+            "middle": -532.7324000000001,
+            "nothing": 0.19781718963165076,
+            "paid": 1787.3758937357811,
+            "paid_once": 0.29195088676671216,
+            "payouts": 0.43519781718963163,
+            "phase1": 0.5184174624829468,
+            "weekdays_to_funded": 227.0,
+            "weekdays_to_payout": 359.0
+          }
+        },
+        "none": {
+          "at_random": {
+            "error": 12.952587517925942,
+            "ev": -88.2105651303836,
+            "evaluations": 20000,
+            "funded": 0.22095,
+            "lost": 0.18715,
+            "middle": -532.7324000000001,
+            "nothing": 0.18365,
+            "paid": 444.5218348696165,
+            "paid_once": 0.07565,
+            "payouts": 0.1019,
+            "phase1": 0.22095,
+            "weekdays_to_funded": 235.0,
+            "weekdays_to_payout": 310.0
+          },
+          "in_order": {
+            "error": 26.62496276227522,
+            "ev": -405.37864696453113,
+            "evaluations": 733,
+            "funded": 0.17462482946793997,
+            "lost": 0.20463847203274216,
+            "middle": -532.7324000000001,
+            "nothing": 0.20463847203274216,
+            "paid": 127.35375303546897,
+            "paid_once": 0.034106412005457026,
+            "payouts": 0.034106412005457026,
+            "phase1": 0.17462482946793997,
+            "weekdays_to_funded": 265.0,
+            "weekdays_to_payout": 296.0
+          }
+        },
+        "whole average": {
+          "at_random": {
+            "error": 54.04314367777879,
+            "ev": 7285.992140678267,
+            "evaluations": 20000,
+            "funded": 0.82465,
+            "lost": 0.12405,
+            "middle": 6111.292389434042,
+            "nothing": 0.094,
+            "paid": 7818.724540678267,
+            "paid_once": 0.67515,
+            "payouts": 1.82655,
+            "phase1": 0.82465,
+            "weekdays_to_funded": 192.0,
+            "weekdays_to_payout": 282.0
+          },
+          "in_order": {
+            "error": 265.4906638980624,
+            "ev": 6169.825327498096,
+            "evaluations": 733,
+            "funded": 0.8185538881309686,
+            "lost": 0.14188267394270124,
+            "middle": 4219.803639708932,
+            "nothing": 0.10504774897680765,
+            "paid": 6702.557727498096,
+            "paid_once": 0.6152796725784447,
+            "payouts": 1.8130968622100956,
+            "phase1": 0.8185538881309686,
+            "weekdays_to_funded": 184.0,
+            "weekdays_to_payout": 262.0
+          }
+        }
+      },
+      "FTMO 2-Step, $100K": {
+        "half of it": {
+          "at_random": {
+            "error": 36.64285421704549,
+            "ev": 1917.349514689202,
+            "evaluations": 20000,
+            "funded": 0.38315,
+            "lost": 0.0208,
+            "middle": -576.504,
+            "nothing": 0.0195,
+            "paid": 2493.853514689202,
+            "paid_once": 0.2742,
+            "payouts": 0.8405,
+            "phase1": 0.58275,
+            "weekdays_to_funded": 232.0,
+            "weekdays_to_payout": 277.0
+          },
+          "in_order": {
+            "error": 120.7863098416008,
+            "ev": 1091.984168254301,
+            "evaluations": 733,
+            "funded": 0.34379263301500684,
+            "lost": 0.0,
+            "middle": -576.504,
+            "nothing": 0.0,
+            "paid": 1668.488168254301,
+            "paid_once": 0.2578444747612551,
+            "payouts": 0.6084583901773534,
+            "phase1": 0.5361527967257844,
+            "weekdays_to_funded": 214.0,
+            "weekdays_to_payout": 325.0
+          }
+        },
+        "none": {
+          "at_random": {
+            "error": 14.010689071718724,
+            "ev": -133.47404743969366,
+            "evaluations": 20000,
+            "funded": 0.12185,
+            "lost": 0.04485,
+            "middle": -576.504,
+            "nothing": 0.0441,
+            "paid": 443.02995256030636,
+            "paid_once": 0.07265,
+            "payouts": 0.148,
+            "phase1": 0.2901,
+            "weekdays_to_funded": 207.0,
+            "weekdays_to_payout": 240.0
+          },
+          "in_order": {
+            "error": 22.21740490220992,
+            "ev": -454.64905773108546,
+            "evaluations": 733,
+            "funded": 0.08458390177353342,
+            "lost": 0.0,
+            "middle": -576.504,
+            "nothing": 0.0,
+            "paid": 121.85494226891454,
+            "paid_once": 0.054570259208731244,
+            "payouts": 0.06821282401091405,
+            "phase1": 0.2742155525238745,
+            "weekdays_to_funded": 180.0,
+            "weekdays_to_payout": 165.0
+          }
+        },
+        "whole average": {
+          "at_random": {
+            "error": 68.12047918027723,
+            "ev": 8584.086964769487,
+            "evaluations": 20000,
+            "funded": 0.7439,
+            "lost": 0.0058,
+            "middle": 6058.868321390026,
+            "nothing": 0.0048,
+            "paid": 9160.590964769488,
+            "paid_once": 0.65695,
+            "payouts": 3.0834,
+            "phase1": 0.87175,
+            "weekdays_to_funded": 212.0,
+            "weekdays_to_payout": 255.0
+          },
+          "in_order": {
+            "error": 303.1028077355382,
+            "ev": 6793.21155127383,
+            "evaluations": 733,
+            "funded": 0.6725784447476125,
+            "lost": 0.0,
+            "middle": 3708.6227145299754,
+            "nothing": 0.0,
+            "paid": 7369.71555127383,
+            "paid_once": 0.5866302864938608,
+            "payouts": 2.572987721691678,
+            "phase1": 0.9017735334242838,
+            "weekdays_to_funded": 196.0,
+            "weekdays_to_payout": 245.0
+          }
+        }
+      },
+      "FTMO Instant, $100K": {
+        "half of it": {
+          "at_random": {
+            "error": 30.651381596604143,
+            "ev": 1010.3263533656213,
+            "evaluations": 20000,
+            "funded": 1.0,
+            "lost": 0.0,
+            "middle": 704.9222621844269,
+            "nothing": 0.0,
+            "paid": 4212.058753365622,
+            "paid_once": 0.5582,
+            "payouts": 0.7549,
+            "phase1": 1.0,
+            "weekdays_to_funded": 0.0,
+            "weekdays_to_payout": 217.0
+          },
+          "in_order": {
+            "error": 134.66083592456397,
+            "ev": 846.4804305601456,
+            "evaluations": 733,
+            "funded": 1.0,
+            "lost": 0.0,
+            "middle": 1430.4486236355292,
+            "nothing": 0.0,
+            "paid": 4048.212830560146,
+            "paid_once": 0.6016371077762619,
+            "payouts": 0.7899045020463847,
+            "phase1": 1.0,
+            "weekdays_to_funded": 0.0,
+            "weekdays_to_payout": 244.0
+          }
+        },
+        "none": {
+          "at_random": {
+            "error": 20.37077665611808,
+            "ev": -1740.4947797090824,
+            "evaluations": 20000,
+            "funded": 1.0,
+            "lost": 0.0,
+            "middle": -3201.7324000000003,
+            "nothing": 0.0,
+            "paid": 1461.237620290918,
+            "paid_once": 0.22875,
+            "payouts": 0.25165,
+            "phase1": 1.0,
+            "weekdays_to_funded": 0.0,
+            "weekdays_to_payout": 211.0
+          },
+          "in_order": {
+            "error": 92.71516118102703,
+            "ev": -1942.7139982562185,
+            "evaluations": 733,
+            "funded": 1.0,
+            "lost": 0.0,
+            "middle": -3201.7324000000003,
+            "nothing": 0.0,
+            "paid": 1259.0184017437819,
+            "paid_once": 0.22646657571623466,
+            "payouts": 0.22646657571623466,
+            "phase1": 1.0,
+            "weekdays_to_funded": 0.0,
+            "weekdays_to_payout": 228.0
+          }
+        },
+        "whole average": {
+          "at_random": {
+            "error": 36.66103490234327,
+            "ev": 5075.950516720757,
+            "evaluations": 20000,
+            "funded": 1.0,
+            "lost": 0.0,
+            "middle": 5107.428606131314,
+            "nothing": 0.0,
+            "paid": 8277.682916720758,
+            "paid_once": 0.8379,
+            "payouts": 1.61975,
+            "phase1": 1.0,
+            "weekdays_to_funded": 0.0,
+            "weekdays_to_payout": 173.0
+          },
+          "in_order": {
+            "error": 161.38662531981078,
+            "ev": 5437.137523042589,
+            "evaluations": 733,
+            "funded": 1.0,
+            "lost": 0.0,
+            "middle": 5557.177314925479,
+            "nothing": 0.0,
+            "paid": 8638.86992304259,
+            "paid_once": 0.8949522510231923,
+            "payouts": 1.7789904502046385,
+            "phase1": 1.0,
+            "weekdays_to_funded": 0.0,
+            "weekdays_to_payout": 166.0
+          }
+        }
+      }
+    },
+    "held": {
+      "FTMO 1-Step, $100K": {
+        "half of it": {
+          "at_random": {
+            "error": 31.574366858724524,
+            "ev": 1661.0922940344838,
+            "evaluations": 20000,
+            "funded": 0.4013,
+            "lost": 0.5672,
+            "middle": -532.7324000000001,
+            "nothing": 0.48335,
+            "paid": 2193.824694034484,
+            "paid_once": 0.28245,
+            "payouts": 0.85445,
+            "phase1": 0.4013,
+            "weekdays_to_funded": 164.0,
+            "weekdays_to_payout": 217.0
+          },
+          "in_order": {
+            "error": 116.44208802895682,
+            "ev": 900.3407168716531,
+            "evaluations": 741,
+            "funded": 0.3603238866396761,
+            "lost": 0.5479082321187584,
+            "middle": -532.7324000000001,
+            "nothing": 0.47233468286099867,
+            "paid": 1433.0731168716532,
+            "paid_once": 0.22267206477732793,
+            "payouts": 0.5114709851551957,
+            "phase1": 0.3603238866396761,
+            "weekdays_to_funded": 159.0,
+            "weekdays_to_payout": 211.0
+          }
+        },
+        "none": {
+          "at_random": {
+            "error": 18.637343065007578,
+            "ev": 344.08722352567327,
+            "evaluations": 20000,
+            "funded": 0.24045,
+            "lost": 0.6261,
+            "middle": -532.7324000000001,
+            "nothing": 0.579,
+            "paid": 876.8196235256734,
+            "paid_once": 0.14545,
+            "payouts": 0.34245,
+            "phase1": 0.24045,
+            "weekdays_to_funded": 172.0,
+            "weekdays_to_payout": 229.0
+          },
+          "in_order": {
+            "error": 63.714763199689514,
+            "ev": -62.126760281046245,
+            "evaluations": 741,
+            "funded": 0.203778677462888,
+            "lost": 0.5546558704453441,
+            "middle": -532.7324000000001,
+            "nothing": 0.5155195681511471,
+            "paid": 470.60563971895385,
+            "paid_once": 0.09446693657219973,
+            "payouts": 0.1632928475033738,
+            "phase1": 0.203778677462888,
+            "weekdays_to_funded": 172.0,
+            "weekdays_to_payout": 223.0
+          }
+        },
+        "whole average": {
+          "at_random": {
+            "error": 48.48004688721501,
+            "ev": 4169.164788308737,
+            "evaluations": 20000,
+            "funded": 0.56475,
+            "lost": 0.5017,
+            "middle": -532.7324000000001,
+            "nothing": 0.38345,
+            "paid": 4701.897188308737,
+            "paid_once": 0.45395,
+            "payouts": 1.81575,
+            "phase1": 0.56475,
+            "weekdays_to_funded": 150.0,
+            "weekdays_to_payout": 200.0
+          },
+          "in_order": {
+            "error": 214.27158639220067,
+            "ev": 3853.9057950630486,
+            "evaluations": 741,
+            "funded": 0.5883940620782726,
+            "lost": 0.49527665317139,
+            "middle": -532.7324000000001,
+            "nothing": 0.3684210526315789,
+            "paid": 4386.638195063048,
+            "paid_once": 0.46963562753036436,
+            "payouts": 1.5654520917678811,
+            "phase1": 0.5883940620782726,
+            "weekdays_to_funded": 154.0,
+            "weekdays_to_payout": 223.0
+          }
+        }
+      },
+      "FTMO 2-Step, $100K": {
+        "half of it": {
+          "at_random": {
+            "error": 27.629196783544455,
+            "ev": 870.2351355456134,
+            "evaluations": 20000,
+            "funded": 0.2539,
+            "lost": 0.52255,
+            "middle": -576.504,
+            "nothing": 0.4602,
+            "paid": 1446.7391355456134,
+            "paid_once": 0.1867,
+            "payouts": 0.65015,
+            "phase1": 0.4547,
+            "weekdays_to_funded": 159.0,
+            "weekdays_to_payout": 188.0
+          },
+          "in_order": {
+            "error": 91.30585983990831,
+            "ev": 254.83350427376467,
+            "evaluations": 741,
+            "funded": 0.21997300944669365,
+            "lost": 0.4156545209176788,
+            "middle": -576.504,
+            "nothing": 0.38866396761133604,
+            "paid": 831.3375042737647,
+            "paid_once": 0.14035087719298245,
+            "payouts": 0.3481781376518219,
+            "phase1": 0.4493927125506073,
+            "weekdays_to_funded": 147.0,
+            "weekdays_to_payout": 175.0
+          }
+        },
+        "none": {
+          "at_random": {
+            "error": 14.879374257991204,
+            "ev": -85.44613708674223,
+            "evaluations": 20000,
+            "funded": 0.12565,
+            "lost": 0.56935,
+            "middle": -576.504,
+            "nothing": 0.54105,
+            "paid": 491.0578629132578,
+            "paid_once": 0.081,
+            "payouts": 0.21925,
+            "phase1": 0.29745,
+            "weekdays_to_funded": 152.0,
+            "weekdays_to_payout": 178.0
+          },
+          "in_order": {
+            "error": 27.381419407154286,
+            "ev": -463.72445365343157,
+            "evaluations": 741,
+            "funded": 0.07152496626180836,
+            "lost": 0.42780026990553305,
+            "middle": -576.504,
+            "nothing": 0.4143049932523617,
+            "paid": 112.77954634656844,
+            "paid_once": 0.033738191632928474,
+            "payouts": 0.043184885290148446,
+            "phase1": 0.3076923076923077,
+            "weekdays_to_funded": 118.0,
+            "weekdays_to_payout": 131.0
+          }
+        },
+        "whole average": {
+          "at_random": {
+            "error": 44.131514388446696,
+            "ev": 2640.2310750019374,
+            "evaluations": 20000,
+            "funded": 0.40695,
+            "lost": 0.48595,
+            "middle": -576.504,
+            "nothing": 0.3809,
+            "paid": 3216.7350750019373,
+            "paid_once": 0.32455,
+            "payouts": 1.4338,
+            "phase1": 0.60715,
+            "weekdays_to_funded": 155.0,
+            "weekdays_to_payout": 185.0
+          },
+          "in_order": {
+            "error": 162.44746133932114,
+            "ev": 1530.5394433500455,
+            "evaluations": 741,
+            "funded": 0.37112010796221323,
+            "lost": 0.40620782726045884,
+            "middle": -576.504,
+            "nothing": 0.32793522267206476,
+            "paid": 2107.0434433500454,
+            "paid_once": 0.2564102564102564,
+            "payouts": 0.8556005398110661,
+            "phase1": 0.6396761133603239,
+            "weekdays_to_funded": 157.0,
+            "weekdays_to_payout": 184.0
+          }
+        }
+      },
+      "FTMO Instant, $100K": {
+        "half of it": {
+          "at_random": {
+            "error": 31.9358501954805,
+            "ev": 2329.6113729282965,
+            "evaluations": 20000,
+            "funded": 1.0,
+            "lost": 0.0,
+            "middle": 1652.7856915253074,
+            "nothing": 0.0,
+            "paid": 5531.343772928297,
+            "paid_once": 0.7875,
+            "payouts": 1.95405,
+            "phase1": 1.0,
+            "weekdays_to_funded": 0.0,
+            "weekdays_to_payout": 70.0
+          },
+          "in_order": {
+            "error": 134.370451596654,
+            "ev": 2199.98078114203,
+            "evaluations": 741,
+            "funded": 1.0,
+            "lost": 0.0,
+            "middle": 1601.3652421594838,
+            "nothing": 0.0,
+            "paid": 5401.71318114203,
+            "paid_once": 0.8556005398110661,
+            "payouts": 1.8151147098515519,
+            "phase1": 1.0,
+            "weekdays_to_funded": 0.0,
+            "weekdays_to_payout": 82.0
+          }
+        },
+        "none": {
+          "at_random": {
+            "error": 24.850203813901455,
+            "ev": 90.02928449330739,
+            "evaluations": 20000,
+            "funded": 1.0,
+            "lost": 0.0,
+            "middle": -385.65985353245105,
+            "nothing": 0.0,
+            "paid": 3291.7616844933077,
+            "paid_once": 0.6225,
+            "payouts": 1.19115,
+            "phase1": 1.0,
+            "weekdays_to_funded": 0.0,
+            "weekdays_to_payout": 63.0
+          },
+          "in_order": {
+            "error": 108.48121074754714,
+            "ev": -293.96406415044703,
+            "evaluations": 741,
+            "funded": 1.0,
+            "lost": 0.0,
+            "middle": -868.1883928044335,
+            "nothing": 0.0,
+            "paid": 2907.7683358495533,
+            "paid_once": 0.6207827260458839,
+            "payouts": 1.040485829959514,
+            "phase1": 1.0,
+            "weekdays_to_funded": 0.0,
+            "weekdays_to_payout": 58.0
+          }
+        },
+        "whole average": {
+          "at_random": {
+            "error": 38.10634169544493,
+            "ev": 5355.599805332082,
+            "evaluations": 20000,
+            "funded": 1.0,
+            "lost": 0.0,
+            "middle": 4973.019231768731,
+            "nothing": 0.0,
+            "paid": 8557.332205332083,
+            "paid_once": 0.9067,
+            "payouts": 3.02015,
+            "phase1": 1.0,
+            "weekdays_to_funded": 0.0,
+            "weekdays_to_payout": 66.0
+          },
+          "in_order": {
+            "error": 162.8379301652937,
+            "ev": 5776.484159085834,
+            "evaluations": 741,
+            "funded": 1.0,
+            "lost": 0.0,
+            "middle": 5399.594834714488,
+            "nothing": 0.0,
+            "paid": 8978.216559085835,
+            "paid_once": 0.9757085020242915,
+            "payouts": 3.0553306342780027,
+            "phase1": 1.0,
+            "weekdays_to_funded": 0.0,
+            "weekdays_to_payout": 73.0
+          }
+        }
+      }
+    }
+  },
+  "both": {
+    "2010-2018": {
+      "a_year": 16.44161299453318,
+      "days": 2057,
+      "deepest": 8.09237333036218,
+      "sharpe": 1.5851093071154554,
+      "t": 4.458509412603745
+    },
+    "2010-2026": {
+      "a_year": 15.102955253762214,
+      "days": 4122,
+      "deepest": 9.91611151601787,
+      "sharpe": 1.4247272082791596,
+      "t": 5.672820449449843
+    },
+    "2019 to May 2024": {
+      "a_year": 15.854857411675939,
+      "days": 1414,
+      "deepest": 7.790624138334526,
+      "sharpe": 1.536295944025425,
+      "t": 3.5827203844754654
+    },
+    "since June 2024": {
+      "a_year": 9.239961975642409,
+      "days": 651,
+      "deepest": 9.91611151601786,
+      "sharpe": 0.7807270302962696,
+      "t": 1.2353870259165065
+    }
+  },
+  "largest_exposure": {
+    "both": 2.925324781061265,
+    "followed": 1.8372911725786343,
+    "held": 0.8789474320604427
+  },
+  "second_source": {
+    "cfd": {
+      "accounts": {
+        "FTMO Instant, $100K": {
+          "half of it": {
+            "at_random": {
+              "error": 31.66963789560062,
+              "ev": 1242.0906034173645,
+              "evaluations": 20000,
+              "funded": 1.0,
+              "lost": 0.0,
+              "middle": 1124.43206130302,
+              "nothing": 0.0,
+              "paid": 4443.823003417365,
+              "paid_once": 0.6295,
+              "payouts": 0.98905,
+              "phase1": 1.0,
+              "weekdays_to_funded": 0.0,
+              "weekdays_to_payout": 131.0
+            },
+            "in_order": {
+              "error": 257.6550894158856,
+              "ev": 2524.7579031408172,
+              "evaluations": 219,
+              "funded": 1.0,
+              "lost": 0.0,
+              "middle": 1723.5191925484955,
+              "nothing": 0.0,
+              "paid": 5726.490303140818,
+              "paid_once": 0.8538812785388128,
+              "payouts": 1.2283105022831051,
+              "phase1": 1.0,
+              "weekdays_to_funded": 0.0,
+              "weekdays_to_payout": 131.0
+            }
+          },
+          "none": {
+            "at_random": {
+              "error": 22.883631420791115,
+              "ev": -951.5311865168942,
+              "evaluations": 20000,
+              "funded": 1.0,
+              "lost": 0.0,
+              "middle": -3201.7324000000003,
+              "nothing": 0.0,
+              "paid": 2250.201213483106,
+              "paid_once": 0.39355,
+              "payouts": 0.5027,
+              "phase1": 1.0,
+              "weekdays_to_funded": 0.0,
+              "weekdays_to_payout": 127.0
+            },
+            "in_order": {
+              "error": 204.41618291736083,
+              "ev": -188.9582510710352,
+              "evaluations": 219,
+              "funded": 1.0,
+              "lost": 0.0,
+              "middle": 370.0682694379934,
+              "nothing": 0.0,
+              "paid": 3012.774148928965,
+              "paid_once": 0.5616438356164384,
+              "payouts": 0.6438356164383562,
+              "phase1": 1.0,
+              "weekdays_to_funded": 0.0,
+              "weekdays_to_payout": 136.0
+            }
+          },
+          "whole average": {
+            "at_random": {
+              "error": 40.28167788258311,
+              "ev": 4300.714439586009,
+              "evaluations": 20000,
+              "funded": 1.0,
+              "lost": 0.0,
+              "middle": 3100.589012670414,
+              "nothing": 0.0,
+              "paid": 7502.446839586009,
+              "paid_once": 0.81155,
+              "payouts": 1.685,
+              "phase1": 1.0,
+              "weekdays_to_funded": 0.0,
+              "weekdays_to_payout": 116.0
+            },
+            "in_order": {
+              "error": 309.33113008646507,
+              "ev": 6375.36379121885,
+              "evaluations": 219,
+              "funded": 1.0,
+              "lost": 0.0,
+              "middle": 5492.8634193344005,
+              "nothing": 0.0,
+              "paid": 9577.09619121885,
+              "paid_once": 0.9954337899543378,
+              "payouts": 2.1141552511415527,
+              "phase1": 1.0,
+              "weekdays_to_funded": 0.0,
+              "weekdays_to_payout": 121.0
+            }
+          }
+        }
+      },
+      "both": {
+        "a_year": 9.553587010238683,
+        "days": 1613,
+        "deepest": 11.849071320465828,
+        "sharpe": 0.8570543545315746,
+        "t": 2.134709955762802
+      },
+      "followed": {
+        "a_year": 9.933134466231088,
+        "days": 1673,
+        "deepest": 8.159856981399816,
+        "sharpe": 1.156545473278405,
+        "t": 2.933756127020424
+      },
+      "held": {
+        "a_year": 1.5840929393219152,
+        "days": 1674,
+        "deepest": 17.507720201673433,
+        "sharpe": 0.15813226689050391,
+        "t": 0.4012467701985999
+      }
+    },
+    "future": {
+      "accounts": {
+        "FTMO Instant, $100K": {
+          "half of it": {
+            "at_random": {
+              "error": 31.112028012921236,
+              "ev": 1242.6674423285908,
+              "evaluations": 20000,
+              "funded": 1.0,
+              "lost": 0.0,
+              "middle": 1497.8116426041292,
+              "nothing": 0.0,
+              "paid": 4444.399842328591,
+              "paid_once": 0.6302,
+              "payouts": 0.967,
+              "phase1": 1.0,
+              "weekdays_to_funded": 0.0,
+              "weekdays_to_payout": 140.0
+            },
+            "in_order": {
+              "error": 245.19046707989025,
+              "ev": 2800.416622685411,
+              "evaluations": 231,
+              "funded": 1.0,
+              "lost": 0.0,
+              "middle": 1820.5535581606687,
+              "nothing": 0.0,
+              "paid": 6002.149022685411,
+              "paid_once": 0.8961038961038961,
+              "payouts": 1.3073593073593073,
+              "phase1": 1.0,
+              "weekdays_to_funded": 0.0,
+              "weekdays_to_payout": 152.0
+            }
+          },
+          "none": {
+            "at_random": {
+              "error": 21.905068541397608,
+              "ev": -1172.0559229583912,
+              "evaluations": 20000,
+              "funded": 1.0,
+              "lost": 0.0,
+              "middle": -3201.7324000000003,
+              "nothing": 0.0,
+              "paid": 2029.6764770416091,
+              "paid_once": 0.3579,
+              "payouts": 0.4483,
+              "phase1": 1.0,
+              "weekdays_to_funded": 0.0,
+              "weekdays_to_payout": 127.0
+            },
+            "in_order": {
+              "error": 188.43912318004294,
+              "ev": -942.6284942145403,
+              "evaluations": 231,
+              "funded": 1.0,
+              "lost": 0.0,
+              "middle": -3201.7324000000003,
+              "nothing": 0.0,
+              "paid": 2259.10390578546,
+              "paid_once": 0.4458874458874459,
+              "payouts": 0.5064935064935064,
+              "phase1": 1.0,
+              "weekdays_to_funded": 0.0,
+              "weekdays_to_payout": 107.0
+            }
+          },
+          "whole average": {
+            "at_random": {
+              "error": 40.00602675452632,
+              "ev": 4639.427985452521,
+              "evaluations": 20000,
+              "funded": 1.0,
+              "lost": 0.0,
+              "middle": 3793.719856926535,
+              "nothing": 0.0,
+              "paid": 7841.160385452521,
+              "paid_once": 0.8301,
+              "payouts": 1.72175,
+              "phase1": 1.0,
+              "weekdays_to_funded": 0.0,
+              "weekdays_to_payout": 121.0
+            },
+            "in_order": {
+              "error": 346.18965419118575,
+              "ev": 6766.924225792174,
+              "evaluations": 231,
+              "funded": 1.0,
+              "lost": 0.0,
+              "middle": 6780.030108931342,
+              "nothing": 0.0,
+              "paid": 9968.656625792175,
+              "paid_once": 0.9913419913419913,
+              "payouts": 2.0952380952380953,
+              "phase1": 1.0,
+              "weekdays_to_funded": 0.0,
+              "weekdays_to_payout": 126.0
+            }
+          }
+        }
+      },
+      "both": {
+        "a_year": 10.340543947971021,
+        "days": 1674,
+        "deepest": 11.997465631245358,
+        "sharpe": 0.9312625388802978,
+        "t": 2.3629970864289604
+      },
+      "followed": {
+        "a_year": 11.03922861640387,
+        "days": 1674,
+        "deepest": 7.325390784422268,
+        "sharpe": 1.2948264110909589,
+        "t": 3.285508553278643
+      },
+      "held": {
+        "a_year": 1.2147832661353686,
+        "days": 1674,
+        "deepest": 17.942257593418365,
+        "sharpe": 0.12095252177631204,
+        "t": 0.30690642501018517
+      }
+    }
+  },
+  "sizes_a_day_old": {
+    "a_year": 14.747746371774278,
+    "days": 4121,
+    "deepest": 9.43541515520183,
+    "sharpe": 1.382475698855619,
+    "t": 5.503920336281438
+  },
+  "story": {
+    "both": {
+      "at_random": {
+        "fee_back": 0.7372,
+        "first_payout_within_days": {
+          "130": 34.57,
+          "22": 3.13,
+          "260": 56.785,
+          "522": 75.29,
+          "65": 17.305
+        },
+        "payouts": 1.38495,
+        "quantiles": {
+          "10": -3201.7324000000003,
+          "25": -1212.5726577495302,
+          "50": 2990.215156669589,
+          "75": 6903.064018582891,
+          "90": 10852.127700585144
+        },
+        "stops": 0.27845
+      },
+      "in_order": {
+        "fee_back": 0.8765603328710125,
+        "first_payout_within_days": {
+          "130": 36.754507628294036,
+          "22": 3.0513176144244105,
+          "260": 66.57420249653259,
+          "522": 88.4882108183079,
+          "65": 18.169209431345354
+        },
+        "payouts": 1.5769764216366158,
+        "quantiles": {
+          "10": -3201.7324000000003,
+          "25": 1567.723013440081,
+          "50": 4887.9857238099685,
+          "75": 7295.159183249798,
+          "90": 10967.488295004434
+        },
+        "stops": 0.3522884882108183
+      }
+    },
+    "followed": {
+      "at_random": {
+        "fee_back": 0.53475,
+        "first_payout_within_days": {
+          "130": 16.77,
+          "22": 0.38,
+          "260": 33.265,
+          "522": 55.82,
+          "65": 6.73
+        },
+        "payouts": 0.7549,
+        "quantiles": {
+          "10": -3201.7324000000003,
+          "25": -3201.7324000000003,
+          "50": 704.3217008276174,
+          "75": 4341.38959286054,
+          "90": 6714.8060052475685
+        },
+        "stops": 0.09195
+      },
+      "in_order": {
+        "fee_back": 0.5743519781718963,
+        "first_payout_within_days": {
+          "130": 17.053206002728512,
+          "22": 0.2728512960436562,
+          "260": 31.241473396998636,
+          "522": 60.16371077762619,
+          "65": 7.230559345156889
+        },
+        "payouts": 0.7899045020463847,
+        "quantiles": {
+          "10": -3201.7324000000003,
+          "25": -3201.7324000000003,
+          "50": 1430.4486236355292,
+          "75": 4001.7854514147407,
+          "90": 5485.3083851788815
+        },
+        "stops": 0.040927694406548434
+      }
+    },
+    "held": {
+      "at_random": {
+        "fee_back": 0.6569,
+        "first_payout_within_days": {
+          "130": 52.68,
+          "22": 14.75,
+          "260": 67.11,
+          "522": 78.75,
+          "65": 38.02
+        },
+        "payouts": 1.95405,
+        "quantiles": {
+          "10": -3201.7324000000003,
+          "25": -1093.4144267316783,
+          "50": 1652.5510319366344,
+          "75": 5263.095121062799,
+          "90": 8683.685679732927
+        },
+        "stops": 0.7444
+      },
+      "in_order": {
+        "fee_back": 0.7004048582995951,
+        "first_payout_within_days": {
+          "130": 53.57624831309042,
+          "22": 15.24966261808367,
+          "260": 71.52496626180837,
+          "522": 85.5600539811066,
+          "65": 38.32658569500675
+        },
+        "payouts": 1.8151147098515519,
+        "quantiles": {
+          "10": -3201.7324000000003,
+          "25": -278.9253536693127,
+          "50": 1601.3652421594838,
+          "75": 4835.736595604883,
+          "90": 7380.308416027379
+        },
+        "stops": 0.7368421052631579
+      }
+    }
+  },
+  "verdicts": {
+    "half": {
+      "in_stretches": {
+        "dead": 0.36,
+        "open": 57.195,
+        "proven": 42.445
+      },
+      "one_by_one": {
+        "dead": 2.73,
+        "open": 50.885,
+        "proven": 46.385
+      },
+      "sharpe": 0.7123636041395798
+    },
+    "none": {
+      "in_stretches": {
+        "dead": 10.115,
+        "open": 88.475,
+        "proven": 1.41
+      },
+      "one_by_one": {
+        "dead": 20.88,
+        "open": 74.185,
+        "proven": 4.935
+      },
+      "sharpe": 0.0
+    },
+    "whole": {
+      "in_stretches": {
+        "dead": 0.02,
+        "open": 3.44,
+        "proven": 96.54
+      },
+      "one_by_one": {
+        "dead": 0.24,
+        "open": 6.185,
+        "proven": 93.575
+      },
+      "sharpe": 1.4247272082791596
+    }
+  }
+}

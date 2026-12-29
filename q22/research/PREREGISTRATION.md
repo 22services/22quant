@@ -5343,3 +5343,42 @@ What follows for the account: US100 is the instrument; the others are company. N
 **Expectation stated beforehand:** a true Sharpe near 0.7, half of what was measured; the most likely end after five years is OPEN.
 
 **Tools:** `q22 instant-today`: the plan of the day (lots, hours, lines), the account's limits, and the count of the new days.
+
+*Amendment of the same day, before any new day exists:* the bounds of AX were made for a book of monthly positions. On this book's days they let one without an edge through in 0.1 to 1.0% of cases, not in the 5% that AX promised, and would miss half an edge in four cases out of five. **The bound becomes 1.85 × (1305/n)^¼** (2.77 after one year, 1.85 at the end), DEAD stays at t ≤ −1.5:
+
+| The book's true Sharpe | proven | dead | open after five years |
+|---|---|---|---|
+| 0 (no edge) | 4.9 / 1.4% | 21 / 10% | 74 / 88% |
+| 0.71 (half of what was measured) | 46 / 42% | 3 / 0% | 51 / 57% |
+| 1.42 (as measured) | 94 / 96% | 0 / 0% | 6 / 3% |
+
+(20,000 paths of the book's own days: drawn one by one / in stretches of a quarter.)
+
+### Addendum BE — the study (2026-12-29; `q22 instant-study`, `results/instant_BE.{txt,json}`; described only, nothing chosen from it)
+
+**US100 alone, after costs, two years, days in order / at random, average after the fee:**
+
+| | Whole average | Half of it | None of it |
+|---|---|---|---|
+| Instant ($3,202): held and followed | +$10,573 / +$9,575 | **+$4,649 / +$3,479** | −$737 / −$804 |
+| Instant: held only | +$5,776 / +$5,356 | +$2,200 / +$2,330 | −$294 / +$90 |
+| Instant: followed only (evenings) | +$5,437 / +$5,076 | +$846 / +$1,010 | −$1,943 / −$1,740 |
+| **1-Step ($533): held and followed** | +$15,870 / +$13,166 | **+$5,432 / +$4,282** | +$652 / +$407 |
+| 2-Step ($577): held and followed | +$9,931 / +$8,360 | +$1,856 / +$1,610 | −$431 / −$263 |
+
+With half of the average, 88 / 75% of the Instant accounts pay at least once in two years (first payout within three months 18 / 17%, within a year 67 / 57%); 54 / 42% of the 1-Step accounts do.
+
+*Sizes one day old* (what the daily command knows at five past midnight): Sharpe 1.38 instead of 1.42.
+
+*Second source, July 2020 to November 2026, same hours:* future 0.93, Exness's CFD 0.86. **These six and a half years are weaker than the whole history (1.42),** and it is the held part that is weak there: 0.12 and 0.16, against 1.29 and 1.16 for the trend. Instant with half of the average on these years alone: +$2,800 / +$1,243 on the future, +$2,525 / +$1,242 on the CFD.
+
+*Checked with separate code* (Python, from the raw prices and the text of the rules): Instant +$10,804, +$4,729, −$707 in order. 1-Step +$18,428, +$5,863, +$697: better than the program, because on two days (24 June 2016, 4 April 2025) the program books the worst five minutes of the day on top of the stop and loses accounts that a stop order would have saved. The program's cautious numbers stay.
+
+**5 whys.**
+1. *Why is the trend alone, the better half by its Sharpe ratio (1.22 against 0.78), worth less to Instant than holding (+$846 against +$2,200 with half of the average)?* Its first payout comes late: a third of the accounts have one after a year, two thirds of those that hold.
+2. *Why late?* It earns on a few large days, and Instant pays only when the best day is at most 30% of the profit.
+3. *Why does that cost so much there?* While the account waits, its limit has already followed the best balance up, and it never comes back down.
+4. *Why not in the 1-Step?* It asks for 50%, and gives the whole limit back after each payout.
+5. *Root cause:* **Instant sells time, not better terms: no evaluation, for six times the price, a stricter rule and a limit that never returns.** With the same book the next euro is made by the choice of the account, not by another instrument.
+
+What follows: the instrument is US100; the account that suits it is the 1-Step: six of them cost what one Instant costs. The daily command serves both (`--account 1-step`).

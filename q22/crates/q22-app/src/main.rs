@@ -453,7 +453,7 @@ enum Cmd {
         #[arg(long, default_value = "results/nights_BB.json")]
         out: PathBuf,
     },
-    /// FTMO's Instant account today: lots, hours and lines for US100, the account's limits, and the count of the new days (Addendum BE).
+    /// FTMO today (Instant, 1-Step or 2-Step): lots, hours and lines for US100, the account's limits, and the count of the new days (Addendum BE).
     InstantToday {
         #[command(flatten)]
         account: instant_cli::Account,
