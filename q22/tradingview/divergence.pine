@@ -1,0 +1,104 @@
+//@version=6
+// Divergences between two markets at their last swing, as tested in Addendum BF (q22/research/PREREGISTRATION.md).
+// One market goes through its last swing low or high, the other one does not.
+// It shows where two markets disagree. It is not an entry signal: after 15-minute divergences, 2012 to 2026, the trade that is taught
+// (target twice the stop) won 35 times in 100, on the Nasdaq and on currencies; 40 to 42 are needed after costs.
+indicator("Divergence of two markets", overlay = true, max_lines_count = 500, max_labels_count = 500, max_bars_back = 500)
+
+partner = input.symbol("CME_MINI:ES1!", "Second market")
+turn    = input.string("Auto", "Turn the second market upside down", options = ["Auto", "Yes", "No"], tooltip = "Auto: when the two usually move in opposite directions, like EUR/USD and USD/CHF.")
+need    = input.float(0.6, "Smallest link", minval = 0, maxval = 1, step = 0.1, tooltip = "Correlation of the moves from candle to candle, whatever its sign. Below it nothing is shown: two markets without a link disagree all the time.")
+length  = input.int(500, "Candles that measure the link", minval = 100, maxval = 2000)
+dayOnly = input.bool(false, "Only at the low or high of the last 24 hours")
+
+[h2, l2, c2] = request.security(partner, timeframe.period, [high, low, close], gaps = barmerge.gaps_on)
+
+// The link, known at the close of the candle.
+link   = ta.correlation(ta.change(close), ta.change(c2), length)
+flip   = turn == "Yes" or (turn == "Auto" and link < 0)
+linked = math.abs(link) >= need
+
+// Furthest price of the last 24 hours before this candle.
+perDay = math.max(1, math.round(86400 / timeframe.in_seconds()))
+lowA   = ta.lowest(low, perDay)[1]
+highA  = ta.highest(high, perDay)[1]
+lowB   = ta.lowest(l2, perDay)[1]
+highB  = ta.highest(h2, perDay)[1]
+
+// Lowest price of a market i candles ago; its highest one with the sign changed for side = 1, so that a break always goes down.
+far(int who, int side, int i) =>
+    float h = who == 0 ? high[i] : flip ? -l2[i] : h2[i]
+    float l = who == 0 ? low[i] : flip ? -h2[i] : l2[i]
+    side < 0 ? l : -h
+
+// How many candles ago the last swing was that this candle goes through, na if it goes through none. A swing is lower than the two candles
+// before it, not higher than the two after it, untouched since, and at most 64 candles old.
+broken(int who, int side) =>
+    int found = na
+    float now = far(who, side, 0)
+    float since = math.min(far(who, side, 1), far(who, side, 2))
+    if now < since
+        for i = 3 to 64
+            float p = far(who, side, i)
+            if p <= now
+                break
+            if p <= since and p < far(who, side, i + 1) and p < far(who, side, i + 2) and p <= far(who, side, i - 1) and p <= far(who, side, i - 2)
+                found := i
+                break
+            since := math.min(since, p)
+    found
+
+// Has the other market kept its own price of that moment (the swing's candle, the one before, the one after)?
+holds(int who, int side, int s) =>
+    bool ok = true
+    float level = math.min(far(who, side, s - 1), far(who, side, s), far(who, side, s + 1))
+    for i = 0 to s - 2
+        if not (far(who, side, i) >= level)
+            ok := false
+            break
+    ok
+
+atDay(int who, int side, int s) =>
+    float edge = who == 0 ? (side < 0 ? lowA : -highA) : flip ? (side < 0 ? -highB : lowB) : (side < 0 ? lowB : -highB)
+    far(who, side, s) <= edge
+
+// Candles since the swing when market `who` breaks it alone, otherwise na.
+alone(int who, int side) =>
+    int s = broken(who, side)
+    bool ok = not na(s)
+    if ok
+        ok := holds(1 - who, side, s)
+    if ok and dayOnly
+        ok := atDay(who, side, s)
+    ok ? s : na
+
+lowOne  = alone(0, -1)
+lowTwo  = alone(1, -1)
+highOne = alone(0, 1)
+highTwo = alone(1, 1)
+
+ready   = barstate.isconfirmed and linked and bar_index > 66
+atLows  = ready and (not na(lowOne) or not na(lowTwo))
+atHighs = ready and (not na(highOne) or not na(highTwo))
+
+if atLows
+    int s = na(lowOne) ? lowTwo : lowOne
+    line.new(bar_index - s, low[s], bar_index, low, color = color.teal, width = 2)
+    label.new(bar_index, low, na(lowOne) ? "2nd broke" : "broke alone", style = label.style_label_up, color = color.teal, textcolor = color.white, size = size.small)
+if atHighs
+    int s = na(highOne) ? highTwo : highOne
+    line.new(bar_index - s, high[s], bar_index, high, color = color.maroon, width = 2)
+    label.new(bar_index, high, na(highOne) ? "2nd broke" : "broke alone", style = label.style_label_down, color = color.maroon, textcolor = color.white, size = size.small)
+
+plot(atLows ? (na(lowOne) ? 2 : 1) : 0, "At the lows (1: this market broke, 2: the second one)", display = display.data_window)
+plot(atHighs ? (na(highOne) ? 2 : 1) : 0, "At the highs (1: this market broke, 2: the second one)", display = display.data_window)
+plot(link, "Link", display = display.data_window)
+
+var table panel = table.new(position.top_right, 1, 2)
+if barstate.islast
+    string word = math.abs(link) >= 0.6 ? "linked" : math.abs(link) >= 0.3 ? "loosely linked" : "no link: look for another partner"
+    table.cell(panel, 0, 0, "Link " + str.tostring(link, "0.00") + ", " + word + (flip ? ", second market upside down" : ""), text_color = color.white, bgcolor = linked ? color.teal : color.maroon)
+    table.cell(panel, 0, 1, "Shows a disagreement, not an entry: 35 of 100 won, 40 to 42 needed", text_color = color.gray)
+
+alertcondition(atLows, "Divergence at the lows", "One market went through its last low, the other did not")
+alertcondition(atHighs, "Divergence at the highs", "One market went through its last high, the other did not")

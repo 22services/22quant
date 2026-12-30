@@ -5519,3 +5519,72 @@ What follows. Both rules now pay for the dearest spread seen at or near their ow
 **Tools:** `q22 fetch-dollar`, `q22 fetch-cfd --symbol DXY`, `q22 divergences` → `results/divergences_BF.{txt,json}`.
 
 **Checked before the run, no result seen** (`q22 divergences --check`): with these candles US500 breaks and US100 holds 17.9 times a week, the reverse 21.4 (Addendum T, one-minute prices: 18.2 and 21.7). The dollar index built from its pairs follows Exness's own at 0.997 (15 minutes) and 0.998 (60 minutes) from July 2021 to April 2026; 84 and 88% of its divergences with US100 are found with both. The answer to question 1 was printed by the same command: counts only, nothing about what follows a divergence.
+
+### Addendum BF — result (2026-12-30; `q22 divergences`, run once, `results/divergences_BF.{txt,json}`)
+
+**None of the 22 numbers passes. A divergence is easy to find on both markets, every day; after it the price goes neither way more often than after any other moment, and the trade then pays its costs.**
+
+**1. How often** (weekdays since 2019, 8:00 to 21:00 in Paris, candles of 15 minutes; 60 minutes in brackets)
+
+| | any divergence | a day | strict setup |
+|---|---|---|---|
+| US100 with US500 | 99% of the days (77) | 5.0 (1.4) | 4% (5) |
+| US100 with US30 | 100% (89) | 6.5 (2.0) | 5% (6) |
+| US100 with the dollar index | 100% (92) | 7.1 (2.1) | 7% (6) |
+| one linked currency duo | 100% (88) | 6.6 (1.9) | 13% (12) |
+| any of the linked currency duos, 10 on an average day | 100% (99) | | **54% (49)** |
+
+Currencies have more strict setups because there are more of them, and because their two "killzones" last six hours, that of the indices two and a half.
+
+**2. What it is worth** (target twice the stop, FTMO's costs, in units of the stop's distance)
+
+| judged | candles | trades | won | needed | same hour, other days | before costs | costs | **after** | t | the same trade the other way |
+|---|---|---|---|---|---|---|---|---|---|---|
+| US100 with the dollar, any | 15 | 16,112 | 35% | 40% | 35% | −0.005 | 0.129 | **−0.134** | −12.5 | −0.136 |
+| US100 with the dollar, strict | 15 | 269 | 41% | 44% | 42% | −0.033 | 0.034 | **−0.066** | −1.0 | −0.019 |
+| linked currencies, any | 15 | 117,688 | 35% | 42% | 35% | +0.010 | 0.198 | **−0.188** | −31.8 | −0.203 |
+| linked currencies, strict | 15 | 3,874 | 38% | 40% | 37% | +0.035 | 0.089 | **−0.054** | −1.9 | −0.080 |
+| US100 with the dollar, any | 60 | 6,147 | 36% | 41% | 37% | −0.046 | 0.066 | **−0.112** | −7.0 | −0.046 |
+| US100 with the dollar, strict | 60 | 205 | 44% | 52% | 48% | −0.069 | 0.018 | **−0.088** | −1.7 | −0.022 |
+| linked currencies, any | 60 | 41,860 | 37% | 42% | 38% | −0.015 | 0.106 | **−0.121** | −13.4 | −0.088 |
+| linked currencies, strict | 60 | 3,225 | 42% | 47% | 44% | −0.035 | 0.044 | **−0.079** | −3.4 | −0.032 |
+
+Of the 390 averages in the whole table (13 groups, five setups, three candle lengths, both directions) 7 end above zero after costs, none with a t above 1.3.
+
+**3. The second chart** adds nothing on currencies: breaks of one alone against breaks of both, −0.022 to +0.004 R in the three groups at 15 and 60 minutes, |t| at most 1.5. On US100 what it adds goes against the trade that is taught: −0.04 R with US500 (t −2.4), −0.06 with US30 (t −2.1). When the Nasdaq goes through its level alone it tends to go on a little, too little to be traded (after costs −0.16).
+
+**4. The gap** of linked currencies does close, and it can be measured: at five minutes AUD/USD against NZD/USD gives back 0.050 of a usual move in twenty minutes (t +10.3), EUR/USD against USD/CHF 0.044 (t +7.0). Two legs cost 0.79 and 0.56 of such a move: **thirteen to sixteen times as much.** At 15 and 60 minutes nothing judged passes.
+
+**5. The veto.** Rule 2's trades on US100 earn as much without the other market as with it: confirmed by US500 +0.083 against +0.068 units of risk (difference t +0.5), by the dollar +0.088 against +0.064 (t +0.7). Leaving out the trades that are not confirmed lowers the Sharpe ratio from 1.25 to 0.99 and 1.08. The frozen book keeps every trade.
+
+**6. Real partner, false partner** (described, thought of after the run). How many breaks are divergences, 15-minute candles since 2019, against the same partner's prices of one and two weeks earlier or later, which cannot know anything:
+
+| | correlation, last 60 weekdays | real partner | false partner |
+|---|---|---|---|
+| EUR/USD with the dollar index | −0.97 | 23% | 41% |
+| **US100 with US500** | +0.93 | **27%** | 41% |
+| AUD/USD with NZD/USD | +0.81 | 32% | 42% |
+| US100 with US30 | +0.63 | 35% | 40% |
+| EUR/USD with USD/CHF | −0.68 | 36% | 41% |
+| GBP/USD with the dollar index | −0.87 | 36% | 41% |
+| EUR/USD with GBP/USD | +0.82 | 38% | 41% |
+| AUD/USD with USD/CAD | −0.57 | 39% | 41% |
+| US100 with AUD/USD | +0.50 | 40% | 42% |
+| **US100 with the dollar index** | −0.08 | **41%** | 41% |
+
+**The Nasdaq diverges from the dollar index as often as from the dollar index of another week.** There is no link that a divergence could break. The fewer divergences a partner shows, the more each of them says.
+
+*Checked with separate code* (Python, from the text of the plan and the raw prices): the same number of trades in ten groups, 41,860 for the linked currencies at 60 minutes with the same average (−0.1211 R) and t (−13.42), the same days with a setup, the same gap (+0.0501, t +10.28, 67,711 cases). 190 tests pass.
+
+**The expectation** was right on direction, costs and frequency; the strict setup is rarer on US100 with US500 and US30 (4 to 5% of days) than the 5 to 20% I expected. The veto of US500, one chance in three, fails.
+
+**5 whys.**
+1. *Why does a divergence not pay?* The trade after it wins as often as one opened at the same hour of another day (35%), and 40 to 42% are needed.
+2. *Why no more often?* Because whether the other market holds or breaks too makes no difference to what follows.
+3. *Why no difference?* A divergence describes the past: over the last hours one has moved less than the other. Both prices are public in the same second; where a gap has to close it has closed, but for a remainder.
+4. *Why is the remainder not ours?* It is a sixteenth of what two trades cost at the firm. Those who close gaps pay a fraction of that, and stop when what is left is worth their costs, not mine.
+5. *Root cause:* **a setup is a picture, not a payment. Its number says how often two charts differ — without a link, as often as with a chart of another week —, not how often somebody pays.**
+
+**What follows.** The number of setups does not decide between the Nasdaq and forex; what one of them earns after costs does. Measured so far: on US100 two rules with a positive average, one every day, one on 56% of the days; on currencies four families (by the clock, days when somebody must trade, trend of the day, divergences) and none that pays its costs. A second chart remains useful for one thing, which it does well: it shows which two trades are one and the same bet. Divergences are closed as a source; the book does not change.
+
+*For the owner's charts:* `tradingview/divergence.pine` marks the same divergences, shows the link and hides them when it is under 0.6. Its text, converted line by line and run on 5,000 candles of four pairs of markets, finds the engine's divergences and no other: 463, 605, 570 and 58. TradingView itself has not compiled it.

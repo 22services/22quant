@@ -888,6 +888,38 @@ and a verdict on new days needs one to five years. FTMO's spread was read on its
 1.95 points in the morning, 1.45 at each of 72 readings between 15:30 and 17:22 in Paris, 2.03 at 22:45, 2.93 in the first seconds after 00:05 and
 2.2 to 2.9 during the next 17 minutes. With costs twice as large the Sharpe ratio would be 1.00.
 
+### 7.18 Divergences between any two markets: a setup every day, a payment on none (Addendum BF)
+
+One market goes through its last swing low or high, the other does not. Nasdaq with the S&P 500, the Dow and the dollar index; the 21 duos of
+seven currency pairs, turned upside down when they usually move in opposite directions ([`results/divergences_BF.txt`](results/divergences_BF.txt),
+15-minute candles, 8:00 to 21:00 in Paris; strict: at the day's low or high, in the usual "killzone", with an engulfing candle).
+
+| | US100 with US500 | US100 with the dollar | one linked currency duo | any of the linked duos |
+|---|---|---|---|---|
+| days with a divergence, since 2019 | 99% | 100% | 100% | 100% |
+| days with a strict one | 4% | 7% | 13% | **54%** |
+| won, target twice the stop (strict) | 33% (36%) | 35% (41%) | | 35% (38%) |
+| needed after FTMO's costs | 40% (42%) | 40% (44%) | | 42% (40%) |
+| the same trade at that hour on other days | 34% (37%) | 35% (42%) | | 35% (37%) |
+| result after costs, in stops | −0.18 (−0.15) | −0.13 (−0.07) | | −0.19 (−0.05) |
+
+None of the 22 numbers that judge passes; of 390 averages in the whole table 7 end above zero, none with a t above 1.3. The trade in the other
+direction loses too. As a filter for the rule that follows US100 (§7.17) the second chart changes nothing: +0.083 against +0.068 units of
+risk a trade (t 0.5). Linked currencies do close their gap (AUD/USD with NZD/USD, five minutes, t 10), by a sixteenth of what two trades cost.
+
+**A partner has to be a real one.** The Nasdaq diverges from the dollar index in 41 of 100 breaks, and in 41 of 100 from the dollar index of
+*another week*: there is no link that could break. With the S&P 500 it is 27 against 41.
+
+[`tradingview/divergence.pine`](tradingview/divergence.pine) marks these divergences on a chart, shows how strong the link is and hides them when
+it is weak. Its text, run candle by candle, finds the same 1,696 divergences as the engine on four pairs of markets; it has not been compiled by
+TradingView.
+
+```bash
+q22 fetch-dollar                                  # the dollar index every five minutes since 2012, built from five pairs
+q22 fetch-cfd --symbol DXY --from 2021-06 --to 2026-11
+q22 divergences                                   # the numbers of this section; --check shows data, costs and frequency only
+```
+
 ## 8. Earlier results on free data (2020–23 index CFDs, BTC)
 
 The data is public and free (see [`data/README.md`](data/README.md)). Costs are always
