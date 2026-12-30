@@ -5468,3 +5468,54 @@ One evening of a quiet holiday week is one evening. FTMO's free trial stays the 
 5. *Root cause:* **the price of a trade belongs to the broker and to the hour, not to the instrument. It has to be read there and then, before the test, not after it.**
 
 What follows. Both rules now pay for the dearest spread seen at or near their own hours: HELD its two; FOLLOWED 2.05 points, as much as the page showed at 22:26, soon after its last trade (2.03), and more than from 15:30 to 17:22 (1.45). The cost is settled as far as a public page can settle it; the free trial shows the rest. The open question is again the edge, and it is HELD that needs it most: after costs it has earned nothing since June 2024 (0.02, chance error 0.6). That cannot be told from bad luck, and a frozen book is not changed for it: the forward test keeps each premium alone beside the book, on paper, and will say which half carries it.
+
+## Addendum BF — divergences: how often a day offers one, on the Nasdaq and on forex, and what they are worth (written 2026-12-30, before any trade on a divergence of these markets was computed; of the prices only the correlations below had been looked at)
+
+**The owner's question.** "I want you to think about the chance that I find a setup daily on Nasdaq, versus on Forex pairs. And think about how can I found divergences with: NQ and US index; Forex pairs with uncorrelated pairs."
+
+*How it is read.* "US index" is the US dollar index: the owner named it first as something "inversely correlated" with the Nasdaq (Addendum X4). The S&P 500 and the Dow are covered as well. "Uncorrelated pairs" are pairs that move in opposite directions; pairs without any link are measured too, because the answer differs.
+
+**What is known.** Between NQ and ES, divergences were tested five times (Addenda D, S, T, U, V: 3,926 cells in V alone) and carry no direction that survives costs. Never tested: the Nasdaq against the dollar or the Dow, and any currency pair against another. Two papers set the expectation for forex: technical rules chosen by a program on intraday prices earn nothing once costs and trading hours are counted (Neely & Weller 2003, Journal of International Money and Finance 22, https://econpapers.repec.org/RePEc:fip:fedlwp:1999-016 ); "for most pairs of exchange rates lagged effects are absent" from one minute to the next (Basnarkov, Stojkoski, Utkovski & Kocarev 2019, https://arxiv.org/abs/1906.10388 ). I know of no paper on divergences at swings.
+
+**Seen before this was written:** correlations of 15-minute moves, 7:00 to 21:00 UTC, by year, 2012–2026. US100 with US500 0.80 to 0.97; with US30 0.60 to 0.86 (since 2020); **with the dollar index −0.44 to +0.14: weak, and its sign changes**; with AUD/USD 0.08 to 0.61. EUR/USD with GBP/USD 0.45 to 0.83, with USD/CHF −0.65 to −0.95, with the dollar index −0.95 to −0.98 (the euro is 57.6% of it). AUD/USD with NZD/USD 0.77 to 0.92, with USD/CAD −0.51 to −0.78.
+
+**Data.** US100 and US500 as in BE (futures from June 2010, Exness from 10 July 2026), US30 (Exness, 2020), seven currency pairs (FXCM from 2012, Exness from May 2026), five-minute steps, to 30 November 2026. The dollar index is built minute by minute with ICE's formula (https://www.ice.com/publicdocs/ICE_USDX_Brochure.pdf ) from FXCM's five pairs; the krona, 4.2% of it, is not in the archive and its weight goes to the euro. From May 2026 on, and as a check from June 2021 on, Exness's own dollar index.
+
+### Definitions
+
+* **Candles** of 15 and 60 minutes (judged), and of 5 minutes (described). A market that usually moves the other way is turned upside down first.
+* **A divergence** (as in Addendum T): during a candle, one market goes under its last swing low — lower than the two candles before it, not higher than the two after it, untouched since, at most 64 candles old — while the other has not gone under its own lowest price of that moment (the swing's candle, the one before, the one after). Highs in mirror image. Either market may be the one that breaks. It is known when the candle closes.
+* **Which market is traded:** the cheaper of the two at FTMO, against its usual move (Addendum AZ): US100 always; among currencies in the order EUR, GBP, JPY, AUD, NZD, CHF, CAD.
+* **Reversal** (how it is taught, https://www.tradingview.com/script/8FyXyvXM-SMT-Divergence-ICT/ ): bought after a divergence at the lows, sold after one at the highs, at the first price after the close of the candle, between 8:00 and 21:00 in Paris. Stop just beyond the furthest price of the traded market since the swing, at least half of the usual height of a candle (last 14) away. Target twice that distance; out at 16:45 in New York (22:45 in Paris) at the latest. When a five-minute step touches both, the stop counts. One trade at a time per duo and candle length. **Following** is the same trade in the other direction, same distances. Described: targets of one and three times the distance, and none.
+* **The strict setup** (levels, hours and the engulfing candle that the owner asked for in his first message): the broken level is also the furthest price of the last 24 hours; the break comes in the usual "killzones" — for currencies 2:00–5:00 and 7:00–10:00 in New York, for US100 8:30–11:00 —; and one of the next three candles of the traded market engulfs the one before it in the direction of the reversal while the other market still holds. In at the close of that candle, same stop and target. In between, three steps are described: the level alone; the level and the hours; the engulfing candle alone.
+* **Costs** of FTMO by the half-hour: spread, commission, slippage as in AZ (currencies: half the spread at that hour and 0.1 pip a side, $2.50 a lot and side) and BD (US100: 0.75 of the spread a side); 0.7% of each result when the pair is not priced in dollars. Results in **R**, the distance of the stop. t counts all results of one day as one draw.
+
+### Groups
+
+| | Traded | Compared with | From |
+|---|---|---|---|
+| N1 | US100 | US500 | June 2010 (known to fail; repeated with these definitions to compare) |
+| N2 | US100 | US30 | 2020 |
+| **N3** | US100 | the dollar index, upside down | 2012 |
+| **F1** | the cheaper pair | each of the 21 duos of seven pairs, on days when their correlation over the last 60 weekdays was at least 0.6, or at most −0.6 (then upside down) | 2012 |
+| F2, F3 | the cheaper pair | the same duos, correlation between 0.3 and 0.6; under 0.3 | 2012 |
+
+*Described by name:* US100 with AUD/USD; EUR/USD and GBP/USD with the dollar index; EUR–GBP, EUR–CHF, AUD–NZD, AUD–CAD.
+
+### Questions
+
+1. **How often** (facts): share of weekdays with at least one divergence, and with at least one strict setup, between 8:00 and 21:00 in Paris; for one duo, and for all duos of F1 together.
+2. **What is it worth?** Judged: N3 and F1, 15 and 60 minutes, any divergence and the strict setup, both directions: 16 numbers. **Pass: after costs, t ≥ 3 over all years and above zero in 2012–2018 and in 2019–2026.** Compared with entries at the same hour on five other days within six weeks, same direction, same distance against the usual candle: what a coin toss wins.
+3. **Does the second chart add anything?** (described) Breaks of the traded market alone against breaks in which the other one breaks too, same trade: difference before costs and its t.
+4. **Does the gap close?** After a divergence, the one that broke against the one that held, both in units of their usual move of a candle: result after four candles and at the day's end. Judged: N3 and F1 at 15 and 60 minutes after four candles, |t| ≥ 3, larger than the costs of both legs, same sign in both halves: 4 numbers. (The dollar index has no spread on FTMO's page: it is given that of EUR/USD, the cheapest of its parts.)
+5. **Is the second chart useful as a veto?** Rule 2 of the frozen book (FOLLOWED) trades US100 when it leaves its usual noise. If the whole market moves, somebody must follow; if only the Nasdaq does, perhaps nobody must. A trade is *confirmed by US500* when the same rule holds US500 on the same side at that look, and *confirmed by the dollar* when the dollar index stands on the other side of its price of 15:30. Judged, direction fixed: confirmed trades earn more than the others, after costs, in units of the day's risk, t of the difference ≥ 2.3, same sign in 2010–2018 and 2019–2026: 2 numbers.
+
+*How much luck these 22 numbers allow:* 2.2% for the sixteen, 1.1% for the four, 2.1% for the two: about 5% for one false pass, before the halves.
+
+**If something passes** it is a candidate, not a rule: the frozen book BE does not change, the candidate goes through FTMO's Instant and 1-Step as in BE and gets its own count of days that do not exist yet. **If nothing passes**, divergences are not traded; the answer to the owner is then the first table, and where the second chart may still help him to read the market.
+
+**Expectation stated beforehand.** Divergences on more than 95 days of 100, on both; strict setups on 5 to 20 of 100 for one duo, on more than half for the 21 duos together. No direction: before costs within 0.03 R of a coin toss, after costs about −0.05 R on US100 and −0.1 to −0.2 R on currencies at 15 minutes, a third of that at 60. The second chart adds less than 0.03 R. The gap of linked currencies closes a little, less than two legs cost. The veto of US500: one chance in three to pass; the dollar's: one in ten.
+
+**Tools:** `q22 fetch-dollar`, `q22 fetch-cfd --symbol DXY`, `q22 divergences` → `results/divergences_BF.{txt,json}`.
+
+**Checked before the run, no result seen** (`q22 divergences --check`): with these candles US500 breaks and US100 holds 17.9 times a week, the reverse 21.4 (Addendum T, one-minute prices: 18.2 and 21.7). The dollar index built from its pairs follows Exness's own at 0.997 (15 minutes) and 0.998 (60 minutes) from July 2021 to April 2026; 84 and 88% of its divergences with US100 are found with both. The answer to question 1 was printed by the same command: counts only, nothing about what follows a divergence.

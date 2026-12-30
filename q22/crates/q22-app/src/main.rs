@@ -12,6 +12,7 @@ mod appcfg;
 mod backtest;
 mod dashboard;
 mod datafiles;
+mod divergence_cli;
 mod flow_cli;
 mod forward_cli;
 mod ftmo_costs;
@@ -559,6 +560,27 @@ enum Cmd {
         out: PathBuf,
         #[arg(long, value_delimiter = ',')]
         ticks: Vec<String>,
+    },
+    /// Addendum BF: divergences of the Nasdaq with the S&P 500, the Dow and the dollar, and of currency pairs with each other: how often a day
+    /// offers one, and what it is worth at FTMO.
+    Divergences {
+        #[arg(long, default_value = "data/fixings")]
+        data: PathBuf,
+        /// minutes of the futures
+        #[arg(long, default_value = "data/databento")]
+        minutes: PathBuf,
+        #[arg(long, default_value = "data/ftmo/instruments.csv")]
+        table: PathBuf,
+        /// the data, the costs and how often only: shows no result
+        #[arg(long)]
+        check: bool,
+        #[arg(long, default_value = "results/divergences_BF.json")]
+        out: PathBuf,
+    },
+    /// Addendum BF data: the dollar index every five minutes since 2012, built from five pairs (FXCM's public candles).
+    FetchDollar {
+        #[arg(long, default_value = "data/fixings")]
+        out: PathBuf,
     },
     /// Addendum AU data: currencies, share indexes, metals and oil by day; growth, inflation, yields and trade weights by month (BIS,
     /// OECD, central banks, Yahoo).
@@ -3068,6 +3090,8 @@ async fn main() -> Result<()> {
         Cmd::FetchPayers { calendars, prices } => payer_fetch::fetch(&calendars, &prices).await?,
         Cmd::FtmoPolicy { busy } => clock_cli::policy(busy)?,
         Cmd::FetchFixings { out, ticks } => if ticks.is_empty() { clock_fetch::fetch(&out).await? } else { clock_fetch::ticks(&out, &ticks).await? },
+        Cmd::Divergences { data, minutes, table, check, out } => divergence_cli::run(&data, &minutes, &table, check, &out)?,
+        Cmd::FetchDollar { out } => clock_fetch::dollar(&out).await?,
         Cmd::FetchMacro { out } => macro_fetch::fetch(&out).await?,
         Cmd::MacroWhy { data } => macro_cli::why(&data)?,
         Cmd::MacroData { data } => macro_cli::data(&data)?,

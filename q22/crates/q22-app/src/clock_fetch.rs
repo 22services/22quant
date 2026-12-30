@@ -103,6 +103,80 @@ pub async fn fetch(out: &Path) -> Result<()> {
     Ok(())
 }
 
+/// Weights of ICE's dollar index (https://www.ice.com/publicdocs/ICE_USDX_Brochure.pdf ). The krona (4.2%) is not in FXCM's archive: its
+/// weight goes to the euro.
+const DOLLAR: [(&str, f64); 5] = [("EURUSD", -0.576 - 0.042), ("USDJPY", 0.136), ("GBPUSD", -0.119), ("USDCAD", 0.091), ("USDCHF", 0.036)];
+
+/// The dollar index of each minute, from the first and the last middle price of its five pairs. A pair without a candle in a minute keeps its
+/// last price for ten minutes at most.
+fn dollar_index(v: &[BTreeMap<i64, Step>]) -> Vec<(i64, Step)> {
+    let mut last: Vec<Option<(i64, f64)>> = vec![None; v.len()];
+    let times: std::collections::BTreeSet<i64> = v.iter().flat_map(|x| x.keys().copied()).collect();
+    times.into_iter().filter_map(|t| {
+        let (mut open, mut close, mut whole) = (50.14348112f64, 50.14348112f64, true);
+        for ((m, l), (_, w)) in v.iter().zip(&mut last).zip(&DOLLAR) {
+            let (a, b) = match m.get(&t) {
+                Some(s) => ((s.bid + s.ask) / 2.0, (s.bid_end + s.ask_end) / 2.0),
+                None => match l.filter(|x| t - x.0 <= 600) {
+                    Some((_, p)) => (p, p),
+                    None => { whole = false; continue }
+                },
+            };
+            if m.contains_key(&t) {
+                *l = Some((t, b));
+            }
+            (open, close) = (open * a.powf(*w), close * b.powf(*w));
+        }
+        whole.then(|| (t, Step { bid: open, ask: open, low: open.min(close), high: open.max(close), bid_end: close, ask_end: close }))
+    }).collect()
+}
+
+/// `q22 fetch-dollar` (Addendum BF): the dollar index every five minutes since 2012, built minute by minute from FXCM's public candles of five
+/// pairs, in `DXY.csv`.
+pub async fn dollar(out: &Path) -> Result<()> {
+    std::fs::create_dir_all(out)?;
+    let to = out.join("DXY.csv");
+    if to.exists() {
+        println!("DXY: already there");
+        return Ok(());
+    }
+    let a = &Archive(reqwest::Client::builder().user_agent("q22-research/1.0").timeout(Duration::from_secs(60)).build()?);
+    let weeks: Vec<(i32, u32)> = YEARS.flat_map(|y| (1..=53).map(move |w| (y, w))).collect();
+    let mut got = futures::stream::iter(weeks)
+        .map(|(y, w)| async move {
+            let one = |pair: &'static str| async move {
+                let z = match a.get(&format!("https://candledata.fxcorporate.com/m1/{pair}/{y}/{w}.csv.gz")).await {
+                    Err(e) if e.to_string().contains("404") => return Ok(None),
+                    r => r?,
+                };
+                let mut raw = vec![];
+                flate2::read::MultiGzDecoder::new(&z[..]).read_to_end(&mut raw).with_context(|| format!("{pair} {y}/{w}"))?;
+                raw.retain(|b| *b != 0);
+                anyhow::Ok(Some(String::from_utf8_lossy(&raw).lines().filter_map(candle).collect::<BTreeMap<_, _>>()))
+            };
+            let v = futures::future::try_join_all(DOLLAR.iter().map(|x| one(x.0))).await?;
+            anyhow::Ok(match v.into_iter().collect::<Option<Vec<_>>>() {
+                Some(v) => (y, w, Some(tokio::task::spawn_blocking(move || dollar_index(&v)).await?)),
+                None => (y, w, None),
+            })
+        })
+        .buffer_unordered(6);
+    let (mut steps, mut weeks, mut missing) = (Steps::default(), 0, vec![]);
+    while let Some(r) = got.next().await {
+        match r? {
+            (_, _, Some(v)) => {
+                v.into_iter().for_each(|(t, s)| steps.add(t, s));
+                weeks += 1;
+            }
+            (y, w, None) => missing.push(format!("{y}/{w}")),
+        }
+    }
+    missing.sort();
+    steps.write(&to)?;
+    println!("DXY: {weeks} weeks, {} five-minute steps; not in the archive: {}", steps.0.len(), missing.join(" "));
+    Ok(())
+}
+
 /// Months of Exness's ticks, `EURUSD_exness.csv`: "Exness","EURUSD","2026-05-01 00:00:00.123Z",bid,ask
 pub async fn ticks(out: &Path, months: &[String]) -> Result<()> {
     std::fs::create_dir_all(out)?;
@@ -252,6 +326,26 @@ mod tests {
             assert_eq!(second(format!("{s}Z").as_bytes()), Some(t(s)));
         }
         assert!(second(b"Timestamp").is_none() && second(b"").is_none());
+    }
+
+    #[test]
+    fn dollar_from_its_pairs() {
+        let step = |a: f64, b: f64| Step { bid: a - 0.001, ask: a + 0.001, low: a.min(b), high: a.max(b), bid_end: b, ask_end: b };
+        // 1 January 2012 is no matter: 1.30 $ for a euro, 80 yen, 1.55 $ for a pound, 1.02 Canadian dollars, 0.94 francs
+        let p = [1.30, 80.0, 1.55, 1.02, 0.94];
+        let mut v: Vec<BTreeMap<i64, Step>> = p.iter().map(|x| BTreeMap::from([(0, step(*x, *x)), (60, step(*x, *x))])).collect();
+        v[0].insert(60, step(1.30, 1.31));
+        v[4].remove(&60);
+        let x = dollar_index(&v);
+        let level = 50.14348112 * 1.30f64.powf(-0.618) * 80f64.powf(0.136) * 1.55f64.powf(-0.119) * 1.02f64.powf(0.091) * 0.94f64.powf(0.036);
+        assert_eq!(x.len(), 2);
+        assert!((x[0].1.bid - level).abs() < 1e-9 && (x[1].1.bid - level).abs() < 1e-9);
+        // a dearer euro lowers the dollar, and a pair without a candle keeps its last price
+        assert!((x[1].1.bid_end / level - (1.31f64 / 1.30).powf(-0.618)).abs() < 1e-9 && x[1].1.low == x[1].1.bid_end && x[1].1.high == x[1].1.bid);
+        // but not for more than ten minutes
+        (0..5).for_each(|i| { v[i].insert(1200, step(p[i], p[i])); });
+        v[4].remove(&1200);
+        assert_eq!(dollar_index(&v).len(), 2);
     }
 
     #[test]

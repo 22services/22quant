@@ -16,6 +16,7 @@ pub mod crypto_arb;
 pub mod crypto_trend;
 pub mod cycle_smt;
 pub mod cycles;
+pub mod divergence;
 pub mod edges;
 pub mod evaluation;
 pub mod factory;
