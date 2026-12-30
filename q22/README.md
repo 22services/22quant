@@ -911,7 +911,7 @@ risk a trade (t 0.5). Linked currencies do close their gap (AUD/USD with NZD/USD
 *another week*: there is no link that could break. With the S&P 500 it is 27 against 41.
 
 [`tradingview/divergence.pine`](tradingview/divergence.pine) marks these divergences on a chart, shows how strong the link is and hides them when
-it is weak. Its text, run candle by candle, finds the same 1,696 divergences as the engine on four pairs of markets; it has not been compiled by
+it is weak. Its text, run candle by candle, finds the same 2,198 divergences as the engine on four pairs of markets; it has not been compiled by
 TradingView.
 
 ```bash

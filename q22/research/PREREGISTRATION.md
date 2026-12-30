@@ -5529,7 +5529,7 @@ What follows. Both rules now pay for the dearest spread seen at or near their ow
 | | any divergence | a day | strict setup |
 |---|---|---|---|
 | US100 with US500 | 99% of the days (77) | 5.0 (1.4) | 4% (5) |
-| US100 with US30 | 100% (89) | 6.5 (2.0) | 5% (6) |
+| US100 with US30 | 100% (89) | 6.5 (2.0) | 4% (6) |
 | US100 with the dollar index | 100% (92) | 7.1 (2.1) | 7% (6) |
 | one linked currency duo | 100% (88) | 6.6 (1.9) | 13% (12) |
 | any of the linked currency duos, 10 on an average day | 100% (99) | | **54% (49)** |
@@ -5550,6 +5550,8 @@ Currencies have more strict setups because there are more of them, and because t
 | linked currencies, strict | 60 | 3,225 | 42% | 47% | 44% | −0.035 | 0.044 | **−0.079** | −3.4 | −0.032 |
 
 Of the 390 averages in the whole table (13 groups, five setups, three candle lengths, both directions) 7 end above zero after costs, none with a t above 1.3.
+
+One small thing is real. On five-minute currency candles (described, not judged) the trade does better than the same one at that hour of other days: +0.018 R with linked duos (t +4.9, 302,912 trades), +0.019 with loosely linked ones (t +5.8), +0.023 without a link (t +4.8). It costs 0.33 to 0.38 there, sixteen to nineteen times as much, and it does not need the second chart: it is there without a link as well. At 15 minutes it is +0.012 (t +2.0), at 60 minutes −0.013 (t −1.3).
 
 **3. The second chart** adds nothing on currencies: breaks of one alone against breaks of both, −0.022 to +0.004 R in the three groups at 15 and 60 minutes, |t| at most 1.5. On US100 what it adds goes against the trade that is taught: −0.04 R with US500 (t −2.4), −0.06 with US30 (t −2.1). When the Nasdaq goes through its level alone it tends to go on a little, too little to be traded (after costs −0.16).
 
@@ -5578,7 +5580,7 @@ Counted first in Python; `q22 divergences` now prints the same table, for 60-min
 
 *Checked with separate code* (Python, from the text of the plan and the raw prices): the same number of trades in ten groups, 41,860 for the linked currencies at 60 minutes with the same average (−0.1211 R) and t (−13.42), the same days with a setup, the same gap (+0.0501, t +10.28, 67,711 cases). 190 tests pass.
 
-**The expectation** was right on direction, costs and frequency; the strict setup is rarer on US100 with US500 and US30 (4 to 5% of days) than the 5 to 20% I expected. The veto of US500, one chance in three, fails.
+**The expectation** was right on direction, costs and frequency; the strict setup is rarer on US100 with US500 and US30 (4% of days, 5 to 6% on 60-minute candles) than the 5 to 20% I expected. The veto of US500, one chance in three, fails.
 
 **5 whys.**
 1. *Why does a divergence not pay?* The trade after it wins as often as one opened at the same hour of another day (35%), and 40 to 42% are needed.
@@ -5589,4 +5591,4 @@ Counted first in Python; `q22 divergences` now prints the same table, for 60-min
 
 **What follows.** The number of setups does not decide between the Nasdaq and forex; what one of them earns after costs does. Measured so far: on US100 two rules with a positive average, one every day, one on 56% of the days; on currencies four families (by the clock, days when somebody must trade, trend of the day, divergences) and none that pays its costs. A second chart remains useful for one thing, which it does well: it shows which two trades are one and the same bet. Divergences are closed as a source; the book does not change.
 
-*For the owner's charts:* `tradingview/divergence.pine` marks the same divergences, shows the link and hides them when it is under 0.6. Its text, converted line by line and run on 5,000 candles of four pairs of markets, finds the engine's divergences and no other: 463, 605, 570 and 58. TradingView itself has not compiled it.
+*For the owner's charts:* `tradingview/divergence.pine` marks the same divergences, shows the link and hides them when it is under 0.6. Its text, converted line by line and run on 5,000 candles of four pairs of markets, finds the engine's divergences and no other: 463, 605, 570 and 58. TradingView itself has not compiled it. Since the wording on it was changed (33 to 36 won, 39 to 44 needed: all five kinds of duos), checked again on every divergence, not only those at the furthest price of the day: 463, 605, 570 and 560, the same.

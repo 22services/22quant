@@ -1,8 +1,9 @@
 //@version=6
 // Divergences between two markets at their last swing, as tested in Addendum BF (q22/research/PREREGISTRATION.md).
 // One market goes through its last swing low or high, the other one does not.
-// It shows where two markets disagree. It is not an entry signal: after 15-minute divergences, 2012 to 2026, the trade that is taught
-// (target twice the stop) won 35 times in 100, on the Nasdaq and on currencies; 40 to 42 are needed after costs.
+// It shows where two markets disagree. It is not an entry signal: after 15-minute divergences, up to November 2026, the trade that is taught
+// (target twice the stop) won 33 to 36 times in 100, whatever the two markets (Nasdaq with US500, US30 or the dollar, currencies with each
+// other); 39 to 44 are needed after costs.
 indicator("Divergence of two markets", overlay = true, max_lines_count = 500, max_labels_count = 500, max_bars_back = 500)
 
 partner = input.symbol("CME_MINI:ES1!", "Second market")
@@ -98,7 +99,7 @@ var table panel = table.new(position.top_right, 1, 2)
 if barstate.islast
     string word = math.abs(link) >= 0.6 ? "linked" : math.abs(link) >= 0.3 ? "loosely linked" : "no link: look for another partner"
     table.cell(panel, 0, 0, "Link " + str.tostring(link, "0.00") + ", " + word + (flip ? ", second market upside down" : ""), text_color = color.white, bgcolor = linked ? color.teal : color.maroon)
-    table.cell(panel, 0, 1, "Shows a disagreement, not an entry: 35 of 100 won, 40 to 42 needed", text_color = color.gray)
+    table.cell(panel, 0, 1, "Shows a disagreement, not an entry: 33 to 36 of 100 won, 39 to 44 needed", text_color = color.gray)
 
 alertcondition(atLows, "Divergence at the lows", "One market went through its last low, the other did not")
 alertcondition(atHighs, "Divergence at the highs", "One market went through its last high, the other did not")
