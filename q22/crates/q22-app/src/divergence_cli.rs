@@ -499,6 +499,40 @@ fn check(w: &World, d: &[Duo], links: &[Link]) -> Value {
     json!({"weekly_as_in_T": {"US500_breaks": n[1] / weeks, "US100_breaks": n[0] / weeks}, "dollar": two, "links": now})
 }
 
+/// How many breaks of a swing are divergences since 2019, in the hours of trading, with the real partner and with a false one: the same prices
+/// one and two weeks earlier or later, which cannot know anything.
+fn partners(w: &World, d: &[Duo]) -> Value {
+    println!("\nREAL AND FALSE PARTNERS: share of the breaks that are divergences since 2019; the false partner is the same one of another week");
+    let share = |a: &Series, b: &Series, opposite: bool, minutes: i64| {
+        let v = candles(a, b, opposite, minutes);
+        let mut n = [0.0; 2];
+        for x in breaks(&v, minutes) {
+            let ts = v[x.k].end;
+            if ts >= midnight(SECOND) && Clocks::weekday(ts) && (HOURS[0]..=HOURS[1]).contains(&w.clocks.minutes(ts)[0]) {
+                n = [n[0] + 1.0, n[1] + x.alone as u8 as f64];
+            }
+        }
+        n[1] / n[0]
+    };
+    let one = |x: &Duo| {
+        let [a, b] = x.m.map(|i| w.m[i].s.between(midnight(SECOND) - 30 * 86_400, i64::MAX));
+        [15, 60].map(|minutes| {
+            let false_ones = [-2, -1, 1, 2].map(|k: i64| share(&a, &Series { t: b.t.iter().map(|t| t + k * 7 * 86_400).collect(), v: b.v.clone() }, x.opposite == Some(true), minutes));
+            [share(&a, &b, x.opposite == Some(true), minutes), false_ones.iter().sum::<f64>() / 4.0]
+        })
+    };
+    let rows: Vec<[[f64; 2]; 2]> = std::thread::scope(|t| {
+        let h: Vec<_> = d[..NAMED].chunks(3).map(|c| t.spawn(move || c.iter().map(one).collect::<Vec<_>>())).collect();
+        h.into_iter().flat_map(|h| h.join().unwrap()).collect()
+    });
+    let mut out = json!({});
+    for (x, r) in d.iter().zip(&rows) {
+        println!("   {:<26} 15 minutes {:>3.0}% (false {:>3.0}%)   60 minutes {:>3.0}% (false {:>3.0}%)", x.name, 100.0 * r[0][0], 100.0 * r[0][1], 100.0 * r[1][0], 100.0 * r[1][1]);
+        out[&x.name] = json!({"15": {"real": r[0][0], "false": r[0][1]}, "60": {"real": r[1][0], "false": r[1][1]}});
+    }
+    out
+}
+
 /// Rule 2 of the frozen book on US100, split by whether the S&P or the dollar moves with it.
 fn veto(w: &World) -> Value {
     println!("\nQUESTION 5. The second chart as a veto: trades of rule 2 on US100 (FOLLOWED), after costs, in units of the day's risk");
@@ -557,7 +591,7 @@ pub fn run(data: &Path, minutes: &Path, table: &Path, only_check: bool, out: &Pa
         let h: Vec<_> = d.chunks(d.len().div_ceil(4)).map(|c| { let w = &w; t.spawn(move || c.iter().map(|d| Link::new(&candles(&w.m[d.m[0]].s, &w.m[d.m[1]].s, false, 15))).collect::<Vec<_>>()) }).collect();
         h.into_iter().flat_map(|h| h.join().unwrap()).collect()
     });
-    let mut report = json!({"check": check(&w, &d, &links)});
+    let mut report = json!({"check": check(&w, &d, &links), "partners": partners(&w, &d)});
     let g = groups(&d);
     let parts = all(&w, &d, &links, !only_check);
 

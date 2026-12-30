@@ -31,6 +31,18 @@ THE SAME DEFINITION as Addendum T: US500 breaks and US100 holds 17.9 times a wee
 THE LINK: correlation of 15-minute moves over the sixty weekdays before the last day of the data
    US100 with US500 +0.93   US100 with US30 +0.63   US100 with the dollar -0.08   US100 with AUD/USD +0.50   EUR/USD with the dollar -0.97   GBP/USD with the dollar -0.87   EUR/USD with GBP/USD +0.82   EUR/USD with USD/CHF -0.68   AUD/USD with NZD/USD +0.81   AUD/USD with USD/CAD -0.60   EURUSD GBPUSD +0.82   EURUSD USDJPY -0.45   EURUSD AUDUSD +0.63   EURUSD NZDUSD +0.72   EURUSD USDCHF -0.68   EURUSD USDCAD -0.62   GBPUSD USDJPY -0.45   GBPUSD AUDUSD +0.66   GBPUSD NZDUSD +0.74   GBPUSD USDCHF -0.62   GBPUSD USDCAD -0.61   USDJPY AUDUSD -0.29   USDJPY NZDUSD -0.44   USDJPY USDCHF +0.55   USDJPY USDCAD +0.30   AUDUSD NZDUSD +0.81   AUDUSD USDCHF -0.39   AUDUSD USDCAD -0.60   NZDUSD USDCHF -0.59   NZDUSD USDCAD -0.66   USDCHF USDCAD +0.55
 
+REAL AND FALSE PARTNERS: share of the breaks that are divergences since 2019; the false partner is the same one of another week
+   US100 with US500           15 minutes  27% (false  41%)   60 minutes  25% (false  40%)
+   US100 with US30            15 minutes  35% (false  40%)   60 minutes  35% (false  39%)
+   US100 with the dollar      15 minutes  41% (false  41%)   60 minutes  39% (false  40%)
+   US100 with AUD/USD         15 minutes  40% (false  42%)   60 minutes  38% (false  41%)
+   EUR/USD with the dollar    15 minutes  23% (false  41%)   60 minutes  21% (false  39%)
+   GBP/USD with the dollar    15 minutes  36% (false  41%)   60 minutes  34% (false  39%)
+   EUR/USD with GBP/USD       15 minutes  38% (false  41%)   60 minutes  36% (false  39%)
+   EUR/USD with USD/CHF       15 minutes  36% (false  41%)   60 minutes  34% (false  39%)
+   AUD/USD with NZD/USD       15 minutes  32% (false  42%)   60 minutes  31% (false  42%)
+   AUD/USD with USD/CAD       15 minutes  39% (false  41%)   60 minutes  37% (false  40%)
+
 QUESTION 1. How often a weekday offers a setup, 8:00 to 21:00 in Paris, 2019 to November 2026
                                                   any divergence at the day's low or high      and in the killzone with an engulfing candle       all of it (strict)
   candles of 5 minutes: share of the days for one duo (for any duo of the group), and setups a day

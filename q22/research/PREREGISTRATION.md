@@ -5568,9 +5568,11 @@ Of the 390 averages in the whole table (13 groups, five setups, three candle len
 | EUR/USD with USD/CHF | −0.68 | 36% | 41% |
 | GBP/USD with the dollar index | −0.87 | 36% | 41% |
 | EUR/USD with GBP/USD | +0.82 | 38% | 41% |
-| AUD/USD with USD/CAD | −0.57 | 39% | 41% |
+| AUD/USD with USD/CAD | −0.60 | 39% | 41% |
 | US100 with AUD/USD | +0.50 | 40% | 42% |
 | **US100 with the dollar index** | −0.08 | **41%** | 41% |
+
+Counted first in Python; `q22 divergences` now prints the same table, for 60-minute candles as well (the same picture: 21% against 39% for EUR/USD with the dollar index, 39% against 40% for US100 with it).
 
 **The Nasdaq diverges from the dollar index as often as from the dollar index of another week.** There is no link that a divergence could break. The fewer divergences a partner shows, the more each of them says.
 

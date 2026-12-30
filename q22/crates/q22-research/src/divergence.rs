@@ -287,7 +287,7 @@ impl Clocks {
 
 /// Average of results that come in days: number, average, and t of the average, results of the same day counting as one draw.
 pub fn by_days(v: impl Iterator<Item = (i64, f64)>) -> (usize, f64, f64) {
-    let mut days = std::collections::HashMap::<i64, (f64, f64)>::new();
+    let mut days = std::collections::BTreeMap::<i64, (f64, f64)>::new(); // in order, so that two runs give the same last digit
     let (mut n, mut sum) = (0usize, 0.0);
     for (d, x) in v {
         let e = days.entry(d).or_default();
@@ -303,7 +303,7 @@ pub fn by_days(v: impl Iterator<Item = (i64, f64)>) -> (usize, f64, f64) {
 pub fn apart(a: &[(i64, f64)], b: &[(i64, f64)]) -> (f64, f64) {
     let mean = |v: &[(i64, f64)]| v.iter().map(|x| x.1).sum::<f64>() / v.len() as f64;
     let (ma, mb) = (mean(a), mean(b));
-    let mut days = std::collections::HashMap::<i64, f64>::new();
+    let mut days = std::collections::BTreeMap::<i64, f64>::new();
     a.iter().for_each(|(d, x)| *days.entry(*d).or_default() += (x - ma) / a.len() as f64);
     b.iter().for_each(|(d, x)| *days.entry(*d).or_default() -= (x - mb) / b.len() as f64);
     (ma - mb, (ma - mb) / days.values().map(|x| x * x).sum::<f64>().sqrt())
