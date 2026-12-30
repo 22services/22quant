@@ -5580,6 +5580,8 @@ Counted first in Python; `q22 divergences` now prints the same table, for 60-min
 
 *Checked with separate code* (Python, from the text of the plan and the raw prices): the same number of trades in ten groups, 41,860 for the linked currencies at 60 minutes with the same average (−0.1211 R) and t (−13.42), the same days with a setup, the same gap (+0.0501, t +10.28, 67,711 cases). 190 tests pass.
 
+*Correction to the plan (after the result):* it quotes half a sentence of Basnarkov and others. The whole of it reads "even though for most pairs of exchange rates lagged effects are absent, there are many pairs which pass statistical significance tests", and they conclude that information "does not spread instantaneously". Point 4 agrees with the whole sentence: a delay can be measured on linked currencies, and it is worth a thirteenth to a sixteenth of what two trades cost.
+
 **The expectation** was right on direction, costs and frequency; the strict setup is rarer on US100 with US500 and US30 (4% of days, 5 to 6% on 60-minute candles) than the 5 to 20% I expected. The veto of US500, one chance in three, fails.
 
 **5 whys.**
